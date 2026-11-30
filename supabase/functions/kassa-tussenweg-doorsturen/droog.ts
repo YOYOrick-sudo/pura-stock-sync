@@ -39,6 +39,20 @@ async function haalDag(token: string, dag: string): Promise<any[]> {
   return uit;
 }
 
+/** Haalt bonnen voor haalDagen, statusfilter + dedup op receipt-ID. Zelfde ophaalwijze als de droge run. */
+export async function haalBonnen(token: string, haalDagen: string[]): Promise<{ perId: Map<string, any>; ruw: number }> {
+  const perId = new Map<string, any>(); let ruw = 0;
+  for (const d of haalDagen) {
+    for (const r of await haalDag(token, d)) {
+      ruw++;
+      if (!STATUSSEN.includes(String(r?.status ?? "").toUpperCase())) continue;
+      perId.set(String(r.id), r);
+    }
+    await wacht(250);
+  }
+  return { perId, ruw };
+}
+
 export async function droogRun(admin: any, dagen: string[]) {
   const gesorteerd = [...dagen].sort();
   const haalDagen: string[] = [];
@@ -51,16 +65,9 @@ export async function droogRun(admin: any, dagen: string[]) {
     if (!k) { resultaat[vest] = { fout: "geen_koppeling" }; continue; }
     const tok = await geldigToken(admin, k.vestiging);
     if ("error" in tok) { resultaat[vest] = { fout: tok.error }; continue; }
-    const perId = new Map<string, any>(); let ruw = 0, zonderMod = 0;
+    let perId = new Map<string, any>(); let ruw = 0, zonderMod = 0;
     try {
-      for (const d of haalDagen) {
-        for (const r of await haalDag(tok.token, d)) {
-          ruw++;
-          if (!STATUSSEN.includes(String(r?.status ?? "").toUpperCase())) continue;
-          perId.set(String(r.id), r);
-        }
-        await wacht(250);
-      }
+      ({ perId, ruw } = await haalBonnen(tok.token, haalDagen));
     } catch (e) { resultaat[vest] = { fout: String((e as Error).message) }; continue; }
     const perDag: Record<string, { bonnen: number; incl: number; excl: number }> = {};
     for (const d of gesorteerd) perDag[d] = { bonnen: 0, incl: 0, excl: 0 };
