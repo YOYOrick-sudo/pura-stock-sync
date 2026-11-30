@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { droogRun } from "./droog.ts";
 import { VESTIGINGEN, amsDag, plusDag, bouwProducten, bouwUren, kiesDagen } from "./logica.ts";
 
 const DOEL = "https://nqhzgefqrohpirjabewu.supabase.co/functions/v1/kassa-tussenweg";
@@ -52,8 +53,14 @@ Deno.serve(async (req) => {
   const isCron = cron.length > 0 && (req.headers.get("x-sync-token") ?? "") === cron;
   const isService = (req.headers.get("Authorization") ?? "") === `Bearer ${service}`;
   if (!isCron && !isService) return json({ fout: "niet toegestaan" }, 401);
-  let herstart = false;
-  try { const b = await req.json(); herstart = b?.herstart === true; } catch { /* leeg */ }
+  let herstart = false; let b: any = null;
+  try { b = await req.json(); herstart = b?.herstart === true; } catch { /* leeg */ }
+  if (b?.droog === true) {
+    const dagen = Array.isArray(b.dagen) ? b.dagen.filter((d: unknown) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)) : [];
+    if (dagen.length === 0 || dagen.length > 7) return json({ fout: "dagen: 1-7 datums YYYY-MM-DD" }, 400);
+    const sbDroog = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+    return json(await droogRun(sbDroog, dagen));
+  }
 
   const geheim = Deno.env.get("TAZZA_TUSSENWEG_GEHEIM");
   if (!geheim) { console.log("tussenweg: geheim ontbreekt"); return json({ resultaat: "geheim_ontbreekt" }); }
