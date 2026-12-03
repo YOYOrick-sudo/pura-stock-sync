@@ -26,6 +26,7 @@ export type Database = {
           start_date: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           accommodation_id: string
           candidate_id: string
@@ -86,6 +87,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           amenities?: string[] | null
@@ -131,7 +133,7 @@ export type Database = {
           bijgewerkt_op: string
           datum: string
           eenheid: string | null
-          gegevens: Json
+          gegevens: NonNullable<Json>
           id: string
           later_geteld: number | null
           later_verkocht: number | null
@@ -142,6 +144,7 @@ export type Database = {
           voorraad_artikel_id: string | null
           werkelijk_besteld: number | null
         }
+        ComputedFields: never
         Insert: {
           advies: number
           afwijking?: number | null
@@ -150,7 +153,7 @@ export type Database = {
           bijgewerkt_op?: string
           datum: string
           eenheid?: string | null
-          gegevens?: Json
+          gegevens?: NonNullable<Json>
           id?: string
           later_geteld?: number | null
           later_verkocht?: number | null
@@ -169,7 +172,7 @@ export type Database = {
           bijgewerkt_op?: string
           datum?: string
           eenheid?: string | null
-          gegevens?: Json
+          gegevens?: NonNullable<Json>
           id?: string
           later_geteld?: number | null
           later_verkocht?: number | null
@@ -226,6 +229,7 @@ export type Database = {
           user_feedback: string | null
           weather_condition: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_task_id?: string | null
@@ -275,6 +279,7 @@ export type Database = {
           notes: string | null
           previous_status: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type: string
           application_id: string
@@ -329,6 +334,7 @@ export type Database = {
           target_location: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           candidate_id: string
           contract_signed?: boolean
@@ -400,6 +406,7 @@ export type Database = {
           updated_at: string
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           alias: string
           alias_norm: string
@@ -465,6 +472,7 @@ export type Database = {
           rendement_pct: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           artikel_id: string
           created_at?: string
@@ -529,6 +537,7 @@ export type Database = {
           updated_at: string
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           aanvul_bron?: string
           artikel_id: string
@@ -604,6 +613,7 @@ export type Database = {
           vestiging: string
           vorm: string
         }
+        ComputedFields: never
         Insert: {
           artikel_id: string
           artikelnummer?: string | null
@@ -701,6 +711,7 @@ export type Database = {
           status: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           allergenen?: Database["public"]["Enums"]["allergen"][]
           allergenen_bijgewerkt_op?: string | null
@@ -778,6 +789,7 @@ export type Database = {
           vestiging: string
           weggegooid_op: string | null
         }
+        ComputedFields: never
         Insert: {
           actief?: boolean
           artikel_id?: string | null
@@ -847,6 +859,7 @@ export type Database = {
           verwacht_verbruik: number | null
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           artikel: string
           artikel_id?: string | null
@@ -935,6 +948,7 @@ export type Database = {
           verwerkt: boolean
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           aantal: number
           artikel_id?: string | null
@@ -1030,6 +1044,7 @@ export type Database = {
           verwachte_levering: string | null
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           aantal?: number
           artikel_id?: string | null
@@ -1161,6 +1176,7 @@ export type Database = {
           ter_controle: boolean
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           aangeroepen_door?: string | null
           artikel_bron: string
@@ -1203,17 +1219,18 @@ export type Database = {
           actie: string
           bestel_signaal_ids: string[]
           id: string
-          resultaat: Json
+          resultaat: NonNullable<Json>
           succes: boolean
           tijdstip: string
           vestiging: string | null
         }
+        ComputedFields: never
         Insert: {
           aanroeper_ip?: string | null
           actie: string
           bestel_signaal_ids?: string[]
           id?: string
-          resultaat: Json
+          resultaat: NonNullable<Json>
           succes: boolean
           tijdstip?: string
           vestiging?: string | null
@@ -1223,7 +1240,7 @@ export type Database = {
           actie?: string
           bestel_signaal_ids?: string[]
           id?: string
-          resultaat?: Json
+          resultaat?: NonNullable<Json>
           succes?: boolean
           tijdstip?: string
           vestiging?: string | null
@@ -1234,17 +1251,18 @@ export type Database = {
         Row: {
           sleutel: string
           updated_at: string
-          waarde: Json
+          waarde: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           sleutel: string
           updated_at?: string
-          waarde: Json
+          waarde: NonNullable<Json>
         }
         Update: {
           sleutel?: string
           updated_at?: string
-          waarde?: Json
+          waarde?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -1262,6 +1280,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           cv_url?: string | null
@@ -1301,6 +1320,7 @@ export type Database = {
           vestiging: string
           wg_lasten_factor: number
         }
+        ComputedFields: never
         Insert: {
           loon_pct_doel?: number
           loze_uren_marge_pp?: number
@@ -1335,6 +1355,7 @@ export type Database = {
           notitie: string | null
           ontbijt: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -1371,6 +1392,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accommodation_id?: string | null
           content: string
@@ -1421,6 +1443,7 @@ export type Database = {
           vestiging: string
           vraag: string
         }
+        ComputedFields: never
         Insert: {
           bron?: string | null
           created_at?: string
@@ -1450,6 +1473,7 @@ export type Database = {
           reden: string
           voorraad_artikel_id: string
         }
+        ComputedFields: never
         Insert: {
           aandeel: number
           bijgewerkt_op?: string
@@ -1489,6 +1513,7 @@ export type Database = {
           reden: string | null
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           bron: string
           created_at?: string
@@ -1522,6 +1547,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           basis_code: string
           code: string
@@ -1557,6 +1583,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1584,6 +1611,7 @@ export type Database = {
           updated_at: string
           vestiging: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           eitje_environment_id: string
@@ -1611,6 +1639,7 @@ export type Database = {
           updated_at: string
           vestiging: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           environment_id?: number | null
@@ -1640,6 +1669,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -1672,6 +1702,7 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -1700,6 +1731,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -1727,6 +1759,7 @@ export type Database = {
           uploaded_by: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           expires_at?: string | null
@@ -1759,6 +1792,7 @@ export type Database = {
           reden: string | null
           van_status: string | null
         }
+        ComputedFields: never
         Insert: {
           bestelling_id: string
           created_at?: string
@@ -1799,6 +1833,7 @@ export type Database = {
           uitkomst: string
           versie: number
         }
+        ComputedFields: never
         Insert: {
           antwoord?: string | null
           bestelling_id: string
@@ -1840,7 +1875,7 @@ export type Database = {
           extern_id: string
           fooi_cent: number
           id: string
-          invoer: Json
+          invoer: NonNullable<Json>
           korting: Json | null
           lightspeed_klant_id: string | null
           lightspeed_order_id: string | null
@@ -1859,6 +1894,7 @@ export type Database = {
           vingerafdruk: string
           vrijgegeven_door: string | null
         }
+        ComputedFields: never
         Insert: {
           bezorgkosten_cent?: number
           bezorgtijd?: string | null
@@ -1867,7 +1903,7 @@ export type Database = {
           extern_id: string
           fooi_cent?: number
           id?: string
-          invoer: Json
+          invoer: NonNullable<Json>
           korting?: Json | null
           lightspeed_klant_id?: string | null
           lightspeed_order_id?: string | null
@@ -1894,7 +1930,7 @@ export type Database = {
           extern_id?: string
           fooi_cent?: number
           id?: string
-          invoer?: Json
+          invoer?: NonNullable<Json>
           korting?: Json | null
           lightspeed_klant_id?: string | null
           lightspeed_order_id?: string | null
@@ -1927,6 +1963,7 @@ export type Database = {
           venster_minuten: number
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           lightspeed_betaalwijze_id?: string | null
           lightspeed_betaalwijze_type_id?: string | null
@@ -1966,6 +2003,7 @@ export type Database = {
           voornaam: string
           vorige_status: string | null
         }
+        ComputedFields: never
         Insert: {
           aanmaak_op?: string | null
           achternaam: string
@@ -2011,6 +2049,7 @@ export type Database = {
           soort: string
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           actief?: boolean
           created_at?: string
@@ -2051,6 +2090,7 @@ export type Database = {
           vestiging: string
           vlag: string
         }
+        ComputedFields: never
         Insert: {
           aan?: boolean
           aan_vanaf?: string | null
@@ -2083,6 +2123,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           category_en?: string | null
@@ -2119,6 +2160,7 @@ export type Database = {
           sort_order: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           backup_at?: string | null
           category?: string | null
@@ -2164,6 +2206,7 @@ export type Database = {
           title: string
           title_en: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -2215,6 +2258,7 @@ export type Database = {
           location: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           afdeling?: string
           archived?: boolean
@@ -2259,6 +2303,7 @@ export type Database = {
           title: string
           title_en: string | null
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
           assigned_employee_id?: string | null
@@ -2351,6 +2396,7 @@ export type Database = {
           title: string
           verplaatst_op: string
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
           assigned_employee_id?: string | null
@@ -2416,6 +2462,7 @@ export type Database = {
           labels_voor: string[] | null
           negeer_horeko_declaratie: boolean
         }
+        ComputedFields: never
         Insert: {
           besluit: string
           bron: string
@@ -2478,6 +2525,7 @@ export type Database = {
           prijs_varianten: Json | null
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           bron?: string | null
           created_at?: string
@@ -2544,6 +2592,7 @@ export type Database = {
           vestiging: string
           zekerheid: string
         }
+        ComputedFields: never
         Insert: {
           bron: string
           created_at?: string
@@ -2621,6 +2670,7 @@ export type Database = {
           updated_at: string
           vestiging: string | null
         }
+        ComputedFields: never
         Insert: {
           categorie?: string
           created_at?: string
@@ -2702,6 +2752,7 @@ export type Database = {
           updated_at: string
           visuele_eenheid: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           houdbaarheid?: number | null
@@ -2760,6 +2811,7 @@ export type Database = {
           message: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -2793,6 +2845,7 @@ export type Database = {
           sporen: Database["public"]["Enums"]["allergen"][]
           status: string
         }
+        ComputedFields: never
         Insert: {
           allergenen?: Database["public"]["Enums"]["allergen"][]
           besteldatum?: string | null
@@ -2856,6 +2909,7 @@ export type Database = {
           prijs_per_basis: number | null
           prijs_per_product: number | null
         }
+        ComputedFields: never
         Insert: {
           artikel_id?: string | null
           basis_eenheid?: string | null
@@ -2916,6 +2970,7 @@ export type Database = {
           horeko_artikel_id: number
           kosten_per_portie: number | null
         }
+        ComputedFields: never
         Insert: {
           artikel_id?: string | null
           eenheid?: string | null
@@ -2982,6 +3037,7 @@ export type Database = {
           sporen: Database["public"]["Enums"]["allergen"][]
           status: string
         }
+        ComputedFields: never
         Insert: {
           allergenen?: Database["public"]["Enums"]["allergen"][]
           berekend_op?: string
@@ -3029,6 +3085,7 @@ export type Database = {
           onbekend: Database["public"]["Enums"]["allergen"][]
           recept_key: string
         }
+        ComputedFields: never
         Insert: {
           bevat?: Database["public"]["Enums"]["allergen"][]
           bevat_mogelijk?: Database["public"]["Enums"]["allergen"][]
@@ -3084,6 +3141,7 @@ export type Database = {
           regel: string | null
           volgorde: number | null
         }
+        ComputedFields: never
         Insert: {
           artikel_id?: string | null
           artikel_ontkoppeld?: boolean
@@ -3186,6 +3244,7 @@ export type Database = {
           recipe_id: string | null
           type: string
         }
+        ComputedFields: never
         Insert: {
           aantal_personen?: number | null
           bereiding?: string | null
@@ -3272,6 +3331,7 @@ export type Database = {
           idea_text: string
           location: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -3304,6 +3364,7 @@ export type Database = {
           order_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           aantal: number
           artikel_id?: string | null
@@ -3392,6 +3453,7 @@ export type Database = {
           verzonden_op: string | null
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           besteld_door?: string | null
           besteld_op?: string | null
@@ -3467,6 +3529,7 @@ export type Database = {
           quantity: number
           unit: string
         }
+        ComputedFields: never
         Insert: {
           artikel_id?: string | null
           bron?: string
@@ -3540,6 +3603,7 @@ export type Database = {
           to_location: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           approved_by?: string | null
           created_at?: string | null
@@ -3614,6 +3678,7 @@ export type Database = {
           voorraad_aantal: number
           vrije_naam: string | null
         }
+        ComputedFields: never
         Insert: {
           aanvraag_sleutel?: string | null
           artikel_id?: string | null
@@ -3763,6 +3828,7 @@ export type Database = {
           updated_at: string
           van_vestiging: string
         }
+        ComputedFields: never
         Insert: {
           aantal: number
           aanvraag_sleutel?: string | null
@@ -3856,6 +3922,7 @@ export type Database = {
           van_vestiging: string
           weekdag: number
         }
+        ComputedFields: never
         Insert: {
           actief?: boolean
           created_at?: string
@@ -3906,6 +3973,7 @@ export type Database = {
           van_vestiging: string
           volgorde: number
         }
+        ComputedFields: never
         Insert: {
           actief?: boolean
           artikel_id?: string | null
@@ -3995,9 +4063,9 @@ export type Database = {
           created_at: string
           created_by: string | null
           date: string
-          extra: Json
+          extra: NonNullable<Json>
           id: string
-          kassa_lade_denominations: Json
+          kassa_lade_denominations: NonNullable<Json>
           kassa_lade_total: number
           location: string
           naam: string
@@ -4005,16 +4073,17 @@ export type Database = {
           total: number
           type: string
           week_number: number
-          wisselkas_denominations: Json
+          wisselkas_denominations: NonNullable<Json>
           wisselkas_total: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
           date?: string
-          extra?: Json
+          extra?: NonNullable<Json>
           id?: string
-          kassa_lade_denominations?: Json
+          kassa_lade_denominations?: NonNullable<Json>
           kassa_lade_total?: number
           location: string
           naam: string
@@ -4022,16 +4091,16 @@ export type Database = {
           total?: number
           type: string
           week_number: number
-          wisselkas_denominations?: Json
+          wisselkas_denominations?: NonNullable<Json>
           wisselkas_total?: number
         }
         Update: {
           created_at?: string
           created_by?: string | null
           date?: string
-          extra?: Json
+          extra?: NonNullable<Json>
           id?: string
-          kassa_lade_denominations?: Json
+          kassa_lade_denominations?: NonNullable<Json>
           kassa_lade_total?: number
           location?: string
           naam?: string
@@ -4039,7 +4108,7 @@ export type Database = {
           total?: number
           type?: string
           week_number?: number
-          wisselkas_denominations?: Json
+          wisselkas_denominations?: NonNullable<Json>
           wisselkas_total?: number
         }
         Relationships: []
@@ -4057,6 +4126,7 @@ export type Database = {
           updated_at: string
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           aantal?: number
           created_at?: string
@@ -4091,6 +4161,7 @@ export type Database = {
           updated_at: string
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           cycle_count_aantal?: number
@@ -4128,6 +4199,7 @@ export type Database = {
           vaste_teller: string | null
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           actief?: boolean
           artikel_id: string
@@ -4191,6 +4263,7 @@ export type Database = {
           telartikel_id: string
           vervangt: string | null
         }
+        ComputedFields: never
         Insert: {
           aantal: number
           basis: number
@@ -4248,6 +4321,7 @@ export type Database = {
           location: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           category: string
@@ -4311,6 +4385,7 @@ export type Database = {
           volgorde: number
           vulnorm: string
         }
+        ComputedFields: never
         Insert: {
           aanvul_tot?: number | null
           actief?: boolean
@@ -4410,6 +4485,7 @@ export type Database = {
           updated_at: string
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           aantal_doorgezet?: number | null
           created_at?: string
@@ -4471,6 +4547,7 @@ export type Database = {
           n_pakbonnen: number | null
           uitkomst: Json | null
         }
+        ComputedFields: never
         Insert: {
           backorders?: Json | null
           bron: string
@@ -4516,6 +4593,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           decided_at?: string | null
@@ -4551,7 +4629,7 @@ export type Database = {
           created_at: string
           huidige_waarde: number | null
           id: string
-          onderbouwing: Json
+          onderbouwing: NonNullable<Json>
           onderwerp: string
           soort: string
           status: string
@@ -4559,6 +4637,7 @@ export type Database = {
           voorgestelde_waarde: number | null
           voorraad_artikel_id: string | null
         }
+        ComputedFields: never
         Insert: {
           artikel_id?: string | null
           beoordeeld_door?: string | null
@@ -4567,7 +4646,7 @@ export type Database = {
           created_at?: string
           huidige_waarde?: number | null
           id?: string
-          onderbouwing: Json
+          onderbouwing: NonNullable<Json>
           onderwerp: string
           soort: string
           status?: string
@@ -4583,7 +4662,7 @@ export type Database = {
           created_at?: string
           huidige_waarde?: number | null
           id?: string
-          onderbouwing?: Json
+          onderbouwing?: NonNullable<Json>
           onderwerp?: string
           soort?: string
           status?: string
@@ -4634,6 +4713,7 @@ export type Database = {
           leverancier_id: string
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           actief?: boolean
           artikel_id: string
@@ -4702,6 +4782,7 @@ export type Database = {
           netto_prijs: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           actief?: boolean
           artikel_id: string
@@ -4776,6 +4857,7 @@ export type Database = {
           vestiging: string | null
           weekdag: number
         }
+        ComputedFields: never
         Insert: {
           actief?: boolean
           created_at?: string
@@ -4825,6 +4907,7 @@ export type Database = {
           reden: string
           soort: string
         }
+        ComputedFields: never
         Insert: {
           artikel_id?: string | null
           categorie?: string | null
@@ -4882,6 +4965,7 @@ export type Database = {
           notitie: string | null
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           bezorg_vestiging?: string | null
           bezorgkosten?: number | null
@@ -4929,6 +5013,7 @@ export type Database = {
           updated_at: string
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           actief?: boolean
           api_sleutel_referentie?: string | null
@@ -4978,6 +5063,7 @@ export type Database = {
           soort: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           actief?: boolean
           api_basis_url?: string | null
@@ -5023,6 +5109,7 @@ export type Database = {
           updated_at: string
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           access_token?: string | null
           created_at?: string
@@ -5061,6 +5148,7 @@ export type Database = {
           state: string
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           code_verifier: string
           created_at?: string
@@ -5084,6 +5172,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           key: string
@@ -5114,6 +5203,7 @@ export type Database = {
           toelichting: string | null
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           aangemaakt_op?: string
           bijgewerkt_op?: string
@@ -5165,6 +5255,7 @@ export type Database = {
           updated_at: string
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           actief?: boolean
           created_at?: string
@@ -5194,6 +5285,7 @@ export type Database = {
           uitgevoerd_op: string
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           datum: string
           regels_toegevoegd?: number
@@ -5217,6 +5309,7 @@ export type Database = {
           sort_order: number
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           actief?: boolean
           created_at?: string
@@ -5242,6 +5335,7 @@ export type Database = {
           updated_at: string
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           dagwissel_uur?: number
           morgen_grens_uur?: number
@@ -5283,6 +5377,7 @@ export type Database = {
           titel: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           aantal_klaar?: number
           assigned_to?: string | null
@@ -5370,6 +5465,7 @@ export type Database = {
           taak_id: string
           temperatuur: number | null
         }
+        ComputedFields: never
         Insert: {
           aantal_gemaakt?: number
           afgerond_door?: string | null
@@ -5430,6 +5526,7 @@ export type Database = {
           vestiging: string
           volgorde: number
         }
+        ComputedFields: never
         Insert: {
           artikel_id?: string | null
           categorie?: string
@@ -5529,6 +5626,7 @@ export type Database = {
           vestiging: string
           weekdag: number | null
         }
+        ComputedFields: never
         Insert: {
           aantal?: number | null
           actief?: boolean
@@ -5591,6 +5689,7 @@ export type Database = {
           ruwe_waarde: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bron_id?: string | null
           bron_tabel: string
@@ -5627,6 +5726,7 @@ export type Database = {
           wat: string
           wie: string | null
         }
+        ComputedFields: never
         Insert: {
           bijgewerkt_op?: string
           deadline?: string | null
@@ -5654,6 +5754,7 @@ export type Database = {
           email: string
           naam: string
         }
+        ComputedFields: never
         Insert: {
           actief?: boolean
           created_at?: string
@@ -5680,6 +5781,7 @@ export type Database = {
           punt: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           ingediend_door?: string
@@ -5711,6 +5813,7 @@ export type Database = {
           naam: string
           notitie: string | null
         }
+        ComputedFields: never
         Insert: {
           aantal?: number | null
           laatst_gesynchroniseerd: string
@@ -5736,6 +5839,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -5771,6 +5875,7 @@ export type Database = {
           vestiging: string
           werkdag: string
         }
+        ComputedFields: never
         Insert: {
           aantal_bonnen?: number
           created_at?: string
@@ -5814,12 +5919,13 @@ export type Database = {
           verwacht_op: string | null
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           aantal?: number | null
           afgehandeld_op?: string | null
           artikelnummer: string
           bestel_signaal_id?: string | null
-          bo_sleutel?: string | null
+          bo_sleutel?: never
           eerst_gemeld?: string
           extern_id?: string | null
           id?: string
@@ -5835,7 +5941,7 @@ export type Database = {
           afgehandeld_op?: string | null
           artikelnummer?: string
           bestel_signaal_id?: string | null
-          bo_sleutel?: string | null
+          bo_sleutel?: never
           eerst_gemeld?: string
           extern_id?: string | null
           id?: string
@@ -5864,6 +5970,7 @@ export type Database = {
           methode: string
           ontvangst_regel_id: string
         }
+        ComputedFields: never
         Insert: {
           aangemaakt_op?: string
           historie_id: string
@@ -5892,17 +5999,18 @@ export type Database = {
         Row: {
           notitie: string | null
           sleutel: string
-          waarde: Json
+          waarde: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           notitie?: string | null
           sleutel: string
-          waarde: Json
+          waarde: NonNullable<Json>
         }
         Update: {
           notitie?: string | null
           sleutel?: string
-          waarde?: Json
+          waarde?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -5916,6 +6024,7 @@ export type Database = {
           notitie: string | null
           ontvangst_regel_id: string
         }
+        ComputedFields: never
         Insert: {
           bijgewerkt_door?: string | null
           bijgewerkt_op?: string
@@ -5968,6 +6077,7 @@ export type Database = {
           vervangt_artikelnummer: string | null
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           aantal_geleverd?: number | null
           aantal_pakbon?: number | null
@@ -6039,6 +6149,7 @@ export type Database = {
           leverancier_id: string
           notitie: string | null
         }
+        ComputedFields: never
         Insert: {
           actief?: boolean
           backorder_api?: boolean
@@ -6109,6 +6220,7 @@ export type Database = {
           verwacht_op: string | null
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           aantal: number
           afgehandeld_door?: string | null
@@ -6147,7 +6259,7 @@ export type Database = {
           rest_bron?: string | null
           rest_notitie?: string | null
           sleutel: string
-          telt_voorraad?: boolean | null
+          telt_voorraad?: never
           uitkomst: string
           vervallen_op?: string | null
           vervangen_door?: string | null
@@ -6192,7 +6304,7 @@ export type Database = {
           rest_bron?: string | null
           rest_notitie?: string | null
           sleutel?: string
-          telt_voorraad?: boolean | null
+          telt_voorraad?: never
           uitkomst?: string
           vervallen_op?: string | null
           vervangen_door?: string | null
@@ -6239,6 +6351,7 @@ export type Database = {
           location_id: string | null
           team_name: string
         }
+        ComputedFields: never
         Insert: {
           count: number
           created_at?: string
@@ -6283,6 +6396,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           capacity?: number | null
@@ -6328,6 +6442,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -6367,6 +6482,7 @@ export type Database = {
           updated_by: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           competence?: string | null
           created_at?: string
@@ -6447,6 +6563,7 @@ export type Database = {
           team_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -6508,6 +6625,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           capacity?: number
           cost_per_person?: number | null
@@ -6554,6 +6672,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           function_group?: string | null
@@ -6602,6 +6721,7 @@ export type Database = {
           vestiging: string | null
           waargenomen_op: string
         }
+        ComputedFields: never
         Insert: {
           artikel_id?: string | null
           artikelnummer?: string | null
@@ -6671,6 +6791,7 @@ export type Database = {
           updated_at: string
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           laatste_claim?: string | null
           laatste_print?: string | null
@@ -6704,6 +6825,7 @@ export type Database = {
           vestiging: string | null
           zpl: string
         }
+        ComputedFields: never
         Insert: {
           aangemaakt_door?: string | null
           artikel_id?: string | null
@@ -6794,6 +6916,7 @@ export type Database = {
           recept_id: string | null
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           batch_nummer: string
           created_at?: string
@@ -6864,6 +6987,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -6909,6 +7033,7 @@ export type Database = {
           recept_id: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           eenheid?: string | null
@@ -6980,6 +7105,7 @@ export type Database = {
           updated_at: string
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -7022,6 +7148,7 @@ export type Database = {
           recipe_id: string
           step_number: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           duration_minutes?: number | null
@@ -7077,6 +7204,7 @@ export type Database = {
           type: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           allergenen_extra?: Database["public"]["Enums"]["allergen"][]
           allergenen_notitie?: string | null
@@ -7137,6 +7265,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           break_minutes?: number | null
           created_at?: string
@@ -7181,6 +7310,7 @@ export type Database = {
           sent_by: string | null
           template_id: string
         }
+        ComputedFields: never
         Insert: {
           acknowledged_at?: string | null
           application_id: string
@@ -7233,6 +7363,7 @@ export type Database = {
           target_schedule_id: string | null
           target_user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           decided_at?: string | null
@@ -7284,6 +7415,7 @@ export type Database = {
           name: string
           role: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string | null
@@ -7315,6 +7447,7 @@ export type Database = {
           laatst_type: string | null
           naam: string
         }
+        ComputedFields: never
         Insert: {
           artikel_id?: string | null
           created_at?: string
@@ -7360,6 +7493,7 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -7384,6 +7518,7 @@ export type Database = {
           lease_token: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bron: string
           expires_at?: string | null
@@ -7416,6 +7551,7 @@ export type Database = {
           type: string
           vestiging: string | null
         }
+        ComputedFields: never
         Insert: {
           bonnen_verwerkt?: number | null
           bron?: string
@@ -7464,6 +7600,7 @@ export type Database = {
           vervolgactie: string
           vestiging: string | null
         }
+        ComputedFields: never
         Insert: {
           bijgewerkt_door?: string | null
           created_at?: string
@@ -7503,6 +7640,7 @@ export type Database = {
           updated_at: string
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           gestopt?: string | null
           open_dagen?: string[]
@@ -7529,6 +7667,7 @@ export type Database = {
           telronde_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           artikel_id: string
           conversie_ontbreekt?: boolean
@@ -7598,6 +7737,7 @@ export type Database = {
           updated_at: string
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           aangemaakt_door?: string | null
           afgerond_door?: string | null
@@ -7652,6 +7792,7 @@ export type Database = {
           start_date: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string
@@ -7690,6 +7831,7 @@ export type Database = {
           tekst: string
           ticket_id: string
         }
+        ComputedFields: never
         Insert: {
           aangemaakt_op?: string
           auteur_id?: string | null
@@ -7738,6 +7880,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           approved_by?: string | null
           break_taken_minutes?: number | null
@@ -7786,6 +7929,7 @@ export type Database = {
           vestiging: string
           werkdag: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           eitje_omzet_dag?: number | null
@@ -7831,6 +7975,7 @@ export type Database = {
           vestiging: string
           werkdag: string
         }
+        ComputedFields: never
         Insert: {
           bron: string
           created_at?: string
@@ -7876,6 +8021,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           contract_type?: string | null
           created_at?: string | null
@@ -7908,6 +8054,7 @@ export type Database = {
           notitie: string | null
           opslag_pct: number
         }
+        ComputedFields: never
         Insert: {
           besteleenheden?: string[] | null
           bijgewerkt_op?: string
@@ -7938,6 +8085,7 @@ export type Database = {
           tijden: string | null
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           bron?: string
           datum: string
@@ -7964,6 +8112,7 @@ export type Database = {
           updated_at: string
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           drukte_modus?: string
           updated_at?: string
@@ -7983,6 +8132,7 @@ export type Database = {
           vestiging: string
           weekdag: number
         }
+        ComputedFields: never
         Insert: {
           is_open?: boolean
           updated_at?: string
@@ -8006,6 +8156,7 @@ export type Database = {
           reden: string | null
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           datum: string
@@ -8034,7 +8185,7 @@ export type Database = {
           naam: string
           notitie: string | null
           opslag_groep: string | null
-          opslagplekken: Json
+          opslagplekken: NonNullable<Json>
           tel_eenheid: string
           tel_inhoud_basis: number | null
           tel_inhoud_eenheid: string | null
@@ -8043,6 +8194,7 @@ export type Database = {
           verbruiksopslag_pct: number
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           actief?: boolean
           artikel_id?: string | null
@@ -8052,7 +8204,7 @@ export type Database = {
           naam: string
           notitie?: string | null
           opslag_groep?: string | null
-          opslagplekken: Json
+          opslagplekken: NonNullable<Json>
           tel_eenheid: string
           tel_inhoud_basis?: number | null
           tel_inhoud_eenheid?: string | null
@@ -8070,7 +8222,7 @@ export type Database = {
           naam?: string
           notitie?: string | null
           opslag_groep?: string | null
-          opslagplekken?: Json
+          opslagplekken?: NonNullable<Json>
           tel_eenheid?: string
           tel_inhoud_basis?: number | null
           tel_inhoud_eenheid?: string | null
@@ -8114,6 +8266,7 @@ export type Database = {
           soort: string
           voorraad_artikel_id: string
         }
+        ComputedFields: never
         Insert: {
           bron_ref: string
           created_at?: string
@@ -8165,6 +8318,7 @@ export type Database = {
           vestiging: string
           volgorde: number
         }
+        ComputedFields: never
         Insert: {
           actief?: boolean
           created_at?: string
@@ -8203,6 +8357,7 @@ export type Database = {
           uitsluit_patroon: string | null
           voorraad_artikel_id: string
         }
+        ComputedFields: never
         Insert: {
           artikel_id?: string | null
           factor: number
@@ -8270,6 +8425,7 @@ export type Database = {
           volledig: boolean
           voorraad_artikel_id: string
         }
+        ComputedFields: never
         Insert: {
           begin: number
           begin_telling_id: string
@@ -8346,10 +8502,11 @@ export type Database = {
           hertelling_van: string | null
           id: string
           moment: string
-          per_plek: Json
+          per_plek: NonNullable<Json>
           totaal: number
           voorraad_artikel_id: string
         }
+        ComputedFields: never
         Insert: {
           berekend_op_moment?: number | null
           betrouwbaar?: boolean
@@ -8360,7 +8517,7 @@ export type Database = {
           hertelling_van?: string | null
           id?: string
           moment: string
-          per_plek: Json
+          per_plek: NonNullable<Json>
           totaal: number
           voorraad_artikel_id: string
         }
@@ -8374,7 +8531,7 @@ export type Database = {
           hertelling_van?: string | null
           id?: string
           moment?: string
-          per_plek?: Json
+          per_plek?: NonNullable<Json>
           totaal?: number
           voorraad_artikel_id?: string
         }
@@ -8413,6 +8570,7 @@ export type Database = {
           vestiging: string
           voorraad_artikel_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           datum: string
@@ -8469,6 +8627,7 @@ export type Database = {
           vestiging: string
           voorkeur_artikel_id: string
         }
+        ComputedFields: never
         Insert: {
           aanname?: boolean
           alternatief_artikel_id: string
@@ -8529,6 +8688,7 @@ export type Database = {
           lightspeed_product_id: string
           voorraad_artikel_id: string
         }
+        ComputedFields: never
         Insert: {
           factor: number
           id?: string
@@ -8574,6 +8734,7 @@ export type Database = {
           tussen_task_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           acknowledged_at?: string | null
           acknowledged_by?: string | null
@@ -8617,6 +8778,7 @@ export type Database = {
           temperature: number
           wind_speed: number | null
         }
+        ComputedFields: never
         Insert: {
           condition: string
           date: string
@@ -8649,6 +8811,7 @@ export type Database = {
           toelichting: string | null
           vestiging: string
         }
+        ComputedFields: never
         Insert: {
           aangevraagd_door?: string | null
           aangevraagd_door_naam?: string | null
@@ -8680,6 +8843,7 @@ export type Database = {
           location: string | null
           name: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       personeel_people_full: {
@@ -8704,6 +8868,7 @@ export type Database = {
           updated_by: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignments?: never
           competence?: string | null
@@ -8788,6 +8953,7 @@ export type Database = {
           nulverbruik: number | null
           vestiging: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "advies_log_artikel_id_fkey"
@@ -8827,6 +8993,7 @@ export type Database = {
           vestiging: string | null
           vorm: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "bestel_advies_artikel_id_fkey"
@@ -8872,6 +9039,7 @@ export type Database = {
           laatste_verpakking: string | null
           vestiging: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "bestel_historie_import_artikel_id_fkey"
@@ -8917,6 +9085,7 @@ export type Database = {
           vorm: string | null
           vorm_eenheid: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "bestel_signalen_artikel_id_fkey"
@@ -8971,6 +9140,7 @@ export type Database = {
           vestiging: string | null
           werkdag: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_cijfers_uur_weekdag: {
@@ -8981,6 +9151,7 @@ export type Database = {
           uur: number | null
           vestiging: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_gerecht_allergenen: {
@@ -9018,6 +9189,7 @@ export type Database = {
           recept_status: string | null
           vestiging: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "gerechten_horeko_recept_key_fkey"
@@ -9046,6 +9218,7 @@ export type Database = {
           verkoopprijs: number | null
           volledig: boolean | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_gerecht_verbruik_portie: {
@@ -9071,6 +9244,7 @@ export type Database = {
           volledig: boolean | null
           wortel_key: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_horeko_artikel_allergenen_effectief: {
@@ -9083,6 +9257,7 @@ export type Database = {
           sporen: Database["public"]["Enums"]["allergen"][] | null
           status: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "horeko_artikelen_artikel_id_fkey"
@@ -9107,6 +9282,7 @@ export type Database = {
           laatst_gebruikt: string | null
           naam: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_kassa_dekking_gerecht: {
@@ -9131,6 +9307,7 @@ export type Database = {
           vestiging_gerecht_zeker_pct: number | null
           vestiging_knoppen_los: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "horeko_recepten_gerecht_id_fkey"
@@ -9165,6 +9342,7 @@ export type Database = {
           voorgestelde_waarde: number | null
           voorraad_artikel_id: string | null
         }
+        ComputedFields: never
         Insert: {
           artikel_id?: string | null
           beoordeeld_door?: string | null
@@ -9246,6 +9424,7 @@ export type Database = {
           verpakking: string | null
           vestiging: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_lightspeed_status: {
@@ -9259,6 +9438,7 @@ export type Database = {
           updated_at: string | null
           vestiging: string | null
         }
+        ComputedFields: never
         Insert: {
           laatste_fout?: string | null
           laatste_sync_op?: string | null
@@ -9300,6 +9480,7 @@ export type Database = {
           verpakking: string | null
           vestiging: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "bestel_historie_import_artikel_id_fkey"
@@ -9344,6 +9525,7 @@ export type Database = {
           verschil_pct: number | null
           vestiging: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_prijsverschil_leverancier: {
@@ -9368,6 +9550,7 @@ export type Database = {
           verschil_pct: number | null
           vestiging: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_recept_allergenen: {
@@ -9378,6 +9561,7 @@ export type Database = {
           recept_id: string | null
           sporen: Database["public"]["Enums"]["allergen"][] | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_vestiging_open_14d: {
@@ -9393,6 +9577,7 @@ export type Database = {
           vestiging: string | null
           weekdag: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_voorraad_bewegingen: {
@@ -9405,6 +9590,7 @@ export type Database = {
           vestiging: string | null
           voorraad_artikel_id: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_voorraad_stand: {
@@ -9438,6 +9624,7 @@ export type Database = {
           vestiging: string | null
           volledig: boolean | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "voorraad_artikel_opslag_groep_fkey"
@@ -9456,6 +9643,7 @@ export type Database = {
           open_telvragen_vandaag: number | null
           vestiging: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
@@ -9758,14 +9946,17 @@ export type Database = {
         Returns: Json
       }
       claim_next_print_job: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           id: string
           label_omschrijving: string
           zpl: string
         }[]
       }
-      current_user_location: { Args: never; Returns: string }
+      current_user_location: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       drank_advies: {
         Args: { p_vestiging: string }
         Returns: {
@@ -9843,7 +10034,7 @@ export type Database = {
         Returns: boolean
       }
       fase2_schakelaars: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           aan: boolean
           mag_beslissen: boolean
@@ -9866,9 +10057,12 @@ export type Database = {
         Returns: undefined
       }
       foh_tasks_archiveer_oud: { Args: { _dagen?: number }; Returns: number }
-      generate_order_number: { Args: never; Returns: string }
+      generate_order_number: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       gerecht_kostprijs_lezen: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           dekking_pct: number | null
           gerecht_id: string | null
@@ -9898,7 +10092,10 @@ export type Database = {
         Args: { uid: string }
         Returns: Database["public"]["Enums"]["app_role"]
       }
-      get_waste_tasks_token: { Args: never; Returns: string }
+      get_waste_tasks_token: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -9910,7 +10107,10 @@ export type Database = {
         Args: { _loc: string; _user_id: string }
         Returns: boolean
       }
-      herbereken_horeko_allergenen: { Args: never; Returns: number }
+      herbereken_horeko_allergenen: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       ingredienten_merge: {
         Args: { _drop: string[]; _keep: string }
         Returns: number
@@ -10248,14 +10448,17 @@ export type Database = {
         }
         Returns: Json
       }
-      is_actief_teamlid: { Args: never; Returns: boolean }
-      is_inkoop_beheerder: { Args: never; Returns: boolean }
+      is_actief_teamlid: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_inkoop_beheerder: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       is_manager_same_location: {
         Args: { _profile_user_id: string }
         Returns: boolean
       }
-      is_mt_lid: { Args: never; Returns: boolean }
-      is_service_call: { Args: never; Returns: boolean }
+      is_mt_lid: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_service_call: { Args: Record<PropertyKey, never>; Returns: boolean }
       keuken_advies: {
         Args: { p_nu?: string; p_vestiging: string }
         Returns: {
@@ -10411,7 +10614,7 @@ export type Database = {
         Args: { p_dag: string; p_vestiging: string }
         Returns: string
       }
-      leercurve_bijwerken: { Args: never; Returns: Json }
+      leercurve_bijwerken: { Args: Record<PropertyKey, never>; Returns: Json }
       mag_cijfers_zien: { Args: { _uid: string }; Returns: boolean }
       mag_loonkosten_zien: { Args: { _uid: string }; Returns: boolean }
       mep_bouw_dag: {
@@ -10916,7 +11119,10 @@ export type Database = {
           isodow: number
         }[]
       }
-      rpc_demo_data_wissen: { Args: never; Returns: number }
+      rpc_demo_data_wissen: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       rpc_extra_bestellen: {
         Args: {
           p_aantal: number
@@ -10931,7 +11137,10 @@ export type Database = {
         Args: { p_datum?: string; p_vestiging: string }
         Returns: Json
       }
-      rpc_heeft_demo_data: { Args: never; Returns: boolean }
+      rpc_heeft_demo_data: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       rpc_ingredient_suggesties: {
         Args: { p_limit?: number; p_tekst: string }
         Returns: {
@@ -10947,7 +11156,7 @@ export type Database = {
         }[]
       }
       rpc_sync_cron_storingen: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           jobname: string
           melding: string
