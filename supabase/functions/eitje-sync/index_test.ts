@@ -17,7 +17,7 @@ for (const [k, v] of Object.entries(ENV)) Deno.env.set(k, v);
 Deno.env.delete('EITJE_PARTNER_USERNAME');
 Deno.env.delete('EITJE_PARTNER_PASSWORD');
 
-const { eitjeGet, resetEitjeHttpForTests, leaseSecondsFor } = await import('./index.ts');
+const { eitjeGet, resetEitjeHttpForTests, beginEitje429Budget, leaseSecondsFor } = await import('./index.ts');
 Object.defineProperty(Deno, 'serve', { value: serve, configurable: true });
 
 type Antwoord = { status: number; body?: string; retryAfter?: string | null; extra?: Record<string, string> };
@@ -147,6 +147,38 @@ Deno.test('een gewone fout wordt niet opnieuw geprobeerd', async () => {
     assertEquals(r.raw, 'kapot');
     assertEquals(wachttijden, []);
     assertEquals(logs, []);
+  });
+});
+
+Deno.test('Retry-After boven 60s wacht 61s', async () => {
+  await scenario([
+    { status: 429, body: 'lang', retryAfter: '86400', extra: limitHeaders },
+    { status: 200, body: '{"ok":true}' },
+  ], async ({ wachttijden, logs }) => {
+    const r = await eitjeGet('/teams');
+    assertEquals(r.status, 200);
+    assertEquals(wachttijden, [61000]);
+    assertEquals(logs, ['[eitje-sync] 429 /teams poging 1 wacht 61000ms']);
+  });
+});
+
+Deno.test('aanhoudende 429 bij auto stopt binnen het budget van 100s', async () => {
+  const antwoorden = Array.from({ length: 6 }, (_, n) => ({
+    status: 429,
+    body: `bezet-${n}`,
+    retryAfter: '30',
+    extra: limitHeaders,
+  }));
+  await scenario(antwoorden, async ({ wachttijden, logs }) => {
+    beginEitje429Budget('auto');
+    const r = await eitjeGet('/time_registration_shifts');
+    assertEquals(r.status, 429);
+    assertEquals(r.raw, 'bezet-3');
+    assertEquals(wachttijden, [31000, 31000, 31000]);
+    assertEquals(logs.length, 3);
+    const som = wachttijden.reduce((s, n) => s + n, 0);
+    assertEquals(som <= 100_000, true);
+    assertEquals(som + 31000 > 100_000, true);
   });
 });
 

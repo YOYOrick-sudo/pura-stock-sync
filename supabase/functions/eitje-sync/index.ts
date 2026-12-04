@@ -151,16 +151,28 @@ function eitjeHeaders(): Record<string, string> {
 const EITJE_MIN_INTERVAL_MS = 667; // ~90/min, onder die limiet
 const EITJE_429_MAX_NIEUWE_POGINGEN = 4;
 const EITJE_429_WACHT_STANDAARD_MS = 60 * 1000;
+const EITJE_RETRY_AFTER_MAX_S = 60;
+const EITJE_429_BUDGET_KORT_MS = 100 * 1000; // auto, dagelijks, verkennen
+const EITJE_429_BUDGET_LANG_MS = 300 * 1000; // handmatig, backfill
 
 let nuMs = () => Date.now();
 let wacht: (ms: number) => Promise<void> = sleep;
 let volgendEitjeSlot = 0;
+let resterend429BudgetMs = EITJE_429_BUDGET_KORT_MS;
+
+/** Per inkomende request: module-state, een warme isolate bedient meerdere requests. */
+export function beginEitje429Budget(type?: string): void {
+  resterend429BudgetMs = type === 'handmatig' || type === 'backfill'
+    ? EITJE_429_BUDGET_LANG_MS
+    : EITJE_429_BUDGET_KORT_MS;
+}
 
 /** Alleen voor tests: nep-klok en directe slaap, throttle terug op nul. */
 export function resetEitjeHttpForTests(clock: { now: () => number; sleep: (ms: number) => Promise<void> }) {
   nuMs = clock.now;
   wacht = clock.sleep;
   volgendEitjeSlot = 0;
+  resterend429BudgetMs = EITJE_429_BUDGET_LANG_MS;
 }
 
 // Synchroon reserveren vóór de await, anders delen parallelle aanroepen één slot.
@@ -177,7 +189,7 @@ function retryAfterMs(header: string | null): number {
   if (!/^\d+(\.\d+)?$/.test(tekst)) return EITJE_429_WACHT_STANDAARD_MS;
   const seconden = Number(tekst);
   if (!Number.isFinite(seconden) || seconden < 0) return EITJE_429_WACHT_STANDAARD_MS;
-  return Math.round((seconden + 1) * 1000);
+  return Math.round((Math.min(seconden, EITJE_RETRY_AFTER_MAX_S) + 1) * 1000);
 }
 
 export async function eitjeGet(path: string, params?: Record<string, string>): Promise<{ status: number; body: unknown; raw?: string }> {
@@ -189,16 +201,20 @@ export async function eitjeGet(path: string, params?: Record<string, string>): P
     const throttleMs = reserveerEitjeSlot();
     if (throttleMs > 0) await wacht(throttleMs);
     const resp = await fetch(url.toString(), { method: 'GET', headers });
-    if (resp.status !== 429 || poging >= EITJE_429_MAX_NIEUWE_POGINGEN) {
-      const text = await resp.text();
-      let body: unknown = null;
-      try { body = JSON.parse(text); } catch { body = null; }
-      return { status: resp.status, body, raw: text.slice(0, 800) };
+    const opnieuw = resp.status === 429 && poging < EITJE_429_MAX_NIEUWE_POGINGEN;
+    const wachtMs = opnieuw ? retryAfterMs(resp.headers.get('Retry-After')) : 0;
+    // Budget synchroon afboeken vóór de await, gedeeld over alle calls van deze request.
+    if (opnieuw && wachtMs <= resterend429BudgetMs) {
+      resterend429BudgetMs -= wachtMs;
+      await resp.body?.cancel();
+      console.warn(`[eitje-sync] 429 ${path} poging ${poging + 1} wacht ${wachtMs}ms`);
+      await wacht(wachtMs);
+      continue;
     }
-    const wachtMs = retryAfterMs(resp.headers.get('Retry-After'));
-    await resp.body?.cancel();
-    console.warn(`[eitje-sync] 429 ${path} poging ${poging + 1} wacht ${wachtMs}ms`);
-    await wacht(wachtMs);
+    const text = await resp.text();
+    let body: unknown = null;
+    try { body = JSON.parse(text); } catch { body = null; }
+    return { status: resp.status, body, raw: text.slice(0, 800) };
   }
 }
 
@@ -692,6 +708,7 @@ async function withRun(
   const holder = `eitje-sync:${type}:${crypto.randomUUID().slice(0, 8)}`;
   const lease = await acquireLease(admin, holder, leaseSecondsFor(type));
   if ('error' in lease) return { ok: false, error: lease.error };
+  beginEitje429Budget(type);
 
   const { data: runRow } = await admin.from('sync_runs').insert({
     bron: 'eitje', vestiging, type, periode_van, periode_tot, status: 'bezig',
