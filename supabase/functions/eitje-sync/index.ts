@@ -35,8 +35,17 @@ const PARTNER_PASSWORD = Deno.env.get('EITJE_PARTNER_PASSWORD') ?? '';
 
 const EITJE_BASE = Deno.env.get('EITJE_BASE_URL') ?? 'https://open-api.eitje.app/open_api';
 
-const LEASE_SECONDS = 300; // 5 min per run — verkennen/backfill kan langer duren
+const LEASE_SECONDS = 300; // auto, dagelijks, verkennen: één venster
+const LEASE_SECONDS_LANG = 20 * 60; // handmatig en backfill: meerdere vensters
 const MAX_WINDOW_DAYS = 7; // Eitje resource_date default
+
+// 20 min voor handmatig en backfill: die lopen venster voor venster.
+// auto/hot/t-1, dagelijks en verkennen blijven 5 min. Eén venster op het
+// paginaplafond (5×50 calls × 667 ms ≈ 166s) plus één Retry-After van 60s
+// (+1s marge) blijft onder 300s.
+export function leaseSecondsFor(type: 'verkennen' | 'dagelijks' | 'handmatig' | 'backfill' | 'auto'): number {
+  return type === 'handmatig' || type === 'backfill' ? LEASE_SECONDS_LANG : LEASE_SECONDS;
+}
 
 // ------------------------------------------------------------------
 // Utils
@@ -47,7 +56,7 @@ function json(body: unknown, status = 200) {
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
 }
-function sleep(ms: number) { return new Promise((r) => setTimeout(r, ms)); }
+function sleep(ms: number): Promise<void> { return new Promise((r) => setTimeout(r, ms)); }
 
 function addDays(iso: string, n: number): string {
   const d = new Date(iso + 'T00:00:00Z');
@@ -105,9 +114,9 @@ async function requireAuth(req: Request): Promise<Response | null> {
 // ------------------------------------------------------------------
 // Lease per bron ('eitje')
 // ------------------------------------------------------------------
-async function acquireLease(admin: any, holder: string): Promise<{ token: string } | { error: string }> {
+async function acquireLease(admin: any, holder: string, seconds: number): Promise<{ token: string } | { error: string }> {
   const { data, error } = await admin.rpc('sync_lease_acquire', {
-    _bron: 'eitje', _holder: holder, _seconds: LEASE_SECONDS,
+    _bron: 'eitje', _holder: holder, _seconds: seconds,
   });
   if (error) return { error: `lease_query_failed: ${error.message}` };
   if (!data) return { error: 'lease_bezet: andere Eitje-sync draait nog' };
@@ -137,14 +146,76 @@ function eitjeHeaders(): Record<string, string> {
   return h;
 }
 
-async function eitjeGet(path: string, params?: Record<string, string>): Promise<{ status: number; body: unknown; raw?: string }> {
+// Eitje Open API sinds 3 dec 2026: 100 verzoeken per rollend venster van 60s,
+// gedeeld over alle endpoints. Daarboven HTTP 429 met Retry-After (1–60s).
+const EITJE_MIN_INTERVAL_MS = 667; // ~90/min, onder die limiet
+const EITJE_429_MAX_NIEUWE_POGINGEN = 4;
+const EITJE_429_WACHT_STANDAARD_MS = 60 * 1000;
+const EITJE_RETRY_AFTER_MAX_S = 60;
+const EITJE_429_BUDGET_KORT_MS = 100 * 1000; // auto, dagelijks, verkennen
+const EITJE_429_BUDGET_LANG_MS = 300 * 1000; // handmatig, backfill
+
+let nuMs = () => Date.now();
+let wacht: (ms: number) => Promise<void> = sleep;
+let volgendEitjeSlot = 0;
+let resterend429BudgetMs = EITJE_429_BUDGET_KORT_MS;
+
+/** Per inkomende request: module-state, een warme isolate bedient meerdere requests. */
+export function beginEitje429Budget(type?: string): void {
+  resterend429BudgetMs = type === 'handmatig' || type === 'backfill'
+    ? EITJE_429_BUDGET_LANG_MS
+    : EITJE_429_BUDGET_KORT_MS;
+}
+
+/** Alleen voor tests: nep-klok en directe slaap, throttle terug op nul. */
+export function resetEitjeHttpForTests(clock: { now: () => number; sleep: (ms: number) => Promise<void> }) {
+  nuMs = clock.now;
+  wacht = clock.sleep;
+  volgendEitjeSlot = 0;
+  resterend429BudgetMs = EITJE_429_BUDGET_LANG_MS;
+}
+
+// Synchroon reserveren vóór de await, anders delen parallelle aanroepen één slot.
+function reserveerEitjeSlot(): number {
+  const nu = nuMs();
+  const start = Math.max(nu, volgendEitjeSlot);
+  volgendEitjeSlot = start + EITJE_MIN_INTERVAL_MS;
+  return start - nu;
+}
+
+function retryAfterMs(header: string | null): number {
+  if (header == null) return EITJE_429_WACHT_STANDAARD_MS;
+  const tekst = header.trim();
+  if (!/^\d+(\.\d+)?$/.test(tekst)) return EITJE_429_WACHT_STANDAARD_MS;
+  const seconden = Number(tekst);
+  if (!Number.isFinite(seconden) || seconden < 0) return EITJE_429_WACHT_STANDAARD_MS;
+  return Math.round((Math.min(seconden, EITJE_RETRY_AFTER_MAX_S) + 1) * 1000);
+}
+
+export async function eitjeGet(path: string, params?: Record<string, string>): Promise<{ status: number; body: unknown; raw?: string }> {
   const url = new URL(`${EITJE_BASE}${path}`);
   if (params) for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
-  const resp = await fetch(url.toString(), { method: 'GET', headers: eitjeHeaders() });
-  const text = await resp.text();
-  let body: unknown = null;
-  try { body = JSON.parse(text); } catch { body = null; }
-  return { status: resp.status, body, raw: text.slice(0, 800) };
+  const headers = eitjeHeaders();
+
+  for (let poging = 0; ; poging++) {
+    const throttleMs = reserveerEitjeSlot();
+    if (throttleMs > 0) await wacht(throttleMs);
+    const resp = await fetch(url.toString(), { method: 'GET', headers });
+    const opnieuw = resp.status === 429 && poging < EITJE_429_MAX_NIEUWE_POGINGEN;
+    const wachtMs = opnieuw ? retryAfterMs(resp.headers.get('Retry-After')) : 0;
+    // Budget synchroon afboeken vóór de await, gedeeld over alle calls van deze request.
+    if (opnieuw && wachtMs <= resterend429BudgetMs) {
+      resterend429BudgetMs -= wachtMs;
+      await resp.body?.cancel();
+      console.warn(`[eitje-sync] 429 ${path} poging ${poging + 1} wacht ${wachtMs}ms`);
+      await wacht(wachtMs);
+      continue;
+    }
+    const text = await resp.text();
+    let body: unknown = null;
+    try { body = JSON.parse(text); } catch { body = null; }
+    return { status: resp.status, body, raw: text.slice(0, 800) };
+  }
 }
 
 // ------------------------------------------------------------------
@@ -373,15 +444,13 @@ async function doSyncWindow(
     };
   }
 
-  // 1. Eitje endpoints ophalen
+  // 1. Eitje endpoints ophalen. Sequentieel: de limiet geldt voor alle endpoints samen.
   const dateParams = { 'filters[start_date]': van, 'filters[end_date]': tot, 'filters[date_filter_type]': 'resource_date' };
-  const [trs, plans, revs, salariesRaw, teamsRaw] = await Promise.all([
-    eitjeFetchAll('/time_registration_shifts', dateParams),
-    eitjeFetchAll('/planning_shifts', dateParams),
-    eitjeFetchAll('/revenue_days', dateParams),
-    eitjeFetchAll('/salaries', {}),
-    eitjeFetchAll('/teams', {}),
-  ]);
+  const trs = await eitjeFetchAll('/time_registration_shifts', dateParams);
+  const plans = await eitjeFetchAll('/planning_shifts', dateParams);
+  const revs = await eitjeFetchAll('/revenue_days', dateParams);
+  const salariesRaw = await eitjeFetchAll('/salaries', {});
+  const teamsRaw = await eitjeFetchAll('/teams', {});
   details.endpoints = {
     time_registration_shifts: { count: trs.items.length, pages: trs.pages, truncated: trs.truncated, non_paginated: trs.non_paginated, error: trs.error },
     planning_shifts: { count: plans.items.length, pages: plans.pages, truncated: plans.truncated, non_paginated: plans.non_paginated, error: plans.error },
@@ -637,8 +706,9 @@ async function withRun(
   fn: (runId: string) => Promise<{ ok: boolean; bonnen?: number; details?: any; error?: string }>,
 ) {
   const holder = `eitje-sync:${type}:${crypto.randomUUID().slice(0, 8)}`;
-  const lease = await acquireLease(admin, holder);
+  const lease = await acquireLease(admin, holder, leaseSecondsFor(type));
   if ('error' in lease) return { ok: false, error: lease.error };
+  beginEitje429Budget(type);
 
   const { data: runRow } = await admin.from('sync_runs').insert({
     bron: 'eitje', vestiging, type, periode_van, periode_tot, status: 'bezig',
