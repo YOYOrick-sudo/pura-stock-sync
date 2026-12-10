@@ -23,16 +23,14 @@ function zichtbareUrls(): string[] {
   return urls;
 }
 
-describe('Midsland Bestelbord achter ontvangst_v2', () => {
+describe('Midsland menu', () => {
   beforeEach(() => { state.location = 'Midsland'; state.vlagAan = false; });
-  test('Midsland zonder schakelaar heeft alleen de bestaande keuken-items', () => {
-    expect(midslandKeukenUrls(false)).toEqual(['/kitchen/mep', '/kitchen/recipes', '/kitchen/gerechten']);
+  test('Midsland toont Recepten maar nooit Bestelbord, ook met ontvangst_v2 aan', () => {
+    expect(midslandKeukenUrls()).toEqual(['/kitchen/mep', '/kitchen/recipes', '/kitchen/gerechten']);
+    expect(zichtbareUrls()).toContain('/kitchen/recipes');
     expect(zichtbareUrls()).not.toContain('/kitchen/bestelbord');
-  });
-  test('Midsland met ontvangst_v2 aan toont Bestelbord', () => {
     state.vlagAan = true;
-    expect(midslandKeukenUrls(true)).toEqual(['/kitchen/mep', '/kitchen/recipes', '/kitchen/gerechten', '/kitchen/bestelbord']);
-    expect(zichtbareUrls()).toContain('/kitchen/bestelbord');
+    expect(zichtbareUrls()).not.toContain('/kitchen/bestelbord');
   });
   test('West behoudt exact dezelfde menu-items met de schakelaar uit en aan', () => {
     state.location = 'West';
