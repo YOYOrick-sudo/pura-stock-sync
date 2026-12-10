@@ -4,6 +4,8 @@
 export const ZEBRA_PROTOCOL = 'v1.weblink.zebra.com'
 export const RAW_PROTOCOL = 'v1.raw.zebra.com'
 export const VERWACHT_MAC = '60:95:32:67:1E:A7'
+/** Alleen voor het kale model ZD411: extra vaste apparaatidentiteit. Nooit loggen, opslaan of teruggeven. */
+export const VERWACHT_UNIEK_ID = 'DFJ255203043'
 export const VERVAL_MS = 10 * 60 * 1000
 
 export const TEST_ZPL =
@@ -47,16 +49,74 @@ export function gelijk(a: string, b: string): boolean {
   return d === 0
 }
 
-/** Eerste "waarde" uit een SGD-antwoord, of null zolang het nog niet compleet is. */
+/** Eerste "waarde" uit een SGD-antwoord, of null zolang het nog niet compleet/geldig is. */
 export function sgdWaarde(buffer: string): string | null {
-  const m = buffer.match(/"([^"]*)"/)
-  return m ? m[1].trim() : null
+  const r = sgdUitBuffer(buffer)
+  return r.soort === 'waarde' ? r.waarde : null
+}
+
+export type SgdLees =
+  | { soort: 'waarde'; waarde: string }
+  | { soort: 'wacht'; rest: string }
+  | { soort: 'ongeldig' }
+
+/** Lengte van een compleet JSON-object aan het begin van s, of -1 zolang het onvolledig is. */
+function jsonEinde(s: string): number {
+  let diepte = 0, inStr = false, esc = false
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i]
+    if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inStr = false; continue }
+    if (c === '"') inStr = true
+    else if (c === '{') diepte++
+    else if (c === '}' && --diepte === 0) return i + 1
+  }
+  return -1
+}
+
+const GROET_SLEUTELS = ['unique_id', 'channel_name', 'channel_id']
+
+/**
+ * Leest één SGD-antwoord ("waarde") uit de buffer. Officiële raw-groeten (JSON met
+ * unique_id/channel_name/channel_id), ook te laat of gefragmenteerd, worden overgeslagen
+ * en nooit als waarde gezien. Elke andere inhoud is ongeldig (fail-closed).
+ */
+export function sgdUitBuffer(buffer: string): SgdLees {
+  let s = buffer.replace(/^\s+/, '')
+  while (s.startsWith('{')) {
+    const eind = jsonEinde(s)
+    if (eind < 0) return { soort: 'wacht', rest: s }
+    let obj: unknown
+    try { obj = JSON.parse(s.slice(0, eind)) } catch { return { soort: 'ongeldig' } }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return { soort: 'ongeldig' }
+    const keys = Object.keys(obj)
+    if (!keys.length || !keys.every((k) => GROET_SLEUTELS.includes(k))) return { soort: 'ongeldig' }
+    s = s.slice(eind).replace(/^\s+/, '')
+  }
+  if (s === '') return { soort: 'wacht', rest: '' }
+  if (!s.startsWith('"')) return { soort: 'ongeldig' }
+  const m = s.match(/^"([^"]*)"\s*$/)
+  if (m) return { soort: 'waarde', waarde: m[1].trim() }
+  if (s.indexOf('"', 1) < 0) return { soort: 'wacht', rest: s }
+  return { soort: 'ongeldig' }
+}
+
+/** True zodra de buffer een complete, geldige raw-groet bevat. */
+export function heeftGroet(buffer: string): boolean {
+  const s = buffer.replace(/^\s+/, '')
+  if (!s.startsWith('{')) return false
+  const r = sgdUitBuffer(s)
+  return r.soort !== 'ongeldig' && !(r.soort === 'wacht' && r.rest.startsWith('{'))
 }
 
 /** ZD411d (direct thermal). Zebra meldt dit als bv. "ZD411d" of "ZD411-203dpi DT". */
 export function isZd411d(productName: string): boolean {
   const p = productName.trim().toUpperCase()
   return /^ZD411D(\b|-|\s|$)/.test(p) || /^ZD411-\d{3}DPI\s+DT\b/.test(p)
+}
+
+/** Kaal model "ZD411" (exact, na trim, hoofdletterongevoelig); vraagt extra uniek-ID-controle. */
+export function isKaleZd411(productName: string): boolean {
+  return productName.trim().toUpperCase() === 'ZD411'
 }
 
 export function normMac(mac: string): string {
@@ -118,12 +178,24 @@ export async function verwerkRaw(opslag: Opslag, kanaal: RawKanaal, nu = Date.no
     await opslag.zet(id, ['verificatie'], 'fout_verificatie', { reden: 'geen_sgd_antwoord' })
     return 'fout_verificatie'
   }
-  const modelOk = isZd411d(product)
+  const kaal = isKaleZd411(product)
+  const modelOk = isZd411d(product) || kaal
   const macOk = normMac(mac) === VERWACHT_MAC
   const model = product.slice(0, 40)
   if (!modelOk || !macOk) {
     await opslag.zet(id, ['verificatie'], 'geweigerd_identiteit', { model, model_ok: modelOk, mac_ok: macOk, reden: !modelOk ? 'model_wijkt_af' : 'mac_wijkt_af' })
     return 'geweigerd_identiteit'
+  }
+  if (kaal) {
+    const uniek = await kanaal.vraag('! U1 getvar "device.unique_id"\r\n')
+    if (uniek === null) {
+      await opslag.zet(id, ['verificatie'], 'fout_verificatie', { model, model_ok: true, mac_ok: true, reden: 'geen_sgd_antwoord' })
+      return 'fout_verificatie'
+    }
+    if (!gelijk(uniek.trim(), VERWACHT_UNIEK_ID)) {
+      await opslag.zet(id, ['verificatie'], 'geweigerd_identiteit', { model, model_ok: true, mac_ok: true, reden: 'uniek_id_wijkt_af' })
+      return 'geweigerd_identiteit'
+    }
   }
   if (!(await opslag.zet(id, ['verificatie'], 'verzenden', { model, model_ok: true, mac_ok: true }))) return null
   try {

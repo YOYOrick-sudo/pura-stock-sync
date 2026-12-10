@@ -5,7 +5,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { z } from 'npm:zod@3'
 import {
-  claimKanaal, gelijk, type Opslag, RAW_PROTOCOL, sgdWaarde, testStatus, UUID, vraagTestAan, verwerkRaw,
+  claimKanaal, gelijk, heeftGroet, type Opslag, RAW_PROTOCOL, sgdUitBuffer, testStatus, UUID, vraagTestAan, verwerkRaw,
   ZEBRA_PROTOCOL,
 } from './logica.ts'
 import { supabaseOpslag } from './opslag.ts'
@@ -87,11 +87,15 @@ function rawKanaal(socket: WebSocket, opslag: Opslag) {
   let gestart = false
   let wacht: (() => void) | null = null
   const vraag = (cmd: string) => new Promise<string | null>((resolve) => {
-    buffer = ''
+    // Alleen een nog onvolledige raw-groet blijft staan; die wordt bij aankomst overgeslagen.
+    const vooraf = sgdUitBuffer(buffer)
+    buffer = vooraf.soort === 'wacht' && vooraf.rest.startsWith('{') ? vooraf.rest : ''
     const t = setTimeout(() => { wacht = null; resolve(null) }, SGD_TIMEOUT_MS)
     wacht = () => {
-      const w = sgdWaarde(buffer)
-      if (w !== null) { clearTimeout(t); wacht = null; resolve(w) }
+      const r = sgdUitBuffer(buffer)
+      if (r.soort === 'wacht') return
+      clearTimeout(t); wacht = null
+      resolve(r.soort === 'waarde' ? r.waarde : null)
     }
     socket.send(enc.encode(cmd))
   })
@@ -107,7 +111,7 @@ function rawKanaal(socket: WebSocket, opslag: Opslag) {
   socket.onopen = () => { log('socket_open', { kanaal: 'raw' }); setTimeout(start, 3000) }
   socket.onmessage = (e) => {
     buffer += typeof e.data === 'string' ? e.data : dec.decode(new Uint8Array(e.data as ArrayBuffer))
-    if (!gestart) { buffer = ''; start(); return }
+    if (!gestart) { if (heeftGroet(buffer)) start(); return }
     wacht?.()
   }
   socket.onclose = (e) => log('verbroken', { kanaal: 'raw', code: e.code })

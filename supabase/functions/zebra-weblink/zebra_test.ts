@@ -1,6 +1,6 @@
 // Geïsoleerde simulatie: in-memory opslag + nagebootste printer. Raakt geen database of echte printer.
 import { assert, assertEquals } from 'jsr:@std/assert@1'
-import { ACTIEF, isZd411d, type Opslag, RAW_PROTOCOL, type Rij, TEST_ZPL, ZEBRA_PROTOCOL } from './logica.ts'
+import { ACTIEF, isKaleZd411, isZd411d, type Opslag, RAW_PROTOCOL, type Rij, sgdUitBuffer, TEST_ZPL, VERWACHT_UNIEK_ID, ZEBRA_PROTOCOL } from './logica.ts'
 import { maakHandler } from './index.ts'
 
 function geheugen(): Opslag & { rijen: Map<string, Rij> } {
@@ -41,7 +41,11 @@ async function opzet() {
 }
 
 /** Nagebootste printer: hoofdkanaal + raw-kanaal(len) op verzoek. */
-function printer(base: string, ident: { product: string; mac: string }, rawPerOpen = 1) {
+type Groet = 'direct' | 'laat' | 'gefragmenteerd_laat' | 'geen'
+interface Ident { product: string; mac: string | null; uniek?: string | null; groet?: Groet }
+const groetJson = (i: number) => JSON.stringify({ unique_id: 'GROET-ID', channel_name: RAW_PROTOCOL, channel_id: String(i + 2) })
+
+function printer(base: string, ident: Ident, rawPerOpen = 1) {
   const ws = base.replace('http', 'ws') + '?token=proeftoken-simulatie'
   const ontvangenZpl: string[] = []
   const sockets: WebSocket[] = []
@@ -51,11 +55,18 @@ function printer(base: string, ident: { product: string; mac: string }, rawPerOp
     if (JSON.parse(dec.decode(e.data)).open !== RAW_PROTOCOL) return
     for (let i = 0; i < rawPerOpen; i++) {
       const raw = new WebSocket(ws, RAW_PROTOCOL); raw.binaryType = 'arraybuffer'; sockets.push(raw)
-      raw.onopen = () => raw.send(enc.encode(JSON.stringify({ unique_id: 'X', channel_name: RAW_PROTOCOL, channel_id: String(i + 2) })))
+      const groet = ident.groet ?? 'direct'
+      raw.onopen = () => { if (groet === 'direct') raw.send(enc.encode(groetJson(i))) }
+      const antwoord = (v: string | null | undefined) => { if (v != null) raw.send(enc.encode(`"${v}"`)) }
       raw.onmessage = (m) => {
         const t = dec.decode(m.data)
-        if (t.includes('device.product_name')) raw.send(enc.encode(`"${ident.product}"`))
-        else if (t.includes('internal_wired.mac_addr')) raw.send(enc.encode(`"${ident.mac}"`))
+        if (t.includes('device.product_name')) {
+          // Te late groet: pas na de fallback-start, vlak vóór het SGD-antwoord.
+          if (groet === 'laat') raw.send(enc.encode(groetJson(i)))
+          if (groet === 'gefragmenteerd_laat') { const g = groetJson(i); raw.send(enc.encode(g.slice(0, 9))); raw.send(enc.encode(g.slice(9, 30))); raw.send(enc.encode(g.slice(30))) }
+          antwoord(ident.product)
+        } else if (t.includes('internal_wired.mac_addr')) antwoord(ident.mac)
+        else if (t.includes('device.unique_id')) antwoord(ident.uniek)
         else if (t.startsWith('^XA')) ontvangenZpl.push(t)
       }
     }
@@ -72,6 +83,8 @@ const ID = '3f1c2b9e-6d4a-4c1e-9b7a-1a2b3c4d5e6f'
 const ID2 = '7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d'
 
 Deno.test('modelherkenning', () => {
+  assert(isKaleZd411('ZD411')); assert(isKaleZd411(' zd411 ')); assert(!isKaleZd411('ZD411t')); assert(!isKaleZd411('ZD4110')); assert(!isKaleZd411('ZD411*'))
+  assert(!isZd411d('ZD411'))
   assert(isZd411d('ZD411d')); assert(isZd411d('ZD411-203dpi DT')); assert(!isZd411d('ZD411t')); assert(!isZd411d('ZD421d')); assert(!isZd411d('ZD411-203dpi TT'))
 })
 
@@ -130,3 +143,55 @@ Deno.test({ name: 'raw zonder token geweigerd', sanitizeOps: false, sanitizeReso
   assertEquals(r.status, 401)
   await server.shutdown()
 } })
+
+Deno.test('SGD-parser: raw-groet nooit als waarde, fail-closed', () => {
+  const g = JSON.stringify({ unique_id: 'A', channel_name: RAW_PROTOCOL, channel_id: '2' })
+  assertEquals(sgdUitBuffer(g).soort, 'wacht')
+  assertEquals(sgdUitBuffer(g.slice(0, 12)).soort, 'wacht')
+  assertEquals(sgdUitBuffer(g + '"ZD411"'), { soort: 'waarde', waarde: 'ZD411' })
+  assertEquals(sgdUitBuffer(g + g + ' "x" '), { soort: 'waarde', waarde: 'x' })
+  assertEquals(sgdUitBuffer('"ZD4'), { soort: 'wacht', rest: '"ZD4' })
+  assertEquals(sgdUitBuffer('{"ander":"x"}"ZD411"').soort, 'ongeldig')
+  assertEquals(sgdUitBuffer('rommel').soort, 'ongeldig')
+  assertEquals(sgdUitBuffer('"a""b"').soort, 'ongeldig')
+})
+
+const MAC = '60:95:32:67:1e:a7'
+for (const [naam, ident] of [
+  ['kale ZD411 + MAC + uniek ID, directe groet', { product: 'ZD411', mac: MAC, uniek: VERWACHT_UNIEK_ID }],
+  ['kale zd411 (case/trim), te late groet', { product: ' zd411 ', mac: MAC, uniek: VERWACHT_UNIEK_ID, groet: 'laat' }],
+  ['kale ZD411, gefragmenteerde te late groet', { product: 'ZD411', mac: MAC, uniek: VERWACHT_UNIEK_ID, groet: 'gefragmenteerd_laat' }],
+  ['ZD411d zonder groet (fallback) blijft werken', { product: 'ZD411d', mac: MAC, groet: 'geen' }],
+] as const) {
+  Deno.test({ name: `verzonden: ${naam}`, sanitizeOps: false, sanitizeResources: false, fn: async () => {
+    const { server, base, api } = await opzet()
+    await api({ action: 'request_test', request_id: ID })
+    const p = printer(base, ident as Ident, 2)
+    await wachtOp(async () => (await api({ action: 'test_status', request_id: ID })).body.status === 'verzonden')
+    const s = (await api({ action: 'test_status', request_id: ID })).body
+    assert(!JSON.stringify(s).includes(VERWACHT_UNIEK_ID) && !JSON.stringify(s).includes('GROET-ID'))
+    assertEquals(p.ontvangenZpl, [TEST_ZPL])
+    p.sluit(); await server.shutdown()
+  } })
+}
+
+for (const [naam, ident, status, reden] of [
+  ['kale ZD411, uniek ID wijkt af', { product: 'ZD411', mac: MAC, uniek: 'ANDERS000000' }, 'geweigerd_identiteit', 'uniek_id_wijkt_af'],
+  ['kale ZD411, uniek ID ontbreekt (timeout)', { product: 'ZD411', mac: MAC, uniek: null }, 'fout_verificatie', 'geen_sgd_antwoord'],
+  ['kale ZD411, verkeerde MAC', { product: 'ZD411', mac: '60:95:32:67:1E:A8', uniek: VERWACHT_UNIEK_ID }, 'geweigerd_identiteit', 'mac_wijkt_af'],
+  ['kale ZD411, MAC ontbreekt (timeout)', { product: 'ZD411', mac: null, uniek: VERWACHT_UNIEK_ID }, 'fout_verificatie', 'geen_sgd_antwoord'],
+  ['model ontbreekt (timeout)', { product: null as unknown as string, mac: MAC }, 'fout_verificatie', 'geen_sgd_antwoord'],
+  ['ZD411 met achtervoegsel geen wildcard', { product: 'ZD411x', mac: MAC, uniek: VERWACHT_UNIEK_ID }, 'geweigerd_identiteit', 'model_wijkt_af'],
+] as const) {
+  Deno.test({ name: `geen verzending: ${naam}`, sanitizeOps: false, sanitizeResources: false, fn: async () => {
+    const { server, base, api } = await opzet()
+    await api({ action: 'request_test', request_id: ID })
+    const p = printer(base, ident as Ident)
+    await wachtOp(async () => (await api({ action: 'test_status', request_id: ID })).body.status === status, 30000)
+    const s = (await api({ action: 'test_status', request_id: ID })).body
+    assertEquals(s.reden, reden)
+    assert(!JSON.stringify(s).includes(VERWACHT_UNIEK_ID))
+    assertEquals(p.ontvangenZpl.length, 0)
+    p.sluit(); await server.shutdown()
+  } })
+}
