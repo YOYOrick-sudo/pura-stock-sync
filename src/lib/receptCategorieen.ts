@@ -132,3 +132,29 @@ export function resultaatTekst(aantal: number, categorie: string | null): string
 export function sorteerOpNaam<T extends { name: string }>(recepten: T[]): T[] {
   return [...recepten].sort((a, b) => a.name.localeCompare(b.name, 'nl', { sensitivity: 'base' }));
 }
+
+export const STANDAARD_THT_DAGEN = 3;
+export type ReceptSoort = 'recept' | 'basis';
+
+/** Basisproduct = recept zonder ingrediënten (bijv. Amandelen). */
+export function receptSoort(recept: { ingredient_count?: number | null }): ReceptSoort {
+  return (recept.ingredient_count ?? 0) > 0 ? 'recept' : 'basis';
+}
+
+/** Zoeken vindt altijd beide soorten; zonder zoekterm alleen de gekozen soort. */
+export function filterOpSoort<T extends { ingredient_count?: number | null }>(recepten: T[], soort: ReceptSoort, zoekterm: string): T[] {
+  if (zoekterm.trim()) return recepten;
+  return recepten.filter((r) => receptSoort(r) === soort);
+}
+
+/** THT alleen tonen als die afwijkt van de standaard. */
+export function thtAfwijking(dagen: number | null | undefined): string | null {
+  if (dagen == null || dagen === STANDAARD_THT_DAGEN) return null;
+  return `${dagen} d`;
+}
+
+/** Beginletter voor letterkopjes; cijfers en tekens onder "#". */
+export function beginLetter(naam: string): string {
+  const eerste = naam.trim().replace(/^[^\p{L}\p{N}]+/u, '').charAt(0).toLocaleUpperCase('nl-NL');
+  return /\p{L}/u.test(eerste) ? eerste : '#';
+}

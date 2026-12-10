@@ -19,11 +19,32 @@ import {
   pastBijZoekterm,
   sorteerOpNaam,
   toonNaam,
+  filterOpSoort,
+  thtAfwijking,
+  beginLetter,
+  type ReceptSoort,
   type CategorieKeuze,
 } from '@/lib/receptCategorieen';
 
 const LEEG = new Set<string>();
-const KOLOMMEN = 'lg:grid-cols-[minmax(0,1fr)_10.5rem_5.5rem_3.5rem_5.5rem]';
+// Kolommen: naam | categorie? | ingrediënten | THT | vestigingen?
+const KOLOMMEN = {
+  alles: 'lg:grid-cols-[minmax(0,1fr)_10.5rem_3.5rem_3.5rem_5.5rem]',
+  zonderVestiging: 'lg:grid-cols-[minmax(0,1fr)_10.5rem_3.5rem_3.5rem]',
+  zonderCategorie: 'lg:grid-cols-[minmax(0,1fr)_3.5rem_3.5rem_5.5rem]',
+  kaal: 'lg:grid-cols-[minmax(0,1fr)_3.5rem_3.5rem]',
+} as const;
+function kolommen(categorie: boolean, vestiging: boolean) {
+  if (categorie && vestiging) return KOLOMMEN.alles;
+  if (categorie) return KOLOMMEN.zonderVestiging;
+  if (vestiging) return KOLOMMEN.zonderCategorie;
+  return KOLOMMEN.kaal;
+}
+
+const SOORT_KEUZES: { label: string; value: ReceptSoort }[] = [
+  { label: 'Recepten', value: 'recept' },
+  { label: 'Basis', value: 'basis' },
+];
 
 const VESTIGING_KEUZES: { label: string; value: Vestiging | null }[] = [
   { label: 'Alle', value: null },
@@ -69,21 +90,23 @@ function CategorieIcoon({ category }: { category: string }) {
 }
 
 function IngredientenCel({ aantal }: { aantal: number }) {
-  if (aantal <= 0) {
-    return <span className="block text-right text-sm tabular-nums text-muted-foreground" title="Geen ingrediënten">—</span>;
-  }
-  return <span className="block text-right text-sm tabular-nums text-foreground">{aantal}</span>;
+  if (aantal <= 0) return <span aria-hidden />;
+  return <span className="block text-right text-xs tabular-nums text-muted-foreground" title={`${aantal} ingrediënten`}>{aantal}</span>;
 }
 
 function ReceptRij({
   recipe,
   vestigingen,
   togglesUit,
+  toonCategorie,
+  toonVestigingen,
   onOpen,
 }: {
   recipe: Recipe;
   vestigingen: Set<string>;
   togglesUit: boolean;
+  toonCategorie: boolean;
+  toonVestigingen: boolean;
   onOpen: () => void;
 }) {
   const open = (event: React.KeyboardEvent) => {
@@ -93,6 +116,8 @@ function ReceptRij({
     }
   };
   const naam = toonNaam(recipe.name);
+  const tht = thtAfwijking(recipe.tht_dagen);
+  const aantal = recipe.ingredient_count ?? 0;
   const toggles = <VestigingToggles soort="recept" id={recipe.id} actieve={vestigingen} disabled={togglesUit} />;
 
   return (
@@ -102,16 +127,21 @@ function ReceptRij({
         tabIndex={0}
         onClick={onOpen}
         onKeyDown={open}
-        className={cn('hidden h-11 cursor-pointer items-center gap-2 border-b border-border px-4 hover:bg-muted lg:grid lg:px-6', KOLOMMEN)}
+        className={cn('hidden h-11 cursor-pointer items-center gap-2 border-b border-border px-4 hover:bg-muted lg:grid lg:px-6', kolommen(toonCategorie, toonVestigingen))}
       >
-        <span className="truncate text-sm font-medium text-foreground" title={naam}>{naam}</span>
-        <span className="flex min-w-0 max-w-[12rem] items-center gap-2 overflow-hidden text-sm text-foreground">
-          <CategorieIcoon category={recipe.category} />
-          <span className="min-w-0 truncate whitespace-nowrap" title={recipe.category}>{recipe.category}</span>
+        <span className="flex min-w-0 items-center gap-2">
+          {!toonCategorie && <CategorieIcoon category={recipe.category} />}
+          <span className="truncate text-base font-medium text-foreground" title={naam}>{naam}</span>
         </span>
-        <IngredientenCel aantal={recipe.ingredient_count ?? 0} />
-        <span className="text-right text-sm tabular-nums text-foreground">{recipe.tht_dagen} d</span>
-        <span className="flex justify-end">{toggles}</span>
+        {toonCategorie && (
+          <span className="flex min-w-0 items-center gap-2 overflow-hidden text-sm text-muted-foreground">
+            <CategorieIcoon category={recipe.category} />
+            <span className="min-w-0 truncate whitespace-nowrap" title={recipe.category}>{recipe.category}</span>
+          </span>
+        )}
+        <IngredientenCel aantal={aantal} />
+        <span className="text-right text-sm font-medium tabular-nums text-foreground" title={tht ? 'Afwijkende houdbaarheid' : undefined}>{tht}</span>
+        {toonVestigingen && <span className="flex justify-end">{toggles}</span>}
       </div>
       <div className="flex items-center gap-2 border-b border-border px-4 py-2 last:border-b-0 lg:hidden">
         <div
@@ -125,15 +155,15 @@ function ReceptRij({
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-medium text-foreground">{naam}</span>
             <span className="block truncate whitespace-nowrap text-xs text-muted-foreground">
-              {recipe.category}
-              {' · '}
-              {(recipe.ingredient_count ?? 0) <= 0 ? 'geen ingr.' : recipe.ingredient_count === 1 ? '1 ingr.' : `${recipe.ingredient_count} ingr.`}
-              {' · '}
-              <span className="tabular-nums">THT {recipe.tht_dagen} d</span>
+              {[
+                toonCategorie ? recipe.category : null,
+                aantal > 0 ? (aantal === 1 ? '1 ingr.' : `${aantal} ingr.`) : null,
+                tht ? `THT ${tht}` : null,
+              ].filter(Boolean).join(' · ')}
             </span>
           </span>
         </div>
-        {toggles}
+        {toonVestigingen && toggles}
       </div>
     </>
   );
@@ -145,6 +175,7 @@ export default function Recipes() {
   const [category, setCategory] = useState<string | null>(null);
   const [vestiging, setVestiging] = useState<Vestiging | null>(null);
   const [categorieOpen, setCategorieOpen] = useState(false);
+  const [soort, setSoort] = useState<ReceptSoort>('recept');
 
   const { data: alleRecipes = [], isLoading } = useRecipes('', null);
   const { data: mijnVestiging } = useMijnVestiging();
@@ -163,8 +194,8 @@ export default function Recipes() {
   }, [alleRecipes, vestiging, koppelingen]);
 
   const naZoeken = useMemo(
-    () => naVestiging.filter((recept) => pastBijZoekterm(recept, search)),
-    [naVestiging, search],
+    () => filterOpSoort(naVestiging, soort, search).filter((recept) => pastBijZoekterm(recept, search)),
+    [naVestiging, soort, search],
   );
 
   const keuzes = useMemo(() => categorieKeuzes(naZoeken, category), [naZoeken, category]);
@@ -181,6 +212,19 @@ export default function Recipes() {
     setCategory(naam);
     setCategorieOpen(false);
   };
+
+  const toonCategorie = !category;
+  const toonVestigingen = !vestiging;
+  const rijen = useMemo(() => {
+    const uit: ({ letter: string } | { recipe: Recipe })[] = [];
+    let vorige = '';
+    for (const recipe of recipes) {
+      const letter = beginLetter(recipe.name);
+      if (letter !== vorige) { uit.push({ letter }); vorige = letter; }
+      uit.push({ recipe });
+    }
+    return uit;
+  }, [recipes]);
 
   const wachtOpVestiging = !!vestiging && koppelingenLaden;
   const GekozenIcoon = gekozen.icoon;
@@ -212,6 +256,25 @@ export default function Recipes() {
                 <Button type="button" size="touch-icon" className="shrink-0 sm:hidden" aria-label="Nieuw recept" onClick={() => navigate('/kitchen/recipes/nieuw')}>
                   <Plus aria-hidden />
                 </Button>
+              </div>
+              <div role="group" aria-label="Soort" className="flex h-11 w-full shrink-0 items-center rounded-polar-lg bg-muted p-1 sm:w-auto">
+                {SOORT_KEUZES.map((optie) => {
+                  const actief = soort === optie.value;
+                  return (
+                    <button
+                      key={optie.value}
+                      type="button"
+                      aria-pressed={actief}
+                      onClick={() => setSoort(optie.value)}
+                      className={cn(
+                        'h-full flex-1 rounded-polar-md px-3 text-sm font-medium sm:flex-none',
+                        actief ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+                      )}
+                    >
+                      {optie.label}
+                    </button>
+                  );
+                })}
               </div>
               <div role="group" aria-label="Vestiging" className="flex h-11 w-full shrink-0 items-center rounded-polar-lg bg-muted p-1 sm:w-auto">
                 {VESTIGING_KEUZES.map((optie) => {
@@ -281,22 +344,30 @@ export default function Recipes() {
             <LegeStaatBlok tekst={search.trim() || category ? 'Geen recepten voor deze keuze.' : 'Nog geen recepten.'} />
           ) : (
             <Card className="lg:max-h-[calc(100dvh-12rem)] lg:overflow-y-auto">
-              <div className={cn('sticky top-0 z-10 hidden h-11 items-center gap-2 border-b border-border bg-card px-4 text-xs text-muted-foreground lg:grid lg:px-6', KOLOMMEN)}>
+              <div className={cn('sticky top-0 z-10 hidden h-11 items-center gap-2 border-b border-border bg-card px-4 text-xs text-muted-foreground lg:grid lg:px-6', kolommen(toonCategorie, toonVestigingen))}>
                 <span>Naam</span>
-                <span>Categorie</span>
-                <span className="text-right">Ingrediënten</span>
+                {toonCategorie && <span>Categorie</span>}
+                <span className="text-right">Ingr.</span>
                 <span className="text-right">THT</span>
-                <span className="text-right">Vestigingen</span>
+                {toonVestigingen && <span className="text-right">Vestigingen</span>}
               </div>
-              {recipes.map((recipe) => (
-                <ReceptRij
-                  key={recipe.id}
-                  recipe={recipe}
-                  vestigingen={koppelingen?.get(recipe.id) ?? LEEG}
-                  togglesUit={!isManager}
-                  onOpen={() => navigate(`/kitchen/recipes/${recipe.id}`)}
-                />
-              ))}
+              {rijen.map((rij) =>
+                'letter' in rij ? (
+                  <div key={`letter-${rij.letter}`} className="border-b border-border bg-muted px-4 py-1 text-xs font-semibold text-muted-foreground lg:sticky lg:top-11 lg:z-[5] lg:px-6">
+                    {rij.letter}
+                  </div>
+                ) : (
+                  <ReceptRij
+                    key={rij.recipe.id}
+                    recipe={rij.recipe}
+                    vestigingen={koppelingen?.get(rij.recipe.id) ?? LEEG}
+                    togglesUit={!isManager}
+                    toonCategorie={toonCategorie}
+                    toonVestigingen={toonVestigingen}
+                    onOpen={() => navigate(`/kitchen/recipes/${rij.recipe.id}`)}
+                  />
+                ),
+              )}
             </Card>
           )}
         </div>

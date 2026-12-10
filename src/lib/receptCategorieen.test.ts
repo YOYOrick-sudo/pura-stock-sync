@@ -75,3 +75,26 @@ describe('lijsthelpers', () => {
     expect(resultaatTekst(84, 'Sauzen, dressings & dips')).toBe('84 recepten in Sauzen, dressings & dips');
   });
 });
+
+import { filterOpSoort, thtAfwijking, beginLetter } from './receptCategorieen';
+
+describe('recepten overzicht', () => {
+  const lijst = [{ ingredient_count: 0 }, { ingredient_count: 4 }, { ingredient_count: null }];
+  test('standaard alleen recepten met ingrediënten, Basis alleen zonder', () => {
+    expect(filterOpSoort(lijst, 'recept', '')).toEqual([lijst[1]]);
+    expect(filterOpSoort(lijst, 'basis', '')).toEqual([lijst[0], lijst[2]]);
+  });
+  test('zoeken vindt altijd beide soorten', () => {
+    expect(filterOpSoort(lijst, 'recept', 'amandel')).toHaveLength(3);
+  });
+  test('THT alleen bij afwijking van 3 dagen', () => {
+    expect(thtAfwijking(3)).toBeNull();
+    expect(thtAfwijking(1)).toBe('1 d');
+    expect(thtAfwijking(7)).toBe('7 d');
+  });
+  test('letterkopjes negeren haakjes en cijfers', () => {
+    expect(beginLetter('(Snelle) Croissant')).toBe('S');
+    expect(beginLetter('amba')).toBe('A');
+    expect(beginLetter('7up siroop')).toBe('#');
+  });
+});
