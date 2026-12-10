@@ -16,10 +16,7 @@ const ThemeContext = createContext<ThemeContextType>({
 
 export const useTheme = () => useContext(ThemeContext);
 
-function isNightTime(): boolean {
-  const hour = new Date().getHours();
-  return hour >= 21 || hour < 7;
-}
+import { isNachtUur } from '@/lib/nachtmodus';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mode, setModeState] = useState<ThemeMode>(() => {
@@ -27,7 +24,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return (stored as ThemeMode) || 'auto';
   });
 
-  const isDark = mode === 'dark' || (mode === 'auto' && isNightTime());
+  const [nacht, setNacht] = useState(() => isNachtUur());
+  const isDark = mode === 'dark' || (mode === 'auto' && nacht);
 
   const setMode = useCallback((m: ThemeMode) => {
     setModeState(m);
@@ -44,14 +42,20 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   }, [isDark]);
 
-  // Re-check auto mode every minute
+  // Elke minuut en bij terugkeer in beeld de tijd opnieuw controleren
   useEffect(() => {
     if (mode !== 'auto') return;
-    const interval = setInterval(() => {
-      // Force re-render to check time
-      setModeState('auto');
-    }, 60000);
-    return () => clearInterval(interval);
+    const check = () => setNacht(isNachtUur());
+    check();
+    const interval = setInterval(check, 60000);
+    const zichtbaar = () => { if (document.visibilityState === 'visible') check(); };
+    document.addEventListener('visibilitychange', zichtbaar);
+    window.addEventListener('focus', check);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', zichtbaar);
+      window.removeEventListener('focus', check);
+    };
   }, [mode]);
 
   return (
