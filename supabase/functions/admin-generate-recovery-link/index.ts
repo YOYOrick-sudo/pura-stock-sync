@@ -4,7 +4,6 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const ANON = Deno.env.get('SUPABASE_ANON_KEY')!;
-const BOOTSTRAP_EMAIL = Deno.env.get('BOOTSTRAP_OWNER_EMAIL')?.toLowerCase() ?? '';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -14,7 +13,7 @@ Deno.serve(async (req) => {
 
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
 
-    // Auth: privileged caller OR bootstrap-owner email
+    // Auth: alleen ingelogde eigenaar/admin
     const jwt = (req.headers.get('Authorization') ?? '').replace('Bearer ', '');
     let ok = false;
     if (jwt) {
@@ -26,7 +25,6 @@ Deno.serve(async (req) => {
         ok = (roles ?? []).some(r => ['owner', 'admin'].includes(r.role as string));
       }
     }
-    if (!ok && BOOTSTRAP_EMAIL && email.toLowerCase() === BOOTSTRAP_EMAIL) ok = true;
     if (!ok) return json({ error: 'forbidden' }, 403);
 
     const { data, error } = await admin.auth.admin.generateLink({

@@ -547,6 +547,13 @@
       "when": 1795433113615,
       "tag": "0077_eilandbezorger_variant_surcharge",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1796894601901,
+      "tag": "0078_beveilig_leveranciers_en_merge",
+      "breakpoints": true
     }
   ]
 }

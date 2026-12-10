@@ -79,14 +79,7 @@ async function requireAuth(req: Request): Promise<Response | null> {
   const jwt = auth.replace('Bearer ', '');
   if (!jwt) return json({ error: 'unauthorized' }, 401);
 
-  try {
-    const [, payloadB64] = jwt.split('.');
-    if (payloadB64) {
-      const pad = payloadB64 + '='.repeat((4 - (payloadB64.length % 4)) % 4);
-      const payload = JSON.parse(atob(pad.replace(/-/g, '+').replace(/_/g, '/')));
-      if (payload?.role === 'service_role') return null;
-    }
-  } catch { /* val door */ }
+  if (SERVICE_ROLE && jwt === SERVICE_ROLE) return null;
 
   const userClient = createClient(SUPABASE_URL, ANON, {
     global: { headers: { Authorization: `Bearer ${jwt}` } },
