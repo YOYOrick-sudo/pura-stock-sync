@@ -8832,6 +8832,43 @@ export type Database = {
         }
         Relationships: []
       }
+      zebra_testetiket: {
+        Row: {
+          aangevraagd_op: string
+          bijgewerkt_op: string
+          mac_ok: boolean | null
+          model: string | null
+          model_ok: boolean | null
+          reden: string | null
+          request_id: string
+          status: string
+          verloopt_op: string
+        }
+        ComputedFields: never
+        Insert: {
+          aangevraagd_op?: string
+          bijgewerkt_op?: string
+          mac_ok?: boolean | null
+          model?: string | null
+          model_ok?: boolean | null
+          reden?: string | null
+          request_id: string
+          status?: string
+          verloopt_op: string
+        }
+        Update: {
+          aangevraagd_op?: string
+          bijgewerkt_op?: string
+          mac_ok?: boolean | null
+          model?: string | null
+          model_ok?: boolean | null
+          reden?: string | null
+          request_id?: string
+          status?: string
+          verloopt_op?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       accommodation_occupancy: {

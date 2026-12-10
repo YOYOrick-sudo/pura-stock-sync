@@ -1,23 +1,24 @@
-// Proef: laat de Zebra ZD411d in Midsland zelf verbinding maken via Link-OS Weblink.
-// Alleen verbinding + logging van gebeurtenistype en timing; verstuurt GEEN labels,
-// schrijft niets in de database en logt nooit token, URL of discovery-inhoud.
+// Zebra ZD411d Midsland via Link-OS Weblink.
+// Hoofdkanaal (v1.weblink.zebra.com): aanmelding + alleen op expliciete aanvraag één raw-kanaal openen.
+// Raw-kanaal (v1.raw.zebra.com): model en bedraad MAC via SGD verifiëren, dan maximaal één vast testetiket.
+// Beheer-API (POST, header x-zebra-token): request_test / test_status. Logt nooit token, MAC of serienummer.
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
+import { z } from 'npm:zod@3'
+import {
+  claimKanaal, gelijk, type Opslag, RAW_PROTOCOL, sgdWaarde, testStatus, UUID, vraagTestAan, verwerkRaw,
+  ZEBRA_PROTOCOL,
+} from './logica.ts'
+import { supabaseOpslag } from './opslag.ts'
 
-export const ZEBRA_PROTOCOL = 'v1.weblink.zebra.com'
+const POLL_MS = 3000
+const SGD_TIMEOUT_MS = 8000
+const enc = new TextEncoder()
+const dec = new TextDecoder()
 
-function gelijk(a: string, b: string): boolean {
-  if (a.length !== b.length) return false
-  let d = 0
-  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i)
-  return d === 0
-}
-
-/** Herkent het Zebra-discoverybericht (binair JSON met discovery_b64) zonder inhoud terug te geven. */
-export function isDiscovery(data: unknown): boolean {
+function isDiscovery(data: unknown): boolean {
   if (typeof data === 'string') return false
   try {
-    const bytes = data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data as ArrayBufferLike)
-    const json = JSON.parse(new TextDecoder().decode(bytes))
+    const json = JSON.parse(dec.decode(new Uint8Array(data as ArrayBuffer)))
     return typeof json?.discovery_b64 === 'string' && json.discovery_b64.length > 0
   } catch {
     return false
@@ -28,43 +29,117 @@ function log(gebeurtenis: string, extra: Record<string, unknown> = {}) {
   console.log(JSON.stringify({ zebra: gebeurtenis, ...extra }))
 }
 
-export function handler(req: Request): Response {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
-  const verwacht = Deno.env.get('ZEBRA_WEBLINK_TOKEN') ?? ''
-  const gegeven = new URL(req.url).searchParams.get('token') ?? ''
-  if (!verwacht || !gelijk(verwacht, gegeven)) {
-    log('geweigerd_token')
-    return new Response('unauthorized', { status: 401, headers: corsHeaders })
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+
+const Body = z.object({ action: z.enum(['request_test', 'test_status']), request_id: z.string().regex(UUID) })
+
+async function beheer(req: Request, opslag: Opslag, token: string): Promise<Response> {
+  if (!gelijk(token, req.headers.get('x-zebra-token') ?? '')) {
+    log('beheer_geweigerd')
+    return json({ fout: 'unauthorized' }, 401)
   }
-  if ((req.headers.get('upgrade') ?? '').toLowerCase() !== 'websocket') {
-    log('http_zonder_upgrade')
-    return new Response(JSON.stringify({ ok: true, info: 'wacht op printerverbinding' }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
+  let raw: unknown
+  try { raw = await req.json() } catch { return json({ fout: 'ongeldige_json' }, 400) }
+  const p = Body.safeParse(raw)
+  if (!p.success) return json({ fout: p.error.flatten().fieldErrors }, 400)
+  try {
+    const r = p.data.action === 'request_test'
+      ? await vraagTestAan(opslag, p.data.request_id)
+      : await testStatus(opslag, p.data.request_id)
+    log('beheer', { actie: p.data.action, http: r.http, status: (r.body as { status?: string }).status })
+    return json(r.body, r.http)
+  } catch {
+    log('beheer_fout')
+    return json({ fout: 'opslag_fout' }, 500)
   }
-  const gevraagd = (req.headers.get('sec-websocket-protocol') ?? '').split(',').map((p) => p.trim())
-  const zebra = gevraagd.includes(ZEBRA_PROTOCOL)
-  const { socket, response } = Deno.upgradeWebSocket(req, zebra ? { protocol: ZEBRA_PROTOCOL } : {})
-  // Zebra vraagt Content-Length: 0 op de 101; zet het waar de runtime dat toelaat.
-  try { response.headers.set('Content-Length', '0') } catch { /* headers onveranderlijk */ }
+}
+
+function hoofdkanaal(socket: WebSocket, opslag: Opslag) {
   const start = Date.now()
-  const sec = () => Math.round((Date.now() - start) / 1000)
   let discovery = false
-  let berichten = 0
-  socket.binaryType = 'arraybuffer'
-  socket.onopen = () => log('socket_open', { zebra_protocol: zebra })
+  let timer: number | undefined
+  let bezig = false
+  socket.onopen = () => log('socket_open', { kanaal: 'hoofd' })
   socket.onmessage = (e) => {
-    berichten++
     if (!discovery && isDiscovery(e.data)) {
       discovery = true
       log('printer_handshake_discovery', { na_ms: Date.now() - start })
-    } else {
-      log('bericht', { soort: typeof e.data === 'string' ? 'tekst' : 'binair', nr: berichten })
+      timer = setInterval(async () => {
+        if (bezig || socket.readyState !== WebSocket.OPEN) return
+        bezig = true
+        try {
+          const id = await claimKanaal(opslag)
+          if (id) {
+            socket.send(enc.encode(JSON.stringify({ open: RAW_PROTOCOL })))
+            log('raw_kanaal_aangevraagd')
+          }
+        } catch { log('poll_fout') } finally { bezig = false }
+      }, POLL_MS)
     }
   }
-  socket.onclose = (e) => log('verbroken', { code: e.code, seconden: sec(), discovery, berichten })
-  socket.onerror = () => log('fout', { seconden: sec() })
-  return response
+  socket.onclose = (e) => { clearInterval(timer); log('verbroken', { kanaal: 'hoofd', code: e.code, seconden: Math.round((Date.now() - start) / 1000), discovery }) }
+  socket.onerror = () => log('fout', { kanaal: 'hoofd' })
 }
+
+function rawKanaal(socket: WebSocket, opslag: Opslag) {
+  let buffer = ''
+  let gestart = false
+  let wacht: (() => void) | null = null
+  const vraag = (cmd: string) => new Promise<string | null>((resolve) => {
+    buffer = ''
+    const t = setTimeout(() => { wacht = null; resolve(null) }, SGD_TIMEOUT_MS)
+    wacht = () => {
+      const w = sgdWaarde(buffer)
+      if (w !== null) { clearTimeout(t); wacht = null; resolve(w) }
+    }
+    socket.send(enc.encode(cmd))
+  })
+  const start = async () => {
+    if (gestart) return
+    gestart = true
+    try {
+      const uitkomst = await verwerkRaw(opslag, { vraag, stuur: (d) => socket.send(enc.encode(d)) })
+      log('raw_uitkomst', { status: uitkomst ?? 'geen_aanvraag' })
+    } catch { log('raw_fout') }
+    setTimeout(() => { try { socket.close(1000) } catch { /* al dicht */ } }, 2000)
+  }
+  socket.onopen = () => { log('socket_open', { kanaal: 'raw' }); setTimeout(start, 3000) }
+  socket.onmessage = (e) => {
+    buffer += typeof e.data === 'string' ? e.data : dec.decode(new Uint8Array(e.data as ArrayBuffer))
+    if (!gestart) { buffer = ''; start(); return }
+    wacht?.()
+  }
+  socket.onclose = (e) => log('verbroken', { kanaal: 'raw', code: e.code })
+  socket.onerror = () => log('fout', { kanaal: 'raw' })
+}
+
+export function maakHandler(opslagFn: () => Opslag) {
+  return async (req: Request): Promise<Response> => {
+    if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
+    const token = Deno.env.get('ZEBRA_WEBLINK_TOKEN') ?? ''
+    if (!token) return json({ fout: 'niet_geconfigureerd' }, 503)
+    if (req.method === 'POST' && req.headers.has('x-zebra-token')) return beheer(req, opslagFn(), token)
+    if (!gelijk(token, new URL(req.url).searchParams.get('token') ?? '')) {
+      log('geweigerd_token')
+      return new Response('unauthorized', { status: 401, headers: corsHeaders })
+    }
+    if ((req.headers.get('upgrade') ?? '').toLowerCase() !== 'websocket') {
+      log('http_zonder_upgrade')
+      return json({ ok: true, info: 'wacht op printerverbinding' })
+    }
+    const gevraagd = (req.headers.get('sec-websocket-protocol') ?? '').split(',').map((p) => p.trim())
+    const isRaw = gevraagd.includes(RAW_PROTOCOL)
+    const protocol = isRaw ? RAW_PROTOCOL : gevraagd.includes(ZEBRA_PROTOCOL) ? ZEBRA_PROTOCOL : undefined
+    const { socket, response } = Deno.upgradeWebSocket(req, protocol ? { protocol } : {})
+    try { response.headers.set('Content-Length', '0') } catch { /* onveranderlijk */ }
+    socket.binaryType = 'arraybuffer'
+    if (isRaw) rawKanaal(socket, opslagFn())
+    else hoofdkanaal(socket, opslagFn())
+    return response
+  }
+}
+
+export const handler = maakHandler(supabaseOpslag)
 
 if (import.meta.main) Deno.serve(handler)

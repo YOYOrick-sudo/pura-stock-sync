@@ -554,6 +554,13 @@
       "when": 1796894601901,
       "tag": "0078_beveilig_leveranciers_en_merge",
       "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1796936963060,
+      "tag": "0079_zebra_testetiket",
+      "breakpoints": true
     }
   ]
 }
