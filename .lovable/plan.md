@@ -17,18 +17,23 @@ In de praktijk: geen gewoonte die verandert. Risico laag, alleen de weergave.
 
 Hoe het nu werkt: de app zet een label in een wachtrij in de cloud. De Pi in West haalt die op en stuurt hem naar de printer. Dat moet zo, want de cloud kan een printer op het wifi van de zaak niet zelf bereiken, en een iPad-browser kan niet rechtstreeks naar een labelprinter sturen.
 
-Zonder Pi zijn er drie routes:
+Printer: Zebra ZD411d, via netwerkkabel. Dit model ondersteunt Zebra Link-OS, waarmee de printer zelf een verbinding naar een server op internet opzet (Web Sockets / "cloud connect"). Dan is geen Pi nodig.
 
-A. Printer haalt zelf labels op (beste, als de printer het kan). Nieuwere Zebra-printers kunnen via "Link-OS / cloud connect" zelf verbinding maken met een server. Dan is er geen extra apparaat nodig. Of dit werkt hangt af van het exacte model.
+Voorstel, in twee stappen:
 
-B. Een computer of tablet die al in de Foodbar staat doet het werk van de Pi (bijvoorbeeld een kassa-pc of oude laptop met Zebra Browser Print). Werkt alleen zolang dat apparaat aan staat.
+Stap 2a (proef, geen echte labels): een kleine verbindingsfunctie in de backend die de printer laat aanmelden met een eigen geheime sleutel, en laat zien of de printer "online" is. In de printerinstellingen (via de webpagina van de printer of de Zebra Printer Setup-app) vul je eenmalig het adres in. We testen alleen of de verbinding blijft staan.
 
-C. Toch een klein apparaatje (tweede Pi of mini-pc) met dezelfde software als West. Meest bewezen, maar dat wilde je juist niet.
+Stap 2b (pas na geslaagde proef en jouw akkoord): Midsland-labels gaan via die verbinding naar de printer. West blijft exact via de Pi werken.
+
+Onzekerheid: onze backend houdt open verbindingen maar een beperkte tijd vast. De printer maakt zelf opnieuw verbinding, maar of dat stabiel genoeg is tijdens een drukke dienst, blijkt pas uit de proef. Lukt het niet, dan zijn de alternatieven: een pc in de Foodbar met Zebra Browser Print (werkt alleen als die aan staat), of toch een tweede Pi zoals in West.
+
+Wat als hij offline is: labels blijven in de wachtrij staan en worden geprint zodra hij terug is; de app laat zien dat de printer niet bereikbaar is.
 
 Belangrijk risico om eerst te regelen: de wachtrij geeft nu labels uit zonder op vestiging te letten. Komt er in Midsland een tweede afnemer bij, dan kan de Pi in West Midsland-labels printen (of andersom). Vóór elke Midsland-printer moet de wachtrij per vestiging uitgeven. Bestaande printflow West blijft daarbij exact gelijk.
 
-Nodig van jou om route te kiezen: het merk en type van de printer (sticker onderop) en of hij op wifi of netwerkkabel zit.
+Nodig van jou bij de proef: even bij de printer staan om het adres in te stellen (ik geef de stappen).
 
 ## Technische details
 - ThemeContext: vervang `setModeState('auto')` door een `nacht` state die via interval + `visibilitychange` wordt bijgewerkt met Europe/Amsterdam uur; pure helper `isNachtUur(datum)` met test.
 - Print: `claim_next_print_job()` filtert niet op `vestiging`; print-bridge stuurt vestiging alleen mee bij statusupdates. Vervolgstap (na keuze route): claim met optionele vestiging-parameter, standaard West-gedrag ongewijzigd. Geen printflow-wijziging in deze stap.
+- Printer: ZD411d Link-OS weblink-verbinding naar nieuwe edge function `zebra-weblink` (websocket), auth via eigen secret; persistentie/time-out van edge-websockets eerst bewijzen in 2a.
