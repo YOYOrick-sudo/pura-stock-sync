@@ -28,7 +28,7 @@ export const allNavigationItems = [
 ];
 
 export function midslandKeukenUrls(midslandBord: boolean): string[] {
-  return ['/kitchen/mep', '/kitchen/gerechten', ...(midslandBord ? ['/kitchen/bestelbord'] : [])];
+  return ['/kitchen/mep', '/kitchen/recipes', '/kitchen/gerechten', ...(midslandBord ? ['/kitchen/bestelbord'] : [])];
 }
 
 /** Zichtbare menu-items: één bron voor zijbalk/menu en mobiele onderbalk. */
