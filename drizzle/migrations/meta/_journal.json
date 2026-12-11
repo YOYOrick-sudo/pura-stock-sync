@@ -561,6 +561,13 @@
       "when": 1796936963060,
       "tag": "0079_zebra_testetiket",
       "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1796949382235,
+      "tag": "0080_0080_midsland_print_jobs",
+      "breakpoints": true
     }
   ]
 }

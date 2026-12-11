@@ -5676,6 +5676,67 @@ export type Database = {
           },
         ]
       }
+      midsland_print_jobs: {
+        Row: {
+          aangemaakt_door: string | null
+          artikel_id: string | null
+          bereid_op: string | null
+          bron: string | null
+          created_at: string
+          foutmelding: string | null
+          geprint_op: string | null
+          herdruk_van: string | null
+          id: string
+          label_omschrijving: string | null
+          midsland_geclaimd_op: string | null
+          recipe_id: string | null
+          status: string
+          tht_dagen: number | null
+          tht_op: string | null
+          vestiging: string | null
+          zpl: string
+        }
+        ComputedFields: never
+        Insert: {
+          aangemaakt_door?: string | null
+          artikel_id?: string | null
+          bereid_op?: string | null
+          bron?: string | null
+          created_at?: string
+          foutmelding?: string | null
+          geprint_op?: string | null
+          herdruk_van?: string | null
+          id?: string
+          label_omschrijving?: string | null
+          midsland_geclaimd_op?: string | null
+          recipe_id?: string | null
+          status?: string
+          tht_dagen?: number | null
+          tht_op?: string | null
+          vestiging?: string | null
+          zpl: string
+        }
+        Update: {
+          aangemaakt_door?: string | null
+          artikel_id?: string | null
+          bereid_op?: string | null
+          bron?: string | null
+          created_at?: string
+          foutmelding?: string | null
+          geprint_op?: string | null
+          herdruk_van?: string | null
+          id?: string
+          label_omschrijving?: string | null
+          midsland_geclaimd_op?: string | null
+          recipe_id?: string | null
+          status?: string
+          tht_dagen?: number | null
+          tht_op?: string | null
+          vestiging?: string | null
+          zpl?: string
+        }
+        Relationships: []
+      }
       migratie_logboek: {
         Row: {
           bron_id: string | null
@@ -10687,6 +10748,21 @@ export type Database = {
       mep_vorige_open_dag: {
         Args: { _vestiging: string; _voor: string }
         Returns: string
+      }
+      midsland_claim_print_job: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          zpl: string
+        }[]
+      }
+      midsland_finish_print_job: {
+        Args: { _id: string; _ongeldig?: boolean; _sent: boolean }
+        Returns: boolean
+      }
+      midsland_print_heartbeat: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       ontvangst_afwijkingen: {
         Args: { p_alleen_open?: boolean; p_van?: string; p_vestiging: string }
