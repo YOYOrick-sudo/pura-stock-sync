@@ -45,6 +45,7 @@ async def main():
    for tab in tabs:await expect(page.get_by_role('link',name=tab,exact=True)).to_be_visible()
    await page.reload();await expect(page.get_by_role('button',name=new,exact=True)).to_be_visible()
    await page.get_by_role('button',name=new,exact=True).click();await expect(page.get_by_role('dialog')).to_be_visible()
+   await expect(page.get_by_role('dialog').get_by_role('button',name={'nl':'Sluiten','en':'Close','es':'Cerrar'}[lang],exact=True)).to_be_visible()
    await page.screenshot(path=str(ROOT/('pincode-'+lang+'-dialog.png')))
    await page.get_by_role('dialog').get_by_role('button',name={'nl':'Annuleren','en':'Cancel','es':'Cancelar'}[lang],exact=True).click()
    for tab in tabs:

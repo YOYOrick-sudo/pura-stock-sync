@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Finale toegankelijkheidspatch: beide SHA-256 en exacte src-tree 1b00cb0 verifiëren; sluitlabels Midsland/West testen en vastleggen, niet publiceren.
 - [x] Aangeleverde Midsland/West-patch met beide SHA-256 controleren; exacte fc15-boom toepassen, strijdige tussenbron verwijderen en lokale hertest/definitieve commit, geen publicatie.
 - [x] Midsland-kandidaat vervangen door de aangeleverde geteste fc15-patch; Planning, onderhoud, taken/overdracht en race herhaald. Onafhankelijke West-vergelijking met gepubliceerde 275ecb1a en complete eindsuites blijven bij vrijgavecontrole.
 - [x] MEP: eigen lijst bovenaan, aanvragenblok inklapbaar en vanzelf open bij nieuwe aanvraag

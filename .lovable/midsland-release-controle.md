@@ -68,3 +68,6 @@
 
 ## Herhalen
 Na lokale testlogin en rollen: E2E_USER_ID instellen; python3 tests/e2e/midsland_release.py tasks / race / west; python3 tests/e2e/midsland_pincode.py; python3 tests/e2e/midsland_routes.py. Alleen conceptbackend/eigen fixtures. PIN wordt alleen tijdens uitvoering uit bestaande bron gelezen en niet opgeslagen.
+
+## Finale toegankelijkheidsaanlevering
+Gzip f0406b4c83d71e5dc41e6517fa69f2ecb455ddb432beb181d42243a3339f0088; uitgepakt ff93431bdfe0ca44d877820e6b2a1b1f1945d202c335c25f98d54bd1f48798e0, beide exact gecontroleerd. Alleen dialog.tsx, sheet.tsx en nieuw dialog-close-label.tsx verschillen van de eerdere gevalideerde boom. Appbron volledig byte-identiek aan fc15+finale patch; geen andere bron verwijderd. Planning-keypad/detailproef 24 controles in NL/EN/ES herhaald met extra toegankelijkheidsassertie Sluiten/Close/Cerrar. West bij opgeslagen NL/EN/ES toont Close en sluit normaal (3 proeven). 15 unit-tests groen, automatische build OK. Verwachte finale src-tree 1b00cb0ecbff1cd49e3142c9877e8918b32ade8e, na commit gecontroleerd. De aangeleverde 63/114/54 onafhankelijke suites zijn niet allemaal opnieuw uitgevoerd. Geen publicatie/acceptatie.
