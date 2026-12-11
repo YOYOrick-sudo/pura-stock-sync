@@ -36,3 +36,5 @@ zebra-weblink only prints one fixed diagnostic label on an explicit x-zebra-toke
 UI translation goes through react-i18next (src/i18n, nl/en/es JSON) with Dutch fallback and a 5-minute inactivity reset to nl (src/lib/taalTerugval.ts), and sticker/ZPL output never reads the UI language, because Dutch is the operating language and labels must stay Dutch.
 Sticker products are scoped per location (sticker_producten.vestiging, bumped only via sticker_producten_bump_vestiging) while recipes stay shared in sticker search, because West and Midsland keep separate quick-print lists.
 Incoming cross-location MEP request cards render below the own MEP and collapse via MepInklapKop, auto-opening only when the open count rises, because the own day list must stay primary.
+
+Foodbar (Midsland) task lists are fixed per iPad via src/lib/takenApparaat.ts (localStorage, changed only behind the location admin code); West keeps its own tabs, because the shared account cannot tell kitchen from service devices.

@@ -30,6 +30,7 @@ import { SluitRondeWest } from './SluitRondeWest';
 import { BainMarieOpen, BainMarieSluit, OpzetkoelingSluit } from './BainMarie';
 import { SectieBalk } from './SectieBalk';
 import { getOrderedCategories, WEST_SECTIONS, type Department } from '@/lib/foh-category-order';
+import { afdelingVoorApparaat, bewaarTakenApparaat, leesTakenApparaat, type TakenApparaat } from '@/lib/takenApparaat';
 import { devLog, devError } from "@/lib/devLog";
 import { RijMenu } from '@/components/pura';
 
@@ -959,6 +960,11 @@ export function FohTasks() {
     return stored === 'keuken' ? 'keuken' : 'bediening';
   });
   const [deviceModeDialogOpen, setDeviceModeDialogOpen] = useState(false);
+  // Foodbar (Midsland): vaste lijst per iPad, alleen te wijzigen met de beheercode.
+  const [midslandModus, setMidslandModus] = useState<TakenApparaat>(() => leesTakenApparaat());
+  const [midslandCodeOpen, setMidslandCodeOpen] = useState(false);
+  const [midslandKeuzeOpen, setMidslandKeuzeOpen] = useState(false);
+  useEffect(() => { bewaarTakenApparaat(midslandModus); }, [midslandModus]);
   useEffect(() => {
     if (typeof window !== 'undefined') {
       localStorage.setItem('foh_device_mode_west', deviceMode);
@@ -971,7 +977,7 @@ export function FohTasks() {
   const [visibleTab, setVisibleTab] = useState<VisibleTab>(deviceMode);
 
   // Operationele afdeling volgt de zichtbare tab; data-operaties gebruiken deze waarde.
-  const activeDepartment: Department = userLocation === 'West' ? visibleTab : 'voorkant';
+  const activeDepartment: Department = userLocation === 'West' ? visibleTab : (afdelingVoorApparaat(userLocation, midslandModus) as Department);
   const effectiveDept: Department = activeDepartment;
 
   // West heeft geen tussenlijst — reset activePhase als die per ongeluk op 'tussen' staat
@@ -1495,7 +1501,7 @@ export function FohTasks() {
     // Alleen West heeft afdelingen — voor Midsland blijft 'voorkant' impliciet.
     // Voor West halen we BEIDE afdelingen op en groeperen we in de UI.
     if (userLocation !== 'West') {
-      query = query.eq('department', 'voorkant');
+      query = query.eq('department', activeDepartment);
     }
 
     if (isToday) {
@@ -1811,7 +1817,7 @@ export function FohTasks() {
         completed: false,
         archived: false,
         estimated_minutes: newTask.estimated_minutes,
-        department: userLocation === 'West' ? newTask.department : 'voorkant',
+        department: userLocation === 'West' ? newTask.department : activeDepartment,
       });
 
     if (error) {
@@ -3184,8 +3190,23 @@ export function FohTasks() {
                       Admin
                     </button>
                   )}
+                  {!isReadOnly && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="touch"
+                      className={isMobiel ? '!hidden' : undefined}
+                      onClick={() => setMidslandCodeOpen(true)}
+                      aria-label="Takenlijst van deze iPad instellen"
+                    >
+                      {midslandModus === 'keuken' ? 'Keuken' : 'Bediening'}
+                    </Button>
+                  )}
                   {isMobiel && !isReadOnly && (
-                    <RijMenu naam="Taken" acties={[{ label: 'Admin', onClick: () => setPasswordDialogOpen(true) }]} />
+                    <RijMenu naam="Taken" acties={[
+                      { label: 'Admin', onClick: () => setPasswordDialogOpen(true) },
+                      { label: `Deze iPad: ${midslandModus === 'keuken' ? 'Keuken' : 'Bediening'}`, onClick: () => setMidslandCodeOpen(true) },
+                    ]} />
                   )}
 
                 {/* New Task Button - only for periodiek (verleden heeft geen periodiek) */}
@@ -3352,7 +3373,7 @@ export function FohTasks() {
                                     onChange={(val) => setNewTask({ ...newTask, category: val })}
                                     options={getCategoriesForContext(
                                       userLocation,
-                                      (userLocation === 'West' ? (newTask.department as Department) : 'voorkant'),
+                                      (userLocation === 'West' ? (newTask.department as Department) : activeDepartment),
                                       'periodiek',
                                     )}
                                     allowCreate={userLocation === 'West' || userLocation === 'Midsland'}
@@ -3504,7 +3525,7 @@ export function FohTasks() {
                               assigned_employee_id: null,
                               category: 'Algemeen',
                               estimated_minutes: null,
-                              department: userLocation === 'West' ? 'bediening' : 'voorkant',
+                              department: userLocation === 'West' ? 'bediening' : activeDepartment,
                             });
                             setEmployeeInput('');
                           }}
@@ -4245,6 +4266,37 @@ export function FohTasks() {
         password={userLocation === 'West' ? '2020' : '2017'}
         onSuccess={() => navigate('/taken/admin')}
       />
+      <AdminPasswordDialog
+        open={midslandCodeOpen}
+        onOpenChange={setMidslandCodeOpen}
+        password="2017"
+        onSuccess={() => setMidslandKeuzeOpen(true)}
+      />
+      <Dialog open={midslandKeuzeOpen} onOpenChange={setMidslandKeuzeOpen}>
+        <DialogContent style={{ maxWidth: '420px', borderRadius: '24px' }}>
+          <DialogHeader>
+            <DialogTitle>Deze iPad instellen</DialogTitle>
+          </DialogHeader>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+            {(['bediening', 'keuken'] as TakenApparaat[]).map((key) => (
+              <Button
+                key={key}
+                type="button"
+                variant={midslandModus === key ? 'default' : 'outline'}
+                size="touch"
+                aria-pressed={midslandModus === key}
+                onClick={() => {
+                  setMidslandModus(key);
+                  setMidslandKeuzeOpen(false);
+                  toast.success(`Deze iPad toont voortaan alleen ${key === 'keuken' ? 'Keuken' : 'Bediening'}`);
+                }}
+              >
+                {key === 'keuken' ? 'Keuken' : 'Bediening'}
+              </Button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Lokale West-iPadvoorkeur — geen admincode nodig, want dit wijzigt geen taken of data. */}
       <Dialog open={deviceModeDialogOpen} onOpenChange={setDeviceModeDialogOpen}>
