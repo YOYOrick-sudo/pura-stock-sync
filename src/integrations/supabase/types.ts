@@ -6806,12 +6806,6 @@ export type Database = {
         }
         Relationships: []
       }
-      midsland_print_jobs: {
-        Row: Database["public"]["Tables"]["print_jobs"]["Row"] & { midsland_geclaimd_op: string | null }
-        Insert: Database["public"]["Tables"]["print_jobs"]["Insert"] & { midsland_geclaimd_op?: string | null }
-        Update: Database["public"]["Tables"]["print_jobs"]["Update"] & { midsland_geclaimd_op?: string | null }
-        Relationships: []
-      }
       print_jobs: {
         Row: {
           aangemaakt_door: string | null
