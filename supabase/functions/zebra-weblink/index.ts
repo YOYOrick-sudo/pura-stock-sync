@@ -5,7 +5,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { z } from 'npm:zod@3'
 import {
-  claimKanaal, gelijk, heeftGroet, type Opslag, RAW_PROTOCOL, sgdUitBuffer, testStatus, UUID, vraagTestAan, verwerkRaw,
+  claimKanaal, eersteKanaalpakket, gelijk, heeftGroet, type Opslag, RAW_PROTOCOL, sgdUitBuffer, testStatus, UUID, vraagTestAan, verwerkRaw,
   ZEBRA_PROTOCOL,
 } from './logica.ts'
 import { supabaseOpslag } from './opslag.ts'
@@ -14,16 +14,6 @@ const POLL_MS = 3000
 const SGD_TIMEOUT_MS = 8000
 const enc = new TextEncoder()
 const dec = new TextDecoder()
-
-function isDiscovery(data: unknown): boolean {
-  if (typeof data === 'string') return false
-  try {
-    const json = JSON.parse(dec.decode(new Uint8Array(data as ArrayBuffer)))
-    return typeof json?.discovery_b64 === 'string' && json.discovery_b64.length > 0
-  } catch {
-    return false
-  }
-}
 
 function log(gebeurtenis: string, extra: Record<string, unknown> = {}) {
   console.log(JSON.stringify({ zebra: gebeurtenis, ...extra }))
@@ -55,34 +45,58 @@ async function beheer(req: Request, opslag: Opslag, token: string): Promise<Resp
   }
 }
 
-function hoofdkanaal(socket: WebSocket, opslag: Opslag) {
+// De gateway kan een raw-verbinding zonder herkenbaar subprotocol doorgeven.
+function kiesKanaal(socket: WebSocket, opslag: Opslag) {
+  const decoder = new TextDecoder('utf-8', { fatal: true })
+  let buffer = ''
+  let bytes = 0
+  let timer: ReturnType<typeof setTimeout>
   const start = Date.now()
-  let discovery = false
-  let timer: number | undefined
-  let bezig = false
-  socket.onopen = () => log('socket_open', { kanaal: 'hoofd' })
-  socket.onmessage = (e) => {
-    if (!discovery && isDiscovery(e.data)) {
-      discovery = true
-      log('printer_handshake_discovery', { na_ms: Date.now() - start })
-      timer = setInterval(async () => {
-        if (bezig || socket.readyState !== WebSocket.OPEN) return
-        bezig = true
-        try {
-          const id = await claimKanaal(opslag)
-          if (id) {
-            socket.send(enc.encode(JSON.stringify({ open: RAW_PROTOCOL })))
-            log('raw_kanaal_aangevraagd')
-          }
-        } catch { log('poll_fout') } finally { bezig = false }
-      }, POLL_MS)
-    }
+  const weiger = () => {
+    clearTimeout(timer)
+    socket.onmessage = null
+    log('kanaalgroet_geweigerd')
+    try { socket.close(1008) } catch { /* al gesloten */ }
   }
-  socket.onclose = (e) => { clearInterval(timer); log('verbroken', { kanaal: 'hoofd', code: e.code, seconden: Math.round((Date.now() - start) / 1000), discovery }) }
+  socket.onopen = () => {
+    log('socket_open', { kanaal: 'onbepaald' })
+    timer = setTimeout(weiger, 15_000)
+  }
+  socket.onclose = () => { clearTimeout(timer) }
+  socket.onerror = () => log('fout', { kanaal: 'onbepaald' })
+  socket.onmessage = (e) => {
+    if (!(e.data instanceof ArrayBuffer) || (bytes += e.data.byteLength) > 65_536) return weiger()
+    try { buffer += decoder.decode(e.data, { stream: true }) } catch { return weiger() }
+    const rol = eersteKanaalpakket(buffer)
+    if (rol === 'wacht') return
+    if (rol === 'ongeldig') return weiger()
+    clearTimeout(timer)
+    socket.onmessage = null
+    log('kanaal_herkend', { kanaal: rol })
+    if (rol === 'raw') rawKanaal(socket, opslag, true)
+    else hoofdkanaal(socket, opslag, start)
+  }
+}
+
+function hoofdkanaal(socket: WebSocket, opslag: Opslag, start: number) {
+  let bezig = false
+  log('printer_handshake_discovery', { na_ms: Date.now() - start })
+  const timer = setInterval(async () => {
+    if (bezig || socket.readyState !== WebSocket.OPEN) return
+    bezig = true
+    try {
+      const id = await claimKanaal(opslag)
+      if (id && socket.readyState === WebSocket.OPEN) {
+        socket.send(enc.encode(JSON.stringify({ open: RAW_PROTOCOL })))
+        log('raw_kanaal_aangevraagd')
+      }
+    } catch { log('poll_fout') } finally { bezig = false }
+  }, POLL_MS)
+  socket.onclose = (e) => { clearInterval(timer); log('verbroken', { kanaal: 'hoofd', code: e.code, seconden: Math.round((Date.now() - start) / 1000), discovery: true }) }
   socket.onerror = () => log('fout', { kanaal: 'hoofd' })
 }
 
-function rawKanaal(socket: WebSocket, opslag: Opslag) {
+function rawKanaal(socket: WebSocket, opslag: Opslag, viaGroet = false) {
   let buffer = ''
   let gestart = false
   let wacht: (() => void) | null = null
@@ -103,7 +117,13 @@ function rawKanaal(socket: WebSocket, opslag: Opslag) {
     if (gestart) return
     gestart = true
     try {
-      const uitkomst = await verwerkRaw(opslag, { vraag, stuur: (d) => socket.send(enc.encode(d)) })
+      const uitkomst = await verwerkRaw(opslag, {
+        vraag,
+        stuur: (data) => {
+          if (socket.readyState !== WebSocket.OPEN) throw new Error('raw_gesloten')
+          socket.send(enc.encode(data))
+        },
+      }, Date.now(), viaGroet)
       log('raw_uitkomst', { status: uitkomst ?? 'geen_aanvraag' })
     } catch { log('raw_fout') }
     setTimeout(() => { try { socket.close(1000) } catch { /* al dicht */ } }, 2000)
@@ -116,6 +136,7 @@ function rawKanaal(socket: WebSocket, opslag: Opslag) {
   }
   socket.onclose = (e) => log('verbroken', { kanaal: 'raw', code: e.code })
   socket.onerror = () => log('fout', { kanaal: 'raw' })
+  if (viaGroet) void start() // De socket was al open toen de groet de rol bepaalde.
 }
 
 export function maakHandler(opslagFn: () => Opslag) {
@@ -139,7 +160,7 @@ export function maakHandler(opslagFn: () => Opslag) {
     try { response.headers.set('Content-Length', '0') } catch { /* onveranderlijk */ }
     socket.binaryType = 'arraybuffer'
     if (isRaw) rawKanaal(socket, opslagFn())
-    else hoofdkanaal(socket, opslagFn())
+    else kiesKanaal(socket, opslagFn())
     return response
   }
 }

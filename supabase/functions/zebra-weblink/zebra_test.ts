@@ -1,6 +1,6 @@
 // Geïsoleerde simulatie: in-memory opslag + nagebootste printer. Raakt geen database of echte printer.
 import { assert, assertEquals } from 'jsr:@std/assert@1'
-import { ACTIEF, isKaleZd411, isZd411d, type Opslag, RAW_PROTOCOL, type Rij, sgdUitBuffer, TEST_ZPL, VERWACHT_UNIEK_ID, ZEBRA_PROTOCOL } from './logica.ts'
+import { ACTIEF, eersteKanaalpakket, isKaleZd411, isZd411d, type Opslag, RAW_PROTOCOL, type Rij, sgdUitBuffer, TEST_ZPL, VERWACHT_UNIEK_ID, ZEBRA_PROTOCOL } from './logica.ts'
 import { maakHandler } from './index.ts'
 
 function geheugen(): Opslag & { rijen: Map<string, Rij> } {
@@ -32,8 +32,8 @@ const enc = new TextEncoder(), dec = new TextDecoder()
 
 async function opzet() {
   const opslag = geheugen()
-  const server = Deno.serve({ port: 0, onListen() {} }, maakHandler(() => opslag))
-  const base = `http://localhost:${server.addr.port}/`
+  const server = Deno.serve({ hostname: '127.0.0.1', port: 0, onListen() {} }, maakHandler(() => opslag))
+  const base = `http://127.0.0.1:${server.addr.port}/`
   const api = (body: unknown, token = 'proeftoken-simulatie') =>
     fetch(base, { method: 'POST', headers: { 'x-zebra-token': token, 'content-type': 'application/json' }, body: JSON.stringify(body) })
       .then(async (r) => ({ http: r.status, body: await r.json() }))
@@ -195,3 +195,80 @@ for (const [naam, ident, status, reden] of [
     p.sluit(); await server.shutdown()
   } })
 }
+
+const fallbackGroet = (kanaal = '2', uniek = VERWACHT_UNIEK_ID) =>
+  JSON.stringify({ unique_id: uniek, channel_name: RAW_PROTOCOL, channel_id: kanaal })
+const discovery = JSON.stringify({ discovery_b64: 'AAAA' })
+
+Deno.test('eerste pakket: ondubbelzinnige groet of discovery, complete binaire framing vereist', () => {
+  const raw = fallbackGroet()
+  for (let n = 0; n < raw.length; n++) assertEquals(eersteKanaalpakket(raw.slice(0,n)), 'wacht')
+  for (const data of [raw, ' \n'+raw+'\r\n', raw+raw, raw+'"ongevraagd"']) assertEquals(eersteKanaalpakket(data), 'raw')
+  for (const data of [raw+discovery, discovery+raw, fallbackGroet('0'), fallbackGroet('-1'), fallbackGroet('ABC'),
+    fallbackGroet('2','anders'), raw.replace('v1.raw.', 'v1.config.'),
+    raw.replace('"channel_id":','"channel_id":"3","channel_id":'),
+    raw.replace('}',',"x":true}'), raw.replace('}',',"discovery_b64":"AAAA"}'),
+    '{"discovery_b64":""}','{"channel_name":"v1.raw.zebra.com"}','[]','"waarde"']) {
+    assertEquals(eersteKanaalpakket(data), 'ongeldig')
+  }
+  assertEquals(eersteKanaalpakket(discovery), 'hoofd')
+})
+
+async function simuleerFallback(
+  base: string, protocol: string | undefined, fragmenten: (string | Uint8Array)[], geantwoord = VERWACHT_UNIEK_ID,
+) {
+  const ws = new WebSocket(base.replace('http','ws') + '?token=proeftoken-simulatie', protocol)
+  ws.binaryType = 'arraybuffer'
+  const vragen: string[] = [], labels: string[] = []
+  ws.onopen = () => { for (const deel of fragmenten) ws.send(deel as string | Uint8Array<ArrayBuffer>) }
+  ws.onmessage = e => {
+    const s = dec.decode(e.data)
+    if (s.startsWith('^XA')) { labels.push(s); return }
+    vragen.push(s)
+    const value = s.includes('device.product_name') ? 'ZD411d'
+      : s.includes('internal_wired.mac_addr') ? MAC
+      : s.includes('device.unique_id') ? geantwoord : null
+    if (value !== null) ws.send(enc.encode(JSON.stringify(value)))
+  }
+  const gesloten = new Promise<void>(resolve => { ws.onclose = () => resolve() })
+  return { ws, vragen, labels, gesloten }
+}
+
+for (const protocol of [undefined, ZEBRA_PROTOCOL]) {
+  Deno.test({name:'raw-groet via '+(protocol ?? 'ontbrekend subprotocol')+' en dubbele verbinding verstuurt exact eenmaal', sanitizeOps:false, sanitizeResources:false, fn:async()=>{
+    const { server, base, api, opslag } = await opzet()
+    await api({ action: 'request_test', request_id: ID })
+    await opslag.zet(ID,['aangevraagd'],'kanaal_aangevraagd')
+    const g=fallbackGroet()
+    const stukken = [enc.encode(g.slice(0,7)), enc.encode(g.slice(7,38)), enc.encode(g.slice(38) + '"ongevraagd"')]
+    const [a,b]=await Promise.all([simuleerFallback(base,protocol,stukken),simuleerFallback(base,protocol,stukken)])
+    try {
+      await wachtOp(async()=>a.labels.length+b.labels.length===1)
+      assertEquals([...a.labels,...b.labels], [TEST_ZPL])
+      assertEquals([...a.vragen,...b.vragen].filter(s=>s.includes('device.unique_id')).length,1)
+      assertEquals((await api({action:'test_status',request_id:ID})).body.status,'verzonden')
+      const c=await simuleerFallback(base,protocol,[enc.encode(g)])
+      await c.gesloten
+      assertEquals(c.labels.length,0)
+    } finally { a.ws.close(); b.ws.close(); await server.shutdown() }
+  }})
+}
+
+Deno.test({name:'foute, onvolledige of tekstuele raw-identiteit verbruikt geen aanvraag; SGD-ID blijft verplicht',sanitizeOps:false,sanitizeResources:false,fn:async()=>{
+  const {server,base,api,opslag}=await opzet()
+  await api({action:'request_test',request_id:ID})
+  await opslag.zet(ID,['aangevraagd'],'kanaal_aangevraagd')
+  try {
+    for(const frame of [fallbackGroet(),enc.encode(fallbackGroet('2','anders')),enc.encode(fallbackGroet('ongeldig')),
+      enc.encode(fallbackGroet().replace(RAW_PROTOCOL,'v1.config.zebra.com'))]){
+      const r=await simuleerFallback(base,undefined,[frame])
+      await r.gesloten
+      assertEquals(r.vragen.length+r.labels.length,0)
+    }
+    assertEquals((await api({action:'test_status',request_id:ID})).body.status,'kanaal_aangevraagd')
+    const r=await simuleerFallback(base,ZEBRA_PROTOCOL,[enc.encode(fallbackGroet())],'ander apparaat')
+    await r.gesloten
+    assertEquals(r.labels.length,0)
+    assertEquals((await api({action:'test_status',request_id:ID})).body.reden,'uniek_id_wijkt_af')
+  }finally{await server.shutdown()}
+}})

@@ -73,6 +73,41 @@ function jsonEinde(s: string): number {
   return -1
 }
 
+/** Classificeer uitsluitend het eerste binaire bericht. Ongevraagde SGD-tekst levert geen identiteit op. */
+export function eersteKanaalpakket(buffer: string): 'wacht' | 'ongeldig' | 'hoofd' | 'raw' {
+  let s = buffer.trimStart()
+  let kanaal: 'hoofd' | 'raw' | undefined
+  while (s.startsWith('{')) {
+    const einde = jsonEinde(s)
+    if (einde < 0) return 'wacht'
+    const header = s.slice(0, einde)
+    let obj
+    try { obj = JSON.parse(header) } catch { return 'ongeldig' }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return 'ongeldig'
+    let rol: 'hoofd' | 'raw'
+    if (typeof obj.discovery_b64 === 'string' && obj.discovery_b64.length > 0) {
+      if ('channel_name' in obj || 'channel_id' in obj) return 'ongeldig'
+      rol = 'hoofd'
+    } else {
+      // De officiële groet heeft drie letterlijke sleutels en een decimaal kanaalnummer.
+      // Tel ook de sleutelposities in de JSON om dubbel geleverde sleutels te weigeren.
+      const keys = Object.keys(obj)
+      if (keys.length !== 3 || (header.match(/"(?:[^"\\]|\\.)*"\s*:/g) ?? []).length !== 3
+        || !keys.every(k => GROET_SLEUTELS.includes(k)) || obj.channel_name !== RAW_PROTOCOL
+        || typeof obj.unique_id !== 'string' || !gelijk(obj.unique_id, VERWACHT_UNIEK_ID)
+        || typeof obj.channel_id !== 'string' || !/^[1-9]\d{0,8}$/.test(obj.channel_id)) return 'ongeldig'
+      rol = 'raw'
+    }
+    if (kanaal && kanaal !== rol) return 'ongeldig'
+    kanaal = rol
+    s = s.slice(einde).trimStart()
+  }
+  if (!kanaal) return s ? 'ongeldig' : 'wacht'
+  // Eventueel meegeleverd SGD-antwoord hoort niet bij een vraag van deze sessie. Weggooien.
+  if (s && !(kanaal === 'raw' && /^"[^"\r\n]*"\s*$/.test(s))) return 'ongeldig'
+  return kanaal
+}
+
 const GROET_SLEUTELS = ['unique_id', 'channel_name', 'channel_id']
 
 /**
@@ -166,7 +201,7 @@ export interface RawKanaal {
 }
 
 /** Raw-kanaal: verifieer identiteit, print maximaal één keer. */
-export async function verwerkRaw(opslag: Opslag, kanaal: RawKanaal, nu = Date.now()): Promise<Status | null> {
+export async function verwerkRaw(opslag: Opslag, kanaal: RawKanaal, nu = Date.now(), striktUniek = false): Promise<Status | null> {
   const nuIso = new Date(nu).toISOString()
   await opslag.ruimOp(nuIso)
   const id = await opslag.eersteMetStatus('kanaal_aangevraagd', nuIso)
@@ -186,7 +221,7 @@ export async function verwerkRaw(opslag: Opslag, kanaal: RawKanaal, nu = Date.no
     await opslag.zet(id, ['verificatie'], 'geweigerd_identiteit', { model, model_ok: modelOk, mac_ok: macOk, reden: !modelOk ? 'model_wijkt_af' : 'mac_wijkt_af' })
     return 'geweigerd_identiteit'
   }
-  if (kaal) {
+  if (kaal || striktUniek) {
     const uniek = await kanaal.vraag('! U1 getvar "device.unique_id"\r\n')
     if (uniek === null) {
       await opslag.zet(id, ['verificatie'], 'fout_verificatie', { model, model_ok: true, mac_ok: true, reden: 'geen_sgd_antwoord' })
