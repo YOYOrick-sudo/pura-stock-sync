@@ -68,7 +68,7 @@ function AdminPasswordDialogBase({ open, onOpenChange, onSuccess, password = '00
               fontFamily: 'Inter, sans-serif',
             }}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') submit();
+              if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); submit(); }
             }}
           />
         </div>

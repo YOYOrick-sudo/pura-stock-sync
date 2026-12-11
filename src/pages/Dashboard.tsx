@@ -12,6 +12,9 @@ import { TerschellingEventsCard } from '@/components/dashboard/TerschellingEvent
 import { WasteCalendarCard } from '@/components/dashboard/WasteCalendarCard';
 import { WasteAlertBanner } from '@/components/dashboard/WasteAlertBanner';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useTakenApparaat } from '@/hooks/useTakenApparaat';
+import { useFoodbarTekst } from '@/hooks/useFoodbarTekst';
+import { midslandAfdelingFilter } from '@/lib/takenApparaat';
 import { KaartKop, LijstKaart } from '@/components/pura';
 
 interface DashboardCardProps {
@@ -106,16 +109,21 @@ export default function Dashboard() {
     setupNotificationsSub();
   }, [queryClient]);
 
+  const takenApparaat = useTakenApparaat();
+  const { tf } = useFoodbarTekst(userLocation);
   // Query 1: Openstaande FOH Taken
   const { data: pendingTasks, isLoading: loadingTasks } = useQuery({
-    queryKey: ['dashboard-pending-tasks', userLocation],
+    queryKey: ['dashboard-pending-tasks', userLocation, userLocation === 'Midsland' ? takenApparaat : 'alle'],
     queryFn: async () => {
-      const { data } = await supabase
+      let query = supabase
         .from('foh_tasks')
         .select('*')
         .eq('location', userLocation)
         .eq('completed', false)
         .eq('archived', false);
+      // Foodbar: alleen de afdeling van deze iPad; West telt zoals altijd.
+      if (userLocation === 'Midsland') query = query.or(midslandAfdelingFilter(takenApparaat));
+      const { data } = await query;
       return data?.length || 0;
     },
     enabled: !!userLocation,
@@ -138,7 +146,7 @@ export default function Dashboard() {
 
         <div className={isMobile ? 'grid min-w-0 grid-cols-1 gap-4 [&>div]:min-w-0' : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'}>
           <DashboardCard
-            title="Openstaande Taken"
+            title={userLocation === 'Midsland' ? tf(takenApparaat === 'keuken' ? 'Openstaande taken keuken' : 'Openstaande taken bediening') : 'Openstaande Taken'}
             count={pendingTasks || 0}
             onClick={() => navigate('/taken-bediening')}
             isLoading={loadingTasks}

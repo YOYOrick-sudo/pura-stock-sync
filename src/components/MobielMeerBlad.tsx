@@ -10,7 +10,7 @@ import { TaalKeuze } from '@/components/TaalKeuze';
 import { isNavActief, type allNavigationItems } from '@/hooks/useNavigatieItems';
 import { supabase } from '@/integrations/supabase/client';
 import { cn, getLocationDisplayName } from '@/lib/utils';
-import { mobielNavLabel } from '@/lib/mobieleNavigatie';
+import { useMobielNavLabel } from '@/hooks/useTakenMenuLabel';
 
 type NavigatieItem = (typeof allNavigationItems)[number];
 const GROEPEN = [
@@ -25,6 +25,7 @@ export function MobielMeerBlad({ open, onOpenChange, items }: {
   onOpenChange: (open: boolean) => void;
   items: NavigatieItem[];
 }) {
+  const navLabel = useMobielNavLabel();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { userLocation, displayLocation, availableLocations, setActiveLocation } = useUserLocation();
@@ -90,7 +91,7 @@ export function MobielMeerBlad({ open, onOpenChange, items }: {
                           onClick={() => { navigate(item.url); onOpenChange(false); }}
                           className={cn('h-auto min-h-16 min-w-11 flex-col gap-1 whitespace-normal px-1 py-2 text-center text-xs', actief ? 'text-primary' : 'text-muted-foreground')}>
                           <Icon className="h-5 w-5 shrink-0" strokeWidth={actief ? 2.25 : 1.75} />
-                          <span className="w-full break-words">{mobielNavLabel(item)}</span>
+                          <span className="w-full break-words">{navLabel(item)}</span>
                         </Button>
                       );
                     })}

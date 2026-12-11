@@ -29,17 +29,20 @@ export function overdrachtAfdeling(locatie: string | null | undefined, modus: Ta
   return locatie === 'Midsland' && modus === 'keuken' ? 'keuken' : 'bediening';
 }
 
-/** Hoort een foh-taak/template (Foodbar) bij deze iPad? Keuken = alleen 'keuken'; bediening = voorkant, achterkant en historisch NULL. */
+/** Hoort een foh-taak/template (Foodbar) bij deze iPad? Keuken = alleen 'keuken'; bediening = alleen 'voorkant' en historisch NULL. 'achterkant' en onbekende waarden horen bij geen van beide. */
 export function hoortBijMidslandApparaat(department: string | null | undefined, modus: TakenApparaat): boolean {
-  return modus === 'keuken' ? department === 'keuken' : department !== 'keuken';
+  if (modus === 'keuken') return department === 'keuken';
+  return department === 'voorkant' || department === null || department === undefined;
 }
 
 /** PostgREST-filter (voor .or) dat dezelfde regel toepast als hoortBijMidslandApparaat. */
 export function midslandAfdelingFilter(modus: TakenApparaat): string {
-  return modus === 'keuken' ? 'department.eq.keuken' : 'department.is.null,department.neq.keuken';
+  return modus === 'keuken' ? 'department.eq.keuken' : 'department.is.null,department.eq.voorkant';
 }
 
-/** Afdeling voor /taken/beheer op de Foodbar: 'keuken' blijft keuken, 'achterkant' blijft achterkant, anders voorkant. */
-export function midslandBeheerAfdeling(param: string | null | undefined): 'keuken' | 'achterkant' | 'voorkant' {
-  return param === 'keuken' ? 'keuken' : param === 'achterkant' ? 'achterkant' : 'voorkant';
+/** Afdeling voor /taken/beheer op de Foodbar: 'keuken' en 'achterkant' blijven zo; zonder parameter volgt de iPad-afdeling, anders voorkant. */
+export function midslandBeheerAfdeling(param: string | null | undefined, modus: TakenApparaat = 'bediening'): 'keuken' | 'achterkant' | 'voorkant' {
+  if (param === 'keuken' || param === 'achterkant' || param === 'voorkant') return param;
+  if (!param) return modus === 'keuken' ? 'keuken' : 'voorkant';
+  return 'voorkant';
 }

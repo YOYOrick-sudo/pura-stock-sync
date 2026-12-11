@@ -1,6 +1,6 @@
 // /taken/beheer — beheerscherm voor takenlijsten met sidebar zichtbaar.
 // West werkt allround: één lijst (voorkant department) per fase.
-import { midslandBeheerAfdeling } from '@/lib/takenApparaat';
+import { leesTakenApparaat, midslandBeheerAfdeling } from '@/lib/takenApparaat';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -64,7 +64,7 @@ function TakenBeheerInner() {
   // West is opgedeeld in secties (Bediening / Keuken / Samen). Midsland negeert dept.
   const department: Department = isWest
     ? (deptParam === 'keuken' || deptParam === 'samen' ? deptParam : 'bediening')
-    : (midslandBeheerAfdeling(deptParam) as Department);
+    : (midslandBeheerAfdeling(deptParam, leesTakenApparaat()) as Department);
 
   const setSection = (dept: Department) => {
     const next = new URLSearchParams(params);

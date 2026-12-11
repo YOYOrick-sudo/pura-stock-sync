@@ -8,6 +8,8 @@ type Vertaling = { en: string; es: string };
 export const FOODBAR_TEKSTEN: Record<string, Vertaling> = {
   'Taken keuken': { en: 'Kitchen tasks', es: 'Tareas de cocina' },
   'Taken bediening': { en: 'Front of house tasks', es: 'Tareas de sala' },
+  'Openstaande taken keuken': { en: 'Open kitchen tasks', es: 'Tareas de cocina pendientes' },
+  'Openstaande taken bediening': { en: 'Open front of house tasks', es: 'Tareas de sala pendientes' },
   'Takenlijsten beheren': { en: 'Manage task lists', es: 'Gestionar listas de tareas' },
   'Lijst bewerken': { en: 'Edit list', es: 'Editar lista' },
   'Keuken': { en: 'Kitchen', es: 'Cocina' },

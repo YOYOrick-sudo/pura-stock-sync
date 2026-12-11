@@ -4296,7 +4296,7 @@ export function FohTasks() {
         onSuccess={() => setMidslandKeuzeOpen(true)}
       />
       <Dialog open={midslandKeuzeOpen} onOpenChange={setMidslandKeuzeOpen}>
-        <DialogContent style={{ maxWidth: '420px', borderRadius: '24px' }}>
+        <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} style={{ maxWidth: '420px', borderRadius: '24px' }}>
           <DialogHeader>
             <DialogTitle>{tf('Deze iPad instellen')}</DialogTitle>
           </DialogHeader>

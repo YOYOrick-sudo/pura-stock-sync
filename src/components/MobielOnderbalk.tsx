@@ -5,7 +5,8 @@ import { useNavigatieItems, isNavActief } from '@/hooks/useNavigatieItems';
 import { cn } from '@/lib/utils';
 import { useHeeftRol } from '@/hooks/useHeeftRol';
 import { useIsMtLid } from '@/hooks/useIsMtLid';
-import { mobielNavLabel, verdeelMobieleNavigatie } from '@/lib/mobieleNavigatie';
+import { useMobielNavLabel } from '@/hooks/useTakenMenuLabel';
+import { verdeelMobieleNavigatie } from '@/lib/mobieleNavigatie';
 import { MobielMeerBlad } from '@/components/MobielMeerBlad';
 import { Button } from '@/components/ui/button';
 
@@ -20,6 +21,7 @@ export function MobielOnderbalk() {
   const { isMtLid } = useIsMtLid();
   const { balk: vakken, meer } = verdeelMobieleNavigatie(items, heeftRol === false && isMtLid);
   const [meerOpen, setMeerOpen] = useState(false);
+  const navLabel = useMobielNavLabel();
 
   useEffect(() => {
     const root = document.documentElement;
@@ -51,7 +53,7 @@ export function MobielOnderbalk() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[var(--safe-bottom)] pl-[var(--safe-left)] pr-[var(--safe-right)]"
     >
       <div className="flex h-16 items-stretch px-1">
-        {vakken.map(v => vak(v.url, mobielNavLabel(v), v.icon, isNavActief(pathname, v.url), () => navigate(v.url)))}
+        {vakken.map(v => vak(v.url, navLabel(v), v.icon, isNavActief(pathname, v.url), () => navigate(v.url)))}
         {vak('meer', 'Meer', Menu, meer.some(item => isNavActief(pathname, item.url)), () => setMeerOpen(true))}
       </div>
     </nav>
