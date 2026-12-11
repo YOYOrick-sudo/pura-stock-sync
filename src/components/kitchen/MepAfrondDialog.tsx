@@ -22,7 +22,7 @@ import type { StickerType } from '@/lib/labelZpl';
 interface Props {
   taak: MepTaak | null;
   onOpenChange: (v: boolean) => void;
-  /** false = locatie zonder stickerprinter (Midsland): geen sticker-stap. */
+  /** Toont de stickeroptie voor vestigingen met een ingestelde printroute. */
   printen?: boolean;
   onAfronden: (args: {
     taakId: string;
@@ -63,7 +63,7 @@ export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true
       setThtDagen(DEFAULT_THT.bereid);
       setStickerAantal(1);
     }
-  }, [taak]);
+  }, [taak, printen]);
 
   const kiesType = (t: StickerType) => {
     setStickerType(t);
@@ -92,7 +92,7 @@ export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true
       return;
     }
 
-    if (sticker) {
+    if (printen && sticker) {
       const naam = stickerNaam.trim() || taak.titel;
       if (naam) {
         try {

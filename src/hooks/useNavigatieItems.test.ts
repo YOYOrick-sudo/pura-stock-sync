@@ -25,8 +25,9 @@ function zichtbareUrls(): string[] {
 
 describe('Midsland menu', () => {
   beforeEach(() => { state.location = 'Midsland'; state.vlagAan = false; });
-  test('Midsland toont Recepten maar nooit Bestelbord, ook met ontvangst_v2 aan', () => {
-    expect(midslandKeukenUrls()).toEqual(['/kitchen/mep', '/kitchen/recipes', '/kitchen/gerechten']);
+  test('Midsland toont Recepten en Stickers maar nooit Bestelbord, ook met ontvangst_v2 aan', () => {
+    expect(midslandKeukenUrls()).toEqual(['/kitchen/mep', '/kitchen/snel-printen', '/kitchen/recipes', '/kitchen/gerechten']);
+    expect(zichtbareUrls()).toContain('/kitchen/snel-printen');
     expect(zichtbareUrls()).toContain('/kitchen/recipes');
     expect(zichtbareUrls()).not.toContain('/kitchen/bestelbord');
     state.vlagAan = true;

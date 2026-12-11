@@ -184,9 +184,13 @@ function MepRij({
 }
 
 export default function MepPlanning() {
+  const { userLocation } = useUserLocation();
+  return <MepPlanningPerVestiging key={userLocation === 'Midsland' ? userLocation : undefined} userLocation={userLocation} />;
+}
+
+function MepPlanningPerVestiging({ userLocation }: { userLocation: string }) {
   const isMobile = useIsMobile();
   const Layout = isMobile ? SidebarLayout : KitchenLayout;
-  const { userLocation } = useUserLocation();
   const navigate = useNavigate();
   const kalender = useMepKalender(userLocation);
   const [tab, setTab] = useState<'vandaag' | 'volgende'>('vandaag');

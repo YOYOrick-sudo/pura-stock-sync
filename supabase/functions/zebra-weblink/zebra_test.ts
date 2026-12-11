@@ -2,6 +2,8 @@
 import { assert, assertEquals } from 'jsr:@std/assert@1'
 import { ACTIEF, eersteKanaalpakket, isKaleZd411, isZd411d, type Opslag, RAW_PROTOCOL, type Rij, sgdUitBuffer, TEST_ZPL, VERWACHT_UNIEK_ID, ZEBRA_PROTOCOL } from './logica.ts'
 import { maakHandler } from './index.ts'
+import type { KeukenOpslag } from './productie.ts'
+import { buildStickerZpl } from '../../../src/lib/labelZpl.ts'
 
 function geheugen(): Opslag & { rijen: Map<string, Rij> } {
   const rijen = new Map<string, Rij>()
@@ -30,8 +32,8 @@ function geheugen(): Opslag & { rijen: Map<string, Rij> } {
 Deno.env.set('ZEBRA_WEBLINK_TOKEN', 'proeftoken-simulatie')
 const enc = new TextEncoder(), dec = new TextDecoder()
 
-async function opzet() {
-  const opslag = geheugen()
+async function opzet(keuken?: KeukenOpslag) {
+  const opslag = Object.assign(geheugen(), { keuken })
   const server = Deno.serve({ hostname: '127.0.0.1', port: 0, onListen() {} }, maakHandler(() => opslag))
   const base = `http://127.0.0.1:${server.addr.port}/`
   const api = (body: unknown, token = 'proeftoken-simulatie') =>
@@ -196,6 +198,67 @@ for (const [naam, ident, status, reden] of [
   } })
 }
 
+Deno.test({ name: 'Weblink zonder diagnose: gewone route staat standaard aan, respecteert uitschakeling en verifieert de raw-socket', sanitizeOps: false, sanitizeResources: false, fn: async () => {
+  const zpl = buildStickerZpl({ type: 'vrij', naam: 'Soep', datum1: 'wo 09-12' })
+  const vlag = 'ZEBRA_MIDSLAND_PRINT_ENABLED'
+  const oud = Deno.env.get(vlag)
+  try {
+    for (const [instelling, aan] of [[undefined, true], ['false', false], ['true', true], ['onbekend', false]] as const) {
+      if (instelling === undefined) Deno.env.delete(vlag)
+      else Deno.env.set(vlag, instelling)
+      let afgehaald = false
+      let voltooid = false
+      let hartslagen = 0
+      const { server, base } = await opzet({
+        async heeftWerk() { return !afgehaald },
+        async hartslag() { hartslagen++ },
+        async claim() {
+          if (afgehaald) return null
+          afgehaald = true
+          return { id: 'm1', zpl }
+        },
+        async afronden(id, verzonden, ongeldig) {
+          voltooid = id === 'm1' && verzonden && !ongeldig
+          return true
+        },
+      })
+      const p = printer(base, { product: 'ZD411', mac: MAC, uniek: VERWACHT_UNIEK_ID })
+      try {
+        if (aan) await wachtOp(async () => voltooid)
+        else await new Promise((r) => setTimeout(r, 4000))
+        assertEquals(afgehaald, aan)
+        assertEquals(hartslagen, aan ? 1 : 0)
+        assertEquals(p.ontvangenZpl, aan ? [zpl] : [])
+      } finally { p.sluit(); await server.shutdown() }
+    }
+  } finally { if (oud === undefined) Deno.env.delete(vlag); else Deno.env.set(vlag, oud) }
+} })
+
+Deno.test({ name: 'expliciete diagnose krijgt een afzonderlijke beurt vóór een normale keukenopdracht', sanitizeOps: false, sanitizeResources: false, fn: async () => {
+  const vlag = 'ZEBRA_MIDSLAND_PRINT_ENABLED'
+  const oud = Deno.env.get(vlag)
+  Deno.env.set(vlag, 'true')
+  let productieAanroepen = 0
+  const { server, base, api } = await opzet({
+    async heeftWerk() { return true },
+    async hartslag() { productieAanroepen++ },
+    async claim() { productieAanroepen++; return null },
+    async afronden() { productieAanroepen++; return false },
+  })
+  let p: ReturnType<typeof printer> | undefined
+  try {
+    await api({ action: 'request_test', request_id: ID })
+    p = printer(base, { product: 'ZD411', mac: MAC, uniek: VERWACHT_UNIEK_ID })
+    await wachtOp(async () => (await api({ action: 'test_status', request_id: ID })).body.status === 'verzonden')
+    assertEquals(p.ontvangenZpl, [TEST_ZPL])
+    assertEquals(productieAanroepen, 0)
+  } finally {
+    p?.sluit()
+    await server.shutdown()
+    if (oud === undefined) Deno.env.delete(vlag); else Deno.env.set(vlag, oud)
+  }
+} })
+
 const fallbackGroet = (kanaal = '2', uniek = VERWACHT_UNIEK_ID) =>
   JSON.stringify({ unique_id: uniek, channel_name: RAW_PROTOCOL, channel_id: kanaal })
 const discovery = JSON.stringify({ discovery_b64: 'AAAA' })
@@ -233,6 +296,34 @@ async function simuleerFallback(
   const gesloten = new Promise<void>(resolve => { ws.onclose = () => resolve() })
   return { ws, vragen, labels, gesloten }
 }
+
+Deno.test({name:'gewone keukenroute op herkend raw-kanaal zonder subprotocol blijft achter de productievlag',
+  sanitizeOps:false, sanitizeResources:false, fn:async()=>{
+    const vlag = 'ZEBRA_MIDSLAND_PRINT_ENABLED'
+    const oud = Deno.env.get(vlag)
+    const zpl = buildStickerZpl({ type: 'vrij', naam: 'Soep', datum1: 'wo 09-12' })
+    try {
+      for (const [instelling, aan] of [[undefined, true], ['false', false], ['true', true], ['onbekend', false]] as const) {
+        if (instelling === undefined) Deno.env.delete(vlag)
+        else Deno.env.set(vlag, instelling)
+        let afgehaald = false
+        let afgerond = false
+        const {server,base} = await opzet({
+          async heeftWerk() { return !afgehaald },
+          async hartslag() {},
+          async claim() { if (afgehaald) return null; afgehaald=true; return {id:'m1',zpl} },
+          async afronden(id,verzonden,ongeldig) { afgerond=id==='m1'&&verzonden&&!ongeldig; return afgerond },
+        })
+        try {
+          const r = await simuleerFallback(base, undefined, [enc.encode(fallbackGroet())])
+          await r.gesloten
+          assertEquals(afgehaald,aan)
+          assertEquals(afgerond,aan)
+          assertEquals(r.labels, aan ? [zpl] : [])
+        } finally { await server.shutdown() }
+      }
+    } finally { if (oud===undefined) Deno.env.delete(vlag); else Deno.env.set(vlag,oud) }
+}})
 
 for (const protocol of [undefined, ZEBRA_PROTOCOL]) {
   Deno.test({name:'raw-groet via '+(protocol ?? 'ontbrekend subprotocol')+' en dubbele verbinding verstuurt exact eenmaal', sanitizeOps:false, sanitizeResources:false, fn:async()=>{

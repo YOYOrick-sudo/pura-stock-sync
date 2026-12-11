@@ -83,9 +83,12 @@ const PRIO_CLASS: Record<number, string> = {
 };
 
 export default function MepDag() {
-  const navigate = useNavigate();
   const { userLocation } = useUserLocation();
-  const vestiging = userLocation ?? '';
+  return <MepDagPerVestiging key={userLocation === 'Midsland' ? userLocation : undefined} vestiging={userLocation} />;
+}
+
+function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const datumParam = params.get('datum');
   const initieleOffset = datumParam
@@ -386,7 +389,7 @@ export default function MepDag() {
             <Button
               size="icon"
               variant="outline"
-              className={vestiging === 'Midsland' ? 'hidden' : 'h-11 w-11'}
+              className="h-11 w-11"
               onClick={() => navigate('/kitchen/mep/week')}
               aria-label="Weekweergave"
             >
@@ -556,7 +559,7 @@ export default function MepDag() {
           }
           return res;
         } : (args) => afronden.mutateAsync(args)}
-        printen={vestiging !== 'Midsland'}
+        printen={vestiging === 'West' || vestiging === 'Midsland'}
       />
 
       <MepTaakBewerken

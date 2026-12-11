@@ -9,9 +9,11 @@ function fmtTijd(iso: string | null) {
   return iso ? format(new Date(iso), 'HH:mm', { locale: nl }) : null;
 }
 
-function StatusBadge({ job }: { job: PrintJob }) {
+function StatusBadge({ job, isMidsland }: { job: PrintJob; isMidsland: boolean }) {
   if (job.status === 'done')
-    return <span className="text-success font-medium">geprint {fmtTijd(job.geprint_op)}</span>;
+    return <span className="text-success font-medium">{isMidsland ? 'verzonden' : 'geprint'} {fmtTijd(job.geprint_op)}</span>;
+  if (job.status === 'error' && isMidsland && job.foutmelding?.includes('onzeker'))
+    return <span className="text-warning font-medium">afdruk onzeker</span>;
   if (job.status === 'error')
     return <span className="text-destructive font-medium">mislukt</span>;
   const oud = Date.now() - new Date(job.created_at).getTime() > WACHTRIJ_OUD_MS;
@@ -29,6 +31,11 @@ export function PrintStatusBalk() {
 
   const { bridgeActief, laatstePrint, wachtrijOud, recent } = data;
   const problemen = !bridgeActief || wachtrijOud.length > 0;
+  const isMidsland = data.vestiging === 'Midsland';
+  const laatsteActie = isMidsland ? 'laatste verzending' : 'laatste sticker';
+  const offlineTekst = isMidsland
+    ? 'Printer offline — controleer de Zebra en de netwerkkabel.'
+    : 'Printer reageert niet — staat het kastje bij de printer aan?';
 
   return (
     <div
@@ -49,8 +56,8 @@ export function PrintStatusBalk() {
         )}
         <span className="flex-1 font-medium">
           {bridgeActief
-            ? `Printer actief${laatstePrint ? ` — laatste sticker om ${fmtTijd(laatstePrint)}` : ''}`
-            : 'Printer reageert niet — staat het kastje bij de printer aan?'}
+            ? `Printer actief${laatstePrint ? ` — ${laatsteActie} om ${fmtTijd(laatstePrint)}` : ''}`
+            : offlineTekst}
         </span>
         {wachtrijOud.length > 0 && (
           <span className="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-medium text-warning">
@@ -79,7 +86,7 @@ export function PrintStatusBalk() {
                   {j.label_omschrijving ?? 'Sticker'}
                   <span className="ml-1.5 text-xs text-muted-foreground">{fmtTijd(j.created_at)}</span>
                 </span>
-                <StatusBadge job={j} />
+                <StatusBadge job={j} isMidsland={isMidsland} />
               </li>
             ))}
           </ul>

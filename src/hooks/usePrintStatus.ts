@@ -33,7 +33,7 @@ export function usePrintStatus() {
           .eq('vestiging', userLocation)
           .maybeSingle(),
         (supabase as any)
-          .from('print_jobs')
+          .from(userLocation === 'Midsland' ? 'midsland_print_jobs' : 'print_jobs')
           .select('id, label_omschrijving, status, foutmelding, created_at, geprint_op, vestiging, bron')
           .order('created_at', { ascending: false })
           .limit(10),
@@ -53,7 +53,7 @@ export function usePrintStatus() {
         (j) => nu - new Date(j.created_at).getTime() > WACHTRIJ_OUD_MS,
       );
 
-      return { bridgeActief, laatsteClaim, laatstePrint, wachtrij, wachtrijOud, recent: jobs };
+      return { vestiging: userLocation, bridgeActief, laatsteClaim, laatstePrint, wachtrij, wachtrijOud, recent: jobs };
     },
   });
 }

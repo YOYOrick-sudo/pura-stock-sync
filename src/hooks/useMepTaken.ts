@@ -190,6 +190,7 @@ export function useMepTaken(vestiging: string, datum: string) {
 }
 
 export function useMepTaakMutaties(vestiging: string, datum: string) {
+  const midslandFilter = vestiging === 'Midsland' ? { vestiging } : {};
   const qc = useQueryClient();
   const actieveTakenKey = ['mep-taken', vestiging, datum] as const;
   const invalidate = async () => {
@@ -257,7 +258,7 @@ export function useMepTaakMutaties(vestiging: string, datum: string) {
     mutationFn: async (ids: string[]) => {
       const resultaten = await Promise.all(
         ids.map((id, i) =>
-          supabase.from('mep_taken').update({ volgorde: (i + 1) * 10 }).eq('id', id),
+          supabase.from('mep_taken').update({ volgorde: (i + 1) * 10 }).eq('id', id).match(midslandFilter),
         ),
       );
       const fout = resultaten.find((r) => r.error);
@@ -288,8 +289,9 @@ export function useMepTaakMutaties(vestiging: string, datum: string) {
     mutationFn: async ({ id, ...patch }: Partial<MepTaak> & { id: string }) => {
       const { data, error } = await supabase
         .from('mep_taken')
-        .update(patch)
+        .update({ ...patch, ...midslandFilter })
         .eq('id', id)
+        .match(midslandFilter)
         .select('*')
         .single();
       if (error) throw error;
@@ -317,7 +319,7 @@ export function useMepTaakMutaties(vestiging: string, datum: string) {
 
   const verwijderen = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('mep_taken').delete().eq('id', id);
+      const { error } = await supabase.from('mep_taken').delete().eq('id', id).match(midslandFilter);
       if (error) throw error;
     },
     onSuccess: invalidate,

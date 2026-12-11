@@ -127,8 +127,7 @@ function useVersHouden() {
 }
 
 
-/** MEP is alleen actief voor West (Daily); Midsland-gebruikers worden teruggestuurd. */
-const RequireWest = ({ children }: { children: ReactNode }) => {
+const RequireMepLocation = ({ children }: { children: ReactNode }) => {
   const { userLocation, loading } = useUserLocation();
   if (loading) {
     return (
@@ -137,7 +136,7 @@ const RequireWest = ({ children }: { children: ReactNode }) => {
       </div>
     );
   }
-  if (userLocation !== 'West') return <Navigate to="/dashboard" replace />;
+  if (userLocation !== 'West' && userLocation !== 'Midsland') return <Navigate to="/dashboard" replace />;
   return <>{children}</>;
 };
 
@@ -328,9 +327,9 @@ const App = () => {
             <Route path="/kitchen/ingredienten" element={<ProtectedRoute><Ingredienten /></ProtectedRoute>} />
             <Route path="/kitchen/gerechten" element={<ProtectedRoute><Gerechten /></ProtectedRoute>} />
             <Route path="/kitchen/mep" element={<ProtectedRoute><MepDag /></ProtectedRoute>} />
-            <Route path="/kitchen/mep/week" element={<ProtectedRoute><RequireWest><MepWeek /></RequireWest></ProtectedRoute>} />
-            <Route path="/kitchen/mep/oud" element={<ProtectedRoute><RequireWest><MepPlanning /></RequireWest></ProtectedRoute>} />
-            <Route path="/kitchen/mep/beheer" element={<ProtectedRoute><RequireWest><MepBeheer /></RequireWest></ProtectedRoute>} />
+            <Route path="/kitchen/mep/week" element={<ProtectedRoute><RequireMepLocation><MepWeek /></RequireMepLocation></ProtectedRoute>} />
+            <Route path="/kitchen/mep/oud" element={<ProtectedRoute><RequireMepLocation><MepPlanning /></RequireMepLocation></ProtectedRoute>} />
+            <Route path="/kitchen/mep/beheer" element={<ProtectedRoute><RequireMepLocation><MepBeheer /></RequireMepLocation></ProtectedRoute>} />
             <Route path="/kitchen/bestelbord" element={<ProtectedRoute><Bestelbord /></ProtectedRoute>} />
             <Route path="/mt-punt" element={<ProtectedRoute><RequireMtLid><MtPunt /></RequireMtLid></ProtectedRoute>} />
             <Route path="/settings/mep" element={<ProtectedRoute><MepInstellingen /></ProtectedRoute>} />

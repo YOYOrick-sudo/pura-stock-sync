@@ -1,12 +1,38 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { ACTIEF, type Opslag, type Rij, type Status } from './logica.ts'
 
-export function supabaseOpslag(): Opslag {
+import type { KeukenOpslag } from './productie.ts'
+
+export function supabaseOpslag(): Opslag & { keuken: KeukenOpslag } {
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
     auth: { persistSession: false },
   })
   const t = () => db.from('zebra_testetiket')
   return {
+    keuken: {
+      async heeftWerk() {
+        const { data, error } = await db.from('midsland_print_jobs').select('id')
+          .eq('vestiging', 'Midsland').eq('status', 'pending').limit(1)
+        if (error) throw new Error('midsland_wachtrij_onbereikbaar')
+        return (data?.length ?? 0) > 0
+      },
+      async hartslag() {
+        const { error } = await db.rpc('midsland_print_heartbeat')
+        if (error) throw new Error('midsland_hartslag_mislukt')
+      },
+      async claim() {
+        const { data, error } = await db.rpc('midsland_claim_print_job')
+        if (error) throw new Error('midsland_claim_mislukt')
+        return (data as { id: string; zpl: string }[] | null)?.[0] ?? null
+      },
+      async afronden(id, verzonden, ongeldig) {
+        const { data, error } = await db.rpc('midsland_finish_print_job', {
+          _id: id, _sent: verzonden, _ongeldig: ongeldig,
+        })
+        if (error) throw new Error('midsland_afronden_mislukt')
+        return data === true
+      },
+    },
     async haal(id) {
       const { data } = await t().select('*').eq('request_id', id).maybeSingle()
       return (data as Rij) ?? null

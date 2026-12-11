@@ -90,8 +90,11 @@ export function useCreateStickerPrintJob() {
         vestiging: userLocation || null,
         bron: input.bron ?? 'snel_printen',
       }));
-      const { error: jobErr } = await metHerstel(() => supabase.from('print_jobs').insert(rows));
+      const { error: jobErr } = await metHerstel(() =>
+        supabase.from(userLocation === 'Midsland' ? 'midsland_print_jobs' : 'print_jobs').insert(rows),
+      );
       if (jobErr) throw jobErr;
+      if (userLocation === 'Midsland') return { count: n };
 
       // De sticker staat al in de wachtrij. Een mislukte telstap mag de
       // mutatie niet laten falen, anders wordt de printopdracht herhaald.

@@ -1,6 +1,6 @@
 // Zebra ZD411d Midsland via Link-OS Weblink.
-// Hoofdkanaal (v1.weblink.zebra.com): aanmelding + alleen op expliciete aanvraag één raw-kanaal openen.
-// Raw-kanaal (v1.raw.zebra.com): model en bedraad MAC via SGD verifiëren, dan maximaal één vast testetiket.
+// Het hoofdkanaal opent raw voor de vaste diagnose en, na inschakeling, keukenetiketten.
+// Gewone opdrachten worden op het raw-kanaal gebonden aan model, bedraad MAC en apparaat-ID.
 // Beheer-API (POST, header x-zebra-token): request_test / test_status. Logt nooit token, MAC of serienummer.
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { z } from 'npm:zod@3'
@@ -9,9 +9,12 @@ import {
   ZEBRA_PROTOCOL,
 } from './logica.ts'
 import { supabaseOpslag } from './opslag.ts'
+import { type KeukenOpslag, verwerkKeukenKanaal } from './productie.ts'
 
 const POLL_MS = 3000
 const SGD_TIMEOUT_MS = 8000
+const RAW_HERHAAL_MS = 15_000
+const HARTSLAG_MS = 60_000
 const enc = new TextEncoder()
 const dec = new TextDecoder()
 
@@ -46,7 +49,7 @@ async function beheer(req: Request, opslag: Opslag, token: string): Promise<Resp
 }
 
 // De gateway kan een raw-verbinding zonder herkenbaar subprotocol doorgeven.
-function kiesKanaal(socket: WebSocket, opslag: Opslag) {
+function kiesKanaal(socket: WebSocket, opslag: Opslag, keuken?: KeukenOpslag) {
   const decoder = new TextDecoder('utf-8', { fatal: true })
   let buffer = ''
   let bytes = 0
@@ -73,21 +76,28 @@ function kiesKanaal(socket: WebSocket, opslag: Opslag) {
     clearTimeout(timer)
     socket.onmessage = null
     log('kanaal_herkend', { kanaal: rol })
-    if (rol === 'raw') rawKanaal(socket, opslag, true)
-    else hoofdkanaal(socket, opslag, start)
+    if (rol === 'raw') rawKanaal(socket, opslag, keuken, true)
+    else hoofdkanaal(socket, opslag, start, keuken)
   }
 }
 
-function hoofdkanaal(socket: WebSocket, opslag: Opslag, start: number) {
+function hoofdkanaal(socket: WebSocket, opslag: Opslag, start: number, keuken?: KeukenOpslag) {
   let bezig = false
+  let laatsteRawVerzoek = 0
   log('printer_handshake_discovery', { na_ms: Date.now() - start })
   const timer = setInterval(async () => {
     if (bezig || socket.readyState !== WebSocket.OPEN) return
     bezig = true
     try {
       const id = await claimKanaal(opslag)
-      if (id && socket.readyState === WebSocket.OPEN) {
+      const sindsVerzoek = Date.now() - laatsteRawVerzoek
+      // Elk raw-kanaal sluit na zijn batch. Ook in rust controleren we eens per
+      // minuut de echte identiteit, zodat de statusbalk een geldige hartslag krijgt.
+      const voorKeuken = !id && keuken && sindsVerzoek >= RAW_HERHAAL_MS
+        && (sindsVerzoek >= HARTSLAG_MS || await keuken.heeftWerk())
+      if ((id || voorKeuken) && socket.readyState === WebSocket.OPEN) {
         socket.send(enc.encode(JSON.stringify({ open: RAW_PROTOCOL })))
+        laatsteRawVerzoek = Date.now()
         log('raw_kanaal_aangevraagd')
       }
     } catch { log('poll_fout') } finally { bezig = false }
@@ -96,35 +106,47 @@ function hoofdkanaal(socket: WebSocket, opslag: Opslag, start: number) {
   socket.onerror = () => log('fout', { kanaal: 'hoofd' })
 }
 
-function rawKanaal(socket: WebSocket, opslag: Opslag, viaGroet = false) {
+function rawKanaal(socket: WebSocket, opslag: Opslag, keuken?: KeukenOpslag, viaGroet = false) {
   let buffer = ''
   let gestart = false
   let wacht: (() => void) | null = null
+  let annuleer: (() => void) | null = null
+  const isOpen = () => socket.readyState === WebSocket.OPEN
   const vraag = (cmd: string) => new Promise<string | null>((resolve) => {
     // Alleen een nog onvolledige raw-groet blijft staan; die wordt bij aankomst overgeslagen.
+    if (!isOpen()) { resolve(null); return }
     const vooraf = sgdUitBuffer(buffer)
     buffer = vooraf.soort === 'wacht' && vooraf.rest.startsWith('{') ? vooraf.rest : ''
-    const t = setTimeout(() => { wacht = null; resolve(null) }, SGD_TIMEOUT_MS)
+    const klaar = (waarde: string | null) => {
+      clearTimeout(t)
+      annuleer = null
+      wacht = null
+      resolve(waarde)
+    }
+    const t = setTimeout(() => klaar(null), SGD_TIMEOUT_MS)
+    annuleer = () => klaar(null)
     wacht = () => {
       const r = sgdUitBuffer(buffer)
-      if (r.soort === 'wacht') return
-      clearTimeout(t); wacht = null
-      resolve(r.soort === 'waarde' ? r.waarde : null)
+      if (r.soort !== 'wacht') klaar(r.soort === 'waarde' ? r.waarde : null)
     }
-    socket.send(enc.encode(cmd))
+    try { socket.send(enc.encode(cmd)) } catch { klaar(null) }
   })
   const start = async () => {
     if (gestart) return
     gestart = true
     try {
-      const uitkomst = await verwerkRaw(opslag, {
+      const kanaal = {
         vraag,
-        stuur: (data) => {
-          if (socket.readyState !== WebSocket.OPEN) throw new Error('raw_gesloten')
+        stuur: (data: string) => {
+          if (!isOpen()) throw new Error('raw_gesloten')
           socket.send(enc.encode(data))
         },
-      }, Date.now(), viaGroet)
-      log('raw_uitkomst', { status: uitkomst ?? 'geen_aanvraag' })
+      }
+      const uitkomst = await verwerkRaw(opslag, kanaal, Date.now(), viaGroet)
+      if (uitkomst === null && keuken && isOpen()) {
+        await verwerkKeukenKanaal(keuken, kanaal, isOpen)
+      }
+      log('raw_uitkomst', { status: uitkomst ?? 'geen_diagnose' })
     } catch { log('raw_fout') }
     setTimeout(() => { try { socket.close(1000) } catch { /* al dicht */ } }, 2000)
   }
@@ -134,12 +156,15 @@ function rawKanaal(socket: WebSocket, opslag: Opslag, viaGroet = false) {
     if (!gestart) { if (heeftGroet(buffer)) start(); return }
     wacht?.()
   }
-  socket.onclose = (e) => log('verbroken', { kanaal: 'raw', code: e.code })
+  socket.onclose = (e) => {
+    annuleer?.()
+    log('verbroken', { kanaal: 'raw', code: e.code })
+  }
   socket.onerror = () => log('fout', { kanaal: 'raw' })
-  if (viaGroet) void start() // De socket was al open toen de groet de rol bepaalde.
+  if (viaGroet) void start() // De socket is al open en de eerste binair ontvangen groet is gevalideerd.
 }
 
-export function maakHandler(opslagFn: () => Opslag) {
+export function maakHandler(opslagFn: () => Opslag & { keuken?: KeukenOpslag }) {
   return async (req: Request): Promise<Response> => {
     if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
     const token = Deno.env.get('ZEBRA_WEBLINK_TOKEN') ?? ''
@@ -159,8 +184,11 @@ export function maakHandler(opslagFn: () => Opslag) {
     const { socket, response } = Deno.upgradeWebSocket(req, protocol ? { protocol } : {})
     try { response.headers.set('Content-Length', '0') } catch { /* onveranderlijk */ }
     socket.binaryType = 'arraybuffer'
-    if (isRaw) rawKanaal(socket, opslagFn())
-    else kiesKanaal(socket, opslagFn())
+    const opslag = opslagFn()
+    const keukenActief = (Deno.env.get('ZEBRA_MIDSLAND_PRINT_ENABLED') ?? 'true') === 'true'
+    const keuken = keukenActief ? opslag.keuken : undefined
+    if (isRaw) rawKanaal(socket, opslag, keuken)
+    else kiesKanaal(socket, opslag, keuken)
     return response
   }
 }

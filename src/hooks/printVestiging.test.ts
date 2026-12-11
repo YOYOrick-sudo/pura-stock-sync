@@ -18,7 +18,8 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: (table: string) => {
-      if (table !== 'print_jobs') throw new Error(`Onverwachte tabel: ${table}`);
+      const verwacht = mocks.location === 'Midsland' ? 'midsland_print_jobs' : 'print_jobs';
+      if (table !== verwacht) throw new Error(`Onverwachte wachtrij: ${table}`);
       const read = { eq: () => read, gte: () => read, limit: mocks.recent };
       return { insert: mocks.insert, select: () => read };
     },
@@ -75,7 +76,7 @@ const noop = () => {};
 const datum = () => 'za 31-10';
 const toast = { success: noop, error: noop, warning: noop };
 
-async function runChain(chain: string) {
+async function runChain(chain: string, printen = true) {
   if (chain === 'recept') {
     const handler = sourceHandler('src/pages/kitchen/RecipeDetail.tsx', 'recipePrint', {
       createPrintJob: useCreatePrintJob(),
@@ -95,7 +96,7 @@ async function runChain(chain: string) {
     await sourceHandler('src/components/kitchen/MepAfrondDialog.tsx', 'bevestig', {
       printSticker, taak: { id: 'mock-taak', titel: 'Mock soep' }, aantal: 2, temperatuur: '',
       setBezig: noop, onAfronden: vi.fn(async () => ({ batch_nummer: 'MOCK' })),
-      toast, sticker: true, stickerNaam: 'Mock soep', stickerType: 'bereid',
+      toast, printen, sticker: true, stickerNaam: 'Mock soep', stickerType: 'bereid',
       thtDagen: 3, stickerAantal: 2, fmtDatum: datum,
       addDays: (d: Date, n: number) => new Date(d.getTime() + n * 86400000), onOpenChange: noop,
     })();
@@ -103,6 +104,7 @@ async function runChain(chain: string) {
     const { supabase } = await import('@/integrations/supabase/client');
     const { buildStickerOmschrijving } = await import('@/lib/labelZpl');
     const hook = sourceHandler('src/components/foh/BainMarie.tsx', 'useBainSticker', {
+      useUserLocation: () => ({ userLocation: mocks.location }),
       useCreateStickerPrintJob: () => printSticker,
       useRef: (current: unknown) => ({ current }), useState: () => [null, noop],
       korteDatum: datum, plusDagen: () => '2026-11-02', buildStickerOmschrijving,
@@ -135,8 +137,14 @@ describe.each(['snel_printen', 'recept', 'mep', 'bain_marie', 'voorraadronde', '
       expect(row.bron).toBe(chain === 'voorraadronde' || chain === 'koelcelcheck' ? 'koelcel_check' : chain);
     }
     expect(mocks.invoke).not.toHaveBeenCalled();
-    expect(mocks.rpc.mock.calls.length).toBe(chain === 'bain_marie' || chain === 'recept' ? 0 : 1);
+    expect(mocks.rpc.mock.calls.length).toBe(location === 'Midsland' || chain === 'bain_marie' || chain === 'recept' ? 0 : 1);
   });
+});
+
+test('MEP zonder stickerfunctie rondt af zonder een printopdracht', async () => {
+  await runChain('mep', false);
+  expect(mocks.insert).not.toHaveBeenCalled();
+  expect(mocks.rpc).not.toHaveBeenCalled();
 });
 
 describe('alle exemplaren hebben de actieve vestiging', () => {

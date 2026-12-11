@@ -46,7 +46,9 @@ export function useCreatePrintJob() {
         vestiging: userLocation || null,
         bron: 'recept',
       }));
-      const { error } = await metHerstel(() => supabase.from('print_jobs').insert(rows));
+      const { error } = await metHerstel(() =>
+        supabase.from(userLocation === 'Midsland' ? 'midsland_print_jobs' : 'print_jobs').insert(rows),
+      );
       if (error) throw error;
       return { count: n };
     },

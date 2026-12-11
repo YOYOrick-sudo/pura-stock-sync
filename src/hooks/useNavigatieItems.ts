@@ -8,7 +8,6 @@ import { MT_ROUTES } from '@/lib/mt';
 export const allNavigationItems = [
   { title: 'Dashboard', url: '/dashboard', icon: Home, group: 'overzicht' as const, locations: ['West', 'Midsland'], managerOnly: false, ownerOnly: false },
   { title: 'Taken Bediening', url: '/taken-bediening', icon: ListChecks, group: 'overzicht' as const, locations: ['West', 'Midsland'], managerOnly: false, ownerOnly: false },
-  // MEP is alleen actief voor West (Daily); niet relevant voor Midsland.
   { title: 'Mise-en-place', url: '/kitchen/mep', icon: ChefHat, group: 'keuken' as const, locations: ['West', 'Midsland'], managerOnly: false, ownerOnly: false },
   { title: 'Bestelbord', url: '/kitchen/bestelbord', icon: ClipboardList, group: 'keuken' as const, locations: ['West', 'Midsland'], managerOnly: false, ownerOnly: false },
   { title: 'Stickers', url: '/kitchen/snel-printen', icon: Printer, group: 'keuken' as const, locations: ['West', 'Midsland'], managerOnly: false, ownerOnly: false },
@@ -28,7 +27,7 @@ export const allNavigationItems = [
 
 // Bestelbord is op Midsland bewust verborgen in het menu (keuze Yorick, 10-12-2026).
 export function midslandKeukenUrls(): string[] {
-  return ['/kitchen/mep', '/kitchen/recipes', '/kitchen/gerechten'];
+  return ['/kitchen/mep', '/kitchen/snel-printen', '/kitchen/recipes', '/kitchen/gerechten'];
 }
 
 /** Zichtbare menu-items: één bron voor zijbalk/menu en mobiele onderbalk. */

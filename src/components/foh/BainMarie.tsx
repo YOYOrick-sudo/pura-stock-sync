@@ -26,6 +26,7 @@ import {
   type BainMarieBak,
   type BainMarieSleutel,
 } from '@/hooks/useBainMarie';
+import { useUserLocation } from '@/contexts/UserLocationContext';
 import { useCreateStickerPrintJob } from '@/hooks/useStickerProducten';
 
 type Product = (typeof BAIN_MARIE_PRODUCTEN)[number];
@@ -111,6 +112,7 @@ function Vakje({ aan, zwak }: { aan: boolean; zwak?: boolean }) {
  * en datums) wordt binnen 15 seconden niet nog eens naar de printer gestuurd.
  */
 function useBainSticker() {
+  const { userLocation } = useUserLocation();
   const printSticker = useCreateStickerPrintJob();
   const bezigRef = useRef<Set<string>>(new Set());
   const [bezig, setBezig] = useState<string | null>(null);
@@ -129,7 +131,7 @@ function useBainSticker() {
     try {
       const grens = new Date(Date.now() - 15_000).toISOString();
       const { data: recent } = await supabase
-        .from('print_jobs')
+        .from(userLocation === 'Midsland' ? 'midsland_print_jobs' : 'print_jobs')
         .select('id')
         .eq('bron', 'bain_marie')
         .eq('label_omschrijving', buildStickerOmschrijving(input))

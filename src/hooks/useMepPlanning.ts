@@ -166,6 +166,7 @@ function useZelfherstellendeDagopbouw(location: string, datum: string, enabled: 
 }
 
 export function useMepPlanning(location: string, datum: string, autoBouw = false) {
+  const midslandFilter = location === 'Midsland' ? { location } : {};
   const qc = useQueryClient();
   const queryKey = ['mep-planning', location, datum];
 
@@ -259,7 +260,7 @@ export function useMepPlanning(location: string, datum: string, autoBouw = false
             completed_at: null,
             status: 'pending',
           })
-          .eq('id', dubbel.id);
+          .eq('id', dubbel.id).match(midslandFilter);
         if (error) throw error;
         return 'opgehoogd' as const;
       }
@@ -287,7 +288,7 @@ export function useMepPlanning(location: string, datum: string, autoBouw = false
 
   const bijwerken = useMutation({
     mutationFn: async ({ id, patch }: { id: string; patch: Partial<MepRegel> }) => {
-      const { error } = await supabase.from('mep_planning').update(patch).eq('id', id);
+      const { error } = await supabase.from('mep_planning').update({ ...patch, ...midslandFilter }).eq('id', id).match(midslandFilter);
       if (error) throw error;
     },
     onSuccess: invalidate,
@@ -301,7 +302,7 @@ export function useMepPlanning(location: string, datum: string, autoBouw = false
         status: klaar ? 'completed' : 'pending',
         ...(klaar ? { aantal_klaar: regel.quantity ?? 1 } : {}),
       };
-      const { error } = await supabase.from('mep_planning').update(patch).eq('id', regel.id);
+      const { error } = await supabase.from('mep_planning').update(patch).eq('id', regel.id).match(midslandFilter);
       if (error) throw error;
     },
     onSuccess: invalidate,
@@ -312,7 +313,7 @@ export function useMepPlanning(location: string, datum: string, autoBouw = false
           status: v.klaar ? 'completed' : 'pending',
           ...(v.klaar ? { aantal_klaar: v.regel.quantity ?? 1 } : {}),
         };
-        const { error } = await supabase.from('mep_planning').update(patch).eq('id', v.regel.id);
+        const { error } = await supabase.from('mep_planning').update(patch).eq('id', v.regel.id).match(midslandFilter);
         if (error) throw error;
       }),
   });
@@ -331,7 +332,7 @@ export function useMepPlanning(location: string, datum: string, autoBouw = false
           completed_at: klaar ? new Date().toISOString() : null,
           status: klaar ? 'completed' : 'pending',
         })
-        .eq('id', regel.id);
+        .eq('id', regel.id).match(midslandFilter);
       if (error) throw error;
     },
     onSuccess: invalidate,
@@ -340,7 +341,7 @@ export function useMepPlanning(location: string, datum: string, autoBouw = false
 
   const verplaatsNaarDag = useMutation({
     mutationFn: async ({ id, dag }: { id: string; dag: string }) => {
-      const { error } = await supabase.from('mep_planning').update({ date: dag }).eq('id', id);
+      const { error } = await supabase.from('mep_planning').update({ date: dag }).eq('id', id).match(midslandFilter);
       if (error) throw error;
     },
     onSuccess: invalidate,
@@ -354,7 +355,7 @@ export function useMepPlanning(location: string, datum: string, autoBouw = false
       const { error } = await supabase
         .from('mep_planning')
         .update({ employee_id: employeeId, sort_order_persoon: achteraan })
-        .eq('id', id);
+        .eq('id', id).match(midslandFilter);
       if (error) throw error;
     },
     onSuccess: invalidate,
@@ -365,7 +366,7 @@ export function useMepPlanning(location: string, datum: string, autoBouw = false
       const { error } = await supabase
         .from('mep_planning')
         .update({ deleted_at: new Date().toISOString() })
-        .eq('id', id);
+        .eq('id', id).match(midslandFilter);
       if (error) throw error;
     },
     onSuccess: invalidate,
@@ -373,7 +374,7 @@ export function useMepPlanning(location: string, datum: string, autoBouw = false
 
   const herstellen = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('mep_planning').update({ deleted_at: null }).eq('id', id);
+      const { error } = await supabase.from('mep_planning').update({ deleted_at: null }).eq('id', id).match(midslandFilter);
       if (error) throw error;
     },
     onSuccess: invalidate,
@@ -382,7 +383,7 @@ export function useMepPlanning(location: string, datum: string, autoBouw = false
   const herordenen = useMutation({
     mutationFn: async (ids: string[]) => {
       await Promise.all(
-        ids.map((id, i) => supabase.from('mep_planning').update({ sort_order: (i + 1) * 10 }).eq('id', id)),
+        ids.map((id, i) => supabase.from('mep_planning').update({ sort_order: (i + 1) * 10 }).eq('id', id).match(midslandFilter)),
       );
     },
     onSuccess: invalidate,
@@ -392,7 +393,7 @@ export function useMepPlanning(location: string, datum: string, autoBouw = false
     mutationFn: async (ids: string[]) => {
       await Promise.all(
         ids.map((id, i) =>
-          supabase.from('mep_planning').update({ sort_order_persoon: (i + 1) * 10 }).eq('id', id),
+          supabase.from('mep_planning').update({ sort_order_persoon: (i + 1) * 10 }).eq('id', id).match(midslandFilter),
         ),
       );
     },
@@ -449,11 +450,18 @@ export function useMepTitelSuggesties(location: string) {
           .eq('location', location)
           .gte('date', sinds)
           .limit(1000),
-        supabase
-          .from('recipes')
-          .select('id, name')
-          .eq('is_gearchiveerd', false)
-          .or(`location.eq.${location},location.is.null`),
+        location === 'Midsland'
+          ? supabase
+              .from('recipes')
+              .select('id, name, recept_locaties!inner(vestiging, is_actief)')
+              .eq('is_gearchiveerd', false)
+              .eq('recept_locaties.vestiging', location)
+              .eq('recept_locaties.is_actief', true)
+          : supabase
+              .from('recipes')
+              .select('id, name')
+              .eq('is_gearchiveerd', false)
+              .or(`location.eq.${location},location.is.null`),
       ]);
 
       const map = new Map<string, { titel: string; recipe_id: string | null; aantal: number }>();
@@ -552,6 +560,7 @@ export function useMepSuggesties(location: string, datum: string, huidigeRegels:
 
 /** Templates per vestiging: lezen en beheren. */
 export function useMepTemplates(location: string) {
+  const midslandFilter = location === 'Midsland' ? { vestiging: location } : {};
   const qc = useQueryClient();
   const queryKey = ['mep-templates', location];
   const invalidate = () => qc.invalidateQueries({ queryKey: ['mep-templates'] });
@@ -574,7 +583,7 @@ export function useMepTemplates(location: string) {
   const opslaan = useMutation({
     mutationFn: async (t: Partial<MepTemplate> & { titel: string }) => {
       if (t.id) {
-        const { error } = await supabase.from('mep_templates').update(t).eq('id', t.id);
+        const { error } = await supabase.from('mep_templates').update({ ...t, ...midslandFilter }).eq('id', t.id).match(midslandFilter);
         if (error) throw error;
         return;
       }
@@ -599,7 +608,7 @@ export function useMepTemplates(location: string) {
 
   const verwijderen = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('mep_templates').delete().eq('id', id);
+      const { error } = await supabase.from('mep_templates').delete().eq('id', id).match(midslandFilter);
       if (error) throw error;
     },
     onSuccess: invalidate,
@@ -608,7 +617,7 @@ export function useMepTemplates(location: string) {
   const herordenen = useMutation({
     mutationFn: async (ids: string[]) => {
       await Promise.all(
-        ids.map((id, i) => supabase.from('mep_templates').update({ sort_order: (i + 1) * 10 }).eq('id', id)),
+        ids.map((id, i) => supabase.from('mep_templates').update({ sort_order: (i + 1) * 10 }).eq('id', id).match(midslandFilter)),
       );
     },
     onSuccess: invalidate,
@@ -619,6 +628,7 @@ export function useMepTemplates(location: string) {
 
 /** Beheer van handelingen. */
 export function useMepHandelingenBeheer(location: string) {
+  const midslandFilter = location === 'Midsland' ? { vestiging: location } : {};
   const qc = useQueryClient();
   const invalidate = () => qc.invalidateQueries({ queryKey: ['mep-handelingen'] });
 
@@ -642,7 +652,7 @@ export function useMepHandelingenBeheer(location: string) {
         const { error } = await supabase
           .from('mep_handelingen')
           .update({ naam: h.naam, actief: h.actief ?? true })
-          .eq('id', h.id);
+          .eq('id', h.id).match(midslandFilter);
         if (error) throw error;
         return;
       }
@@ -665,6 +675,7 @@ export function useMepHandelingenBeheer(location: string) {
 
 /** Openingsdagen en sluitdatums beheren; sluitdatum verhuist openstaande regels mee. */
 export function useMepOpendagenBeheer(location: string) {
+  const midslandFilter = location === 'Midsland' ? { location } : {};
   const qc = useQueryClient();
   const invalidate = () => {
     qc.invalidateQueries({ queryKey: ['mep-opendagen'] });
@@ -735,7 +746,7 @@ export function useMepOpendagenBeheer(location: string) {
         .is('completed_at', null);
       const ids = (open ?? []).map((r) => r.id);
       if (ids.length) {
-        const { error: e2 } = await supabase.from('mep_planning').update({ date: naar }).in('id', ids);
+        const { error: e2 } = await supabase.from('mep_planning').update({ date: naar }).in('id', ids).match(midslandFilter);
         if (e2) throw e2;
       }
       return { verplaatst: ids.length, naar, ids };
@@ -759,7 +770,7 @@ export function useMepOpendagenBeheer(location: string) {
   const zetTerug = useMutation({
     mutationFn: async ({ ids, datum }: { ids: string[]; datum: string }) => {
       if (!ids.length) return;
-      const { error } = await supabase.from('mep_planning').update({ date: datum }).in('id', ids);
+      const { error } = await supabase.from('mep_planning').update({ date: datum }).in('id', ids).match(midslandFilter);
       if (error) throw error;
     },
     onSuccess: invalidate,
