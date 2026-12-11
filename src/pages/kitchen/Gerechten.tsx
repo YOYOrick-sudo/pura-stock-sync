@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Plus, Search, AlertTriangle, Pencil, Archive, ArchiveRestore, Cookie, Leaf } from 'lucide-react';
 import { EmptyState } from '@/components/kitchen/EmptyState';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 import { useRole } from '@/hooks/useRole';
 import { useArchiveerGerecht, useGerechten, useGerechtAllergenen, type Gerecht } from '@/hooks/useGerechten';
 import { GerechtReceptBevat, GerechtReceptSporen } from '@/components/kitchen/GerechtKaartInfo';
@@ -66,6 +67,7 @@ function InhoudChips({ gerecht }: { gerecht: Gerecht }) {
 
 export default function Gerechten() {
   const isMobile = useIsMobile();
+  const { t } = useTranslation();
   const { isManager } = useRole();
   const [categorie, setCategorie] = useState<string>(GERECHT_CATEGORIEEN[0]);
   const [search, setSearch] = useState('');
@@ -113,8 +115,8 @@ export default function Gerechten() {
   }, [zonder, alleenVegan]);
 
   const groepen: { key: 'standaard' | 'special'; titel: string }[] = [
-    { key: 'standaard', titel: 'Standaard assortiment' },
-    { key: 'special', titel: 'Specials' },
+    { key: 'standaard', titel: t('gerechten.standaard') },
+    { key: 'special', titel: t('gerechten.specials') },
   ];
 
   const openNieuw = () => {
@@ -223,7 +225,7 @@ export default function Gerechten() {
             <div className={isMobile ? 'relative min-w-0 w-full' : 'relative flex-1'}>
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Zoek gerecht of allergeen…"
+                placeholder={t('gerechten.zoek')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className={isMobile ? 'h-11 pl-10 text-base' : 'h-11 pl-10'}
@@ -262,7 +264,7 @@ export default function Gerechten() {
                   toonGearchiveerd ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted/60',
                 )}
               >
-                {toonGearchiveerd ? 'Verberg gearchiveerde' : 'Toon gearchiveerde'}
+                {toonGearchiveerd ? t('gerechten.verbergArchief') : t('gerechten.toonArchief')}
               </Button>
             )}
             <Button
@@ -270,7 +272,7 @@ export default function Gerechten() {
               aria-pressed={alleenOpKaart}
               onClick={() => setAlleenOpKaart((v) => !v)}
               className={cn('min-h-11 rounded-full px-4 text-sm', alleenOpKaart ? 'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground' : 'text-muted-foreground')}
-            >Alleen op de kaart</Button>
+            >{t('gerechten.alleenKaart')}</Button>
           </div>
 
           {isMobile ? <div className="min-w-0 [&>div>div:first-child]:flex-wrap [&>div>div:last-child]:flex-nowrap [&>div>div:last-child]:overflow-x-auto [&>div>div:last-child>button]:shrink-0">
@@ -289,29 +291,29 @@ export default function Gerechten() {
         </Card>
 
         {receptQuery.isError && <div className="flex flex-wrap items-center gap-3 text-sm text-warning" role="alert">
-          Receptallergenen konden niet worden geladen.
-          <Button variant="outline" className="min-h-11" onClick={() => receptQuery.refetch()}>Opnieuw proberen</Button>
+          {t('gerechten.foutAllergenen')}
+          <Button variant="outline" className="min-h-11" onClick={() => receptQuery.refetch()}>{t('algemeen.opnieuw')}</Button>
         </div>}
 
         {isError ? (
           <div className="flex flex-wrap items-center gap-3 text-sm text-warning" role="alert">
-            Gerechten konden niet worden geladen.
-            <Button variant="outline" className="min-h-11" onClick={() => refetch()}>Opnieuw proberen</Button>
+            {t('gerechten.fout')}
+            <Button variant="outline" className="min-h-11" onClick={() => refetch()}>{t('algemeen.opnieuw')}</Button>
           </div>
         ) : isLoading ? (
-          <div className="text-center py-12 text-muted-foreground">Laden…</div>
+          <div className="text-center py-12 text-muted-foreground">{t('mep.laden')}</div>
         ) : veilig.length === 0 && onzeker.length === 0 ? (
           <EmptyState
             icon={Cookie}
-            title="Geen gerechten gevonden"
+            title={t('gerechten.leegTitel')}
             description={
               filterActief
-                ? 'Geen enkel gerecht voldoet aan deze combinatie. Vraag na in de keuken.'
+                ? t('gerechten.leegFilter')
                 : search
-                  ? 'Pas je zoekopdracht aan'
-                  : 'Voeg je eerste gerecht toe'
+                  ? t('gerechten.leegZoek')
+                  : t('gerechten.leegEerste')
             }
-            action={isManager && !filterActief ? { label: 'Nieuw gerecht', onClick: openNieuw } : undefined}
+            action={isManager && !filterActief ? { label: t('gerechten.nieuw'), onClick: openNieuw } : undefined}
           />
         ) : (
           <>

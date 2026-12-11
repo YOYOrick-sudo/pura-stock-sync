@@ -25,7 +25,8 @@
   "algemeen": {
     "taken": "Tareas",
     "uitloggen": "Cerrar sesión",
-    "taal": "Idioma"
+    "taal": "Idioma",
+    "opnieuw": "Intentar de nuevo"
   },
   "mep": {
     "alleTaken": "Todas las tareas",
@@ -62,5 +63,34 @@
     "zoek": "Escribe el producto…",
     "minder": "Menos etiquetas",
     "meer": "Más etiquetas"
+  },
+  "recepten": {
+    "soortRecept": "Recetas",
+    "soortBasis": "Bases",
+    "alle": "Todas",
+    "vestiging": "Local",
+    "zoek": "Buscar receta o ingrediente",
+    "nieuw": "Nueva receta",
+    "categorieen": "Categorías",
+    "leegKeuze": "No hay recetas para esta selección.",
+    "leeg": "Aún no hay recetas.",
+    "naam": "Nombre",
+    "categorie": "Categoría",
+    "vestigingen": "Locales"
+  },
+  "gerechten": {
+    "standaard": "Carta estándar",
+    "specials": "Especiales",
+    "zoek": "Buscar plato o alérgeno…",
+    "verbergArchief": "Ocultar archivados",
+    "toonArchief": "Mostrar archivados",
+    "alleenKaart": "Solo en la carta",
+    "foutAllergenen": "No se pudieron cargar los alérgenos de las recetas.",
+    "fout": "No se pudieron cargar los platos.",
+    "leegTitel": "No se encontraron platos",
+    "leegFilter": "Ningún plato cumple esta combinación. Consulta en cocina.",
+    "leegZoek": "Ajusta tu búsqueda",
+    "leegEerste": "Añade tu primer plato",
+    "nieuw": "Nuevo plato"
   }
 }

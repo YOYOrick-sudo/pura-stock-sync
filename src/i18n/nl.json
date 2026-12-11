@@ -25,7 +25,8 @@
   "algemeen": {
     "taken": "Taken",
     "uitloggen": "Uitloggen",
-    "taal": "Taal"
+    "taal": "Taal",
+    "opnieuw": "Opnieuw proberen"
   },
   "mep": {
     "alleTaken": "Alle taken",
@@ -62,5 +63,34 @@
     "zoek": "Typ productnaam…",
     "minder": "Minder stickers",
     "meer": "Meer stickers"
+  },
+  "recepten": {
+    "soortRecept": "Recepten",
+    "soortBasis": "Basis",
+    "alle": "Alle",
+    "vestiging": "Vestiging",
+    "zoek": "Zoek recept of ingrediënt",
+    "nieuw": "Nieuw recept",
+    "categorieen": "Categorieën",
+    "leegKeuze": "Geen recepten voor deze keuze.",
+    "leeg": "Nog geen recepten.",
+    "naam": "Naam",
+    "categorie": "Categorie",
+    "vestigingen": "Vestigingen"
+  },
+  "gerechten": {
+    "standaard": "Standaard assortiment",
+    "specials": "Specials",
+    "zoek": "Zoek gerecht of allergeen…",
+    "verbergArchief": "Verberg gearchiveerde",
+    "toonArchief": "Toon gearchiveerde",
+    "alleenKaart": "Alleen op de kaart",
+    "foutAllergenen": "Receptallergenen konden niet worden geladen.",
+    "fout": "Gerechten konden niet worden geladen.",
+    "leegTitel": "Geen gerechten gevonden",
+    "leegFilter": "Geen enkel gerecht voldoet aan deze combinatie. Vraag na in de keuken.",
+    "leegZoek": "Pas je zoekopdracht aan",
+    "leegEerste": "Voeg je eerste gerecht toe",
+    "nieuw": "Nieuw gerecht"
   }
 }

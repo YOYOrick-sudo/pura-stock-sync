@@ -42,3 +42,5 @@
 - [x] Cron-sleutel heeft geen toegang meer tot kassa_inspectie
 - [ ] Kaartbesluiten Yorick/Karin: 13 prijsverschillen, Jever Fun 0.0% ontbreekt, Funky Falcon 0.5% koppeling inactief, soep Klein €5,50 vs kassa €4,70
 - [ ] Vertaling: Recepten, Gerechten, dashboard en overige schermen (MEP-kop, Snel printen en menu klaar)
+
+- [ ] Vertaling hele app: ronde 1 keuken (Recepten/Gerechten-lijst gedaan; Ingrediënten, Bestelbord, receptdetail, Voorraad open), ronde 2 bediening, ronde 3 beheer, ronde 4 meldingen/inlog

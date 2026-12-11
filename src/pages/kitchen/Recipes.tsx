@@ -12,6 +12,7 @@ import { useMijnVestiging, useVestigingKoppelingen, type Vestiging } from '@/hoo
 import { useRole } from '@/hooks/useRole';
 import { useRecipes, type Recipe } from '@/hooks/useRecipes';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 import {
   categorieKeuzes,
   icoonVoorCategorie,
@@ -42,12 +43,12 @@ function kolommen(categorie: boolean, vestiging: boolean) {
 }
 
 const SOORT_KEUZES: { label: string; value: ReceptSoort }[] = [
-  { label: 'Recepten', value: 'recept' },
-  { label: 'Basis', value: 'basis' },
+  { label: 'recepten.soortRecept', value: 'recept' },
+  { label: 'recepten.soortBasis', value: 'basis' },
 ];
 
 const VESTIGING_KEUZES: { label: string; value: Vestiging | null }[] = [
-  { label: 'Alle', value: null },
+  { label: 'recepten.alle', value: null },
   { label: 'West', value: 'West' },
   { label: 'Midsland', value: 'Midsland' },
 ];
@@ -171,6 +172,7 @@ function ReceptRij({
 
 export default function Recipes() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<string | null>(null);
   const [vestiging, setVestiging] = useState<Vestiging | null>(null);
@@ -251,9 +253,9 @@ export default function Recipes() {
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <div className="flex min-w-0 flex-1 gap-2">
                 <div className="min-w-0 flex-1">
-                  <ZoekVeld waarde={search} onChange={setSearch} placeholder="Zoek recept of ingrediënt" />
+                  <ZoekVeld waarde={search} onChange={setSearch} placeholder={t('recepten.zoek')} />
                 </div>
-                <Button type="button" size="touch-icon" className="shrink-0 sm:hidden" aria-label="Nieuw recept" onClick={() => navigate('/kitchen/recipes/nieuw')}>
+                <Button type="button" size="touch-icon" className="shrink-0 sm:hidden" aria-label={t('recepten.nieuw')} onClick={() => navigate('/kitchen/recipes/nieuw')}>
                   <Plus aria-hidden />
                 </Button>
               </div>
@@ -271,17 +273,17 @@ export default function Recipes() {
                         actief ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
                       )}
                     >
-                      {optie.label}
+                      {t(optie.label)}
                     </button>
                   );
                 })}
               </div>
-              <div role="group" aria-label="Vestiging" className="flex h-11 w-full shrink-0 items-center rounded-polar-lg bg-muted p-1 sm:w-auto">
+              <div role="group" aria-label={t('recepten.vestiging')} className="flex h-11 w-full shrink-0 items-center rounded-polar-lg bg-muted p-1 sm:w-auto">
                 {VESTIGING_KEUZES.map((optie) => {
                   const actief = vestiging === optie.value;
                   return (
                     <button
-                      key={optie.label}
+                      key={optie.label.startsWith('recepten.') ? t(optie.label) : optie.label}
                       type="button"
                       aria-pressed={actief}
                       onClick={() => setVestiging(optie.value)}
@@ -290,7 +292,7 @@ export default function Recipes() {
                         actief ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
                       )}
                     >
-                      {optie.label}
+                      {optie.label.startsWith('recepten.') ? t(optie.label) : optie.label}
                     </button>
                   );
                 })}
@@ -320,7 +322,7 @@ export default function Recipes() {
               </Button>
               <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto">
                 <SheetHeader>
-                  <SheetTitle>Categorieën</SheetTitle>
+                  <SheetTitle>{t('recepten.categorieen')}</SheetTitle>
                 </SheetHeader>
                 <div className="flex flex-col gap-2">
                   {keuzes.map((keuze) => (
@@ -339,17 +341,17 @@ export default function Recipes() {
           </div>
 
           {isLoading || wachtOpVestiging ? (
-            <p className="py-2 text-center text-sm text-muted-foreground">Laden…</p>
+            <p className="py-2 text-center text-sm text-muted-foreground">{t('mep.laden')}</p>
           ) : recipes.length === 0 ? (
-            <LegeStaatBlok tekst={search.trim() || category ? 'Geen recepten voor deze keuze.' : 'Nog geen recepten.'} />
+            <LegeStaatBlok tekst={search.trim() || category ? t('recepten.leegKeuze') : t('recepten.leeg')} />
           ) : (
             <Card className="lg:max-h-[calc(100dvh-12rem)] lg:overflow-y-auto">
               <div className={cn('sticky top-0 z-10 hidden h-11 items-center gap-2 border-b border-border bg-card px-4 text-xs text-muted-foreground lg:grid lg:px-6', kolommen(toonCategorie, toonVestigingen))}>
-                <span>Naam</span>
-                {toonCategorie && <span>Categorie</span>}
+                <span>{t('recepten.naam')}</span>
+                {toonCategorie && <span>{t('recepten.categorie')}</span>}
                 <span className="text-right">Ingr.</span>
                 <span className="text-right">THT</span>
-                {toonVestigingen && <span className="text-right">Vestigingen</span>}
+                {toonVestigingen && <span className="text-right">{t('recepten.vestigingen')}</span>}
               </div>
               {rijen.map((rij) =>
                 'letter' in rij ? (

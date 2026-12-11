@@ -25,7 +25,8 @@
   "algemeen": {
     "taken": "Tasks",
     "uitloggen": "Log out",
-    "taal": "Language"
+    "taal": "Language",
+    "opnieuw": "Try again"
   },
   "mep": {
     "alleTaken": "All tasks",
@@ -62,5 +63,34 @@
     "zoek": "Type product name…",
     "minder": "Fewer labels",
     "meer": "More labels"
+  },
+  "recepten": {
+    "soortRecept": "Recipes",
+    "soortBasis": "Basics",
+    "alle": "All",
+    "vestiging": "Location",
+    "zoek": "Search recipe or ingredient",
+    "nieuw": "New recipe",
+    "categorieen": "Categories",
+    "leegKeuze": "No recipes for this selection.",
+    "leeg": "No recipes yet.",
+    "naam": "Name",
+    "categorie": "Category",
+    "vestigingen": "Locations"
+  },
+  "gerechten": {
+    "standaard": "Standard menu",
+    "specials": "Specials",
+    "zoek": "Search dish or allergen…",
+    "verbergArchief": "Hide archived",
+    "toonArchief": "Show archived",
+    "alleenKaart": "On the menu only",
+    "foutAllergenen": "Recipe allergens could not be loaded.",
+    "fout": "Dishes could not be loaded.",
+    "leegTitel": "No dishes found",
+    "leegFilter": "No dish matches this combination. Check with the kitchen.",
+    "leegZoek": "Adjust your search",
+    "leegEerste": "Add your first dish",
+    "nieuw": "New dish"
   }
 }
