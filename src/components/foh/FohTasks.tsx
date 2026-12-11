@@ -1517,7 +1517,7 @@ export function FohTasks() {
     }
 
     const rijen = (data || []) as FohTaskWithEmployee[];
-    fohTakenCache.set(`${userLocation}|${dateToFetch}`, rijen);
+    fohTakenCache.set(`${userLocation}|${dateToFetch}${userLocation === 'West' ? '' : `|${activeDepartment}`}`, rijen);
     setDailyTasks(rijen);
     setLoading(false);
   };
@@ -1631,7 +1631,7 @@ export function FohTasks() {
       const viewingToday = selectedDate === vandaag;
 
       // 1) Eerst tonen: bekende lijst meteen uit de cache, daarna stil verversen.
-      const cacheKey = `${userLocation}|${selectedDate}`;
+      const cacheKey = `${userLocation}|${selectedDate}${userLocation === 'West' ? '' : `|${activeDepartment}`}`;
       const bekend = fohTakenCache.get(cacheKey);
       if (bekend) {
         setDailyTasks(bekend);
@@ -1673,14 +1673,15 @@ export function FohTasks() {
       afgebroken = true;
     };
     // Bewust zonder effectiveDept: wisselen tussen Bediening en Keuken is
-    // alleen een weergavekeuze, de gegevens zijn al geladen.
-  }, [userLocation, selectedDate]);
+    // alleen een weergavekeuze, de gegevens zijn al geladen (West).
+    // Foodbar laadt per iPad-afdeling, dus daar wel opnieuw laden.
+  }, [userLocation, selectedDate, midslandModus]);
 
   // Optimistische wijzigingen (vinkjes, slepen) ook in de cache bijwerken,
   // zodat terugkeren naar het scherm de actuele stand toont.
   useEffect(() => {
     if (loading) return;
-    fohTakenCache.set(`${userLocation}|${selectedDate}`, dailyTasks);
+    fohTakenCache.set(`${userLocation}|${selectedDate}${userLocation === 'West' ? '' : `|${activeDepartment}`}`, dailyTasks);
   }, [dailyTasks, userLocation, selectedDate, loading]);
 
   // Terug uit de achtergrond (iPad-beginscherm): lijst opnieuw ophalen, zodat
@@ -4286,6 +4287,7 @@ export function FohTasks() {
                 size="touch"
                 aria-pressed={midslandModus === key}
                 onClick={() => {
+                  if (key !== midslandModus) { setLoading(true); setDailyTasks([]); }
                   setMidslandModus(key);
                   setMidslandKeuzeOpen(false);
                   toast.success(`Deze iPad toont voortaan alleen ${key === 'keuken' ? 'Keuken' : 'Bediening'}`);
