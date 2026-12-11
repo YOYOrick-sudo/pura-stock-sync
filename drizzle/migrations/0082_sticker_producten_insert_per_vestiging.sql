@@ -1,0 +1,3 @@
+DROP POLICY IF EXISTS authenticated_insert_sticker_producten ON public.sticker_producten;
+CREATE POLICY authenticated_insert_sticker_producten ON public.sticker_producten FOR INSERT TO authenticated
+WITH CHECK ((SELECT public.is_actief_teamlid()) AND ((SELECT public.heeft_vestiging((SELECT auth.uid()), vestiging)) OR (SELECT public.has_role((SELECT auth.uid()), 'owner'::public.app_role)) OR (SELECT public.has_role((SELECT auth.uid()), 'admin'::public.app_role))));
