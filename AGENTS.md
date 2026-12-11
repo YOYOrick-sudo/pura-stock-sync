@@ -38,4 +38,4 @@ Sticker products are scoped per location (sticker_producten.vestiging, bumped on
 Incoming cross-location MEP request cards render below the own MEP and collapse via MepInklapKop, auto-opening only when the open count rises, because the own day list must stay primary.
 
 Foodbar tasks and handover follow one per-iPad kitchen/service setting (src/lib/takenApparaat.ts, behind the admin code); West unchanged, because the shared account can't tell devices apart.
-Foodbar task/handover UI text goes through useFoodbarTekst (src/i18n/takenFoodbar.ts, Dutch text as key) and Midsland iPad scope through takenApparaat helpers (keuken = only 'keuken', bediening = everything else), because West must stay literally Dutch and kitchen/front-of-house rows must never cross; tests/e2e/foodbar_taken.py checks this against the draft backend.
+Foodbar task/handover text uses useFoodbarTekst (src/i18n/takenFoodbar.ts) and iPad scope uses takenApparaat helpers, because West stays Dutch and kitchen/FOH rows must never cross.
