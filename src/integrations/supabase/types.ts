@@ -2804,6 +2804,7 @@ export type Database = {
       }
       handover_memos: {
         Row: {
+          afdeling: string
           created_at: string
           created_by: string
           id: string
@@ -2813,6 +2814,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          afdeling?: string
           created_at?: string
           created_by: string
           id?: string
@@ -2821,6 +2823,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          afdeling?: string
           created_at?: string
           created_by?: string
           id?: string

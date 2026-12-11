@@ -19,3 +19,8 @@ export function afdelingVoorApparaat(locatie: string | null | undefined, modus: 
   if (modus === 'keuken') return 'keuken';
   return locatie === 'West' ? 'bediening' : 'voorkant';
 }
+
+/** Overdracht: alleen de Foodbar splitst keuken en bediening; West heeft één overdracht. */
+export function overdrachtAfdeling(locatie: string | null | undefined, modus: TakenApparaat): 'bediening' | 'keuken' {
+  return locatie === 'Midsland' && modus === 'keuken' ? 'keuken' : 'bediening';
+}

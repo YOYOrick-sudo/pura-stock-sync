@@ -5,12 +5,14 @@ import { supabase } from '@/integrations/supabase/client';
 import { useUserLocation } from '@/contexts/UserLocationContext';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
+import { leesTakenApparaat, overdrachtAfdeling } from '@/lib/takenApparaat';
 
 type SaveState = 'idle' | 'saving' | 'saved';
 
 export const HandoverCard = () => {
   const { userLocation } = useUserLocation();
-  const draftKey = `handover-draft-${userLocation || 'unknown'}`;
+  const afdeling = overdrachtAfdeling(userLocation, leesTakenApparaat());
+  const draftKey = `handover-draft-${userLocation || 'unknown'}${afdeling === 'keuken' ? '-keuken' : ''}`;
   const [isFocused, setIsFocused] = useState(false);
   const [memoText, setMemoText] = useState('');
   const [saveState, setSaveState] = useState<SaveState>('idle');
@@ -31,12 +33,13 @@ export const HandoverCard = () => {
   };
 
   const { data: latestMemo, isLoading } = useQuery({
-    queryKey: ['handover-memo', userLocation],
+    queryKey: ['handover-memo', userLocation, afdeling],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('handover_memos')
         .select('*')
         .eq('location', userLocation)
+        .eq('afdeling', afdeling)
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -61,11 +64,11 @@ export const HandoverCard = () => {
     const channel = supabase
       .channel('handover-memos-changes')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'handover_memos', filter: `location=eq.${userLocation}` }, () => {
-        queryClient.invalidateQueries({ queryKey: ['handover-memo', userLocation] });
+        queryClient.invalidateQueries({ queryKey: ['handover-memo', userLocation, afdeling] });
       })
       .subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [userLocation, queryClient]);
+  }, [userLocation, queryClient, afdeling]);
 
   // Kernopslag: alleen schrijven als de tekst echt afwijkt van de laatst bewaarde versie
   const saveNow = useCallback(async (value?: string) => {
@@ -77,7 +80,7 @@ export const HandoverCard = () => {
     if (!user) { setSaveState('idle'); return; }
     const { error } = await supabase
       .from('handover_memos')
-      .insert({ location: userLocation, message: text, created_by: user.id });
+      .insert({ location: userLocation, afdeling, message: text, created_by: user.id });
     if (error) {
       setSaveState('idle');
       toast.error('Kon overdracht niet opslaan');
@@ -86,9 +89,9 @@ export const HandoverCard = () => {
     savedTextRef.current = text;
     setDraft(null);
     setSaveState('saved');
-    queryClient.invalidateQueries({ queryKey: ['handover-memo', userLocation] });
+    queryClient.invalidateQueries({ queryKey: ['handover-memo', userLocation, afdeling] });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userLocation, queryClient, draftKey]);
+  }, [userLocation, queryClient, draftKey, afdeling]);
 
   // Automatisch opslaan na een korte pauze in het typen
   useEffect(() => {
@@ -165,7 +168,7 @@ export const HandoverCard = () => {
           <div className="flex items-center gap-2">
             <ClipboardList size={18} className="text-primary" />
             <h3 className="text-sm font-semibold text-foreground">
-              Overdracht - Bijzonderheden
+              {userLocation === 'Midsland' ? (afdeling === 'keuken' ? 'Overdracht keuken' : 'Overdracht bediening') : 'Overdracht - Bijzonderheden'}
             </h3>
           </div>
           <p className="text-xs text-muted-foreground pl-[26px]">

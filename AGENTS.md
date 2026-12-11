@@ -38,3 +38,5 @@ Sticker products are scoped per location (sticker_producten.vestiging, bumped on
 Incoming cross-location MEP request cards render below the own MEP and collapse via MepInklapKop, auto-opening only when the open count rises, because the own day list must stay primary.
 
 Foodbar (Midsland) task lists are fixed per iPad via src/lib/takenApparaat.ts (localStorage, changed only behind the location admin code); West keeps its own tabs, because the shared account cannot tell kitchen from service devices.
+
+The Foodbar handover is split by handover_memos.afdeling, derived from the same iPad setting (overdrachtAfdeling); West always uses bediening, because kitchen and service must not overwrite each other.
