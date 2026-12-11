@@ -7507,6 +7507,7 @@ export type Database = {
           laatst_tht_dagen: number | null
           laatst_type: string | null
           naam: string
+          vestiging: string
         }
         ComputedFields: never
         Insert: {
@@ -7518,6 +7519,7 @@ export type Database = {
           laatst_tht_dagen?: number | null
           laatst_type?: string | null
           naam: string
+          vestiging?: string
         }
         Update: {
           artikel_id?: string | null
@@ -7528,6 +7530,7 @@ export type Database = {
           laatst_tht_dagen?: number | null
           laatst_type?: string | null
           naam?: string
+          vestiging?: string
         }
         Relationships: [
           {
@@ -11289,6 +11292,10 @@ export type Database = {
       }
       sticker_producten_bump: {
         Args: { _naam: string; _tht: number; _type: string }
+        Returns: string
+      }
+      sticker_producten_bump_vestiging: {
+        Args: { _naam: string; _tht: number; _type: string; _vestiging: string }
         Returns: string
       }
       sync_lease_acquire: {

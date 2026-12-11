@@ -30,12 +30,15 @@ function useDebounced<T>(value: T, delay = 200): T {
 
 export function useStickerSuggesties(term: string) {
   const q = useDebounced(term.trim(), 200);
+  const { userLocation } = useUserLocation();
   return useQuery({
-    queryKey: ['sticker-suggesties', q.toLowerCase()],
+    queryKey: ['sticker-suggesties', userLocation, q.toLowerCase()],
+    enabled: !!userLocation,
     queryFn: async () => {
       let query = supabase
         .from('sticker_producten')
         .select('id, naam, laatst_type, laatst_tht_dagen, keer_geprint')
+        .eq('vestiging', userLocation)
         .order('keer_geprint', { ascending: false })
         .limit(8);
       if (q.length >= 1) {
@@ -43,18 +46,36 @@ export function useStickerSuggesties(term: string) {
       }
       const { data, error } = await query;
       if (error) throw error;
-      return (data ?? []) as StickerProduct[];
+      const eigen = (data ?? []) as StickerProduct[];
+      if (q.length < 2) return eigen;
+      // Recepten en halffabricaten zijn gedeeld: op elke vestiging printbaar.
+      const { data: recepten, error: rErr } = await supabase
+        .from('recipes')
+        .select('id, name, tht_dagen')
+        .eq('is_gearchiveerd', false)
+        .ilike('name', `%${q}%`)
+        .order('name')
+        .limit(8);
+      if (rErr) return eigen;
+      const bekend = new Set(eigen.map((p) => p.naam.toLowerCase()));
+      const extra: StickerProduct[] = (recepten ?? [])
+        .filter((r) => !bekend.has(r.name.toLowerCase()))
+        .map((r) => ({ id: `recept:${r.id}`, naam: r.name, laatst_type: 'bereid', laatst_tht_dagen: r.tht_dagen ?? null, keer_geprint: 0 }));
+      return [...eigen, ...extra];
     },
   });
 }
 
 export function useTopStickerProducten(limit = 9) {
+  const { userLocation } = useUserLocation();
   return useQuery({
-    queryKey: ['sticker-top', limit],
+    queryKey: ['sticker-top', userLocation, limit],
+    enabled: !!userLocation,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('sticker_producten')
         .select('id, naam, laatst_type, laatst_tht_dagen, keer_geprint')
+        .eq('vestiging', userLocation)
         .order('keer_geprint', { ascending: false })
         .limit(limit);
       if (error) throw error;
@@ -94,13 +115,14 @@ export function useCreateStickerPrintJob() {
         supabase.from(userLocation === 'Midsland' ? 'midsland_print_jobs' : 'print_jobs').insert(rows),
       );
       if (jobErr) throw jobErr;
-      if (userLocation === 'Midsland') return { count: n };
+      if (userLocation !== 'West' && userLocation !== 'Midsland') return { count: n };
 
       // De sticker staat al in de wachtrij. Een mislukte telstap mag de
       // mutatie niet laten falen, anders wordt de printopdracht herhaald.
       try {
         await registreerStickerGebruik(input.type, (type) => metHerstel(() =>
-          supabase.rpc('sticker_producten_bump', {
+          supabase.rpc('sticker_producten_bump_vestiging', {
+            _vestiging: userLocation,
             _naam: input.naam,
             _type: type,
             _tht: input.type === 'vrij' ? null : (input.tht_dagen ?? null),

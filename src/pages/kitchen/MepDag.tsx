@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
 import {
   DndContext,
@@ -88,6 +89,7 @@ export default function MepDag() {
 }
 
 function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
+  const { t: vt } = useTranslation();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const datumParam = params.get('datum');
@@ -172,7 +174,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
       if (teLaatRijen.length) blokken.push({ key: 'telaat', naam: 'Te laat', rijen: teLaatRijen, doelDatum: null, rood: true });
       blokken.push({
         key: datum,
-        naam: datum === ymd(new Date()) ? 'Vandaag' : format(parseISO(datum), 'EEEE d MMM', { locale: nl }),
+        naam: datum === ymd(new Date()) ? vt('mep.vandaag') : format(parseISO(datum), 'EEEE d MMM', { locale: nl }),
         rijen: dezeDag,
         doelDatum: datum,
       });
@@ -339,10 +341,10 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
           onValueChange={(v) => setWeergave(v as 'alles' | 'persoon' | 'handeling')}
         >
           <TabsList className={isMobile ? cn(segmentTabsKlasse, 'w-max min-w-full flex-nowrap [&>button]:flex-none [&>button]:whitespace-nowrap') : undefined}>
-            <TabsTrigger value="alles">Alle taken</TabsTrigger>
-            <TabsTrigger value="persoon">Per persoon</TabsTrigger>
+            <TabsTrigger value="alles">{vt('mep.alleTaken')}</TabsTrigger>
+            <TabsTrigger value="persoon">{vt('mep.perPersoon')}</TabsTrigger>
 
-            <TabsTrigger value="handeling">Per handeling</TabsTrigger>
+            <TabsTrigger value="handeling">{vt('mep.perHandeling')}</TabsTrigger>
           </TabsList>
         </Tabs>
   );
@@ -421,15 +423,13 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
         {/* Telefoon: weergave-tabs op één veegbare regel onder het invoerveld. */}
         {isMobile && <div className="-mx-1 overflow-x-auto px-1 [scrollbar-width:none]">{weergaveTabs}</div>}
 
-        {toonV2Mep ? <MepVoorWestV2 vestiging={vestiging} gekozenDag={datum} /> : <MepVoorWest vestiging={vestiging} />}
-
         {isLoading ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">Laden…</p>
+          <p className="py-10 text-center text-sm text-muted-foreground">{vt('mep.laden')}</p>
         ) : taken.length === 0 ? (
           <EmptyState
             icon={Plus}
-            title="Nog geen MEP voor deze dag"
-            description="Gebruik het zoekveld hierboven om halffabricaten of vrije taken toe te voegen."
+            title={vt('mep.leegTitel')}
+            description={vt('mep.leegUitleg')}
           />
         ) : (
           <DndContext
@@ -507,11 +507,14 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
             </div>
             {nietToegewezen > 0 && (
               <p className="mt-3 text-right text-sm text-muted-foreground">
-                <span className="font-semibold text-foreground">{nietToegewezen}</span> niet toegewezen
+                <span className="font-semibold text-foreground">{nietToegewezen}</span> {vt('mep.nietToegewezen')}
               </p>
             )}
           </DndContext>
         )}
+
+        {/* Aanvragen van de andere vestiging: altijd onder de eigen MEP */}
+        {toonV2Mep ? <MepVoorWestV2 vestiging={vestiging} gekozenDag={datum} /> : <MepVoorWest vestiging={vestiging} />}
 
         {/* Batches van vandaag */}
         {batches.length > 0 && (

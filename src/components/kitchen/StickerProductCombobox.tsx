@@ -96,7 +96,7 @@ export function StickerProductCombobox({
                       <Sparkles className="h-4 w-4 text-primary/70" />
                       <span className="font-medium">{s.naam}</span>
                     </span>
-                    <span className="text-xs text-muted-foreground">{s.keer_geprint}×</span>
+                    <span className="text-xs text-muted-foreground">{s.id.startsWith('recept:') ? 'Recept' : `${s.keer_geprint}×`}</span>
                   </CommandItem>
                 ))}
               </CommandGroup>

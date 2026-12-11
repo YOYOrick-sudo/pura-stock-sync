@@ -1,8 +1,9 @@
 import { useRef, useState, type ReactNode } from 'react';
+import { MepInklapKop, useAutoInklap } from '@/components/kitchen/MepInklapKop';
 import { Warehouse } from 'lucide-react';
 import { toast } from 'sonner';
 import { useFase2VlagAan } from '@/hooks/useOntvangstV2';
-import { InklapGroep, KaartKop, LijstKaart } from '@/components/pura/patronen';
+import { InklapGroep, LijstKaart } from '@/components/pura/patronen';
 import { RijMenu } from '@/components/pura/lijst';
 import { StatusBadge } from '@/components/pura/StatusBadge';
 import { Button } from '@/components/ui/button';
@@ -47,6 +48,7 @@ export function MepVoorWest({ vestiging, startAnderId }: { vestiging: string; st
   const anderRef = useRef(ander);
   const regels = q.data ?? [];
   const open = regels.filter((r) => r.status === 'besteld');
+  const inklap = useAutoInklap(`mep-v1:${vestiging}`, open.length);
   const startRij = startAnderId ? open.find((r) => r.bestelling_id === startAnderId) : undefined;
   if (startRij && anderRef.current?.id !== startRij.bestelling_id) {
     const volgend = { id: startRij.bestelling_id, aantal: Math.max(1, alsGetal(startRij.aantal) ?? 1) };
@@ -68,7 +70,8 @@ export function MepVoorWest({ vestiging, startAnderId }: { vestiging: string; st
   if (!aan || q.data == null || regels.length === 0) return null;
 
   return (
-    <LijstKaart kop={<KaartKop icoon={Warehouse} titel={mepKaartTitel(regels)} teller={open.length} />}>
+    <LijstKaart kop={<MepInklapKop icoon={Warehouse} titel={mepKaartTitel(regels)} teller={open.length} open={inklap.open} nieuw={inklap.nieuw} onWissel={inklap.wissel} />}>
+      {inklap.open && <>
       {open.length > 0 && (
         <div className="divide-y divide-border">
           {open.map((r) => {
@@ -113,6 +116,7 @@ export function MepVoorWest({ vestiging, startAnderId }: { vestiging: string; st
           </div>
         </InklapGroep>
       )}
+    </>}
     </LijstKaart>
   );
 }

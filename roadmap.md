@@ -1,4 +1,10 @@
 # Roadmap
+- [x] MEP: eigen lijst bovenaan, aanvragenblok inklapbaar en vanzelf open bij nieuwe aanvraag
+- [x] Keukenpersonen Midsland: Kevin/Ina gearchiveerd, Alison/Sare/Michelle toegevoegd
+- [x] Stickerproducten per vestiging; recepten gedeeld zoekbaar in Snel printen
+- [x] Taalknop NL/EN/ES in sidebar met terugval naar NL na 5 min; menu + MEP-dagscherm vertaald
+- [ ] Vertaling uitbreiden module voor module (keuken rest: stickers, recepten; daarna Bediening e.a.)
+- [ ] Automatische vertaling van ingevoerde inhoud (recept-/gerechtnamen) naar EN/ES
 - [ ] Gebundeld Midsland-herstel 25 nov: alle 19 losse en 3 samengestelde bronmanden volledig controleren; nieuwe eigenaar-veganbevestigingen, bewezen betaalde modifiers inclusief netto/bon/betaling, Orange-waterkeuzes en strikte appelsapprijs. Begrensde oorspronkelijke-order/boninspectie via server-side tokenbeheer; alleen noodzakelijke backenduitrol, normale fictieve POST/GET-replays en nul verzendpogingen. Planner/West/live/printers/menuprijzen intact.
 - [x] Afzonderlijke eigenaarcorrectie Hula (uitgerold 24 nov): standaard-veganbevestiging intrekken voor Klein/Groot; Vegan en toepasselijke aliassen duidelijk afkeuren, gewone maten en onafhankelijk geldige keuzes behouden. Alleen orderverwerking/documentatie/tests en relevante functies, nieuwe normale testontvangsten met nul pogingen; geen Saté/Bietenburger-wijziging in deze opdracht.
 - [x] Saté-glutenvrijblokkade vervallen (Yorick 24 nov): webmenu leidend; Saté GF behoudt modifier 263905 + regeltekst. Test TEST-EB-SATE-20261124123144 test_ok, 0 pogingen.

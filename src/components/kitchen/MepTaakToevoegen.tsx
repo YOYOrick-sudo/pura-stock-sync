@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -41,6 +42,7 @@ export function MepTaakToevoegen({
   const { data: opties = [] } = useMepRecepten(vestiging);
   const { data: favorieten = [] } = useMepFavorieten(vestiging);
   const { data: handelingen = [] } = useMepHandelingen(vestiging);
+  const { t } = useTranslation();
   const [zoek, setZoek] = useState('');
   const [bezig, setBezig] = useState(false);
   const [netToegevoegd, setNetToegevoegd] = useState<MepTaak | null>(null);
@@ -191,7 +193,7 @@ export function MepTaakToevoegen({
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <Input
           className="h-12 pl-9 text-[15px]"
-          placeholder="Taak toevoegen — typ recept of vrije taak…"
+          placeholder={t('mep.toevoegen')}
           value={zoek}
           onChange={(e) => setZoek(e.target.value)}
           onKeyDown={(e) => {

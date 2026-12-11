@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PanelLeft, PanelLeftClose, Lock } from 'lucide-react';
@@ -131,11 +132,12 @@ export function PolarSidebar({
     return content;
   };
 
+  const { t } = useTranslation();
   const groups = [
-    { key: 'overzicht', items: overzicht, label: 'Overzicht' },
-    { key: 'voorraad', items: voorraad, label: 'Voorraad' },
-    { key: 'keuken', items: keuken, label: 'Keuken' },
-    { key: 'beheer', items: beheer, label: 'Beheer' },
+    { key: 'overzicht', items: overzicht, label: t('groep.overzicht') },
+    { key: 'voorraad', items: voorraad, label: t('groep.voorraad') },
+    { key: 'keuken', items: keuken, label: t('groep.keuken') },
+    { key: 'beheer', items: beheer, label: t('groep.beheer') },
   ].filter((g) => g.items.length > 0);
 
   return (

@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { MepInklapKop, useAutoInklap } from '@/components/kitchen/MepInklapKop';
 import { Warehouse } from 'lucide-react';
 import { toast } from 'sonner';
 import { useFase2VlagAan } from '@/hooks/useOntvangstV2';
-import { Bevestig, InklapGroep, KaartKop, LijstKaart } from '@/components/pura/patronen';
+import { Bevestig, InklapGroep, LijstKaart } from '@/components/pura/patronen';
 import { StatusBadge } from '@/components/pura/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,6 +38,7 @@ export function MepVoorWestV2Kaart({
   onAnnuleren: (a: Aanvraag, aantal: number) => Promise<unknown>;
 }) {
   const open = mepRegels(regels, gekozenDag);
+  const inklap = useAutoInklap(`mep-v2:${vestiging ?? ''}`, open.length);
   const afgerond = regels.filter((r) => !open.some((o) => o.id === r.id));
   const nieuw = open.filter((r) => statusWeergave(r, vandaag).nieuw).length;
   const [openId, setOpenId] = useState<string | null>(null);
@@ -69,7 +71,8 @@ export function MepVoorWestV2Kaart({
   };
 
   return (
-    <LijstKaart kop={<KaartKop icoon={Warehouse} titel={MEP_TITEL} teller={open.length} />}>
+    <LijstKaart kop={<MepInklapKop icoon={Warehouse} titel={MEP_TITEL} teller={open.length} open={inklap.open} nieuw={inklap.nieuw} onWissel={inklap.wissel} />}>
+      {inklap.open && <>
       <p className="px-4 pb-1 pt-3 text-sm text-muted-foreground lg:px-6">
         Alle open aanvragen, los van de dag die je hierboven koos.
         {nieuw > 0 ? ` ${nieuw} nieuw.` : ''}
@@ -204,6 +207,7 @@ export function MepVoorWestV2Kaart({
           </div>
         </InklapGroep>
       )}
+    </>}
     </LijstKaart>
   );
 }

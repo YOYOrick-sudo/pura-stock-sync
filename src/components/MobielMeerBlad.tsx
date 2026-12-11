@@ -6,6 +6,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useUserLocation } from '@/contexts/UserLocationContext';
 import { useAuthStatus } from '@/contexts/AuthContext';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { TaalKeuze } from '@/components/TaalKeuze';
 import { isNavActief, type allNavigationItems } from '@/hooks/useNavigatieItems';
 import { supabase } from '@/integrations/supabase/client';
 import { cn, getLocationDisplayName } from '@/lib/utils';
@@ -67,6 +68,7 @@ export function MobielMeerBlad({ open, onOpenChange, items }: {
             <span className="min-w-0 flex-1 truncate text-sm font-medium">{naam}</span>
             <div className="flex min-h-11 shrink-0 items-center">
               <ThemeToggle compact />
+              <TaalKeuze />
             </div>
             <Button variant="ghost" size="touch-icon" onClick={handleLogout} aria-label="Uitloggen">
               <LogOut className="h-5 w-5 text-muted-foreground" />

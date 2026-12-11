@@ -7,6 +7,8 @@ import { supabase } from '@/integrations/supabase/client';
 
 import { PolarSidebar } from '@/components/polar/Sidebar';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { TaalKeuze } from '@/components/TaalKeuze';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import puraVidaLogo from '@/assets/pura-vida-logo-sea-cropped.png';
 import puraVidaLogoIcon from '@/assets/pura-vida-logo-sea-cropped.png';
@@ -20,6 +22,7 @@ export function AppSidebar({ onNavigate, mobile = false }: AppSidebarProps = {})
   const location = useLocation();
   const navigate = useNavigate();
   const { userLocation } = useUserLocation();
+  const { t } = useTranslation();
 
   const [collapsedState, setCollapsedState] = useState<boolean>(() => {
     try {
@@ -65,7 +68,7 @@ export function AppSidebar({ onNavigate, mobile = false }: AppSidebarProps = {})
         />
       }
       items={navigationItems.map(item => ({
-        title: item.url === '/taken-bediening' && userLocation === 'West' ? 'Taken' : item.title,
+        title: item.url === '/taken-bediening' && userLocation === 'West' ? t('algemeen.taken') : t(`nav.${item.url}`, { defaultValue: item.title}),
         icon: item.icon,
         url: item.url,
         active: isActive(item.url),
@@ -76,13 +79,13 @@ export function AppSidebar({ onNavigate, mobile = false }: AppSidebarProps = {})
       onToggle={() => setCollapsed(!collapsed)}
       allowCollapse={!mobile}
       mobile={mobile}
-      footerSlot={!collapsed ? <ThemeToggle /> : undefined}
+      footerSlot={!collapsed ? <div className="flex flex-wrap items-center gap-2"><ThemeToggle /><TaalKeuze /></div> : undefined}
       logoutSlot={
         <Button
           variant="ghost"
           size="icon"
           onClick={handleLogout}
-          aria-label="Uitloggen"
+          aria-label={t('algemeen.uitloggen')}
           className="h-9 w-9 rounded-md hover:bg-muted"
         >
           <LogOut className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />

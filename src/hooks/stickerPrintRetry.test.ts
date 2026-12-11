@@ -20,7 +20,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: (table: string) => {
-      if (table !== 'print_jobs') throw new Error(`Onverwachte tabel: ${table}`);
+      if (table !== 'print_jobs' && table !== 'midsland_print_jobs') throw new Error(`Onverwachte tabel: ${table}`);
       return { insert: mocks.insert };
     },
     rpc: mocks.rpc,
@@ -102,13 +102,26 @@ describe('één bain-marie-sticker', () => {
       expect(mocks.insert).toHaveBeenCalledTimes(1);
       expect(mocks.insert.mock.calls[0]?.[0]).toHaveLength(1);
       expect(mocks.rpc).toHaveBeenCalledTimes(1);
-      expect(mocks.rpc).toHaveBeenCalledWith('sticker_producten_bump', {
+      expect(mocks.rpc).toHaveBeenCalledWith('sticker_producten_bump_vestiging', {
+        _vestiging: 'West',
         _naam: 'Kip',
         _type: type,
         _tht: type === 'vrij' ? null : 3,
       });
     },
   );
+
+  test('Midsland telt de sticker bij de eigen Midsland-lijst', async () => {
+    mocks.location = 'Midsland';
+    const opties = stickerMutatie();
+    await expect(opties.mutationFn(stickerInput({ type: 'bereid', bron: 'snel_printen' }))).resolves.toEqual({ count: 1 });
+    expect(mocks.rpc).toHaveBeenCalledWith('sticker_producten_bump_vestiging', {
+      _vestiging: 'Midsland',
+      _naam: 'Kip',
+      _type: 'bereid',
+      _tht: 3,
+    });
+  });
 
   test('een mislukte telstap geeft geen tweede job', async () => {
     const fout = new Error('x');

@@ -1,3 +1,4 @@
+import { TaalTerugval } from '@/components/TaalKeuze';
 import type { ReactNode } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -148,6 +149,7 @@ const App = () => {
     <ThemeProvider>
       <TooltipProvider>
         <Toaster />
+        <TaalTerugval />
         <Sonner />
         <BrowserRouter>
           <AuthProvider>

@@ -1,0 +1,38 @@
+{
+  "nav": {
+    "/dashboard": "Dashboard",
+    "/taken-bediening": "Taken Bediening",
+    "/kitchen/mep": "Mise-en-place",
+    "/kitchen/bestelbord": "Bestelbord",
+    "/kitchen/snel-printen": "Stickers",
+    "/kitchen/recipes": "Recepten",
+    "/kitchen/gerechten": "Gerechten",
+    "/voorraad": "Bestellen",
+    "/kassatelling": "Kassatelling",
+    "/onderhoud": "Onderhoud",
+    "/settings": "Settings",
+    "/cijfers": "Cijfers"
+  },
+  "groep": {
+    "overzicht": "Overzicht",
+    "voorraad": "Voorraad",
+    "keuken": "Keuken",
+    "beheer": "Beheer"
+  },
+  "algemeen": {
+    "taken": "Taken",
+    "uitloggen": "Uitloggen",
+    "taal": "Taal"
+  },
+  "mep": {
+    "alleTaken": "Alle taken",
+    "perPersoon": "Per persoon",
+    "perHandeling": "Per handeling",
+    "vandaag": "Vandaag",
+    "laden": "Laden…",
+    "leegTitel": "Nog geen MEP voor deze dag",
+    "leegUitleg": "Gebruik het zoekveld hierboven om halffabricaten of vrije taken toe te voegen.",
+    "nietToegewezen": "niet toegewezen",
+    "toevoegen": "Taak toevoegen — typ recept of vrije taak…"
+  }
+}

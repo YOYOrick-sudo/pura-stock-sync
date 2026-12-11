@@ -1,0 +1,38 @@
+{
+  "nav": {
+    "/dashboard": "Panel",
+    "/taken-bediening": "Tareas de sala",
+    "/kitchen/mep": "Mise en place",
+    "/kitchen/bestelbord": "Tablero de pedidos",
+    "/kitchen/snel-printen": "Etiquetas",
+    "/kitchen/recipes": "Recetas",
+    "/kitchen/gerechten": "Platos",
+    "/voorraad": "Pedidos",
+    "/kassatelling": "Arqueo de caja",
+    "/onderhoud": "Mantenimiento",
+    "/settings": "Ajustes",
+    "/cijfers": "Cifras"
+  },
+  "groep": {
+    "overzicht": "Resumen",
+    "voorraad": "Inventario",
+    "keuken": "Cocina",
+    "beheer": "Gestión"
+  },
+  "algemeen": {
+    "taken": "Tareas",
+    "uitloggen": "Cerrar sesión",
+    "taal": "Idioma"
+  },
+  "mep": {
+    "alleTaken": "Todas las tareas",
+    "perPersoon": "Por persona",
+    "perHandeling": "Por acción",
+    "vandaag": "Hoy",
+    "laden": "Cargando…",
+    "leegTitel": "Aún no hay mise en place para este día",
+    "leegUitleg": "Usa el buscador de arriba para añadir preparaciones o tareas libres.",
+    "nietToegewezen": "sin asignar",
+    "toevoegen": "Añadir tarea — escribe una receta o tarea libre…"
+  }
+}

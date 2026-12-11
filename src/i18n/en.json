@@ -1,0 +1,38 @@
+{
+  "nav": {
+    "/dashboard": "Dashboard",
+    "/taken-bediening": "Service tasks",
+    "/kitchen/mep": "Mise en place",
+    "/kitchen/bestelbord": "Order board",
+    "/kitchen/snel-printen": "Labels",
+    "/kitchen/recipes": "Recipes",
+    "/kitchen/gerechten": "Dishes",
+    "/voorraad": "Ordering",
+    "/kassatelling": "Cash count",
+    "/onderhoud": "Maintenance",
+    "/settings": "Settings",
+    "/cijfers": "Figures"
+  },
+  "groep": {
+    "overzicht": "Overview",
+    "voorraad": "Stock",
+    "keuken": "Kitchen",
+    "beheer": "Management"
+  },
+  "algemeen": {
+    "taken": "Tasks",
+    "uitloggen": "Log out",
+    "taal": "Language"
+  },
+  "mep": {
+    "alleTaken": "All tasks",
+    "perPersoon": "Per person",
+    "perHandeling": "Per action",
+    "vandaag": "Today",
+    "laden": "Loading…",
+    "leegTitel": "No mise en place for this day yet",
+    "leegUitleg": "Use the search field above to add prepared items or free tasks.",
+    "nietToegewezen": "unassigned",
+    "toevoegen": "Add task — type a recipe or free task…"
+  }
+}
