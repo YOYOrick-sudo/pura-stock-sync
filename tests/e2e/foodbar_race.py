@@ -32,7 +32,7 @@ async def richting(browser, van, naar):
         await page.wait_for_timeout(250)
     ok(len(vastgehouden) >= 2, f'{van}→{naar}: {van}-verzoek wordt tegengehouden ({len(vastgehouden)})')
     await page.get_by_role('button', name='Takenlijst van deze iPad instellen').click()
-    await page.locator('input[type=password]').first.fill('2017')
+    await page.locator('input[type=password]').first.fill(E2E_MIDSLAND_BEHEERCODE)
     await page.get_by_role('button', name='Bevestigen').click()
     await page.get_by_role('dialog').get_by_role('button', name=naar.capitalize(), exact=True).click()
     eigen_dag, eigen_per = (T('Keuken dagtaak'), T('Keuken periodiek')) if naar == 'keuken' else (T('Bediening dagtaak'), T('Bediening periodiek'))

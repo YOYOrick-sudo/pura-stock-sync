@@ -1,6 +1,10 @@
 """Herhaalbare browsertest (alleen draft-backend): Foodbar keuken/bediening taken + overdracht, NL/EN/ES, West-regressie.
 Draai: python3 tests/e2e/foodbar_taken.py [west]  (lovable auth-session voor de Midsland- resp. West-testgebruiker). Alleen eigen records met unieke runmarkering; bestaande rijen blijven onaangeroerd.""" 
 import asyncio, json, os, re, sys, urllib.request, urllib.parse, datetime, uuid
+E2E_MIDSLAND_BEHEERCODE = os.environ.get('E2E_MIDSLAND_BEHEERCODE')
+if not E2E_MIDSLAND_BEHEERCODE:
+    raise SystemExit('E2E_MIDSLAND_BEHEERCODE is niet ingesteld; stel deze in voor de normale testinvoer.')
+
 from zoneinfo import ZoneInfo
 from playwright.async_api import async_playwright, expect
 from lovable_playwright_defaults import signed_in_context, APP_ORIGIN
@@ -135,7 +139,7 @@ async def midsland():
         await taken()
         await page.get_by_role('button', name='Takenlijst van deze iPad instellen').click()
         await page.wait_for_timeout(400)
-        await page.locator('input[type=password]').first.fill('2017')
+        await page.locator('input[type=password]').first.fill(E2E_MIDSLAND_BEHEERCODE)
         await page.locator('input[type=password]').first.press('Enter')
         await page.wait_for_timeout(1200)
         ok(await page.get_by_role('dialog').get_by_role('button', name='Keuken', exact=True).count() == 1, 'Enter opent de keuze')
@@ -144,7 +148,7 @@ async def midsland():
         ok(await page.evaluate("localStorage.getItem('foh_device_mode_midsland')") == 'bediening' and await page.get_by_role('dialog').count() > 0, 'tweede Enter kiest nog steeds niets')
         await page.keyboard.press('Escape'); await page.wait_for_timeout(500)
         await page.get_by_role('button', name='Takenlijst van deze iPad instellen').click(); await page.wait_for_timeout(400)
-        await page.locator('input[type=password]').first.fill('2017')
+        await page.locator('input[type=password]').first.fill(E2E_MIDSLAND_BEHEERCODE)
         await page.get_by_role('button', name='Bevestigen').click()
         await page.wait_for_timeout(1000)
         ok(await page.evaluate("localStorage.getItem('foh_device_mode_midsland')") == 'bediening', 'knop Bevestigen kiest zelf geen afdeling')

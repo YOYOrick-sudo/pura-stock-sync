@@ -12,11 +12,6 @@ mode=sys.argv[1] if len(sys.argv)>1 else 'tasks'
 assert mode in ['tasks','race','west']
 filename='foodbar_race.py' if mode=='race' else 'foodbar_taken.py'
 source=(root/filename).read_text()
-app_source=(root.parent.parent/'src/components/foh/FohTasks.tsx').read_text()
-match=re.search(r"password=\{userLocation === 'West' \? '[0-9]+' : '([0-9]+)'",app_source)
-assert match, 'Normal device-code input not found'
-code=match.group(1)
-source=source.replace(".fill('2017')",'.fill(code)')
 source=source.replace("__file__.replace('foodbar_race.py', 'foodbar_taken.py')",repr(str(root/'foodbar_taken.py')))
 source=source.replace("if(!sessionStorage.getItem('t')){",f"localStorage.setItem('puravida-vestiging:{uid}','{'West' if mode=='west' else 'Midsland'}'); if(!sessionStorage.getItem('t')){{")
 source=source.replace("name=taal","name={'nl':'Nederlands','en':'English','es':'Español'}[taal]")
