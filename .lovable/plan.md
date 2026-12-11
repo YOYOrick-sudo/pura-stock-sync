@@ -41,13 +41,14 @@ Voorstel:
 - De bestaande 503 worden toegewezen aan West, waar ze vandaan komen. Midsland begint met een lege lijst die zich vult zodra er geprint wordt.
 - Snel printen en de suggesties tonen alleen producten van de actieve vestiging. "Vaak geprint" telt ook per vestiging.
 - Een product met dezelfde naam mag op beide locaties bestaan, met een eigen houdbaarheid en eigen type.
+- Recepten en halffabricaten zijn gedeeld en blijven op beide locaties printbaar. Bij MEP afronden gebeurt dat al. In Snel printen komen ze nu ook in de zoeklijst, naast de eigen stickerproducten van de vestiging. Op dit moment zoekt Snel printen alleen in de losse stickerlijst.
 - Recepten en gerechten blijven overal zoekbaar, zoals nu.
 - Printroute en etiketlay-out veranderen niet.
 
 ## Technische details
 - MEP: in `MepDag.tsx` de volgorde omdraaien. `MepVoorWestV2Kaart` en `MepVoorWest` worden inklapbaar via een `open`-state: standaard dicht, `useEffect` opent bij een stijging van het aantal `nieuw` en open. De handmatige keuze wordt opgeslagen in localStorage per vestiging.
 - Personen: `foh_employees` update `archived=true` voor Kevin en Ina (Midsland), plus een insert van de 3 namen. Dit gebeurt via run_sql na akkoord. Zonder TEST-namen, want het zijn echte gegevens.
-- Stickers: een additieve migratie `sticker_producten.vestiging text` met backfill `'West'`, daarna NOT NULL en default. Unieke sleutel (vestiging, lower(naam)). RLS beperkt tot `heeft_vestiging`. `sticker_producten_bump` krijgt een parameter voor de vestiging, via een nieuwe versie met behoud van de oude. In `useStickerProducten.ts` filter je de query's op de actieve vestiging en neem je de vestiging op in de queryKey. Let op de gotcha: de wachtrijkeuze en de retry-logica blijven onaangeroerd.
+- Stickers: een additieve migratie `sticker_producten.vestiging text` met backfill `'West'`, daarna NOT NULL en default. Unieke sleutel (vestiging, lower(naam)). RLS beperkt tot `heeft_vestiging`. `sticker_producten_bump` krijgt een parameter voor de vestiging, via een nieuwe versie met behoud van de oude. In `useStickerProducten.ts` filter je de query's op de actieve vestiging en neem je de vestiging op in de queryKey. De zoeklijst in `StickerProductCombobox` vult aan met `recipes` (actief via `recept_locaties` voor de vestiging). Kies je een recept, dan wordt bij de eerste print een stickerproduct voor die vestiging aangemaakt met de receptnaam. Let op de gotcha: de wachtrijkeuze en de retry-logica blijven onaangeroerd.
 - Vertaling: alleen advies. Er wordt pas gebouwd na akkoord over de bibliotheek. Een test borgt dat `buildStickerZpl` nooit van de taal afhangt.
 
 ## Optionele ideeën
