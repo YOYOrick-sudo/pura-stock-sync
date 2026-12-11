@@ -30,7 +30,9 @@ import { SluitRondeWest } from './SluitRondeWest';
 import { BainMarieOpen, BainMarieSluit, OpzetkoelingSluit } from './BainMarie';
 import { SectieBalk } from './SectieBalk';
 import { getOrderedCategories, WEST_SECTIONS, type Department } from '@/lib/foh-category-order';
-import { afdelingVoorApparaat, bewaarTakenApparaat, leesTakenApparaat, type TakenApparaat } from '@/lib/takenApparaat';
+import { useFoodbarTekst } from '@/hooks/useFoodbarTekst';
+import { vertaalFoodbar, foodbarDagkop, foodbarKorteDatum } from '@/i18n/takenFoodbar';
+import { midslandAfdelingFilter, afdelingVoorApparaat, bewaarTakenApparaat, leesTakenApparaat, type TakenApparaat } from '@/lib/takenApparaat';
 import { devLog, devError } from "@/lib/devLog";
 import { RijMenu } from '@/components/pura';
 
@@ -879,7 +881,7 @@ const groupTasksByDay = (tasks: FohTaskWithEmployee[]) => {
 };
 
 // Format day header for periodic tasks
-const formatDayHeader = (dateString: string): string => {
+const formatDayHeader = (dateString: string, taal: string = 'nl'): string => {
   const TIMEZONE = 'Europe/Amsterdam';
   const today = toZonedTime(new Date(), TIMEZONE);
   const todayDateStr = today.toISOString().split('T')[0];
@@ -888,20 +890,22 @@ const formatDayHeader = (dateString: string): string => {
   tomorrow.setDate(tomorrow.getDate() + 1);
   const tomorrowDateStr = tomorrow.toISOString().split('T')[0];
   
-  if (dateString === todayDateStr) return 'Vandaag';
-  if (dateString === tomorrowDateStr) return 'Morgen';
+  if (dateString === todayDateStr) return vertaalFoodbar('Vandaag', taal);
+  if (dateString === tomorrowDateStr) return vertaalFoodbar('Morgen', taal);
   
   if (dateString < todayDateStr) {
     // Calculate days overdue
     const dueDate = new Date(dateString + 'T12:00:00');
     const todayDate = new Date(todayDateStr + 'T12:00:00');
     const diffDays = Math.round((todayDate.getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24));
-    if (diffDays === 1) return 'Gisteren — 1 dag overtijd';
-    return `${diffDays} dagen overtijd`;
+    if (diffDays === 1) return vertaalFoodbar('Gisteren — 1 dag overtijd', taal);
+    return vertaalFoodbar('{{n}} dagen overtijd', taal, { n: diffDays });
   }
   
   // Format as "Maandag 23 dec"
   const date = new Date(dateString + 'T12:00:00');
+  const vertaald = foodbarDagkop(date, taal);
+  if (vertaald) return vertaald;
   const days = ['Zondag', 'Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag'];
   const months = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
   const dayName = days[date.getDay()];
@@ -931,6 +935,9 @@ const getPriorityConfig = (priority: number) => {
 // ===== MAIN COMPONENT =====
 export function FohTasks() {
   const { userLocation } = useUserLocation();
+  // Foodbar: schermtekst volgt de app-taal (NL/EN/ES); West blijft exact Nederlands.
+  const { tf, taal: foodbarTaal } = useFoodbarTekst(userLocation);
+  const isFoodbar = userLocation === 'Midsland';
   const queryClient = useQueryClient();
   const isTablet = useIsTablet();
   const isMobiel = useIsMobile();
@@ -946,6 +953,9 @@ export function FohTasks() {
   useEffect(() => {
     localStorage.setItem('foh-list-language', listLanguage);
   }, [listLanguage]);
+  // Taaknamen: Foodbar in Engels toont de bestaande automatische Engelse vertaling; Spaans heeft die niet en houdt de lijstkeuze.
+  const lijstTaal: ListLanguage = isFoodbar && foodbarTaal === 'en' ? 'en' : listLanguage;
+  const tl = (nl: string, en: string) => (isFoodbar ? tf(nl) : listLanguage === 'en' ? en : nl);
   const [isPhaseManuallySelected, setIsPhaseManuallySelected] = useState(false);
 
   // West heeft afdelingen: Voorkant (bediening) / Achterkant (keuken) / Samen.
@@ -989,12 +999,14 @@ export function FohTasks() {
   
   // Cache-sleutel: lijst wordt onthouden tussen schermwissels, zodat terugkeren
   // meteen de vorige lijst toont in plaats van een leeg laadscherm.
-  const takenCacheKey = `${userLocation}|${getAmsterdamDateString()}`;
+  const takenCacheKey = `${userLocation}|${getAmsterdamDateString()}${userLocation === 'West' ? '' : `|${activeDepartment}`}`;
+  // Periodieke/losse taken: Foodbar per iPad-afdeling apart onthouden.
+  const extraCacheKey = `${userLocation || ''}${userLocation === 'Midsland' ? `|${midslandModus}` : ''}`;
   const [dailyTasks, setDailyTasks] = useState<FohTaskWithEmployee[]>(
     () => fohTakenCache.get(takenCacheKey) ?? [],
   );
   const [extraTasks, setExtraTasks] = useState<FohTaskWithEmployee[]>(
-    () => fohExtraCache.get(userLocation) ?? [],
+    () => fohExtraCache.get(extraCacheKey) ?? [],
   );
   const [employees, setEmployees] = useState<FohEmployee[]>(
     () => fohEmployeesCache.get(userLocation) ?? [],
@@ -1500,7 +1512,9 @@ export function FohTasks() {
 
     // Alleen West heeft afdelingen — voor Midsland blijft 'voorkant' impliciet.
     // Voor West halen we BEIDE afdelingen op en groeperen we in de UI.
-    if (userLocation !== 'West') {
+    if (userLocation === 'Midsland') {
+      query = query.or(midslandAfdelingFilter(midslandModus));
+    } else if (userLocation !== 'West') {
       query = query.eq('department', activeDepartment);
     }
 
@@ -1525,12 +1539,15 @@ export function FohTasks() {
 
 
   const fetchExtraTasks = async () => {
-    const { data, error } = await supabase
+    let query = supabase
       .from('foh_tasks')
       .select('*, foh_employees(*)')
       .eq('location', userLocation)
       .eq('archived', false)
-      .is('phase', null)
+      .is('phase', null);
+    // Foodbar: keuken- en bediening-iPad hebben elk hun eigen periodieke/losse taken.
+    if (userLocation === 'Midsland') query = query.or(midslandAfdelingFilter(midslandModus));
+    const { data, error } = await query
       .order('due_date', { ascending: true })
       .order('priority', { ascending: true });
     
@@ -1540,7 +1557,7 @@ export function FohTasks() {
     }
     
     const rijen = (data || []) as FohTaskWithEmployee[];
-    fohExtraCache.set(userLocation || '', rijen);
+    fohExtraCache.set(extraCacheKey, rijen);
     setExtraTasks(rijen);
   };
 
@@ -1640,6 +1657,9 @@ export function FohTasks() {
         setLoading(true);
       }
 
+      // Periodieke taken van de andere afdeling nooit laten staan na een wissel.
+      setExtraTasks(fohExtraCache.get(extraCacheKey) ?? []);
+
       await fetchDailyTasks();
       if (afgebroken) return;
 
@@ -1737,7 +1757,7 @@ export function FohTasks() {
           : t;
       setDailyTasks(prev => prev.map(revert));
       setExtraTasks(prev => prev.map(revert));
-      toast.error('Kon taak niet bijwerken');
+      toast.error(tf('Kon taak niet bijwerken'));
       devError(error);
       return;
     }
@@ -1766,12 +1786,12 @@ export function FohTasks() {
       .single();
     
     if (error) {
-      toast.error('Kon medewerker niet aanmaken');
+      toast.error(tf('Kon medewerker niet aanmaken'));
       devError(error);
       return null;
     }
     
-    toast.success(`${name} toegevoegd!`);
+    toast.success(tf('{{x}} toegevoegd!', { x: name }));
     await fetchEmployees();
     return data;
   };
@@ -1796,11 +1816,11 @@ export function FohTasks() {
   const createTask = async () => {
     const trimmedTitle = newTask.title.trim();
     if (!trimmedTitle) {
-      toast.error('Titel is verplicht');
+      toast.error(tf('Titel is verplicht'));
       return;
     }
     if (trimmedTitle.length > 200) {
-      toast.error('Titel mag maximaal 200 tekens zijn');
+      toast.error(tf('Titel mag maximaal 200 tekens zijn'));
       return;
     }
 
@@ -1822,12 +1842,12 @@ export function FohTasks() {
       });
 
     if (error) {
-      toast.error('Kon taak niet aanmaken');
+      toast.error(tf('Kon taak niet aanmaken'));
       devError(error);
       return;
     }
 
-    toast.success('Taak aangemaakt!');
+    toast.success(tf('Taak aangemaakt!'));
     setDialogOpen(false);
     setNewTask({
       title: '',
@@ -1850,11 +1870,11 @@ export function FohTasks() {
 
     if (error) {
       devError('Error deleting task:', error);
-      toast.error('Fout bij verwijderen taak');
+      toast.error(tf('Fout bij verwijderen taak'));
       return;
     }
 
-    toast.success('Taak verwijderd');
+    toast.success(tf('Taak verwijderd'));
     setSwipedTaskId(null);
     fetchExtraTasks();
   };
@@ -2622,7 +2642,7 @@ export function FohTasks() {
               setSelectedDate(d.toISOString().split('T')[0]);
             };
 
-            const dateLabel = `${dayNamesShort[sel.getDay()]} ${sel.getDate()} ${monthsShort[sel.getMonth()]}`;
+            const dateLabel = foodbarKorteDatum(sel, foodbarTaal) ?? `${dayNamesShort[sel.getDay()]} ${sel.getDate()} ${monthsShort[sel.getMonth()]}`;
             const isToday = diffDays === 0;
 
             const arrowBtn = (enabled: boolean, onClick: () => void, glyph: string, label: string) => (
@@ -2659,7 +2679,7 @@ export function FohTasks() {
                 gap: '8px',
                 minHeight: '44px',
               }}>
-                {arrowBtn(canPrev, () => canPrev && shift(-1), '‹', 'Vorige dag')}
+                {arrowBtn(canPrev, () => canPrev && shift(-1), '‹', tf('Vorige dag'))}
 
                 <button
                   onClick={() => !isToday && setSelectedDate(today)}
@@ -2685,7 +2705,7 @@ export function FohTasks() {
                   }}
                 >
                   <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {isToday ? `Vandaag · ${dateLabel}` : dateLabel}
+                    {isToday ? `${tf('Vandaag')} · ${dateLabel}` : dateLabel}
                   </span>
                   {!isToday && (
                     <span style={{
@@ -2697,12 +2717,12 @@ export function FohTasks() {
                       borderRadius: '999px',
                       letterSpacing: '0.02em',
                     }}>
-                      alleen lezen
+                      {tf('alleen lezen')}
                     </span>
                   )}
                 </button>
 
-                {arrowBtn(canNext, () => canNext && shift(1), '›', 'Volgende dag')}
+                {arrowBtn(canNext, () => canNext && shift(1), '›', tf('Volgende dag'))}
 
                 {/* NL/EN schakelaar — rechts in de dagregel */}
                 {mainCategory === 'dagelijks' && (
@@ -2760,7 +2780,9 @@ export function FohTasks() {
               {getPhasesForLocation(userLocation).map((phase) => {
                 const stats = getDailyListStats(phase);
                 const isActive = mainCategory === 'dagelijks' && activePhase === phase;
-                const labels: Record<PhaseType, string> = listLanguage === 'en'
+                const labels: Record<PhaseType, string> = isFoodbar
+                  ? { open: tf('Openen'), tussen: tf('Tussen'), borrel: tf('Borrel'), sluit: tf('Sluiten') }
+                  : listLanguage === 'en'
                   ? { open: 'Open', tussen: 'Midday', borrel: 'Drinks', sluit: 'Close' }
                   : { open: 'Openen', tussen: 'Tussen', borrel: 'Borrel', sluit: 'Sluiten' };
                 
@@ -2869,7 +2891,7 @@ export function FohTasks() {
                       fontFamily: 'Inter, sans-serif',
                     }}
                   >
-                    <span>Periodiek</span>
+                    <span>{tf('Periodiek')}</span>
                     <span style={{
                       fontSize: '13px',
                       fontWeight: 600,
@@ -3188,7 +3210,7 @@ export function FohTasks() {
                       }}
                     >
                       <Settings size={18} />
-                      Admin
+                      {tf('Admin')}
                     </button>
                   )}
                   {!isReadOnly && (
@@ -3198,15 +3220,15 @@ export function FohTasks() {
                       size="touch"
                       className={isMobiel ? '!hidden' : undefined}
                       onClick={() => setMidslandCodeOpen(true)}
-                      aria-label="Takenlijst van deze iPad instellen"
+                      aria-label={tf('Takenlijst van deze iPad instellen')}
                     >
-                      {midslandModus === 'keuken' ? 'Keuken' : 'Bediening'}
+                      {tf(midslandModus === 'keuken' ? 'Keuken' : 'Bediening')}
                     </Button>
                   )}
                   {isMobiel && !isReadOnly && (
-                    <RijMenu naam="Taken" acties={[
-                      { label: 'Admin', onClick: () => setPasswordDialogOpen(true) },
-                      { label: `Deze iPad: ${midslandModus === 'keuken' ? 'Keuken' : 'Bediening'}`, onClick: () => setMidslandCodeOpen(true) },
+                    <RijMenu naam={tf('Taken')} acties={[
+                      { label: tf('Admin'), onClick: () => setPasswordDialogOpen(true) },
+                      { label: tf('Deze iPad: {{x}}', { x: tf(midslandModus === 'keuken' ? 'Keuken' : 'Bediening') }), onClick: () => setMidslandCodeOpen(true) },
                     ]} />
                   )}
 
@@ -3256,19 +3278,19 @@ export function FohTasks() {
                     }}>
                       <DialogHeader>
                         <DialogTitle style={{ fontFamily: 'Inter, sans-serif', color: 'hsl(var(--foreground))' }}>
-                          Nieuwe Periodieke Taak
+                          {tf('Nieuwe Periodieke Taak')}
                         </DialogTitle>
                       </DialogHeader>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '16px 0' }}>
                         {/* Essential fields - always visible */}
                         <div>
                           <Label style={{ fontFamily: 'Inter, sans-serif', fontSize: '13px', fontWeight: 500, color: 'hsl(var(--foreground))' }}>
-                            Titel *
+                            {tf('Titel *')}
                           </Label>
                           <Input
                             value={newTask.title}
                             onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
-                            placeholder="Bijv. Voorraad tellen"
+                            placeholder={tf('Bijv. Voorraad tellen')}
                             style={{
                               marginTop: '6px',
                               borderRadius: '16px',
@@ -3279,7 +3301,7 @@ export function FohTasks() {
 
                         <div>
                           <Label style={{ fontFamily: 'Inter, sans-serif', fontSize: '13px', fontWeight: 500, color: 'hsl(var(--foreground))' }}>
-                            Vervaldatum *
+                            {tf('Vervaldatum *')}
                           </Label>
                           <Input
                             type="date"
@@ -3317,12 +3339,12 @@ export function FohTasks() {
                           {showAdvancedOptions ? (
                             <>
                               <ChevronUp size={16} />
-                              Minder opties
+                              {tf('Minder opties')}
                             </>
                           ) : (
                             <>
                               <ChevronDown size={16} />
-                              Meer opties
+                              {tf('Meer opties')}
                             </>
                           )}
                         </button>
@@ -3333,13 +3355,13 @@ export function FohTasks() {
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                               <div>
                                 <Label style={{ fontFamily: 'Inter, sans-serif', fontSize: '13px', fontWeight: 500, color: 'hsl(var(--foreground))' }}>
-                                  Prioriteit
+                                  {tf('Prioriteit')}
                                 </Label>
                                 <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
                                   {[
-                                    { value: 1, label: 'Hoog', color: PolarColors.status.error },
-                                    { value: 2, label: 'Normaal', color: PolarColors.status.pending },
-                                    { value: 3, label: 'Laag', color: PolarColors.status.success },
+                                    { value: 1, label: tf('Hoog'), color: PolarColors.status.error },
+                                    { value: 2, label: tf('Normaal'), color: PolarColors.status.pending },
+                                    { value: 3, label: tf('Laag'), color: PolarColors.status.success },
                                   ].map(({ value, label, color }) => (
                                     <button
                                       key={value}
@@ -3366,7 +3388,7 @@ export function FohTasks() {
 
                               <div>
                                 <Label style={{ fontFamily: 'Inter, sans-serif', fontSize: '13px', fontWeight: 500, color: 'hsl(var(--foreground))' }}>
-                                  Categorie
+                                  {tf('Categorie')}
                                 </Label>
                                 <div style={{ marginTop: '6px' }}>
                                   <CategoryPicker
@@ -3386,14 +3408,14 @@ export function FohTasks() {
 
                             <div>
                               <Label style={{ fontFamily: 'Inter, sans-serif', fontSize: '13px', fontWeight: 500, color: 'hsl(var(--foreground))' }}>
-                                Geschatte tijd
+                                {tf('Geschatte tijd')}
                               </Label>
                               <Select 
                                 value={newTask.estimated_minutes?.toString() || ''} 
                                 onValueChange={(val) => setNewTask({ ...newTask, estimated_minutes: val ? parseInt(val) : null })}
                               >
                                 <SelectTrigger style={{ marginTop: '6px', borderRadius: '16px', fontFamily: 'Inter, sans-serif' }}>
-                                  <SelectValue placeholder="Selecteer..." />
+                                  <SelectValue placeholder={tf('Selecteer...')} />
                                 </SelectTrigger>
                                 <SelectContent>
                                   <SelectItem value="5">5 min</SelectItem>
@@ -3447,7 +3469,7 @@ export function FohTasks() {
 
                             <div>
                               <Label style={{ fontFamily: 'Inter, sans-serif', fontSize: '13px', fontWeight: 500, color: 'hsl(var(--foreground))' }}>
-                                Medewerker
+                                {tf('Medewerker')}
                               </Label>
                               <Popover open={employeeOpen} onOpenChange={setEmployeeOpen}>
                                 <PopoverTrigger asChild>
@@ -3465,19 +3487,19 @@ export function FohTasks() {
                                   >
                                     {newTask.assigned_employee_id
                                       ? employees.find((e) => e.id === newTask.assigned_employee_id)?.name
-                                      : "Selecteer medewerker..."}
+                                      : tf('Selecteer medewerker...')}
                                     <ChevronsUpDown style={{ marginLeft: '8px', height: '16px', width: '16px', opacity: 0.5 }} />
                                   </Button>
                                 </PopoverTrigger>
                                 <PopoverContent style={{ width: '100%', padding: 0, fontFamily: 'Inter, sans-serif' }}>
                                   <Command>
                                     <CommandInput 
-                                      placeholder="Zoek medewerker..." 
+                                      placeholder={tf('Zoek medewerker...')} 
                                       value={employeeInput}
                                       onValueChange={setEmployeeInput}
                                     />
                                     <CommandList>
-                                      <CommandEmpty>Geen medewerkers gevonden</CommandEmpty>
+                                      <CommandEmpty>{tf('Geen medewerkers gevonden')}</CommandEmpty>
                                       <CommandGroup>
                                         {filteredEmployees.map((employee) => (
                                           <CommandItem
@@ -3501,7 +3523,7 @@ export function FohTasks() {
                                           <CommandGroup>
                                             <CommandItem onSelect={handleAddNewEmployee}>
                                               <Plus style={{ marginRight: '8px', height: '16px', width: '16px' }} />
-                                              Voeg "{employeeInput}" toe
+                                              {tf('Voeg "{{x}}" toe', { x: employeeInput })}
                                             </CommandItem>
                                           </CommandGroup>
                                         </>
@@ -3535,7 +3557,7 @@ export function FohTasks() {
                             fontFamily: 'Inter, sans-serif',
                           }}
                         >
-                          Annuleren
+                          {tf('Annuleren')}
                         </Button>
                         <Button
                           onClick={createTask}
@@ -3546,7 +3568,7 @@ export function FohTasks() {
                             fontFamily: 'Inter, sans-serif',
                           }}
                         >
-                          Toevoegen
+                          {tf('Toevoegen')}
                         </Button>
                       </DialogFooter>
                     </DialogContent>
@@ -3585,7 +3607,7 @@ export function FohTasks() {
                         fontStyle: 'italic',
                         fontFamily: 'Inter, sans-serif',
                       }}>
-                        {listLanguage === 'en' ? 'No tasks' : 'Geen taken'}
+                        {tl('Geen taken', 'No tasks')}
                       </div>
                     );
                   }
@@ -3611,7 +3633,7 @@ export function FohTasks() {
                           alignItems: 'center',
                           gap: '8px',
                         }}>
-                          {listLanguage === 'en'
+                          {lijstTaal === 'en'
                             ? westCategoryOrder?.[westSectionOf(categoryTasks[0]?.department)]?.find((row) => row.category === category)?.category_en || category
                             : category}
                           <span style={{
@@ -3636,7 +3658,7 @@ export function FohTasks() {
                               fontFamily: 'Inter, sans-serif',
                               animation: 'fade-in 0.3s ease-out',
                             }}>
-                              {listLanguage === 'en' ? 'All tasks completed!' : 'Alle taken voltooid!'}
+                              {tl('Alle taken voltooid!', 'All tasks completed!')}
                             </div>
                           ) : (
                             <SortableContext items={categoryTasks.map(t => t.id)} strategy={verticalListSortingStrategy}>
@@ -3650,7 +3672,7 @@ export function FohTasks() {
                                   <Fragment key={task.id}>
                                     <SortableTaskItem
                                       task={task}
-                                      language={listLanguage}
+                                      language={lijstTaal}
                                       taskNumber={index + 1}
                                       isEditMode={isEditMode}
                                       onTitleChange={(id, title) => {
@@ -3694,7 +3716,7 @@ export function FohTasks() {
                         fontStyle: 'italic',
                         fontFamily: 'Inter, sans-serif',
                       }}>
-                        {listLanguage === 'en' ? 'No tasks' : 'Geen taken'}
+                        {tl('Geen taken', 'No tasks')}
                       </div>
                     );
                   }
@@ -3711,7 +3733,7 @@ export function FohTasks() {
                           fontFamily: 'Inter, sans-serif',
                           animation: 'fade-in 0.3s ease-out',
                         }}>
-                          {listLanguage === 'en' ? 'All tasks completed!' : 'Alle taken voltooid!'}
+                          {tl('Alle taken voltooid!', 'All tasks completed!')}
                         </div>
                       ) : (
                         <SortableContext items={tasksToRender.map(t => t.id)} strategy={verticalListSortingStrategy}>
@@ -3719,7 +3741,7 @@ export function FohTasks() {
                             <SortableTaskItem
                               key={task.id}
                               task={task}
-                              language={listLanguage}
+                              language={lijstTaal}
                               taskNumber={index + 1}
                               isEditMode={isEditMode}
                               onTitleChange={(id, title) => {
@@ -3836,7 +3858,7 @@ export function FohTasks() {
                                 fontStyle: 'italic',
                                 fontFamily: 'Inter, sans-serif',
                               }}>
-                                {listLanguage === 'en' ? 'No tasks' : 'Geen taken'}
+                                {tl('Geen taken', 'No tasks')}
                               </div>
                             );
                           }
@@ -3903,7 +3925,7 @@ export function FohTasks() {
                               fontStyle: 'italic',
                               fontFamily: 'Inter, sans-serif',
                             }}>
-                              {listLanguage === 'en' ? 'No tasks' : 'Geen taken'}
+                              {tl('Geen taken', 'No tasks')}
                             </div>
                           );
                         }
@@ -3936,7 +3958,7 @@ export function FohTasks() {
                         marginTop: '16px',
                         fontFamily: 'Inter, sans-serif',
                       }}>
-                        {formatDayHeader(dateKey)}
+                        {formatDayHeader(dateKey, foodbarTaal)}
                       </h3>
                       
                       {/* Tasks for this day */}
@@ -4026,7 +4048,7 @@ export function FohTasks() {
                                     fontFamily: 'Inter, sans-serif',
                                     transition: 'opacity 0.15s ease, color 0.15s ease',
                                   }}>
-                                    {task.title}
+                                    {lijstTaal === 'en' ? task.title_en?.trim() || task.title : task.title}
                                   </span>
 
                                 </div>
@@ -4057,7 +4079,7 @@ export function FohTasks() {
                                       cursor: 'pointer',
                                       transition: 'all 0.15s ease',
                                     }}
-                                    title="Verwijder taak"
+                                    title={tf('Verwijder taak')}
                                     onMouseEnter={(e) => {
                                       e.currentTarget.style.backgroundColor = 'hsl(var(--destructive) / 0.1)';
                                       e.currentTarget.style.borderColor = 'hsl(var(--destructive))';
@@ -4100,7 +4122,7 @@ export function FohTasks() {
                                     fontFamily: 'Inter, sans-serif',
                                   }}
                                 >
-                                  Verwijder
+                                  {tf('Verwijder')}
                                 </button>
                               </div>
                             )}
@@ -4222,7 +4244,7 @@ export function FohTasks() {
                         fontFamily: 'Inter, sans-serif',
                       }}
                     >
-                      Annuleren
+                      {tf('Annuleren')}
                     </Button>
                     <Button
                       onClick={handleSaveCurrentTasks}
@@ -4276,7 +4298,7 @@ export function FohTasks() {
       <Dialog open={midslandKeuzeOpen} onOpenChange={setMidslandKeuzeOpen}>
         <DialogContent style={{ maxWidth: '420px', borderRadius: '24px' }}>
           <DialogHeader>
-            <DialogTitle>Deze iPad instellen</DialogTitle>
+            <DialogTitle>{tf('Deze iPad instellen')}</DialogTitle>
           </DialogHeader>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
             {(['bediening', 'keuken'] as TakenApparaat[]).map((key) => (
@@ -4290,10 +4312,10 @@ export function FohTasks() {
                   if (key !== midslandModus) { setLoading(true); setDailyTasks([]); }
                   setMidslandModus(key);
                   setMidslandKeuzeOpen(false);
-                  toast.success(`Deze iPad toont voortaan alleen ${key === 'keuken' ? 'Keuken' : 'Bediening'}`);
+                  toast.success(tf('Deze iPad toont voortaan alleen {{x}}', { x: tf(key === 'keuken' ? 'Keuken' : 'Bediening') }));
                 }}
               >
-                {key === 'keuken' ? 'Keuken' : 'Bediening'}
+                {tf(key === 'keuken' ? 'Keuken' : 'Bediening')}
               </Button>
             ))}
           </div>
@@ -4691,7 +4713,7 @@ export function FohTasks() {
                             }}
                           >
                             <Trash2 size={14} style={{ marginRight: '4px' }} />
-                            Verwijder
+                            {tf('Verwijder')}
                           </Button>
                         )}
                       </div>
@@ -4769,7 +4791,7 @@ export function FohTasks() {
                 fontFamily: 'Inter, sans-serif',
               }}
             >
-              Annuleren
+              {tf('Annuleren')}
             </Button>
             <Button
               onClick={handleCreateNewTemplate}
@@ -4894,7 +4916,7 @@ export function FohTasks() {
                     marginBottom: '6px',
                     fontFamily: 'Inter, sans-serif',
                   }}>
-                    Categorie
+                    {tf('Categorie')}
                   </label>
                   <CategoryPicker
                     value={newTemplateTaskCategory}
@@ -4919,7 +4941,7 @@ export function FohTasks() {
                   }}
                 >
                   <Plus size={16} style={{ marginRight: '4px' }} />
-                  Toevoegen
+                  {tf('Toevoegen')}
                 </Button>
               </div>
             </div>
@@ -4938,7 +4960,7 @@ export function FohTasks() {
                 fontFamily: 'Inter, sans-serif',
               }}
             >
-              Annuleren
+              {tf('Annuleren')}
             </Button>
             <Button
               onClick={handleSaveTemplateEdits}

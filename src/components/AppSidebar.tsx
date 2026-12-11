@@ -9,6 +9,8 @@ import { PolarSidebar } from '@/components/polar/Sidebar';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { TaalKeuze } from '@/components/TaalKeuze';
 import { useTranslation } from 'react-i18next';
+import { useFoodbarTekst } from '@/hooks/useFoodbarTekst';
+import { useTakenApparaat } from '@/hooks/useTakenApparaat';
 import { Button } from '@/components/ui/button';
 import puraVidaLogo from '@/assets/pura-vida-logo-sea-cropped.png';
 import puraVidaLogoIcon from '@/assets/pura-vida-logo-sea-cropped.png';
@@ -23,6 +25,8 @@ export function AppSidebar({ onNavigate, mobile = false }: AppSidebarProps = {})
   const navigate = useNavigate();
   const { userLocation } = useUserLocation();
   const { t } = useTranslation();
+  const { tf } = useFoodbarTekst(userLocation);
+  const takenApparaat = useTakenApparaat();
 
   const [collapsedState, setCollapsedState] = useState<boolean>(() => {
     try {
@@ -68,7 +72,9 @@ export function AppSidebar({ onNavigate, mobile = false }: AppSidebarProps = {})
         />
       }
       items={navigationItems.map(item => ({
-        title: item.url === '/taken-bediening' && userLocation === 'West' ? t('algemeen.taken') : t(`nav.${item.url}`, { defaultValue: item.title}),
+        title: item.url === '/taken-bediening' && userLocation === 'West' ? t('algemeen.taken')
+          : item.url === '/taken-bediening' && userLocation === 'Midsland' ? tf(takenApparaat === 'keuken' ? 'Taken keuken' : 'Taken bediening')
+          : t(`nav.${item.url}`, { defaultValue: item.title}),
         icon: item.icon,
         url: item.url,
         active: isActive(item.url),

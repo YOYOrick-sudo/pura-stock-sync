@@ -4,6 +4,8 @@ import { useLocation } from 'react-router-dom';
 import { useUserLocation } from '@/contexts/UserLocationContext';
 import { getLocationDisplayName } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useFoodbarTekst } from '@/hooks/useFoodbarTekst';
+import { useTakenApparaat } from '@/hooks/useTakenApparaat';
 import { MobielOnderbalk } from '@/components/MobielOnderbalk';
 
 interface SidebarLayoutProps {
@@ -18,6 +20,8 @@ export function SidebarLayout({
   const location = useLocation();
   const { userLocation, displayLocation, availableLocations, setActiveLocation } = useUserLocation();
   const isMobile = useIsMobile();
+  const { tf } = useFoodbarTekst(userLocation);
+  const takenApparaat = useTakenApparaat();
   
   const getPageTitle = (pathname: string) => {
     if (isMobile && pathname === '/kitchen/mep/beheer') return 'Mise-en-place beheren';
@@ -68,6 +72,11 @@ export function SidebarLayout({
       '/design-system': 'Design System',
     };
     if (pathname === '/taken-bediening' && userLocation === 'West') return 'Taken';
+    if (userLocation === 'Midsland') {
+      if (pathname === '/taken-bediening') return tf(takenApparaat === 'keuken' ? 'Taken keuken' : 'Taken bediening');
+      if (pathname === '/taken/admin') return tf('Takenlijsten beheren');
+      if (pathname === '/taken/beheer') return tf('Lijst bewerken');
+    }
     if (/^\/kitchen\/recipes\/[^/]+\/bewerken$/.test(pathname)) return 'Recept bewerken';
     if (/^\/kitchen\/recipes\/[^/]+$/.test(pathname)) return 'Recept';
     if (/^\/hr\/applicants\/[^/]+$/.test(pathname)) return 'Kandidaat';

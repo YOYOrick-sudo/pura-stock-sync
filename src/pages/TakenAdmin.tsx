@@ -10,6 +10,8 @@ import { useUserLocation } from '@/contexts/UserLocationContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { SidebarLayout } from '@/components/SidebarLayout';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useFoodbarTekst } from '@/hooks/useFoodbarTekst';
+import { hoortBijMidslandApparaat, leesTakenApparaat } from '@/lib/takenApparaat';
 
 type Phase = 'open' | 'tussen' | 'borrel' | 'sluit';
 type Department = 'voorkant' | 'achterkant';
@@ -35,6 +37,7 @@ function TakenAdminInner() {
   const navigate = useNavigate();
   const { userLocation } = useUserLocation();
   const isWest = userLocation === 'West';
+  const { tf } = useFoodbarTekst(userLocation);
   const isManagedLocation = userLocation === 'West' || userLocation === 'Midsland';
 
   // Actieve templates per locatie — voor het tellen van taken per fase.
@@ -98,11 +101,13 @@ function TakenAdminInner() {
         }));
     }
 
-    // Midsland: altijd alle 4 fasen tonen
+    // Midsland: altijd alle 4 fasen tonen, alleen de afdeling van deze iPad
     const byPhase = new Map<Phase, number>();
+    const modus = leesTakenApparaat();
     for (const t of templates as any[]) {
       const phase = t.phase as Phase | null;
       if (!phase) continue;
+      if (userLocation === 'Midsland' && !hoortBijMidslandApparaat(t.department, modus)) continue;
       byPhase.set(phase, (byPhase.get(phase) ?? 0) + 1);
     }
     const phaseOrder: Phase[] = ['open', 'tussen', 'borrel', 'sluit'];
@@ -121,13 +126,14 @@ function TakenAdminInner() {
       phase: card.phase,
     });
     if (card.department) params.set('dept', card.department);
+    else if (userLocation === 'Midsland' && leesTakenApparaat() === 'keuken') params.set('dept', 'keuken');
     navigate(`/taken/beheer?${params.toString()}`);
   };
 
   return (
     <div className={isMobile ? 'page-stack min-w-0 max-w-full !gap-4 !p-0' : undefined} style={{ fontFamily: 'Inter, sans-serif', display: 'flex', flexDirection: 'column', gap: 24, paddingTop: 8 }}>
       <p className="text-sm text-muted-foreground">
-        Kies een lijst om te bewerken — taken en onderdelen per lijst apart.
+        {tf('Kies een lijst om te bewerken — taken en onderdelen per lijst apart.')}
       </p>
 
       {/* Lijstkaarten */}
@@ -140,7 +146,7 @@ function TakenAdminInner() {
           padding: 24, borderRadius: 16, border: '1px dashed hsl(var(--border))',
           color: 'hsl(var(--muted-foreground))', fontSize: 14,
         }}>
-          Geen actieve lijsten gevonden voor {userLocation}.
+          {tf('Geen actieve lijsten gevonden voor {{x}}.', { x: userLocation })}
         </div>
       ) : (
         <div className={isMobile ? '!grid-cols-1 min-w-0' : undefined} style={{
@@ -182,23 +188,23 @@ function TakenAdminInner() {
                 {userLocation}
               </div>
               <div style={{ fontSize: 16, fontWeight: 600, color: 'hsl(var(--foreground))' }}>
-                {card.title}
+                {tf(card.title)}
               </div>
               <div style={{
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                 marginTop: 4,
               }}>
                 <span style={{ fontSize: 13, color: 'hsl(var(--muted-foreground))' }}>
-                  {card.taskCount} {card.taskCount === 1 ? 'taak' : 'taken'}
+                  {tf(card.taskCount === 1 ? '{{n}} taak' : '{{n}} taken', { n: card.taskCount })}
                   {isManagedLocation && (
-                    <> · {card.categoryCount} {card.categoryCount === 1 ? 'onderdeel' : 'onderdelen'}</>
+                    <> · {tf(card.categoryCount === 1 ? '{{n}} onderdeel' : '{{n}} onderdelen', { n: card.categoryCount })}</>
                   )}
                 </span>
                 <span style={{
                   display: 'inline-flex', alignItems: 'center', gap: 4,
                   fontSize: 13, fontWeight: 500, color: 'hsl(var(--primary))',
                 }}>
-                  Beheren <ArrowRight size={14} />
+                  {tf('Beheren')} <ArrowRight size={14} />
                 </span>
               </div>
             </button>

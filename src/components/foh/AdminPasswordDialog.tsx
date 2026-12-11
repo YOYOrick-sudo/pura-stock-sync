@@ -3,6 +3,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { useUserLocation } from '@/contexts/UserLocationContext';
+import { useFoodbarTekst } from '@/hooks/useFoodbarTekst';
 
 interface AdminPasswordDialogProps {
   open: boolean;
@@ -13,6 +15,8 @@ interface AdminPasswordDialogProps {
 
 function AdminPasswordDialogBase({ open, onOpenChange, onSuccess, password = '0000' }: AdminPasswordDialogProps) {
   const [value, setValue] = useState('');
+  const { userLocation } = useUserLocation();
+  const { tf } = useFoodbarTekst(userLocation);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -30,11 +34,11 @@ function AdminPasswordDialogBase({ open, onOpenChange, onSuccess, password = '00
       onOpenChange(false);
       setValue('');
       onSuccess();
-      toast.success('Admin panel geopend');
+      toast.success(tf('Admin panel geopend'));
     } else {
-      toast.error('Onjuist wachtwoord');
+      toast.error(tf('Onjuist wachtwoord'));
     }
-  }, [value, password, onOpenChange, onSuccess]);
+  }, [value, password, onOpenChange, onSuccess, tf]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -46,17 +50,17 @@ function AdminPasswordDialogBase({ open, onOpenChange, onSuccess, password = '00
       }}>
         <DialogHeader>
           <DialogTitle style={{ fontFamily: 'Inter, sans-serif', color: 'hsl(var(--foreground))' }}>
-            Admin Toegang
+            {tf('Admin Toegang')}
           </DialogTitle>
           <DialogDescription className="sr-only">
-            Voer het wachtwoord in om toegang te krijgen.
+            {tf('Voer het wachtwoord in om toegang te krijgen.')}
           </DialogDescription>
         </DialogHeader>
         <div style={{ padding: '16px 0' }}>
           <Input
             ref={inputRef}
             type="password"
-            placeholder="Voer wachtwoord in"
+            placeholder={tf('Voer wachtwoord in')}
             value={value}
             onChange={(e) => setValue(e.target.value)}
             style={{
@@ -80,7 +84,7 @@ function AdminPasswordDialogBase({ open, onOpenChange, onSuccess, password = '00
               fontFamily: 'Inter, sans-serif',
             }}
           >
-            Annuleren
+            {tf('Annuleren')}
           </Button>
           <Button
             onClick={submit}
@@ -91,7 +95,7 @@ function AdminPasswordDialogBase({ open, onOpenChange, onSuccess, password = '00
               fontFamily: 'Inter, sans-serif',
             }}
           >
-            Bevestigen
+            {tf('Bevestigen')}
           </Button>
         </DialogFooter>
       </DialogContent>

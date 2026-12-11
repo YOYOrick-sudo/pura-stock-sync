@@ -5,13 +5,17 @@ import { supabase } from '@/integrations/supabase/client';
 import { useUserLocation } from '@/contexts/UserLocationContext';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
-import { leesTakenApparaat, overdrachtAfdeling } from '@/lib/takenApparaat';
+import { overdrachtAfdeling } from '@/lib/takenApparaat';
+import { useTakenApparaat } from '@/hooks/useTakenApparaat';
+import { useFoodbarTekst } from '@/hooks/useFoodbarTekst';
+import { foodbarDatumTijd } from '@/i18n/takenFoodbar';
 
 type SaveState = 'idle' | 'saving' | 'saved';
 
 export const HandoverCard = () => {
   const { userLocation } = useUserLocation();
-  const afdeling = overdrachtAfdeling(userLocation, leesTakenApparaat());
+  const afdeling = overdrachtAfdeling(userLocation, useTakenApparaat());
+  const { tf, taal } = useFoodbarTekst(userLocation);
   const draftKey = `handover-draft-${userLocation || 'unknown'}${afdeling === 'keuken' ? '-keuken' : ''}`;
   const [isFocused, setIsFocused] = useState(false);
   const [memoText, setMemoText] = useState('');
@@ -62,7 +66,7 @@ export const HandoverCard = () => {
   useEffect(() => {
     if (!userLocation) return;
     const channel = supabase
-      .channel('handover-memos-changes')
+      .channel(`handover-memos-changes-${afdeling}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'handover_memos', filter: `location=eq.${userLocation}` }, () => {
         queryClient.invalidateQueries({ queryKey: ['handover-memo', userLocation, afdeling] });
       })
@@ -83,7 +87,7 @@ export const HandoverCard = () => {
       .insert({ location: userLocation, afdeling, message: text, created_by: user.id });
     if (error) {
       setSaveState('idle');
-      toast.error('Kon overdracht niet opslaan');
+      toast.error(tf('Kon overdracht niet opslaan'));
       return;
     }
     savedTextRef.current = text;
@@ -126,19 +130,25 @@ export const HandoverCard = () => {
   const draftCheckedRef = useRef<string | null>(null);
   useEffect(() => {
     if (isLoading || !userLocation) return;
-    if (draftCheckedRef.current === userLocation) return;
-    draftCheckedRef.current = userLocation;
+    // Per afdeling: keuken- en bedieningsconcept worden apart hersteld.
+    if (draftCheckedRef.current === draftKey) return;
+    draftCheckedRef.current = draftKey;
     const draft = getDraft();
     if (draft !== null && draft.trim() !== (latestMemo?.message || '').trim()) {
       setMemoText(draft);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoading, userLocation, latestMemo?.message]);
+  }, [isLoading, userLocation, latestMemo?.message, draftKey]);
 
   // Serverversie overnemen zolang hier niemand aan het typen is
   useEffect(() => {
-    if (!isFocused) setMemoText(latestMemo?.message || '');
-  }, [latestMemo?.message, isFocused]);
+    if (isFocused) return;
+    // Een niet-opgeslagen concept van deze afdeling gaat voor op de serverversie.
+    const concept = getDraft();
+    const server = latestMemo?.message || '';
+    setMemoText(concept !== null && concept.trim() !== server.trim() ? concept : server);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [latestMemo?.message, isFocused, draftKey]);
 
   const cardClasses = "bg-card border border-border/60 rounded-[20px] shadow-[var(--shadow-card)]";
 
@@ -168,11 +178,11 @@ export const HandoverCard = () => {
           <div className="flex items-center gap-2">
             <ClipboardList size={18} className="text-primary" />
             <h3 className="text-sm font-semibold text-foreground">
-              {userLocation === 'Midsland' ? (afdeling === 'keuken' ? 'Overdracht keuken' : 'Overdracht bediening') : 'Overdracht - Bijzonderheden'}
+              {userLocation === 'Midsland' ? tf(afdeling === 'keuken' ? 'Overdracht keuken' : 'Overdracht bediening') : 'Overdracht - Bijzonderheden'}
             </h3>
           </div>
           <p className="text-xs text-muted-foreground pl-[26px]">
-            Voor de volgende dienst
+            {tf('Voor de volgende dienst')}
           </p>
         </div>
       </div>
@@ -194,7 +204,7 @@ export const HandoverCard = () => {
               (e.target as HTMLTextAreaElement).blur();
             }
           }}
-          placeholder="Noteer hier belangrijke informatie voor de volgende shift:&#10;• Speciale afspraken of afhalingen&#10;• Bijzonderheden van vandaag&#10;• Aandachtspunten voor straks"
+          placeholder={tf('Noteer hier belangrijke informatie voor de volgende shift:\n• Speciale afspraken of afhalingen\n• Bijzonderheden van vandaag\n• Aandachtspunten voor straks')}
           rows={3}
           className="resize-none overflow-hidden pr-12"
           style={{ whiteSpace: 'pre-wrap' }}
@@ -202,7 +212,7 @@ export const HandoverCard = () => {
         {isFocused && memoText.trim().length > 0 && (
           <button
             type="button"
-            aria-label="Overdracht wissen"
+            aria-label={tf('Overdracht wissen')}
             onMouseDown={(e) => e.preventDefault()}
             onClick={handleWissen}
             className="absolute top-1 right-1 h-11 w-11 flex items-center justify-center rounded-[14px] text-muted-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
@@ -217,13 +227,15 @@ export const HandoverCard = () => {
           <div className="flex items-center gap-1.5">
             <Clock size={14} className="text-muted-foreground" />
             <p className="text-xs text-muted-foreground">
-              Laatst bijgewerkt: {new Date(latestMemo.updated_at).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+              {taal === 'nl'
+                ? `Laatst bijgewerkt: ${new Date(latestMemo.updated_at).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`
+                : tf('Laatst bijgewerkt: {{x}}', { x: foodbarDatumTijd(new Date(latestMemo.updated_at), taal) })}
             </p>
           </div>
         ) : <span />}
         {saveState !== 'idle' && (
           <p className="text-xs text-muted-foreground ml-auto">
-            {saveState === 'saving' ? 'Opslaan…' : 'Opgeslagen'}
+            {tf(saveState === 'saving' ? 'Opslaan…' : 'Opgeslagen')}
           </p>
         )}
       </div>

@@ -14,6 +14,8 @@
 // Geen kleurvlakken, dunne lijnen, veel witruimte, alles in Inter.
 // ============================================================================
 
+import { useUserLocation } from '@/contexts/UserLocationContext';
+import { useFoodbarTekst } from '@/hooks/useFoodbarTekst';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -152,6 +154,8 @@ interface SortableRowProps {
 }
 
 function SortableRow({ task, onUpdate, onDelete, categoryOptions, mobileLayout = false }: SortableRowProps) {
+  const { userLocation: rijLocatie } = useUserLocation();
+  const { tf } = useFoodbarTekst(rijLocatie);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: task.id,
   });
@@ -220,7 +224,7 @@ function SortableRow({ task, onUpdate, onDelete, categoryOptions, mobileLayout =
         <button
           {...attributes}
           {...listeners}
-          aria-label="Verslepen"
+          aria-label={tf('Verslepen')}
           style={{
             width: 32,
             height: 32,
@@ -281,7 +285,7 @@ function SortableRow({ task, onUpdate, onDelete, categoryOptions, mobileLayout =
             const next = titleEn.trim();
             if (next !== (task.title_en || '')) onUpdate(task.id, { title_en: next || null });
           }}
-          placeholder="Engelse taaknaam (optioneel)"
+          placeholder={tf('Engelse taaknaam (optioneel)')}
           aria-label={`Engelse taaknaam voor ${task.title}`}
           style={{
             flex: 1,
@@ -325,7 +329,7 @@ function SortableRow({ task, onUpdate, onDelete, categoryOptions, mobileLayout =
             style={{ width: 240, padding: 12, fontFamily: 'Inter, sans-serif' }}
           >
             <div style={{ fontSize: 12, fontWeight: 600, color: 'hsl(var(--muted-foreground))', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              Herhaling
+              {tf('Herhaling')}
             </div>
             <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
               <button
@@ -346,7 +350,7 @@ function SortableRow({ task, onUpdate, onDelete, categoryOptions, mobileLayout =
                   fontFamily: 'Inter, sans-serif',
                 }}
               >
-                Dagelijks
+                {tf('Dagelijks')}
               </button>
               <button
                 onClick={() => {
@@ -367,7 +371,7 @@ function SortableRow({ task, onUpdate, onDelete, categoryOptions, mobileLayout =
                   fontFamily: 'Inter, sans-serif',
                 }}
               >
-                Wekelijks
+                {tf('Wekelijks')}
               </button>
             </div>
             {isWeekly && (
@@ -405,7 +409,7 @@ function SortableRow({ task, onUpdate, onDelete, categoryOptions, mobileLayout =
         <button
           className={mobileLayout ? '!hidden' : undefined}
           onClick={() => onDelete(task.id)}
-          aria-label="Verwijderen"
+          aria-label={tf('Verwijderen')}
           style={{
             width: 28,
             height: 28,
@@ -563,6 +567,7 @@ export function ListManager({
   embeddedSubheading,
 }: ListManagerProps) {
   const isMobile = useIsMobile();
+  const { tf } = useFoodbarTekst(location);
   const mobileLayout = isMobile && variant === 'page';
   const queryClient = useQueryClient();
   const [selectedTemplateName, setSelectedTemplateName] = useState<string | null>(null);
@@ -623,7 +628,9 @@ export function ListManager({
     () => rawTemplates.filter((t) => t.template_name === selectedTemplateName),
     [rawTemplates, selectedTemplateName],
   );
-  const isCurrentActive = currentTasks.some((t) => t.is_active);
+  // Nog helemaal geen lijst voor deze afdeling (bv. eerste vaste Foodbar-keukentaak): die eerste lijst is meteen actief,
+  // anders verschijnt de taak nooit op de daglijst.
+  const isCurrentActive = currentTasks.some((t) => t.is_active) || rawTemplates.length === 0;
 
   // Group by category, respecting availableCategories order
   const tasksByCategory = useMemo(() => {
@@ -703,7 +710,7 @@ export function ListManager({
         .update(patch)
         .eq('id', id);
       if (error) {
-        toast.error('Opslaan mislukt');
+        toast.error(tf('Opslaan mislukt'));
         invalidateAll();
         return;
       }
@@ -736,14 +743,14 @@ export function ListManager({
   const vulVertalingenAan = async () => {
     const zonder = currentTasks.filter((t) => t.title && !(t.title_en ?? '').trim()).slice(0, 40);
     if (zonder.length === 0) {
-      toast.success('Alle taken hebben al een vertaling');
+      toast.success(tf('Alle taken hebben al een vertaling'));
       return;
     }
     setVertalenBezig(true);
     const r = await vertaalTaken(zonder.map((t) => ({ title: t.title, description: t.description })));
     setVertalenBezig(false);
     if (!r) {
-      toast.error('Vertalen lukte niet, probeer het zo opnieuw');
+      toast.error(tf('Vertalen lukte niet, probeer het zo opnieuw'));
       return;
     }
     for (let i = 0; i < zonder.length; i++) {
@@ -754,7 +761,7 @@ export function ListManager({
       if (!(zonder[i].description_en ?? '').trim() && v.description_en) p.description_en = v.description_en;
       await updateTask(zonder[i].id, p);
     }
-    toast.success(`${zonder.length} ${zonder.length === 1 ? 'taak' : 'taken'} vertaald`);
+    toast.success(tf(zonder.length === 1 ? '{{n}} taak vertaald' : '{{n}} taken vertaald', { n: zonder.length }));
   };
 
   const deleteTask = async (id: string) => {
@@ -779,7 +786,7 @@ export function ListManager({
 
     const { error } = await supabase.from('foh_daily_templates').delete().eq('id', id);
     if (error) {
-      toast.error('Verwijderen mislukt');
+      toast.error(tf('Verwijderen mislukt'));
       invalidateAll();
       return;
     }
@@ -790,7 +797,7 @@ export function ListManager({
   const addTaskInCategory = async (category: string) => {
     const title = newTaskTitle.trim();
     if (!title) {
-      toast.error('Vul een taaknaam in');
+      toast.error(tf('Vul een taaknaam in'));
       return;
     }
     const sample = currentTasks[0];
@@ -815,7 +822,7 @@ export function ListManager({
       .single();
 
     if (error || !inserted) {
-      toast.error('Toevoegen mislukt');
+      toast.error(tf('Toevoegen mislukt'));
       return;
     }
 
@@ -935,7 +942,7 @@ export function ListManager({
       queryClient.invalidateQueries({ queryKey: ['foh-daily-tasks'] });
       queryClient.invalidateQueries({ queryKey: ['foh-west-subcategories'] });
     } catch {
-      toast.error('Opslaan mislukt');
+      toast.error(tf('Opslaan mislukt'));
       invalidateAll();
     }
   };
@@ -977,19 +984,19 @@ export function ListManager({
         .eq('completed', false)
         .in('template_id', inactiveIds);
     }
-    toast.success(`Lijst "${templateName}" actief`);
+    toast.success(tf('Lijst "{{x}}" actief', { x: templateName }));
     invalidateAll();
   };
 
   const handleCreateList = async () => {
     const name = newListName.trim();
     if (!name) {
-      toast.error('Naam is verplicht');
+      toast.error(tf('Naam is verplicht'));
       return;
     }
     const exists = templateNames.some((t) => t.name === name);
     if (exists) {
-      toast.error('Naam bestaat al');
+      toast.error(tf('Naam bestaat al'));
       return;
     }
     const { error } = await supabase.from('foh_daily_templates').insert({
@@ -1005,7 +1012,7 @@ export function ListManager({
       sort_order: 10,
     });
     if (error) {
-      toast.error('Aanmaken mislukt');
+      toast.error(tf('Aanmaken mislukt'));
       return;
     }
     setNewListName('');
@@ -1018,7 +1025,7 @@ export function ListManager({
     const cat = newCategoryName.trim();
     if (!cat) return;
     if (availableCategories.includes(cat)) {
-      toast.error('Categorie bestaat al');
+      toast.error(tf('Categorie bestaat al'));
       return;
     }
     if (isWest) {
@@ -1080,7 +1087,7 @@ export function ListManager({
       {isPage && (
         <button
           onClick={onClose}
-          aria-label="Terug"
+          aria-label={tf('Terug')}
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -1100,7 +1107,7 @@ export function ListManager({
           onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
         >
           <ArrowLeft size={16} />
-          Terug
+          {tf('Terug')}
         </button>
       )}
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -1115,7 +1122,7 @@ export function ListManager({
               letterSpacing: '-0.01em',
             }}
           >
-            Lijst beheren
+            {tf('Lijst beheren')}
           </h1>
         ) : (
           <DialogTitle
@@ -1127,15 +1134,15 @@ export function ListManager({
               letterSpacing: '-0.01em',
             }}
           >
-            Lijst beheren
+            {tf('Lijst beheren')}
           </DialogTitle>
         )}
         <div style={{ fontSize: 13, color: 'hsl(var(--muted-foreground))', marginTop: 2 }}>
-          {phaseLabel(phase)} · {locationLabel(location)}
-          {isWest && ` · ${DEPT_LABELS[department] ?? 'Bediening'}`}
+          {tf(phaseLabel(phase))} · {locationLabel(location)}
+          {isWest && ` · ${tf(DEPT_LABELS[department] ?? 'Bediening')}`}
           {savingPing && (
             <span style={{ marginLeft: 10, fontSize: 12, color: 'hsl(var(--primary))', opacity: 0.9 }}>
-              Opgeslagen
+              {tf('Opgeslagen')}
             </span>
           )}
         </div>
@@ -1208,7 +1215,7 @@ export function ListManager({
                 variant="outline"
                 onClick={() => setNewListDialogOpen(true)}
                 style={{ borderRadius: 12, height: 40, fontSize: 13, fontFamily: 'Inter, sans-serif' }}
-                aria-label="Nieuwe lijst"
+                aria-label={tf('Nieuwe lijst')}
               >
                 <Plus size={14} />
               </Button>
@@ -1218,8 +1225,8 @@ export function ListManager({
                 disabled={vertalenBezig}
                 onClick={vulVertalingenAan}
                 style={{ borderRadius: 12, height: 40, fontSize: 13, fontFamily: 'Inter, sans-serif' }}
-                aria-label="Ontbrekende vertalingen aanvullen"
-                title="Ontbrekende Engelse vertalingen aanvullen"
+                aria-label={tf('Ontbrekende vertalingen aanvullen')}
+                title={tf('Ontbrekende Engelse vertalingen aanvullen')}
               >
                 {vertalenBezig ? <Loader2 size={14} className="animate-spin" /> : 'EN'}
               </Button>
@@ -1232,7 +1239,7 @@ export function ListManager({
             </div>
           ) : tasksByCategory.length === 0 ? (
             <div style={{ padding: 40, textAlign: 'center', color: 'hsl(var(--muted-foreground))', fontSize: 14 }}>
-              Geen taken in deze lijst. Voeg er één toe via de knoppen hieronder.
+              {tf('Geen taken in deze lijst. Voeg er één toe via de knoppen hieronder.')}
             </div>
           ) : (
             <DndContext
@@ -1277,16 +1284,16 @@ export function ListManager({
                       </div>
                       {isWest && onMoveCategory && (
                         mobileLayout ? <RijMenu naam={category} acties={[
-                          ...(canMoveUp ? [{ label: 'Categorie omhoog', onClick: () => onMoveCategory(category, -1) }] : []),
-                          ...(canMoveDown ? [{ label: 'Categorie omlaag', onClick: () => onMoveCategory(category, 1) }] : []),
+                          ...(canMoveUp ? [{ label: tf('Categorie omhoog'), onClick: () => onMoveCategory(category, -1) }] : []),
+                          ...(canMoveDown ? [{ label: tf('Categorie omlaag'), onClick: () => onMoveCategory(category, 1) }] : []),
                           ...(onRenameCategory ? [{ label: 'Hernoem', onClick: () => onRenameCategory(category) }] : []),
-                          ...(onDeleteCategory && tasks.length === 0 ? [{ label: 'Verwijder categorie', gevaar: true, onClick: () => onDeleteCategory(category) }] : []),
+                          ...(onDeleteCategory && tasks.length === 0 ? [{ label: tf('Verwijder categorie'), gevaar: true, onClick: () => onDeleteCategory(category) }] : []),
                         ]} /> :
                         <>
                           <button
                             onClick={() => onMoveCategory(category, -1)}
                             disabled={!canMoveUp}
-                            aria-label="Categorie omhoog"
+                            aria-label={tf('Categorie omhoog')}
                             style={{
                               width: 32,
                               height: 32,
@@ -1309,7 +1316,7 @@ export function ListManager({
                           <button
                             onClick={() => onMoveCategory(category, 1)}
                             disabled={!canMoveDown}
-                            aria-label="Categorie omlaag"
+                            aria-label={tf('Categorie omlaag')}
                             style={{
                               width: 32,
                               height: 32,
@@ -1332,7 +1339,7 @@ export function ListManager({
                           {onRenameCategory && (
                             <button
                               onClick={() => onRenameCategory(category)}
-                              aria-label="Hernoem"
+                              aria-label={tf('Hernoem')}
                               style={{
                                 width: 24,
                                 height: 24,
@@ -1353,7 +1360,7 @@ export function ListManager({
                           {onDeleteCategory && tasks.length === 0 && (
                             <button
                               onClick={() => onDeleteCategory(category)}
-                              aria-label="Verwijder categorie"
+                              aria-label={tf('Verwijder categorie')}
                               style={{
                                 width: 24,
                                 height: 24,
@@ -1396,7 +1403,7 @@ export function ListManager({
 
                       {tasks.length === 0 && (
                         <div style={{ padding: '12px 16px', fontSize: 13, color: 'hsl(var(--muted-foreground))' }}>
-                          Nog geen taken in deze categorie.
+                          {tf('Nog geen taken in deze categorie.')}
                         </div>
                       )}
 
@@ -1407,7 +1414,7 @@ export function ListManager({
                             autoFocus
                             value={newTaskTitle}
                             onChange={(e) => setNewTaskTitle(e.target.value)}
-                            placeholder="Nieuwe taak..."
+                            placeholder={tf('Nieuwe taak...')}
                             onKeyDown={(e) => {
                               if (e.key === 'Enter') addTaskInCategory(category);
                               if (e.key === 'Escape') {
@@ -1435,7 +1442,7 @@ export function ListManager({
                               fontSize: 13,
                             }}
                           >
-                            Toevoegen
+                            {tf('Toevoegen')}
                           </Button>
                           <Button
                             size="sm"
@@ -1480,7 +1487,7 @@ export function ListManager({
                             e.currentTarget.style.background = 'transparent';
                           }}
                         >
-                          <Plus size={14} /> Taak in {category}
+                          <Plus size={14} /> {tf('Taak in {{x}}', { x: category })}
                         </button>
                       )}
                     </DroppableCategory>
@@ -1498,7 +1505,7 @@ export function ListManager({
                         autoFocus
                         value={newCategoryName}
                         onChange={(e) => setNewCategoryName(e.target.value)}
-                        placeholder="Naam categorie..."
+                        placeholder={tf('Naam categorie...')}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') handleCreateCategory();
                           if (e.key === 'Escape') {
@@ -1526,7 +1533,7 @@ export function ListManager({
                           fontSize: 13,
                         }}
                       >
-                        Aanmaken
+                        {tf('Aanmaken')}
                       </Button>
                       <Button
                         size="sm"
@@ -1557,7 +1564,7 @@ export function ListManager({
                         cursor: 'pointer',
                       }}
                     >
-                      <Plus size={14} /> Nieuwe categorie
+                      <Plus size={14} /> {tf('Nieuwe categorie')}
                     </button>
                   )}
                 </div>
@@ -1612,7 +1619,7 @@ export function ListManager({
                 color: 'hsl(var(--muted-foreground))',
               }}
             >
-              Sluiten
+              {tf('Sluiten')}
             </Button>
           </div>
         )}
@@ -1633,7 +1640,7 @@ export function ListManager({
         >
           <DialogHeader>
             <DialogTitle style={{ fontFamily: 'Inter, sans-serif', fontSize: 18, fontWeight: 600 }}>
-              Nieuwe lijst
+              {tf('Nieuwe lijst')}
             </DialogTitle>
           </DialogHeader>
           <div style={{ padding: '12px 0' }}>
@@ -1641,7 +1648,7 @@ export function ListManager({
               autoFocus
               value={newListName}
               onChange={(e) => setNewListName(e.target.value)}
-              placeholder="Bijv. Zomer Sluitlijst"
+              placeholder={tf('Bijv. Zomer Sluitlijst')}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') handleCreateList();
               }}
@@ -1657,7 +1664,7 @@ export function ListManager({
               }}
               style={{ borderRadius: 12, fontFamily: 'Inter, sans-serif' }}
             >
-              Annuleren
+              {tf('Annuleren')}
             </Button>
             <Button
               onClick={handleCreateList}
@@ -1668,7 +1675,7 @@ export function ListManager({
                 fontFamily: 'Inter, sans-serif',
               }}
             >
-              Aanmaken
+              {tf('Aanmaken')}
             </Button>
           </div>
         </DialogContent>
