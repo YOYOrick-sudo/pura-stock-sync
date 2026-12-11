@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { Cloud, CloudRain, Sun, Wind, Droplets } from 'lucide-react';
 
 interface WeatherWidgetProps {
@@ -44,6 +45,8 @@ export function WeatherWidget({
   precipitation, 
   isLoading 
 }: WeatherWidgetProps) {
+  const mt = useMidslandVertaling();
+
   const WeatherIcon = getWeatherIcon(condition || 'cloudy');
   const isFallback = isLoading || condition === undefined;
   
@@ -54,9 +57,7 @@ export function WeatherWidget({
       <div className="flex justify-between items-start">
         <div className="flex items-center gap-2">
           <Sun size={16} className="text-primary" />
-          <p className="text-[13px] font-medium text-muted-foreground uppercase tracking-wide">
-            Weer Vandaag
-          </p>
+          <p className="text-[13px] font-medium text-muted-foreground uppercase tracking-wide">{mt("\n            Weer Vandaag\n          ")}</p>
         </div>
       </div>
       
@@ -65,7 +66,7 @@ export function WeatherWidget({
           {isFallback ? '...' : `${temperature}°C`}
         </span>
         <span className="text-sm text-muted-foreground">
-          {isFallback ? 'Laden...' : getWeatherLabel(condition || 'cloudy')}
+          {isFallback ? mt("Laden...") : getWeatherLabel(condition || 'cloudy')}
         </span>
       </div>
 

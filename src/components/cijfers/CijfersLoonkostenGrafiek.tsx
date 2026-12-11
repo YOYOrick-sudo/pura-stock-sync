@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -41,6 +42,8 @@ function weeknr(d: Date): number {
 }
 
 export function CijfersLoonkostenGrafiek({ vestigingKeuze, van, tot }: Props) {
+  const mt = useMidslandVertaling();
+
   const vestigingen = vestigingenVan(vestigingKeuze);
   const gran = granVoor(van, tot);
 
@@ -119,11 +122,11 @@ export function CijfersLoonkostenGrafiek({ vestigingKeuze, van, tot }: Props) {
   }, [q.data, gran]);
 
   return (
-    <Card title="Omzet vs loonkosten" subtitle={granLabel(gran)}>
+    <Card title={mt("Omzet vs loonkosten")} subtitle={granLabel(gran)}>
       {q.isLoading ? (
         <Skeleton className="h-[280px] w-full" />
       ) : data.length === 0 ? (
-        <EmptyState icon={TrendingUp} title="Geen data" description="Nog geen uren- of omzetdata voor deze periode." />
+        <EmptyState icon={TrendingUp} title={mt("Geen data")} description={mt("Nog geen uren- of omzetdata voor deze periode.")} />
       ) : (
         <div style={{ width: '100%', height: 300 }}>
           <ResponsiveContainer width="100%" height="100%">

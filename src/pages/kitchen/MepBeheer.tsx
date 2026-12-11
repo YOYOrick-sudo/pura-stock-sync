@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { KitchenLayout } from '@/components/kitchen/KitchenLayout';
 import { SidebarLayout } from '@/components/SidebarLayout';
@@ -31,6 +32,8 @@ const PRIOS = [
 ];
 
 function TemplatesTab({ location }: { location: string }) {
+  const mt = useMidslandVertaling();
+
   const { templates, opslaan, verwijderen } = useMepTemplates(location);
   const { data: handelingen = [] } = useMepHandelingen(location);
   const [titel, setTitel] = useState('');
@@ -55,37 +58,37 @@ function TemplatesTab({ location }: { location: string }) {
       },
       {
         onSuccess: () => {
-          toast.success('Template toegevoegd');
+          toast.success(mt("Template toegevoegd"));
           setTitel('');
           setNotitie('');
           setEenheid('');
           setAantal('1');
         },
-        onError: () => toast.error('Opslaan mislukt'),
+        onError: () => toast.error(mt("Opslaan mislukt")),
       },
     );
   };
 
   const groepen: { key: string; label: string; items: MepTemplate[] }[] = [
-    { key: 'dagelijks', label: 'Elke open dag', items: templates.filter((t) => t.weekdag === null) },
+    { key: 'dagelijks', label: mt("Elke open dag"), items: templates.filter((t) => t.weekdag === null) },
     ...DAGEN.map((d, i) => ({ key: String(i), label: d, items: templates.filter((t) => t.weekdag === i) })),
   ];
 
   return (
     <div className="space-y-4">
       <Card className="p-4 space-y-3">
-        <p className="text-sm font-semibold text-foreground">Nieuwe template</p>
+        <p className="text-sm font-semibold text-foreground">{mt("Nieuwe template")}</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-2">
-            <Label htmlFor="tpl-titel">Halfproduct of taak</Label>
-            <Input id="tpl-titel" value={titel} onChange={(e) => setTitel(e.target.value)} placeholder="Bijv. Kip vacumeren" />
+            <Label htmlFor="tpl-titel">{mt("Halfproduct of taak")}</Label>
+            <Input id="tpl-titel" value={titel} onChange={(e) => setTitel(e.target.value)} placeholder={mt("Bijv. Kip vacumeren")} />
           </div>
           <div className="space-y-2">
-            <Label>Dag</Label>
+            <Label>{mt("Dag")}</Label>
             <Select value={weekdag} onValueChange={setWeekdag}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="dagelijks">Elke open dag</SelectItem>
+                <SelectItem value="dagelijks">{mt("Elke open dag")}</SelectItem>
                 {DAGEN.map((d, i) => (
                   <SelectItem key={d} value={String(i)}>{d}</SelectItem>
                 ))}
@@ -95,11 +98,11 @@ function TemplatesTab({ location }: { location: string }) {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="space-y-2">
-            <Label>Handeling</Label>
+            <Label>{mt("Handeling")}</Label>
             <Select value={handeling} onValueChange={setHandeling}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="geen">Geen</SelectItem>
+                <SelectItem value="geen">{mt("Geen")}</SelectItem>
                 {handelingen.map((h) => (
                   <SelectItem key={h.id} value={h.naam}>{h.naam}</SelectItem>
                 ))}
@@ -107,15 +110,15 @@ function TemplatesTab({ location }: { location: string }) {
             </Select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="tpl-aantal">Aantal</Label>
+            <Label htmlFor="tpl-aantal">{mt("Aantal")}</Label>
             <Input id="tpl-aantal" type="number" min="1" value={aantal} onChange={(e) => setAantal(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="tpl-eenheid">Eenheid</Label>
+            <Label htmlFor="tpl-eenheid">{mt("Eenheid")}</Label>
             <Input id="tpl-eenheid" value={eenheid} onChange={(e) => setEenheid(e.target.value)} placeholder="bakken" />
           </div>
           <div className="space-y-2">
-            <Label>Prioriteit</Label>
+            <Label>{mt("Prioriteit")}</Label>
             <Select value={prioriteit} onValueChange={setPrioriteit}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -127,12 +130,11 @@ function TemplatesTab({ location }: { location: string }) {
           </div>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="tpl-notitie">Notitie</Label>
-          <Input id="tpl-notitie" value={notitie} onChange={(e) => setNotitie(e.target.value)} placeholder="Bijv. dubbele portie in het weekend" />
+          <Label htmlFor="tpl-notitie">{mt("Notitie")}</Label>
+          <Input id="tpl-notitie" value={notitie} onChange={(e) => setNotitie(e.target.value)} placeholder={mt("Bijv. dubbele portie in het weekend")} />
         </div>
         <Button onClick={toevoegen} disabled={!titel.trim()} className="h-11">
-          <Plus className="h-4 w-4 mr-2" /> Toevoegen
-        </Button>
+          <Plus className="h-4 w-4 mr-2" />{mt(" Toevoegen\n        ")}</Button>
       </Card>
 
       {groepen
@@ -155,14 +157,14 @@ function TemplatesTab({ location }: { location: string }) {
                 <Switch
                   checked={t.actief}
                   onCheckedChange={(v) => opslaan.mutate({ id: t.id, titel: t.titel, actief: v })}
-                  aria-label="Actief"
+                  aria-label={mt("Actief")}
                 />
                 <Button
                   variant="ghost"
                   size="icon"
                   className="h-10 w-10"
                   onClick={() =>
-                    verwijderen.mutate(t.id, { onSuccess: () => toast.success('Template verwijderd') })
+                    verwijderen.mutate(t.id, { onSuccess: () => toast.success(mt("Template verwijderd")) })
                   }
                 >
                   <Trash2 className="h-4 w-4 text-muted-foreground" />
@@ -176,20 +178,22 @@ function TemplatesTab({ location }: { location: string }) {
 }
 
 function HandelingenTab({ location }: { location: string }) {
+  const mt = useMidslandVertaling();
+
   const { handelingen, opslaan } = useMepHandelingenBeheer(location);
   const [naam, setNaam] = useState('');
 
   return (
     <Card className="p-4 space-y-3">
       <div className="flex gap-2">
-        <Input value={naam} onChange={(e) => setNaam(e.target.value)} placeholder="Nieuwe handeling" />
+        <Input value={naam} onChange={(e) => setNaam(e.target.value)} placeholder={mt("Nieuwe handeling")} />
         <Button
           className="h-10"
           disabled={!naam.trim()}
           onClick={() =>
             opslaan.mutate(
               { naam: naam.trim() },
-              { onSuccess: () => { toast.success('Toegevoegd'); setNaam(''); }, onError: () => toast.error('Bestaat al') },
+              { onSuccess: () => { toast.success(mt("Toegevoegd")); setNaam(''); }, onError: () => toast.error(mt("Bestaat al")) },
             )
           }
         >
@@ -202,7 +206,7 @@ function HandelingenTab({ location }: { location: string }) {
           <Switch
             checked={h.actief}
             onCheckedChange={(v) => opslaan.mutate({ id: h.id, naam: h.naam, actief: v })}
-            aria-label="Actief"
+            aria-label={mt("Actief")}
           />
         </div>
       ))}
@@ -211,6 +215,8 @@ function HandelingenTab({ location }: { location: string }) {
 }
 
 function OpendagenTab({ location }: { location: string }) {
+  const mt = useMidslandVertaling();
+
   const { dagen, datums, zetWeekdag, zetDatum, verwijderDatum, zetTerug } = useMepOpendagenBeheer(location);
   const [datum, setDatum] = useState('');
   const [reden, setReden] = useState('');
@@ -227,19 +233,19 @@ function OpendagenTab({ location }: { location: string }) {
           if (r.verplaatst > 0 && r.naar) {
             toast.success(`${telwoord(r.verplaatst, 'regel', 'regels')} verplaatst naar ${r.naar}`, {
               action: {
-                label: 'Ongedaan maken',
+                label: mt("Ongedaan maken"),
                 onClick: () => zetTerug.mutate({ ids: r.ids, datum }),
               },
               duration: 10000,
             });
           } else {
-            toast.success('Opgeslagen');
+            toast.success(mt("Opgeslagen"));
           }
           setDatum('');
           setReden('');
           setOpenUitzondering(false);
         },
-        onError: () => toast.error('Opslaan mislukt'),
+        onError: () => toast.error(mt("Opslaan mislukt")),
       },
     );
   };
@@ -247,7 +253,7 @@ function OpendagenTab({ location }: { location: string }) {
   return (
     <div className="space-y-4">
       <Card className="p-4 space-y-3">
-        <p className="text-sm font-semibold text-foreground">Open per weekdag</p>
+        <p className="text-sm font-semibold text-foreground">{mt("Open per weekdag")}</p>
         {DAGEN.map((d, i) => (
           <div key={d} className="flex items-center justify-between py-1.5">
             <span className="text-sm text-foreground">{d}</span>
@@ -261,36 +267,36 @@ function OpendagenTab({ location }: { location: string }) {
       </Card>
 
       <Card className="p-4 space-y-3">
-        <p className="text-sm font-semibold text-foreground">Losse dagen</p>
+        <p className="text-sm font-semibold text-foreground">{mt("Losse dagen")}</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-2">
-            <Label htmlFor="sluit-datum">Datum</Label>
+            <Label htmlFor="sluit-datum">{mt("Datum")}</Label>
             <Input id="sluit-datum" type="date" value={datum} onChange={(e) => setDatum(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="sluit-reden">Reden</Label>
-            <Input id="sluit-reden" value={reden} onChange={(e) => setReden(e.target.value)} placeholder="Besloten feest" />
+            <Label htmlFor="sluit-reden">{mt("Reden")}</Label>
+            <Input id="sluit-reden" value={reden} onChange={(e) => setReden(e.target.value)} placeholder={mt("Besloten feest")} />
           </div>
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-sm text-foreground">Juist open op deze dag</span>
-          <Switch checked={openUitzondering} onCheckedChange={setOpenUitzondering} aria-label="Open-uitzondering" />
+          <span className="text-sm text-foreground">{mt("Juist open op deze dag")}</span>
+          <Switch checked={openUitzondering} onCheckedChange={setOpenUitzondering} aria-label={mt("Open-uitzondering")} />
         </div>
-        <Button className="h-11" disabled={!datum} onClick={opslaan}>Opslaan</Button>
+        <Button className="h-11" disabled={!datum} onClick={opslaan}>{mt("Opslaan")}</Button>
 
         {datums.map((d) => (
           <div key={d.id} className="flex items-center justify-between py-2 border-b border-border/50 last:border-0">
             <div>
               <p className="text-sm text-foreground">{d.datum}</p>
               <p className="text-xs text-muted-foreground">
-                {d.is_open_uitzondering ? 'Juist open' : 'Gesloten'}{d.reden ? ` · ${d.reden}` : ''}
+                {d.is_open_uitzondering ? mt("Juist open") : mt("Gesloten")}{d.reden ? ` · ${d.reden}` : ''}
               </p>
             </div>
             <Button
               variant="ghost"
               size="icon"
               className="h-10 w-10"
-              onClick={() => verwijderDatum.mutate(d.datum, { onSuccess: () => toast.success('Verwijderd') })}
+              onClick={() => verwijderDatum.mutate(d.datum, { onSuccess: () => toast.success(mt("Verwijderd")) })}
             >
               <Trash2 className="h-4 w-4 text-muted-foreground" />
             </Button>
@@ -304,17 +310,19 @@ function OpendagenTab({ location }: { location: string }) {
 export { OpendagenTab };
 
 export default function MepBeheer() {
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const Layout = isMobile ? SidebarLayout : KitchenLayout;
   const { userLocation } = useUserLocation();
 
   return (
-    <Layout title="Mise-en-place beheren" subtitle={userLocation} backTo="/kitchen/mep" backLabel="Mise-en-place">
+    <Layout title={mt("Mise-en-place beheren")} subtitle={userLocation} backTo="/kitchen/mep" backLabel="Mise-en-place">
       <Tabs key={userLocation === 'Midsland' ? userLocation : undefined} defaultValue="templates" className={isMobile ? 'min-w-0 max-w-full [&_input]:h-11 [&_input]:min-w-0 [&_input]:max-w-full [&_input]:text-base [&_button]:min-h-11 [&_button]:min-w-11 [&_button]:shrink-0 [&_button[role=switch]]:!h-11 [&_button[role=switch]]:!w-11 [&_button[role=switch]]:shrink-0 [&_[data-radix-select-trigger]]:min-w-0 [&_p]:break-words' : undefined}>
         <TabsList className={isMobile ? `${segmentTabsKlasse} !w-full flex-nowrap overflow-x-auto [&>button]:!flex-none [&>button]:shrink-0 [&>button]:whitespace-nowrap` : 'w-full grid grid-cols-3'}>
-          <TabsTrigger value="templates">Templates</TabsTrigger>
-          <TabsTrigger value="handelingen">Handelingen</TabsTrigger>
-          <TabsTrigger value="dagen">Openingsdagen</TabsTrigger>
+          <TabsTrigger value="templates">{mt("Templates")}</TabsTrigger>
+          <TabsTrigger value="handelingen">{mt("Handelingen")}</TabsTrigger>
+          <TabsTrigger value="dagen">{mt("Openingsdagen")}</TabsTrigger>
         </TabsList>
         <TabsContent value="templates" className="mt-4"><TemplatesTab location={userLocation} /></TabsContent>
         <TabsContent value="handelingen" className="mt-4"><HandelingenTab location={userLocation} /></TabsContent>

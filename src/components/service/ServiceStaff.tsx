@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,8 @@ interface StaffMember {
 }
 
 export function ServiceStaff() {
+  const mt = useMidslandVertaling();
+
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -52,7 +55,7 @@ export function ServiceStaff() {
       setStaff(data || []);
     } catch (error) {
       devError('Error fetching staff:', error);
-      toast.error('Kon medewerkers niet laden');
+      toast.error(mt("Kon medewerkers niet laden"));
     } finally {
       setLoading(false);
     }
@@ -85,13 +88,13 @@ export function ServiceStaff() {
 
       if (error) throw error;
 
-      toast.success('Medewerker toegevoegd!');
+      toast.success(mt("Medewerker toegevoegd!"));
       setDialogOpen(false);
       setNewStaffName('');
       fetchStaff();
     } catch (error) {
       devError('Error adding staff:', error);
-      toast.error('Kon medewerker niet toevoegen');
+      toast.error(mt("Kon medewerker niet toevoegen"));
     }
   };
 
@@ -108,16 +111,16 @@ export function ServiceStaff() {
 
       if (error) throw error;
 
-      toast.success('Medewerker verwijderd');
+      toast.success(mt("Medewerker verwijderd"));
       fetchStaff();
     } catch (error) {
       devError('Error removing staff:', error);
-      toast.error('Kon medewerker niet verwijderen');
+      toast.error(mt("Kon medewerker niet verwijderen"));
     }
   };
 
   if (loading) {
-    return <div className="text-center py-8">Laden...</div>;
+    return <div className="text-center py-8">{mt("Laden...")}</div>;
   }
 
   return (
@@ -132,22 +135,20 @@ export function ServiceStaff() {
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
             <Button className="bg-primary hover:bg-primary-hover">
-              <Plus className="h-4 w-4 mr-2" />
-              Toevoegen
-            </Button>
+              <Plus className="h-4 w-4 mr-2" />{mt("\n              Toevoegen\n            ")}</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Nieuwe medewerker toevoegen</DialogTitle>
+              <DialogTitle>{mt("Nieuwe medewerker toevoegen")}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
               <div>
-                <Label htmlFor="name">Naam</Label>
+                <Label htmlFor="name">{mt("Naam")}</Label>
                 <Input
                   id="name"
                   value={newStaffName}
                   onChange={(e) => setNewStaffName(e.target.value)}
-                  placeholder="Volledige naam"
+                  placeholder={mt("Volledige naam")}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       addStaff();
@@ -155,9 +156,7 @@ export function ServiceStaff() {
                   }}
                 />
               </div>
-              <Button onClick={addStaff} className="w-full">
-                Toevoegen
-              </Button>
+              <Button onClick={addStaff} className="w-full">{mt("\n                Toevoegen\n              ")}</Button>
             </div>
           </DialogContent>
         </Dialog>
@@ -166,8 +165,8 @@ export function ServiceStaff() {
       {staff.length === 0 ? (
         <EmptyState
           icon={Users}
-          title="Geen medewerkers"
-          description="Voeg je eerste medewerker toe om te beginnen"
+          title={mt("Geen medewerkers")}
+          description={mt("Voeg je eerste medewerker toe om te beginnen")}
         />
       ) : (
         <div className="grid gap-3">
@@ -182,9 +181,7 @@ export function ServiceStaff() {
                   </div>
                   <div>
                     <h3 className="font-semibold text-foreground">{member.name}</h3>
-                    <Badge className="bg-green-100 text-green-600 text-xs mt-1">
-                      Bediening
-                    </Badge>
+                    <Badge className="bg-green-100 text-green-600 text-xs mt-1">{mt("\n                      Bediening\n                    ")}</Badge>
                   </div>
                 </div>
                 <Button

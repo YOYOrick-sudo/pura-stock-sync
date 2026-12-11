@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { Bell } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -18,6 +19,8 @@ interface Notification {
 }
 
 export function NotificationsDropdown() {
+  const mt = useMidslandVertaling();
+
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -56,7 +59,7 @@ export function NotificationsDropdown() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      toast.success('Alle meldingen gemarkeerd als gelezen');
+      toast.success(mt("Alle meldingen gemarkeerd als gelezen"));
     },
   });
 
@@ -90,22 +93,18 @@ export function NotificationsDropdown() {
       </PopoverTrigger>
       <PopoverContent className="w-80 p-0 rounded-2xl border border-border shadow-elevated" align="end" sideOffset={8}>
         <div className="flex items-center justify-between px-3 py-2 border-b border-border">
-          <h3 className="text-[15px] font-semibold text-foreground">Meldingen</h3>
+          <h3 className="text-[15px] font-semibold text-foreground">{mt("Meldingen")}</h3>
           {unreadCount > 0 && (
             <button
               onClick={() => markAllAsReadMutation.mutate()}
               className="text-[13px] font-medium text-primary hover:opacity-70 transition-opacity"
-            >
-              Alles als gelezen markeren
-            </button>
+            >{mt("\n              Alles als gelezen markeren\n            ")}</button>
           )}
         </div>
         
         <ScrollArea className="h-[400px]">
           {notifications.length === 0 ? (
-            <div className="p-4 text-center text-sm text-muted-foreground">
-              Geen meldingen
-            </div>
+            <div className="p-4 text-center text-sm text-muted-foreground">{mt("\n              Geen meldingen\n            ")}</div>
           ) : (
             <div>
               {notifications.map((notification, index) => (

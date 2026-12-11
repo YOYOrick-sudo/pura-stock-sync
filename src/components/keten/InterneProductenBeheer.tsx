@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -38,16 +39,16 @@ export function InterneProductenBeheerKaart({
   bewerken?: boolean;
   onBewerk?: (product: InternV2BeheerProduct) => void;
 }) {
+  const mt = useMidslandVertaling();
+
   const huidig = producten.filter((p) => p.huidige_route);
   const nieuw = producten.filter((p) => !p.huidige_route);
   return (
     <div className="space-y-4">
-      <LijstKaart kop={<KaartKop icoon={Package} titel="Intern beschikbaar" />}>
-        <p className="px-4 pb-1 pt-3 text-sm text-muted-foreground lg:px-6">
-          Kies een artikel uit de stam. Je maakt geen nieuw artikel. Eenheid en verpakking gelden voor de bestelling van West bij Midsland.
-        </p>
+      <LijstKaart kop={<KaartKop icoon={Package} titel={mt("Intern beschikbaar")} />}>
+        <p className="px-4 pb-1 pt-3 text-sm text-muted-foreground lg:px-6">{mt("\n          Kies een artikel uit de stam. Je maakt geen nieuw artikel. Eenheid en verpakking gelden voor de bestelling van West bij Midsland.\n        ")}</p>
         <div className="space-y-3 px-4 py-3 lg:px-6">
-          <Input value={zoek} onChange={(e) => onZoek(e.target.value)} aria-label="Artikel zoeken" placeholder="Zoek een bestaand artikel" className="h-11 text-base" />
+          <Input value={zoek} onChange={(e) => onZoek(e.target.value)} aria-label={mt("Artikel zoeken")} placeholder={mt("Zoek een bestaand artikel")} className="h-11 text-base" />
           {artikelen.length > 0 && (
             <div className="max-h-60 overflow-y-auto rounded-polar-lg border border-border">
               {artikelen.map((a) => (
@@ -61,20 +62,20 @@ export function InterneProductenBeheerKaart({
             <div className="space-y-2 rounded-polar-lg border border-border p-3">
               <p className="font-medium text-foreground">{gekozen.naam}</p>
               <div className="flex flex-wrap items-center gap-2">
-                <select value={eenheid} onChange={(e) => onEenheid(e.target.value)} aria-label="Eenheid" className="h-11 rounded-polar-lg border border-input bg-background px-2 text-base">
+                <select value={eenheid} onChange={(e) => onEenheid(e.target.value)} aria-label={mt("Eenheid")} className="h-11 rounded-polar-lg border border-input bg-background px-2 text-base">
                   {EENHEDEN.map((e) => <option key={e} value={e}>{e}</option>)}
                 </select>
-                <Input value={inhoud} onChange={(e) => onInhoud(e.target.value)} inputMode="decimal" aria-label="Verpakkingsinhoud" placeholder="Inhoud" className="h-11 w-28 text-base" />
-                <Input value={inhoudEenheid} onChange={(e) => onInhoudEenheid(e.target.value)} aria-label="Inhoud eenheid" placeholder="g, kg, st" className="h-11 w-28 text-base" />
-                <Input value={max} onChange={(e) => onMax(e.target.value)} inputMode="numeric" aria-label="Maximum per bestelling" placeholder="Max" className="h-11 w-24 text-base" />
-                <Button type="button" size="touch" aria-label="Intern beschikbaar maken" disabled={bezig} onClick={onOpslaan}>Beschikbaar maken</Button>
+                <Input value={inhoud} onChange={(e) => onInhoud(e.target.value)} inputMode="decimal" aria-label={mt("Verpakkingsinhoud")} placeholder={mt("Inhoud")} className="h-11 w-28 text-base" />
+                <Input value={inhoudEenheid} onChange={(e) => onInhoudEenheid(e.target.value)} aria-label={mt("Inhoud eenheid")} placeholder={mt("g, kg, st")} className="h-11 w-28 text-base" />
+                <Input value={max} onChange={(e) => onMax(e.target.value)} inputMode="numeric" aria-label={mt("Maximum per bestelling")} placeholder={mt("Max")} className="h-11 w-24 text-base" />
+                <Button type="button" size="touch" aria-label={mt("Intern beschikbaar maken")} disabled={bezig} onClick={onOpslaan}>{mt("Beschikbaar maken")}</Button>
               </div>
             </div>
           )}
         </div>
       </LijstKaart>
       {huidig.length > 0 && (
-        <LijstKaart kop={<KaartKop titel="Huidige route" teller={huidig.length} />}>
+        <LijstKaart kop={<KaartKop titel={mt("Huidige route")} teller={huidig.length} />}>
           <div className="divide-y divide-border">
             {huidig.map((p) => (
               <ProductRij key={p.product_id} product={p} bewerken={bewerken} onBewerk={onBewerk} />
@@ -83,7 +84,7 @@ export function InterneProductenBeheerKaart({
         </LijstKaart>
       )}
       {nieuw.length > 0 && (
-        <LijstKaart kop={<KaartKop titel="Alleen nieuwe route" teller={nieuw.length} />}>
+        <LijstKaart kop={<KaartKop titel={mt("Alleen nieuwe route")} teller={nieuw.length} />}>
           <div className="divide-y divide-border">
             {nieuw.map((p) => (
               <ProductRij key={p.product_id} product={p} bewerken={bewerken} onBewerk={onBewerk} />
@@ -96,17 +97,19 @@ export function InterneProductenBeheerKaart({
 }
 
 function ProductRij({ product: p, bewerken, onBewerk }: { product: InternV2BeheerProduct; bewerken?: boolean; onBewerk?: (product: InternV2BeheerProduct) => void }) {
+  const mt = useMidslandVertaling();
+
   const per = inhoudPerEenheid(p.inhoud_per_eenheid, p.inhoud_eenheid, p.eenheid);
   return (
     <div className="flex flex-wrap items-center gap-2 px-4 py-3 lg:px-6">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium text-foreground">{p.naam}</span>
-          {p.huidige_route && <StatusBadge tone="neutral">al beschikbaar</StatusBadge>}
+          {p.huidige_route && <StatusBadge tone="neutral">{mt("al beschikbaar")}</StatusBadge>}
         </div>
         <p className="text-sm text-muted-foreground">{[p.eenheid, per].filter(Boolean).join(' · ')}</p>
       </div>
-      {bewerken && onBewerk && <Button type="button" variant="outline" size="sm" aria-label={`Bewerken ${p.naam}`} onClick={() => onBewerk(p)}>Bewerken</Button>}
+      {bewerken && onBewerk && <Button type="button" variant="outline" size="sm" aria-label={`Bewerken ${p.naam}`} onClick={() => onBewerk(p)}>{mt("Bewerken")}</Button>}
     </div>
   );
 }
@@ -120,6 +123,8 @@ function VormFormulier({ product, bezig, onOpslaan }: {
   bezig?: boolean;
   onOpslaan: (eenheid: string, inhoud: string, inhoudEenheid: string) => void;
 }) {
+  const mt = useMidslandVertaling();
+
   const startEenheid = product.eenheid || STAM_VORM_EENHEDEN[0];
   const [eenheid, setEenheid] = useState(startEenheid);
   const [inhoud, setInhoud] = useState(product.inhoud_per_eenheid == null ? '' : String(product.inhoud_per_eenheid).replace('.', ','));
@@ -131,26 +136,23 @@ function VormFormulier({ product, bezig, onOpslaan }: {
     <>
       <DialogHeader>
         <DialogTitle className="text-left text-[16px]">{product.naam}</DialogTitle>
-        <DialogDescription className="text-left text-[13px]">Eenheid en inhoud horen bij de artikelstam. Gram vanaf 1000 wordt als kilogram getoond.</DialogDescription>
+        <DialogDescription className="text-left text-[13px]">{mt("Eenheid en inhoud horen bij de artikelstam. Gram vanaf 1000 wordt als kilogram getoond.")}</DialogDescription>
       </DialogHeader>
       <div className="space-y-3">
-        <label className="block space-y-1 text-sm font-medium">Eenheid
-          <select value={eenheid} onChange={(e) => setEenheid(e.target.value)} aria-label="Eenheid van de verpakking" className="h-11 w-full rounded-polar-lg border border-input bg-background px-2 text-base font-normal">
+        <label className="block space-y-1 text-sm font-medium">{mt("Eenheid\n          ")}<select value={eenheid} onChange={(e) => setEenheid(e.target.value)} aria-label={mt("Eenheid van de verpakking")} className="h-11 w-full rounded-polar-lg border border-input bg-background px-2 text-base font-normal">
             {eenheden.map((e) => <option key={e} value={e}>{e}</option>)}
           </select>
         </label>
         <div className="flex flex-wrap gap-2">
-          <label className="block min-w-[8rem] flex-1 space-y-1 text-sm font-medium">Inhoud
-            <Input value={inhoud} onChange={(e) => setInhoud(e.target.value)} inputMode="decimal" aria-label="Inhoud" placeholder="leeg laten mag" className="h-11 text-base font-normal" />
+          <label className="block min-w-[8rem] flex-1 space-y-1 text-sm font-medium">{mt("Inhoud\n            ")}<Input value={inhoud} onChange={(e) => setInhoud(e.target.value)} inputMode="decimal" aria-label={mt("Inhoud")} placeholder={mt("leeg laten mag")} className="h-11 text-base font-normal" />
           </label>
-          <label className="block w-28 space-y-1 text-sm font-medium">Inhoud-eenheid
-            <select value={inhoudEenheid} onChange={(e) => setInhoudEenheid(e.target.value)} aria-label="Inhoud-eenheid" className="h-11 w-full rounded-polar-lg border border-input bg-background px-2 text-base font-normal">
+          <label className="block w-28 space-y-1 text-sm font-medium">{mt("Inhoud-eenheid\n            ")}<select value={inhoudEenheid} onChange={(e) => setInhoudEenheid(e.target.value)} aria-label={mt("Inhoud-eenheid")} className="h-11 w-full rounded-polar-lg border border-input bg-background px-2 text-base font-normal">
               {STAM_INHOUD_EENHEDEN.map((e) => <option key={e} value={e}>{e}</option>)}
             </select>
           </label>
         </div>
-        {voorbeeld && <p className="text-sm text-muted-foreground">Op het bord: {voorbeeld}</p>}
-        <Button type="button" className="h-11" disabled={bezig} onClick={() => onOpslaan(eenheid, inhoud, inhoudEenheid)}>Opslaan</Button>
+        {voorbeeld && <p className="text-sm text-muted-foreground">{mt("Op het bord: ")}{voorbeeld}</p>}
+        <Button type="button" className="h-11" disabled={bezig} onClick={() => onOpslaan(eenheid, inhoud, inhoudEenheid)}>{mt("Opslaan")}</Button>
       </div>
     </>
   );

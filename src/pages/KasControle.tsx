@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -195,6 +196,8 @@ const bouwDagRegels = (rows: KassaAfdracht[]): DagRegel[] => {
 };
 
 export const KasControleContent = ({ embedded = false }: { embedded?: boolean } = {}) => {
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState<KassaAfdracht[]>([]);
@@ -412,21 +415,15 @@ export const KasControleContent = ({ embedded = false }: { embedded?: boolean } 
               <Wallet className="h-5 w-5" style={{ color: 'hsl(var(--primary))' }} />
             </div>
             <div>
-              <p style={{ fontSize: 13, color: 'hsl(var(--muted-foreground))' }}>
-                Per dag en vestiging: openen, sluiten en het kasverschil.
-              </p>
+              <p style={{ fontSize: 13, color: 'hsl(var(--muted-foreground))' }}>{mt("\n                Per dag en vestiging: openen, sluiten en het kasverschil.\n              ")}</p>
             </div>
           </div>
           <div className={isMobile ? 'w-full [&>button]:flex-1 [&_button]:!px-3' : undefined} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <WisselkassaAanvraagButton />
             <Button variant="outline" onClick={load} disabled={loading}>
-              <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
-              Verversen
-            </Button>
+              <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />{mt("\n              Verversen\n            ")}</Button>
             <Button onClick={exportCsv} disabled={dagen.length === 0}>
-              <Download className="h-4 w-4 mr-2" />
-              Exporteer CSV
-            </Button>
+              <Download className="h-4 w-4 mr-2" />{mt("\n              Exporteer CSV\n            ")}</Button>
           </div>
         </div>
 
@@ -442,7 +439,7 @@ export const KasControleContent = ({ embedded = false }: { embedded?: boolean } 
           marginBottom: 16,
         }}>
           <div>
-            <label style={{ fontSize: 12, fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase' }}>Locatie</label>
+            <label style={{ fontSize: 12, fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase' }}>{mt("Locatie")}</label>
             <select
               value={locationFilter}
               onChange={e => setLocationFilter(e.target.value as any)}
@@ -452,13 +449,13 @@ export const KasControleContent = ({ embedded = false }: { embedded?: boolean } 
                 background: 'hsl(var(--card))', color: 'hsl(var(--foreground))', fontSize: 14,
               }}
             >
-              <option value="all">Alle locaties</option>
-              <option value="West">Daily</option>
-              <option value="Midsland">Foodbar</option>
+              <option value="all">{mt("Alle locaties")}</option>
+              <option value="West">{mt("Daily")}</option>
+              <option value="Midsland">{mt("Foodbar")}</option>
             </select>
           </div>
           <div>
-            <label style={{ fontSize: 12, fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase' }}>Vanaf</label>
+            <label style={{ fontSize: 12, fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase' }}>{mt("Vanaf")}</label>
             <Input type="date" value={fromDate} onChange={e => setFromDate(e.target.value)} style={{ marginTop: 4 }} />
           </div>
           <div>
@@ -466,7 +463,7 @@ export const KasControleContent = ({ embedded = false }: { embedded?: boolean } 
             <Input type="date" value={toDate} onChange={e => setToDate(e.target.value)} style={{ marginTop: 4 }} />
           </div>
           <div>
-            <label style={{ fontSize: 12, fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase' }}>Snel kiezen</label>
+            <label style={{ fontSize: 12, fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase' }}>{mt("Snel kiezen")}</label>
             <div className={isMobile ? '!flex-nowrap overflow-x-auto' : undefined} style={{ display: 'flex', gap: 6, marginTop: 4, flexWrap: 'wrap' }}>
               {periodeKnop('Deze week', 'deze-week')}
               {periodeKnop('Vorige week', 'vorige-week')}
@@ -514,17 +511,17 @@ export const KasControleContent = ({ embedded = false }: { embedded?: boolean } 
                     {loc} · {s.dagen} {s.dagen === 1 ? 'dag' : 'dagen'}
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 2 }}>
-                    <span style={{ color: 'hsl(var(--muted-foreground))' }}>Afdracht</span>
+                    <span style={{ color: 'hsl(var(--muted-foreground))' }}>{mt("Afdracht")}</span>
                     <span style={{ fontFamily: 'monospace', fontWeight: 700 }}>{fmtEuro(s.afdracht)}</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 2 }}>
-                    <span style={{ color: 'hsl(var(--muted-foreground))' }}>Kasverschil</span>
+                    <span style={{ color: 'hsl(var(--muted-foreground))' }}>{mt("Kasverschil")}</span>
                     <span style={{ fontFamily: 'monospace', fontWeight: 700, color: NIVEAU_KLEUR[niveau] }}>
                       {fmtEuroSigned(s.kasverschil)}
                     </span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
-                    <span style={{ color: 'hsl(var(--muted-foreground))' }}>Dagen met verschil</span>
+                    <span style={{ color: 'hsl(var(--muted-foreground))' }}>{mt("Dagen met verschil")}</span>
                     <span style={{ fontWeight: 600 }}>{s.metVerschil}</span>
                   </div>
                 </div>
@@ -541,8 +538,7 @@ export const KasControleContent = ({ embedded = false }: { embedded?: boolean } 
             borderRadius: 20, padding: 16, marginBottom: 16,
           }}>
             <p style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'hsl(var(--foreground))', marginBottom: 8 }}>
-              <AlertTriangle className="h-4 w-4" style={{ color: 'hsl(var(--warning))' }} />
-              Vraagt aandacht ({signalen.length})
+              <AlertTriangle className="h-4 w-4" style={{ color: 'hsl(var(--warning))' }} />{mt("\n              Vraagt aandacht (")}{signalen.length})
             </p>
             <ul style={{ display: 'grid', gap: 4 }}>
               {signalen.map((s, i) => (
@@ -569,9 +565,7 @@ export const KasControleContent = ({ embedded = false }: { embedded?: boolean } 
               <Loader2 className="h-6 w-6 animate-spin inline" style={{ color: 'hsl(var(--primary))' }} />
             </div>
           ) : dagen.length === 0 ? (
-            <div style={{ padding: 40, textAlign: 'center', color: 'hsl(var(--muted-foreground))' }}>
-              Geen tellingen gevonden in deze periode.
-            </div>
+            <div style={{ padding: 40, textAlign: 'center', color: 'hsl(var(--muted-foreground))' }}>{mt("\n              Geen tellingen gevonden in deze periode.\n            ")}</div>
           ) : (
             <div className={isMobile ? 'min-w-0 max-w-full [&_th:first-child]:sticky [&_th:first-child]:left-0 [&_th:first-child]:z-10 [&_th:first-child]:bg-muted [&_td:first-child]:sticky [&_td:first-child]:left-0 [&_td:first-child]:z-10 [&_td:first-child]:bg-card' : undefined} style={{ overflowX: 'auto' }}>
               <table className={isMobile ? 'min-w-max [&_th]:whitespace-nowrap [&_td]:whitespace-nowrap' : undefined} style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
@@ -601,7 +595,7 @@ export const KasControleContent = ({ embedded = false }: { embedded?: boolean } 
                       >
                         <td style={{ ...cel, color: 'hsl(var(--foreground))', fontWeight: 500, whiteSpace: 'nowrap' }}>
                           {fmtDate(d.date)}
-                          <span style={{ marginLeft: 6, fontSize: 12, color: 'hsl(var(--muted-foreground))' }}>wk {d.week_number}</span>
+                          <span style={{ marginLeft: 6, fontSize: 12, color: 'hsl(var(--muted-foreground))' }}>{mt("wk ")}{d.week_number}</span>
                         </td>
                         <td style={{ ...cel, color: 'hsl(var(--foreground))' }}>{d.location}</td>
 
@@ -698,8 +692,7 @@ export const KasControleContent = ({ embedded = false }: { embedded?: boolean } 
                     borderRadius: 20, padding: '12px 16px', minWidth: 220, flex: '1 1 220px',
                   }}>
                     <div style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase', fontWeight: 600, marginBottom: 8 }}>
-                      {label} · {totaal}× ingevuld
-                    </div>
+                      {label} · {totaal}{mt("× ingevuld\n                    ")}</div>
                     {(['rustig', 'gemiddeld', 'druk'] as const).map((w) => (
                       <div key={w} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13, marginBottom: 4 }}>
                         <span style={{
@@ -728,9 +721,7 @@ export const KasControleContent = ({ embedded = false }: { embedded?: boolean } 
                   <Loader2 className="h-6 w-6 animate-spin inline" style={{ color: 'hsl(var(--primary))' }} />
                 </div>
               ) : belevingLijst.length === 0 ? (
-                <div style={{ padding: 40, textAlign: 'center', color: 'hsl(var(--muted-foreground))' }}>
-                  Nog geen beoordelingen in deze periode. Ze verschijnen hier zodra iemand na het sluiten van de kassa "Hoe was de dag?" invult.
-                </div>
+                <div style={{ padding: 40, textAlign: 'center', color: 'hsl(var(--muted-foreground))' }}>{mt("\n                  Nog geen beoordelingen in deze periode. Ze verschijnen hier zodra iemand na het sluiten van de kassa \"Hoe was de dag?\" invult.\n                ")}</div>
               ) : (
                 <div>
                   {belevingLijst.map((b, i) => (
@@ -789,28 +780,27 @@ export const KasControleContent = ({ embedded = false }: { embedded?: boolean } 
         <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
           <DialogContent className={isMobile ? 'min-w-0 [&_table]:tabular-nums [&_td]:break-words' : undefined} style={{ maxWidth: 650 }}>
             <DialogHeader>
-              <DialogTitle className={isMobile ? 'break-words pr-8 text-left' : undefined}>
-                Telling {detail && fmtDate(detail.date)} · {detail?.location} · {detail?.type === 'open' ? 'Open' : 'Sluit'}
+              <DialogTitle className={isMobile ? 'break-words pr-8 text-left' : undefined}>{mt("\n                Telling ")}{detail && fmtDate(detail.date)} · {detail?.location} · {detail?.type === 'open' ? mt("Open") : mt("Sluit")}
               </DialogTitle>
             </DialogHeader>
             {detail && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 8 }}>
                 <div className={isMobile ? 'flex-wrap gap-2 [&>div]:min-w-0 [&>div]:break-words' : undefined} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
-                  <div><span style={{ color: 'hsl(var(--muted-foreground))' }}>Door:</span> <strong>{detail.naam}</strong></div>
-                  <div><span style={{ color: 'hsl(var(--muted-foreground))' }}>Ingediend:</span> {fmtTime(detail.created_at)}</div>
-                  <div><span style={{ color: 'hsl(var(--muted-foreground))' }}>Week:</span> {detail.week_number}</div>
+                  <div><span style={{ color: 'hsl(var(--muted-foreground))' }}>{mt("Door:")}</span> <strong>{detail.naam}</strong></div>
+                  <div><span style={{ color: 'hsl(var(--muted-foreground))' }}>{mt("Ingediend:")}</span> {fmtTime(detail.created_at)}</div>
+                  <div><span style={{ color: 'hsl(var(--muted-foreground))' }}>{mt("Week:")}</span> {detail.week_number}</div>
                 </div>
 
                 <div>
                   <h3 style={{ fontSize: 13, fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase', marginBottom: 8 }}>
-                    {detail.type === 'sluit' ? 'Coupures' : 'Kassa-lade'}
+                    {detail.type === 'sluit' ? mt("Coupures") : mt("Kassa-lade")}
                   </h3>
                   <DenomTable denominations={detail.kassa_lade_denominations} total={Number(detail.kassa_lade_total)} />
                 </div>
 
                 {detail.type === 'open' && (
                   <div>
-                    <h3 style={{ fontSize: 13, fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase', marginBottom: 8 }}>Wisselkas</h3>
+                    <h3 style={{ fontSize: 13, fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase', marginBottom: 8 }}>{mt("Wisselkas")}</h3>
                     <DenomTable denominations={detail.wisselkas_denominations} total={Number(detail.wisselkas_total)} />
                   </div>
                 )}
@@ -820,18 +810,18 @@ export const KasControleContent = ({ embedded = false }: { embedded?: boolean } 
                   borderRadius: 14, padding: 12,
                   display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                 }}>
-                  <span style={{ fontSize: 14, fontWeight: 600 }}>Eindtotaal</span>
+                  <span style={{ fontSize: 14, fontWeight: 600 }}>{mt("Eindtotaal")}</span>
                   <span style={{ fontSize: 22, fontWeight: 700, color: 'hsl(var(--primary))', fontFamily: 'monospace' }}>{fmtEuro(Number(detail.total))}</span>
                 </div>
 
                 {detail.type === 'sluit' && detail.extra && Object.keys(detail.extra).length > 0 && (
                   <div style={{ background: 'hsl(var(--muted) / 0.5)', borderRadius: 14, padding: 12, fontSize: 14, display: 'grid', gap: 6 }}>
-                    {detail.extra.cashOmzetLightspeed != null && <Row label="Cash omzet (Lightspeed)" value={fmtEuro(detail.extra.cashOmzetLightspeed)} />}
-                    {detail.extra.doelsaldo != null && <Row label="Doelsaldo" value={fmtEuro(detail.extra.doelsaldo)} />}
-                    {detail.extra.afdracht != null && <Row label="Afdracht" value={fmtEuro(detail.extra.afdracht)} />}
+                    {detail.extra.cashOmzetLightspeed != null && <Row label={mt("Cash omzet (Lightspeed)")} value={fmtEuro(detail.extra.cashOmzetLightspeed)} />}
+                    {detail.extra.doelsaldo != null && <Row label={mt("Doelsaldo")} value={fmtEuro(detail.extra.doelsaldo)} />}
+                    {detail.extra.afdracht != null && <Row label={mt("Afdracht")} value={fmtEuro(detail.extra.afdracht)} />}
                     {detail.extra.kasverschil != null && (
                       <Row
-                        label="Kasverschil"
+                        label={mt("Kasverschil")}
                         value={fmtEuroSigned(Number(detail.extra.kasverschil))}
                         valueColor={NIVEAU_KLEUR[niveauVanVerschil(Number(detail.extra.kasverschil)) ?? 'ok']}
                       />
@@ -841,7 +831,7 @@ export const KasControleContent = ({ embedded = false }: { embedded?: boolean } 
 
                 {detail.opmerkingen && (
                   <div>
-                    <h3 style={{ fontSize: 13, fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase', marginBottom: 6 }}>Opmerkingen</h3>
+                    <h3 style={{ fontSize: 13, fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase', marginBottom: 6 }}>{mt("Opmerkingen")}</h3>
                     <p style={{ fontSize: 14, color: 'hsl(var(--foreground))', whiteSpace: 'pre-wrap' }}>{detail.opmerkingen}</p>
                   </div>
                 )}
@@ -912,6 +902,8 @@ const Row = ({ label, value, valueColor }: { label: string; value: string; value
 );
 
 const DenomTable = ({ denominations, total }: { denominations: Record<string, number | string>; total: number }) => {
+  const mt = useMidslandVertaling();
+
   const entries = DENOM_ORDER
     .map(d => ({ denom: d, count: Number(denominations?.[d] ?? 0) }))
     .filter(e => e.count > 0);
@@ -920,7 +912,7 @@ const DenomTable = ({ denominations, total }: { denominations: Record<string, nu
       <table style={{ width: '100%', fontSize: 13 }}>
         <tbody>
           {entries.length === 0 ? (
-            <tr><td style={{ padding: 12, color: 'hsl(var(--muted-foreground))', textAlign: 'center' }}>Geen coupures</td></tr>
+            <tr><td style={{ padding: 12, color: 'hsl(var(--muted-foreground))', textAlign: 'center' }}>{mt("Geen coupures")}</td></tr>
           ) : entries.map(({ denom, count }) => (
             <tr key={denom} style={{ borderBottom: '1px solid hsl(var(--border) / 0.5)' }}>
               <td style={{ padding: '6px 12px', fontFamily: 'monospace' }}>€{denom.replace('.', ',')}</td>
@@ -929,7 +921,7 @@ const DenomTable = ({ denominations, total }: { denominations: Record<string, nu
             </tr>
           ))}
           <tr style={{ background: 'hsl(var(--muted) / 0.5)' }}>
-            <td colSpan={2} style={{ padding: '8px 12px', fontWeight: 600 }}>Totaal</td>
+            <td colSpan={2} style={{ padding: '8px 12px', fontWeight: 600 }}>{mt("Totaal")}</td>
             <td style={{ padding: '8px 12px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 700, color: 'hsl(var(--primary))' }}>{fmtEuro(total)}</td>
           </tr>
         </tbody>

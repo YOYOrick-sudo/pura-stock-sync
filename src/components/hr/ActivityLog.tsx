@@ -1,3 +1,5 @@
+import { useMidslandDatumLocale } from '@/hooks/useMidslandVertaling';
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { Card } from '@/components/ui/card';
 import { useActivityLog } from '@/hooks/hr/useActivityLog';
 import { ACTION_LABELS, ActionType } from '@/types/hr';
@@ -10,12 +12,16 @@ interface ActivityLogProps {
 }
 
 export function ActivityLog({ applicationId }: ActivityLogProps) {
+  const midslandLocale = useMidslandDatumLocale();
+
+  const mt = useMidslandVertaling();
+
   const { data: logs, isLoading } = useActivityLog(applicationId);
 
   if (isLoading) {
     return (
       <Card className="p-4">
-        <h3 className="font-semibold text-foreground mb-3">Activiteiten</h3>
+        <h3 className="font-semibold text-foreground mb-3">{mt("Activiteiten")}</h3>
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-12 w-full" />
@@ -27,13 +33,13 @@ export function ActivityLog({ applicationId }: ActivityLogProps) {
 
   return (
     <Card className="p-4">
-      <h3 className="font-semibold text-foreground mb-3">Activiteiten</h3>
+      <h3 className="font-semibold text-foreground mb-3">{mt("Activiteiten")}</h3>
       
       {logs && logs.length > 0 ? (
         <div className="space-y-3">
           {logs.map((log) => {
             const actionLabel = ACTION_LABELS[log.action_type as ActionType] || log.action_type;
-            const date = format(new Date(log.created_at), "d MMM yyyy 'om' HH:mm", { locale: nl });
+            const date = format(new Date(log.created_at), "d MMM yyyy 'om' HH:mm", { locale: midslandLocale });
 
             return (
               <div 
@@ -47,8 +53,7 @@ export function ActivityLog({ applicationId }: ActivityLogProps) {
                     <span className="text-xs text-muted-foreground whitespace-nowrap">{date}</span>
                   </div>
                   {log.previous_status && log.new_status && log.previous_status !== log.new_status && (
-                    <p className="text-xs text-muted-foreground">
-                      Status: {log.previous_status} → {log.new_status}
+                    <p className="text-xs text-muted-foreground">{mt("\n                      Status: ")}{log.previous_status} → {log.new_status}
                     </p>
                   )}
                   {log.notes && (
@@ -60,7 +65,7 @@ export function ActivityLog({ applicationId }: ActivityLogProps) {
           })}
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">Nog geen activiteiten gelogd</p>
+        <p className="text-sm text-muted-foreground">{mt("Nog geen activiteiten gelogd")}</p>
       )}
     </Card>
   );

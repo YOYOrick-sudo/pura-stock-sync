@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Check, Minus, Plus, Search, ChevronDown, ChevronUp, AlertTriangle } from 'lucide-react';
@@ -88,6 +89,8 @@ function ActieDialog({
   /** aanwezig = wat er nog ligt (0 = helemaal op). */
   onOp: (aanwezig: number) => void;
 }) {
+  const mt = useMidslandVertaling();
+
   const [stap, setStap] = useState<'keuze' | 'aantal' | 'aanvullen'>('keuze');
   const [aanwezig, setAanwezig] = useState(Math.max(doel - 1, 0));
   const tekort = Math.max(doel - aanwezig, 1);
@@ -142,7 +145,7 @@ function ActieDialog({
               {onderItem
                 ? `Pak ${doel} ${item.eenheid} uit ${bronNaam} en leg het ${BESTEMMING_LABEL[item.plek]}.`
                 : `Er hoort ${doel} ${item.eenheid} te liggen.`}
-              {onderItem?.plek === 'vriezer' ? ' De "Ontdooid"-sticker wordt meteen geprint.' : ''}
+              {onderItem?.plek === 'vriezer' ? mt(" De \"Ontdooid\"-sticker wordt meteen geprint.") : ''}
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '18px' }}>
@@ -157,8 +160,7 @@ function ActieDialog({
                     color: 'hsl(var(--primary-foreground))',
                   }}
                 >
-                  <Check size={18} /> Gedaan, bijgevuld
-                </button>
+                  <Check size={18} />{mt(" Gedaan, bijgevuld\n                ")}</button>
               )}
               <button
                 type="button"
@@ -170,9 +172,7 @@ function ActieDialog({
                   color: 'hsl(var(--foreground))',
                   border: '1px solid hsl(var(--border))',
                 }}
-              >
-                Er ligt nog een deel
-              </button>
+              >{mt("\n                Er ligt nog een deel\n              ")}</button>
               <button
                 type="button"
                 onClick={() => onOp(0)}
@@ -184,29 +184,24 @@ function ActieDialog({
                   border: '1px solid hsl(25 95% 53% / 0.4)',
                 }}
               >
-                {onderItem ? `${bronNaam} is ook leeg` : 'Helemaal op'}
+                {onderItem ? `${bronNaam} is ook leeg` : mt("Helemaal op")}
               </button>
               <button
                 type="button"
                 onClick={onSluit}
                 style={{ ...knop, backgroundColor: 'transparent', color: 'hsl(var(--muted-foreground))' }}
-              >
-                Annuleren
-              </button>
+              >{mt("\n                Annuleren\n              ")}</button>
             </div>
           </>
         ) : stap === 'aanvullen' && onderItem ? (
           <>
-            <div style={{ fontSize: '15px', color: 'hsl(var(--foreground))', marginTop: '6px', lineHeight: 1.4 }}>
-              Pak <strong>{tekort} {item.eenheid}</strong> uit {bronNaam} en leg het{' '}
+            <div style={{ fontSize: '15px', color: 'hsl(var(--foreground))', marginTop: '6px', lineHeight: 1.4 }}>{mt("\n              Pak ")}<strong>{tekort} {item.eenheid}</strong>{mt(" uit ")}{bronNaam}{mt(" en leg het")}{' '}
               {BESTEMMING_LABEL[item.plek]}.
             </div>
             <div style={{ fontSize: '13px', color: 'hsl(var(--muted-foreground))', marginTop: '6px' }}>
               {onderItem.plek === 'vriezer'
-                ? 'De "Ontdooid"-sticker wordt meteen geprint. '
-                : ''}
-              Wat je eruit haalt wordt automatisch bijbesteld.
-            </div>
+                ? mt("De \"Ontdooid\"-sticker wordt meteen geprint. ")
+                : ''}{mt("\n              Wat je eruit haalt wordt automatisch bijbesteld.\n            ")}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '18px' }}>
               <button
                 type="button"
@@ -218,8 +213,7 @@ function ActieDialog({
                   color: 'hsl(var(--primary-foreground))',
                 }}
               >
-                <Check size={18} /> Gedaan, bijgevuld
-              </button>
+                <Check size={18} />{mt(" Gedaan, bijgevuld\n              ")}</button>
               <button
                 type="button"
                 onClick={() => onOp(aanwezig)}
@@ -231,21 +225,17 @@ function ActieDialog({
                   border: '1px solid hsl(25 95% 53% / 0.4)',
                 }}
               >
-                {bronNaam} is ook leeg
-              </button>
+                {bronNaam}{mt(" is ook leeg\n              ")}</button>
               <button
                 type="button"
                 onClick={() => setStap('aantal')}
                 style={{ ...knop, backgroundColor: 'transparent', color: 'hsl(var(--muted-foreground))' }}
-              >
-                Terug
-              </button>
+              >{mt("\n                Terug\n              ")}</button>
             </div>
           </>
         ) : (
           <>
-            <div style={{ fontSize: '14px', color: 'hsl(var(--muted-foreground))', marginTop: '4px' }}>
-              Hoeveel ligt er nog? Standaard {doel} {item.eenheid}.
+            <div style={{ fontSize: '14px', color: 'hsl(var(--muted-foreground))', marginTop: '4px' }}>{mt("\n              Hoeveel ligt er nog? Standaard ")}{doel} {item.eenheid}.
             </div>
             <div
               style={{
@@ -290,9 +280,7 @@ function ActieDialog({
                   color: 'hsl(var(--foreground))',
                   border: '1px solid hsl(var(--border))',
                 }}
-              >
-                Terug
-              </button>
+              >{mt("\n                Terug\n              ")}</button>
               <button
                 type="button"
                 onClick={() => (onderItem ? setStap('aanvullen') : onOp(aanwezig))}
@@ -303,7 +291,7 @@ function ActieDialog({
                   color: 'hsl(var(--primary-foreground))',
                 }}
               >
-                {onderItem ? 'Verder' : 'Doorzetten'}
+                {onderItem ? mt("Verder") : mt("Doorzetten")}
               </button>
             </div>
           </>
@@ -412,6 +400,8 @@ function CheckBlok({
   onAllesOpPeil: (items: KoelcelCheckItem[]) => void;
   onOpen: (item: KoelcelCheckItem) => void;
 }) {
+  const mt = useMidslandVertaling();
+
   const [gemarkeerd, setGemarkeerd] = useState<Set<string>>(new Set());
   const [zoek, setZoek] = useState('');
   const [openKlaar, setOpenKlaar] = useState(false);
@@ -485,8 +475,7 @@ function CheckBlok({
               fontFamily: lettertype,
             }}
           >
-            {uitleg} Tik alleen aan wat níét klopt.
-          </p>
+            {uitleg}{mt(" Tik alleen aan wat níét klopt.\n          ")}</p>
 
           {problemen.length > 0 && (
             <div
@@ -510,7 +499,7 @@ function CheckBlok({
                   marginBottom: '8px',
                 }}
               >
-                <AlertTriangle size={16} /> Klopt niet ({problemen.length})
+                <AlertTriangle size={16} />{mt(" Klopt niet (")}{problemen.length})
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {problemen.map((item) => {
@@ -559,7 +548,7 @@ function CheckBlok({
               <input
                 value={zoek}
                 onChange={(e) => setZoek(e.target.value)}
-                placeholder="Zoek een product"
+                placeholder={mt("Zoek een product")}
                 style={{
                   width: '100%',
                   minHeight: '48px',
@@ -636,7 +625,7 @@ function CheckBlok({
               padding: '8px 4px',
             }}
           >
-            <span>{afgehandeld.length} afgehandeld</span>
+            <span>{afgehandeld.length}{mt(" afgehandeld")}</span>
             {openKlaar ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </button>
           {openKlaar && (
@@ -688,6 +677,8 @@ function CheckBlok({
  * De vriescelvoorraad wordt alleen op maandag nagelopen.
  */
 export function KoelcelCheckBlok({ vestiging, datum }: { vestiging: string; datum: string }) {
+  const mt = useMidslandVertaling();
+
   const itemsQuery = useKoelcelCheckItems(vestiging);
   const checksQuery = useKoelcelChecks(vestiging, datum);
   const onderwegQuery = useOpenstaandeBestellingen(vestiging);
@@ -756,7 +747,7 @@ export function KoelcelCheckBlok({ vestiging, datum }: { vestiging: string; datu
   const handleAllesOpPeil = (teZetten: KoelcelCheckItem[]) => {
     zetAllesAanwezig.mutate(teZetten, {
       onSuccess: (r) => toast.success(`${telwoord(r.aantal, 'regel', 'regels')} op peil gezet`),
-      onError: () => toast.error('Niet opgeslagen — probeer opnieuw'),
+      onError: () => toast.error(mt("Niet opgeslagen — probeer opnieuw")),
     });
   };
 
@@ -792,26 +783,26 @@ export function KoelcelCheckBlok({ vestiging, datum }: { vestiging: string; datu
     <div style={{ marginTop: '8px' }}>
       {maandag && (
         <CheckBlok
-          titel="Vriescel op peil (maandag)"
+          titel={mt("Vriescel op peil (maandag)")}
           uitleg="Weekcheck: ligt de standaardvoorraad er nog?"
           items={perPlek('vriezer')}
           {...blokProps}
         />
       )}
       <CheckBlok
-        titel="Koelcel op peil"
+        titel={mt("Koelcel op peil")}
         uitleg="Dit hoort standaard in de koelcel te liggen."
         items={perPlek('koelcel')}
         {...blokProps}
       />
       <CheckBlok
-        titel="Koelwerkbank bijvullen"
+        titel={mt("Koelwerkbank bijvullen")}
         uitleg="Vul de koelwerkbank aan vanuit de koelcel."
         items={perPlek('werkbank')}
         {...blokProps}
       />
       <CheckBlok
-        titel="Toppings bijvullen"
+        titel={mt("Toppings bijvullen")}
         uitleg="Droogwaren uit het magazijn, geroosterd en aangevuld op het werkblad."
         items={perPlek('werkblad')}
         {...blokProps}

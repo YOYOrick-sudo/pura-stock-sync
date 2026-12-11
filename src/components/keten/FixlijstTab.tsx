@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useMemo, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -19,14 +20,16 @@ import {
 } from '@/hooks/useKeten';
 
 function PrioBadge() {
+  const mt = useMidslandVertaling();
+
   return (
-    <Badge variant="outline" className="text-[10px] uppercase tracking-wide">
-      Methode
-    </Badge>
+    <Badge variant="outline" className="text-[10px] uppercase tracking-wide">{mt("\n      Methode\n    ")}</Badge>
   );
 }
 
 function ReceptRegel({ regel, log, prioriteit }: { regel: any; log: LogboekRegel; prioriteit?: boolean }) {
+  const mt = useMidslandVertaling();
+
 
   const { data: eenheden = [] } = useEenheden();
   const update = useUpdateReceptRegel();
@@ -41,20 +44,20 @@ function ReceptRegel({ regel, log, prioriteit }: { regel: any; log: LogboekRegel
     if (waarde.trim()) {
       const n = Number(waarde.replace(',', '.'));
       if (!Number.isFinite(n)) {
-        toast.error('Vul één exact getal in (geen bereik)');
+        toast.error(mt("Vul één exact getal in (geen bereik)"));
         return;
       }
       patch.hoeveelheid_num = n;
     }
     if (eenheidId) patch.eenheid_id = eenheidId;
     if (Object.keys(patch).length === 0) {
-      toast.error('Niets ingevuld');
+      toast.error(mt("Niets ingevuld"));
       return;
     }
     try {
       await update.mutateAsync({ id: regel.id, ...patch });
       await afronden.mutateAsync(log.id);
-      toast.success('Opgelost');
+      toast.success(mt("Opgelost"));
     } catch (e: any) {
       toast.error(e?.message ?? 'Opslaan mislukt');
     }
@@ -68,7 +71,7 @@ function ReceptRegel({ regel, log, prioriteit }: { regel: any; log: LogboekRegel
           {prioriteit && <PrioBadge />}
         </div>
         <div className="text-xs text-muted-foreground">
-          {regel?.recipes?.name ?? 'onbekend recept'} · oorspronkelijk: "{log.ruwe_waarde || '(leeg)'}"
+          {regel?.recipes?.name ?? 'onbekend recept'}{mt(" · oorspronkelijk: \"")}{log.ruwe_waarde || '(leeg)'}"
         </div>
       </div>
 
@@ -83,7 +86,7 @@ function ReceptRegel({ regel, log, prioriteit }: { regel: any; log: LogboekRegel
       </div>
       <div className="w-40">
         <Select value={eenheidId} onValueChange={setEenheidId}>
-          <SelectTrigger className="h-11"><SelectValue placeholder="Eenheid" /></SelectTrigger>
+          <SelectTrigger className="h-11"><SelectValue placeholder={mt("Eenheid")} /></SelectTrigger>
           <SelectContent>
             {eenheden.map((e) => (
               <SelectItem key={e.id} value={e.id}>{e.naam} ({e.code})</SelectItem>
@@ -91,12 +94,14 @@ function ReceptRegel({ regel, log, prioriteit }: { regel: any; log: LogboekRegel
           </SelectContent>
         </Select>
       </div>
-      <Button className="h-11" onClick={opslaan} disabled={update.isPending}>Opslaan</Button>
+      <Button className="h-11" onClick={opslaan} disabled={update.isPending}>{mt("Opslaan")}</Button>
     </div>
   );
 }
 
 function ArtikelBasisEenheid({ log, prioriteit }: { log: LogboekRegel; prioriteit?: boolean }) {
+  const mt = useMidslandVertaling();
+
   const { data: eenheden = [] } = useEenheden();
   const { data: artikelen = [] } = useArtikelen();
   const artikel = artikelen.find((a) => a.id === log.bron_id);
@@ -106,13 +111,13 @@ function ArtikelBasisEenheid({ log, prioriteit }: { log: LogboekRegel; prioritei
 
   const opslaan = async () => {
     if (!eenheidId) {
-      toast.error('Kies een eenheid');
+      toast.error(mt("Kies een eenheid"));
       return;
     }
     try {
       await save.mutateAsync({ id: log.bron_id, naam: artikel?.naam ?? '', basis_eenheid_id: eenheidId } as any);
       await afronden.mutateAsync(log.id);
-      toast.success('Opgelost');
+      toast.success(mt("Opgelost"));
     } catch (e: any) {
       toast.error(e?.message ?? 'Opslaan mislukt');
     }
@@ -130,7 +135,7 @@ function ArtikelBasisEenheid({ log, prioriteit }: { log: LogboekRegel; prioritei
 
       <div className="w-40">
         <Select value={eenheidId} onValueChange={setEenheidId}>
-          <SelectTrigger className="h-11"><SelectValue placeholder="Basis-eenheid" /></SelectTrigger>
+          <SelectTrigger className="h-11"><SelectValue placeholder={mt("Basis-eenheid")} /></SelectTrigger>
           <SelectContent>
             {eenheden.map((e) => (
               <SelectItem key={e.id} value={e.id}>{e.naam} ({e.code})</SelectItem>
@@ -138,12 +143,14 @@ function ArtikelBasisEenheid({ log, prioriteit }: { log: LogboekRegel; prioritei
           </SelectContent>
         </Select>
       </div>
-      <Button className="h-11" onClick={opslaan} disabled={save.isPending}>Opslaan</Button>
+      <Button className="h-11" onClick={opslaan} disabled={save.isPending}>{mt("Opslaan")}</Button>
     </div>
   );
 }
 
 export function FixlijstTab() {
+  const mt = useMidslandVertaling();
+
   const { data: logboek = [], isLoading } = useLogboek(true);
   const { data: alleMethodes = [] } = useAlleMethodes();
   const { data: alleArtikelen = [] } = useArtikelen();
@@ -183,13 +190,13 @@ export function FixlijstTab() {
   const recept = sorteer(logboek.filter((l) => l.bron_tabel === 'recept_ingredienten'));
   const artikel = sorteer(logboek.filter((l) => l.bron_tabel === 'artikelen'));
 
-  if (isLoading) return <div className="py-10 text-center text-sm text-muted-foreground">Laden…</div>;
+  if (isLoading) return <div className="py-10 text-center text-sm text-muted-foreground">{mt("Laden…")}</div>;
 
   if (logboek.length === 0) {
     return (
       <Card className="p-8 text-center">
         <CheckCircle2 className="h-8 w-8 mx-auto text-primary mb-2" />
-        <p className="text-sm font-medium">Alle logboekregels zijn opgelost.</p>
+        <p className="text-sm font-medium">{mt("Alle logboekregels zijn opgelost.")}</p>
       </Card>
     );
   }
@@ -198,10 +205,8 @@ export function FixlijstTab() {
     <div className="space-y-4">
       {recept.length > 0 && (
         <Card className="p-4 sm:p-5">
-          <h3 className="font-semibold mb-1">Receptregels ({recept.length})</h3>
-          <p className="text-xs text-muted-foreground mb-2">
-            Regels van recepten met een methode staan bovenaan — die blokkeren straks het boeken van verbruik.
-          </p>
+          <h3 className="font-semibold mb-1">{mt("Receptregels (")}{recept.length})</h3>
+          <p className="text-xs text-muted-foreground mb-2">{mt("\n            Regels van recepten met een methode staan bovenaan — die blokkeren straks het boeken van verbruik.\n          ")}</p>
           {recept.map((l) => (
             <ReceptRegel
               key={l.id}
@@ -215,11 +220,8 @@ export function FixlijstTab() {
 
       {artikel.length > 0 && (
         <Card className="p-4 sm:p-5">
-          <h3 className="font-semibold mb-1">Basiseenheden ({artikel.length})</h3>
-          <p className="text-xs text-muted-foreground mb-2">
-            Bij halffabricaten vult het invullen van de methode dit automatisch. Artikelen van een recept met
-            methode staan bovenaan.
-          </p>
+          <h3 className="font-semibold mb-1">{mt("Basiseenheden (")}{artikel.length})</h3>
+          <p className="text-xs text-muted-foreground mb-2">{mt("\n            Bij halffabricaten vult het invullen van de methode dit automatisch. Artikelen van een recept met\n            methode staan bovenaan.\n          ")}</p>
           {artikel.map((l) => (
             <ArtikelBasisEenheid key={l.id} log={l} prioriteit={heeftMethode(l)} />
           ))}

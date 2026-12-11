@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { Navigate } from 'react-router-dom';
 import { useUserLocation } from '@/contexts/UserLocationContext';
 
@@ -7,11 +8,13 @@ interface LocationGuardProps {
 }
 
 export const LocationGuard = ({ allowedLocations, children }: LocationGuardProps) => {
+  const mt = useMidslandVertaling();
+
   const { userLocation, availableLocations, loading } = useUserLocation();
 
   if (loading) {
     return <div className="flex items-center justify-center min-h-screen">
-      <div className="text-muted-foreground">Laden...</div>
+      <div className="text-muted-foreground">{mt("Laden...")}</div>
     </div>;
   }
 

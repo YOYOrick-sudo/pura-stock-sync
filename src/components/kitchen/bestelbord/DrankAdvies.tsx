@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { ChevronDown, Info, Wine } from 'lucide-react';
 import { LaadRijen, LijstKaart, SectieKop, TikIcoon } from '@/components/pura';
 import { Badge } from '@/components/ui/badge';
@@ -25,6 +26,8 @@ export function uitlegRegel(r: DrankAdviesRegel) {
 const eerstTellen = (r: DrankAdviesRegel) => !!r.toelichting?.trim().toLowerCase().startsWith('eerst tellen');
 
 function DrankRij({ r }: { r: DrankAdviesRegel }) {
+  const mt = useMidslandVertaling();
+
   const uitleg = uitlegRegel(r);
   const info = r.aanname || r.toelichting || r.stand != null || uitleg;
   return <div className="flex min-w-0 items-center gap-2 px-4 py-2 lg:px-6">
@@ -34,13 +37,13 @@ function DrankRij({ r }: { r: DrankAdviesRegel }) {
     </div>
     {r.bestellen
       ? <p className="shrink-0 whitespace-nowrap text-right text-sm tabular-nums">{hoeveelheid(r.advies_per_week, r.bestel_eenheid)}</p>
-      : eerstTellen(r) && <Badge variant="secondary" className="shrink-0 whitespace-nowrap">eerst tellen</Badge>}
+      : eerstTellen(r) && <Badge variant="secondary" className="shrink-0 whitespace-nowrap">{mt("eerst tellen")}</Badge>}
     {info && <Popover>
       <PopoverTrigger asChild><TikIcoon aria-label={`Info ${r.artikel}`} className="text-muted-foreground"><Info /></TikIcoon></PopoverTrigger>
       <PopoverContent className="space-y-1 text-sm">
-        {r.stand != null && <p className="tabular-nums">stand {getal(r.stand)}</p>}
+        {r.stand != null && <p className="tabular-nums">{mt("stand ")}{getal(r.stand)}</p>}
         {uitleg && <p className="text-xs tabular-nums text-muted-foreground">{uitleg}</p>}
-        {r.aanname && <p className="font-medium">aanname, keuken checkt</p>}
+        {r.aanname && <p className="font-medium">{mt("aanname, keuken checkt")}</p>}
         {r.toelichting && <p>{r.toelichting}</p>}
       </PopoverContent>
     </Popover>}
@@ -52,7 +55,9 @@ function Rijen({ regels }: { regels: DrankAdviesRegel[] }) {
 }
 
 export function DrankAdviesInhoud({ regels }: { regels: DrankAdviesRegel[] }) {
-  if (!regels.length) return <p className="px-4 py-3 text-sm text-muted-foreground lg:px-6">Niets te bestellen</p>;
+  const mt = useMidslandVertaling();
+
+  if (!regels.length) return <p className="px-4 py-3 text-sm text-muted-foreground lg:px-6">{mt("Niets te bestellen")}</p>;
   return <div className="divide-y divide-border">
     {groepen.map(({ groep, titel }) => {
       const eigen = regels.filter((r) => r.groep === groep);
@@ -61,12 +66,12 @@ export function DrankAdviesInhoud({ regels }: { regels: DrankAdviesRegel[] }) {
       if (!eigen.length) return null;
       return <section key={groep} aria-label={titel}>
         <div className="px-4 pt-2 lg:px-6"><SectieKop titel={titel} /></div>
-        {rest.length > 0 && bestellen.length > 0 && <p className="px-4 pt-1 text-xs text-muted-foreground lg:px-6">Deze week bestellen ({bestellen.length})</p>}
-        {bestellen.length ? <Rijen regels={bestellen} /> : <p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">Niets te bestellen</p>}
+        {rest.length > 0 && bestellen.length > 0 && <p className="px-4 pt-1 text-xs text-muted-foreground lg:px-6">{mt("Deze week bestellen (")}{bestellen.length})</p>}
+        {bestellen.length ? <Rijen regels={bestellen} /> : <p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">{mt("Niets te bestellen")}</p>}
         {rest.length > 0 && <Collapsible className="group/geen">
           <CollapsibleTrigger asChild>
             <Button type="button" variant="ghost" size="touch" className="w-full justify-between px-4 text-muted-foreground lg:px-6">
-              <span className="truncate">Geen bestelling nodig ({rest.length})</span>
+              <span className="truncate">{mt("Geen bestelling nodig (")}{rest.length})</span>
               <ChevronDown className="group-data-[state=open]/geen:rotate-180" />
             </Button>
           </CollapsibleTrigger>
@@ -78,20 +83,22 @@ export function DrankAdviesInhoud({ regels }: { regels: DrankAdviesRegel[] }) {
 }
 
 export function DrankAdvies({ vestiging }: { vestiging: string }) {
+  const mt = useMidslandVertaling();
+
   const advies = useDrankAdvies(vestiging);
   if (advies.data === null) return null;
   return <LijstKaart><Collapsible defaultOpen className="group/drank">
     <CollapsibleTrigger asChild>
       <Button type="button" variant="ghost" size="touch" className="h-auto min-h-12 w-full justify-between px-4 py-2 lg:px-6">
-        <span className="flex min-w-0 items-center gap-2"><Wine className="size-4 shrink-0 text-muted-foreground" /><span className="truncate">Drankadvies per week</span></span>
+        <span className="flex min-w-0 items-center gap-2"><Wine className="size-4 shrink-0 text-muted-foreground" /><span className="truncate">{mt("Drankadvies per week")}</span></span>
         <ChevronDown className="size-4 shrink-0 text-muted-foreground group-data-[state=open]/drank:rotate-180" />
       </Button>
     </CollapsibleTrigger>
     <CollapsibleContent>
       {advies.isLoading ? <LaadRijen /> : advies.isError
         ? <div className="flex items-center justify-between gap-3 px-4 py-3 lg:px-6">
-            <p className="text-sm text-muted-foreground">Drankadvies kon niet geladen worden. Probeer het later opnieuw.</p>
-            <Button type="button" variant="outline" size="touch" onClick={() => void advies.refetch()}>Opnieuw</Button>
+            <p className="text-sm text-muted-foreground">{mt("Drankadvies kon niet geladen worden. Probeer het later opnieuw.")}</p>
+            <Button type="button" variant="outline" size="touch" onClick={() => void advies.refetch()}>{mt("Opnieuw")}</Button>
           </div>
         : <DrankAdviesInhoud regels={advies.data ?? []} />}
     </CollapsibleContent>

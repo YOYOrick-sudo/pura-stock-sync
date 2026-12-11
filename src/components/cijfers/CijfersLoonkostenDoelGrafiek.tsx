@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -60,6 +61,8 @@ type DataPunt = {
 };
 
 export function CijfersLoonkostenDoelGrafiek({ vestigingKeuze, van, tot }: Props) {
+  const mt = useMidslandVertaling();
+
   const magLoon = useMagLoonkostenZien();
   const vestigingen = vestigingenVan(vestigingKeuze);
   const gran = granVoor(van, tot);
@@ -185,20 +188,20 @@ export function CijfersLoonkostenDoelGrafiek({ vestigingKeuze, van, tot }: Props
       <div className="flex items-baseline justify-between mb-3 gap-2">
         <div className="flex items-center gap-2">
           <Target className="w-4 h-4 text-muted-foreground" />
-          <h3 className="text-sm font-semibold text-foreground">Loonkosten-% vs doel</h3>
+          <h3 className="text-sm font-semibold text-foreground">{mt("Loonkosten-% vs doel")}</h3>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground">{subtitle}</span>
           {isOwner && (
             <Popover open={popOpen} onOpenChange={setPopOpen}>
               <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Doel aanpassen">
+                <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={mt("Doel aanpassen")}>
                   <Pencil className="w-3.5 h-3.5" />
                 </Button>
               </PopoverTrigger>
               <PopoverContent align="end" className="w-72">
                 <div className="space-y-3">
-                  <div className="text-sm font-medium">Loonkosten-doel (%)</div>
+                  <div className="text-sm font-medium">{mt("Loonkosten-doel (%)")}</div>
                   {(['Midsland', 'West'] as Vestiging[]).map((v) => (
                     <DoelInput
                       key={v}
@@ -206,14 +209,12 @@ export function CijfersLoonkostenDoelGrafiek({ vestigingKeuze, van, tot }: Props
                       huidig={doelPerVest[v]}
                       onSaved={async () => {
                         await qc.invalidateQueries({ queryKey: ['cijfers-instellingen-doel'] });
-                        toast({ title: 'Doel opgeslagen' });
+                        toast({ title: mt("Doel opgeslagen") });
                       }}
-                      onError={(m) => toast({ title: 'Opslaan mislukt', description: m, variant: 'destructive' })}
+                      onError={(m) => toast({ title: mt("Opslaan mislukt"), description: m, variant: 'destructive' })}
                     />
                   ))}
-                  <p className="text-[11px] text-muted-foreground">
-                    Zelfde waarde wordt later gebruikt voor loonkosten-alerts.
-                  </p>
+                  <p className="text-[11px] text-muted-foreground">{mt("\n                    Zelfde waarde wordt later gebruikt voor loonkosten-alerts.\n                  ")}</p>
                 </div>
               </PopoverContent>
             </Popover>
@@ -224,7 +225,7 @@ export function CijfersLoonkostenDoelGrafiek({ vestigingKeuze, van, tot }: Props
       {q.isLoading ? (
         <Skeleton className="h-[280px] w-full" />
       ) : data.length === 0 ? (
-        <EmptyState icon={Target} title="Geen data" description="Geen dagen met omzet in deze periode." />
+        <EmptyState icon={Target} title={mt("Geen data")} description={mt("Geen dagen met omzet in deze periode.")} />
       ) : (
         <div style={{ width: '100%', height: 300 }}>
           <ResponsiveContainer width="100%" height="100%">
@@ -298,6 +299,8 @@ function DoelInput({
   vestiging: Vestiging; huidig: number;
   onSaved: () => void; onError: (m: string) => void;
 }) {
+  const mt = useMidslandVertaling();
+
   const [waarde, setWaarde] = useState<string>(String(huidig));
   const [saving, setSaving] = useState(false);
   const gewijzigd = Number(waarde) !== huidig && waarde !== '';
@@ -337,7 +340,7 @@ function DoelInput({
         }}
         className="h-8"
       >
-        {saving ? '…' : 'Opslaan'}
+        {saving ? '…' : mt("Opslaan")}
       </Button>
     </div>
   );
@@ -347,6 +350,8 @@ function TT({ active, payload }: {
   active?: boolean;
   payload?: Array<{ payload?: DataPunt }>;
 }) {
+  const mt = useMidslandVertaling();
+
   if (!active || !payload?.length) return null;
   const d = payload[0]?.payload;
   if (!d) return null;
@@ -358,7 +363,7 @@ function TT({ active, payload }: {
     }}>
       <div style={{ fontSize: 11.5, color: 'hsl(var(--muted-foreground))', marginBottom: 6 }}>{d.label}</div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
-        <span style={{ fontSize: 11.5, color: 'hsl(var(--muted-foreground))' }}>Loonkosten-%</span>
+        <span style={{ fontSize: 11.5, color: 'hsl(var(--muted-foreground))' }}>{mt("Loonkosten-%")}</span>
         <span style={{
           fontSize: 14, fontWeight: 700, fontVariantNumeric: 'tabular-nums',
           color: d.status === 'slecht' ? KLEUR_SLECHT : KLEUR_GOED,
@@ -378,8 +383,7 @@ function TT({ active, payload }: {
             <span style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
               {v.pct === null ? '—' : `${v.pct.toFixed(1).replace('.', ',')}%`}
             </span>
-            <span style={{ color: 'hsl(var(--muted-foreground))', fontSize: 10 }}>
-              (doel {v.doel}%)
+            <span style={{ color: 'hsl(var(--muted-foreground))', fontSize: 10 }}>{mt("\n              (doel ")}{v.doel}%)
             </span>
           </div>
         ))}
@@ -387,11 +391,11 @@ function TT({ active, payload }: {
           display: 'flex', justifyContent: 'space-between', paddingTop: 6, marginTop: 4,
           borderTop: '1px dashed hsl(var(--border))', fontSize: 11,
         }}>
-          <span style={{ color: 'hsl(var(--muted-foreground))' }}>Omzet</span>
+          <span style={{ color: 'hsl(var(--muted-foreground))' }}>{mt("Omzet")}</span>
           <span style={{ fontVariantNumeric: 'tabular-nums' }}>{EUR2.format(d.totOmzet)}</span>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11 }}>
-          <span style={{ color: 'hsl(var(--muted-foreground))' }}>Loonkosten</span>
+          <span style={{ color: 'hsl(var(--muted-foreground))' }}>{mt("Loonkosten")}</span>
           <span style={{ fontVariantNumeric: 'tabular-nums' }}>{EUR2.format(d.totLoonkosten)}</span>
         </div>
       </div>

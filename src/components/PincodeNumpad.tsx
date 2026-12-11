@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { Delete } from 'lucide-react';
 
@@ -28,6 +29,8 @@ export function PincodeNumpad({
   loading = false,
   compact = false,
 }: PincodeNumpadProps) {
+  const mt = useMidslandVertaling();
+
   const [pin, setPin] = useState('');
   const [internalError, setInternalError] = useState<string | null>(null);
 
@@ -76,7 +79,7 @@ export function PincodeNumpad({
     <div className="flex flex-col items-center w-full">
       <div className="text-center mb-6">
         <h1 className="text-2xl font-semibold text-foreground mb-2">{title}</h1>
-        <p className="text-[15px] text-muted-foreground">{subtitle}</p>
+        <p className="text-[15px] text-muted-foreground">{mt(subtitle)}</p>
       </div>
 
       {/* Pin dots */}
@@ -97,7 +100,7 @@ export function PincodeNumpad({
       </div>
 
       {error && (
-        <p className="text-sm text-destructive mb-4 text-center">{error}</p>
+        <p className="text-sm text-destructive mb-4 text-center">{mt(error)}</p>
       )}
 
       <div
@@ -126,9 +129,7 @@ export function PincodeNumpad({
             color: 'hsl(var(--muted-foreground))',
           }}
           className="hover:bg-muted active:bg-accent active:scale-95 disabled:opacity-50"
-        >
-          Wis
-        </button>
+        >{mt("\n          Wis\n        ")}</button>
         <button
           type="button"
           onClick={() => handleDigit('0')}

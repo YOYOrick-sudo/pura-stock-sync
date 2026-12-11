@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -23,6 +24,8 @@ interface Props {
 }
 
 export function GerechtDialog({ open, onOpenChange, gerecht, categorie }: Props) {
+  const mt = useMidslandVertaling();
+
   const upsert = useUpsertGerecht();
   const [naam, setNaam] = useState('');
   const [groep, setGroep] = useState<'standaard' | 'special'>('standaard');
@@ -46,12 +49,12 @@ export function GerechtDialog({ open, onOpenChange, gerecht, categorie }: Props)
 
   const opslaan = async () => {
     if (naam.trim().length < 2) {
-      toast({ title: 'Vul een naam in', variant: 'destructive' });
+      toast({ title: mt("Vul een naam in"), variant: 'destructive' });
       return;
     }
     const prijsWaarde = prijs.trim() ? Number(prijs.replace(',', '.')) : null;
     if (prijsWaarde != null && Number.isNaN(prijsWaarde)) {
-      toast({ title: 'Prijs klopt niet', description: 'Gebruik bijvoorbeeld 3,80', variant: 'destructive' });
+      toast({ title: mt("Prijs klopt niet"), description: mt("Gebruik bijvoorbeeld 3,80"), variant: 'destructive' });
       return;
     }
     try {
@@ -71,7 +74,7 @@ export function GerechtDialog({ open, onOpenChange, gerecht, categorie }: Props)
       toast({ title: gerecht ? 'Gerecht bijgewerkt' : 'Gerecht toegevoegd' });
       onOpenChange(false);
     } catch (e: any) {
-      toast({ title: 'Opslaan mislukt', description: e?.message, variant: 'destructive' });
+      toast({ title: mt("Opslaan mislukt"), description: e?.message, variant: 'destructive' });
     }
   };
 
@@ -79,17 +82,17 @@ export function GerechtDialog({ open, onOpenChange, gerecht, categorie }: Props)
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[650px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{gerecht ? 'Gerecht bewerken' : 'Nieuw gerecht'}</DialogTitle>
+          <DialogTitle>{gerecht ? mt("Gerecht bewerken") : mt("Nieuw gerecht")}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
             <div className="space-y-2">
-              <Label htmlFor="gerecht-naam">Naam</Label>
+              <Label htmlFor="gerecht-naam">{mt("Naam")}</Label>
               <Input id="gerecht-naam" value={naam} onChange={(e) => setNaam(e.target.value)} className="h-11" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="gerecht-prijs">Prijs (optioneel)</Label>
+              <Label htmlFor="gerecht-prijs">{mt("Prijs (optioneel)")}</Label>
               <Input
                 id="gerecht-prijs"
                 value={prijs}
@@ -102,7 +105,7 @@ export function GerechtDialog({ open, onOpenChange, gerecht, categorie }: Props)
           </div>
 
           <div className="space-y-2">
-            <Label>Groep</Label>
+            <Label>{mt("Groep")}</Label>
             <div className="flex gap-2">
               {(['standaard', 'special'] as const).map((g) => (
                 <button
@@ -114,14 +117,14 @@ export function GerechtDialog({ open, onOpenChange, gerecht, categorie }: Props)
                     groep === g ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground hover:bg-muted/80',
                   )}
                 >
-                  {g === 'standaard' ? 'Standaard assortiment' : 'Special'}
+                  {g === 'standaard' ? mt("Standaard assortiment") : mt("Special")}
                 </button>
               ))}
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label>Allergenen en labels</Label>
+            <Label>{mt("Allergenen en labels")}</Label>
             <div className="flex flex-wrap gap-2">
               {GERECHT_LABEL_CODES.map((code) => {
                 const actief = labels.includes(code);
@@ -149,30 +152,28 @@ export function GerechtDialog({ open, onOpenChange, gerecht, categorie }: Props)
 
           <div className="flex items-center justify-between rounded-polar border p-4">
             <div>
-              <p className="text-sm font-medium">Gecontroleerd</p>
-              <p className="text-xs text-muted-foreground">Uit = toont oranje waarschuwing "nog te controleren"</p>
+              <p className="text-sm font-medium">{mt("Gecontroleerd")}</p>
+              <p className="text-xs text-muted-foreground">{mt("Uit = toont oranje waarschuwing \"nog te controleren\"")}</p>
             </div>
             <Switch checked={gecontroleerd} onCheckedChange={setGecontroleerd} />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="gerecht-notitie">Notitie (optioneel)</Label>
+            <Label htmlFor="gerecht-notitie">{mt("Notitie (optioneel)")}</Label>
             <Textarea
               id="gerecht-notitie"
               value={notitie}
               onChange={(e) => setNotitie(e.target.value)}
               rows={2}
-              placeholder="Bijv. wisselende leverancier, sporen van noten"
+              placeholder={mt("Bijv. wisselende leverancier, sporen van noten")}
             />
           </div>
         </div>
 
         <DialogFooter>
-          <Button variant="outline" className="min-h-[44px]" onClick={() => onOpenChange(false)}>
-            Annuleren
-          </Button>
+          <Button variant="outline" className="min-h-[44px]" onClick={() => onOpenChange(false)}>{mt("\n            Annuleren\n          ")}</Button>
           <Button className="min-h-[44px]" onClick={opslaan} disabled={upsert.isPending}>
-            {upsert.isPending ? 'Opslaan…' : 'Opslaan'}
+            {upsert.isPending ? mt("Opslaan…") : mt("Opslaan")}
           </Button>
         </DialogFooter>
       </DialogContent>

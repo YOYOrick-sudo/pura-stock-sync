@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,8 @@ export function NextActionModal({
   suggestedDays = 3,
   actionLabel,
 }: NextActionModalProps) {
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const [nextActionType, setNextActionType] = useState('follow_up');
   const [nextActionDate, setNextActionDate] = useState('');
@@ -60,12 +63,12 @@ export function NextActionModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className={isMobile ? 'sm:max-w-md !w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto min-w-0 [&_button]:min-h-11 [&_button]:min-w-11 [&_input]:h-11 [&_input]:min-w-0 [&_input]:text-base [&_textarea]:text-base [&_.grid]:!grid-cols-1' : 'sm:max-w-md'}>
         <DialogHeader>
-          <DialogTitle>Volgende Actie Plannen</DialogTitle>
+          <DialogTitle>{mt("Volgende Actie Plannen")}</DialogTitle>
         </DialogHeader>
         
         <div className="space-y-4 py-4">
           <div className="space-y-2">
-            <Label>Type actie</Label>
+            <Label>{mt("Type actie")}</Label>
             <Select value={nextActionType} onValueChange={setNextActionType}>
               <SelectTrigger>
                 <SelectValue />
@@ -82,7 +85,7 @@ export function NextActionModal({
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Datum</Label>
+              <Label>{mt("Datum")}</Label>
               <Input
                 type="date"
                 value={nextActionDate}
@@ -90,7 +93,7 @@ export function NextActionModal({
               />
             </div>
             <div className="space-y-2">
-              <Label>Tijd</Label>
+              <Label>{mt("Tijd")}</Label>
               <Input
                 type="time"
                 value={nextActionTime}
@@ -100,23 +103,19 @@ export function NextActionModal({
           </div>
 
           <div className="space-y-2">
-            <Label>Notities (optioneel)</Label>
+            <Label>{mt("Notities (optioneel)")}</Label>
             <Textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Voeg eventuele notities toe..."
+              placeholder={mt("Voeg eventuele notities toe...")}
               rows={3}
             />
           </div>
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Annuleren
-          </Button>
-          <Button onClick={handleConfirm} disabled={!nextActionDate}>
-            Bevestigen
-          </Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>{mt("\n            Annuleren\n          ")}</Button>
+          <Button onClick={handleConfirm} disabled={!nextActionDate}>{mt("\n            Bevestigen\n          ")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

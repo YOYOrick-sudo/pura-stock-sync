@@ -1,3 +1,5 @@
+import { useMidslandDatumLocale } from '@/hooks/useMidslandVertaling';
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -25,6 +27,10 @@ interface AssignmentDraft {
 }
 
 export function PersonModal({ open, onClose, person }: PersonModalProps) {
+  const midslandLocale = useMidslandDatumLocale();
+
+  const mt = useMidslandVertaling();
+
   const { data: locations = [] } = useLocations();
   const { data: teams = [] } = useTeams();
   const { data: housing = [] } = useHousing();
@@ -135,27 +141,24 @@ export function PersonModal({ open, onClose, person }: PersonModalProps) {
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-[650px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{person ? "Collega bewerken" : "Nieuwe collega"}</DialogTitle>
+          <DialogTitle>{person ? mt("Collega bewerken") : mt("Nieuwe collega")}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="p-name">Naam</Label>
-            <Input id="p-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Voornaam Achternaam" />
+            <Label htmlFor="p-name">{mt("Naam")}</Label>
+            <Input id="p-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={mt("Voornaam Achternaam")} />
           </div>
 
           {/* Assignments — multi-locatie */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label>Vestiging & team</Label>
+              <Label>{mt("Vestiging & team")}</Label>
               {assignments.length < locations.length && (
                 <Button type="button" variant="ghost" size="sm" onClick={addAssignment} className="h-7 text-xs">
-                  <Plus className="h-3.5 w-3.5 mr-1" /> Locatie toevoegen
-                </Button>
+                  <Plus className="h-3.5 w-3.5 mr-1" />{mt(" Locatie toevoegen\n                ")}</Button>
               )}
             </div>
-            <p className="text-xs text-muted-foreground -mt-1">
-              Eén persoon kan op meerdere vestigingen actief zijn. Per vestiging kies je een team.
-            </p>
+            <p className="text-xs text-muted-foreground -mt-1">{mt("\n              Eén persoon kan op meerdere vestigingen actief zijn. Per vestiging kies je een team.\n            ")}</p>
 
             <div className="space-y-2">
               {assignments.map((a, idx) => {
@@ -165,7 +168,7 @@ export function PersonModal({ open, onClose, person }: PersonModalProps) {
                   <div key={idx} className="grid grid-cols-[1fr_1fr_auto] gap-2 items-start">
                     <Select value={a.location_id} onValueChange={(v) => handleLocationChange(idx, v)}>
                       <SelectTrigger>
-                        <SelectValue placeholder="Kies vestiging" />
+                        <SelectValue placeholder={mt("Kies vestiging")} />
                       </SelectTrigger>
                       <SelectContent>
                         {locations.map((l) => (
@@ -181,11 +184,11 @@ export function PersonModal({ open, onClose, person }: PersonModalProps) {
                       disabled={!a.location_id}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder={a.location_id ? "Kies team" : "Kies eerst vestiging"} />
+                        <SelectValue placeholder={a.location_id ? mt("Kies team") : mt("Kies eerst vestiging")} />
                       </SelectTrigger>
                       <SelectContent>
                         {teamsForLoc.length === 0 && a.location_id && (
-                          <div className="px-2 py-1.5 text-sm text-muted-foreground">Geen teams</div>
+                          <div className="px-2 py-1.5 text-sm text-muted-foreground">{mt("Geen teams")}</div>
                         )}
                         {teamsForLoc.map((t) => (
                           <SelectItem key={t.id} value={t.id}>
@@ -201,7 +204,7 @@ export function PersonModal({ open, onClose, person }: PersonModalProps) {
                       onClick={() => removeAssignment(idx)}
                       disabled={assignments.length === 1}
                       className="h-10 w-10 text-muted-foreground hover:text-destructive"
-                      aria-label="Locatie verwijderen"
+                      aria-label={mt("Locatie verwijderen")}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -212,7 +215,7 @@ export function PersonModal({ open, onClose, person }: PersonModalProps) {
           </div>
 
           <div className="space-y-2">
-            <Label>Slaapplek</Label>
+            <Label>{mt("Slaapplek")}</Label>
             <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
               <input
                 type="checkbox"
@@ -226,7 +229,7 @@ export function PersonModal({ open, onClose, person }: PersonModalProps) {
                 }}
                 className="h-4 w-4 rounded border-input"
               />
-              <span>Heeft geen woonruimte nodig (woont thuis)</span>
+              <span>{mt("Heeft geen woonruimte nodig (woont thuis)")}</span>
             </label>
             <Select
               value={housingId || "__none"}
@@ -238,10 +241,10 @@ export function PersonModal({ open, onClose, person }: PersonModalProps) {
               disabled={housingNotNeeded}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Kies slaapplek" />
+                <SelectValue placeholder={mt("Kies slaapplek")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="__none">Geen slaapplek</SelectItem>
+                <SelectItem value="__none">{mt("Geen slaapplek")}</SelectItem>
                 {housing.map((h) => (
                   <SelectItem key={h.id} value={h.id}>
                     <span className="flex items-center gap-2">
@@ -256,13 +259,13 @@ export function PersonModal({ open, onClose, person }: PersonModalProps) {
 
           {housingId && rooms.length > 0 && (
             <div className="space-y-2">
-              <Label>Kamer</Label>
+              <Label>{mt("Kamer")}</Label>
               <Select value={roomId || "__none"} onValueChange={(v) => setRoomId(v === "__none" ? "" : v)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Kies kamer" />
+                  <SelectValue placeholder={mt("Kies kamer")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="__none">Geen specifieke kamer</SelectItem>
+                  <SelectItem value="__none">{mt("Geen specifieke kamer")}</SelectItem>
                   {rooms.map((r) => (
                     <SelectItem key={r.id} value={r.id}>
                       {r.name}
@@ -274,17 +277,17 @@ export function PersonModal({ open, onClose, person }: PersonModalProps) {
             </div>
           )}
           {housingId && rooms.length === 0 && (
-            <p className="text-xs text-muted-foreground -mt-2">Deze slaapplek heeft geen kamers gedefinieerd.</p>
+            <p className="text-xs text-muted-foreground -mt-2">{mt("Deze slaapplek heeft geen kamers gedefinieerd.")}</p>
           )}
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label>Startdatum</Label>
+              <Label>{mt("Startdatum")}</Label>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button variant="outline" className="w-full justify-start font-normal">
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {start ? format(start, "d MMM yyyy", { locale: nl }) : "Kies datum"}
+                    {start ? format(start, "d MMM yyyy", { locale: midslandLocale }) : mt("Kies datum")}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
@@ -293,12 +296,12 @@ export function PersonModal({ open, onClose, person }: PersonModalProps) {
               </Popover>
             </div>
             <div className="space-y-2">
-              <Label>Einddatum</Label>
+              <Label>{mt("Einddatum")}</Label>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button variant="outline" className="w-full justify-start font-normal">
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {end ? format(end, "d MMM yyyy", { locale: nl }) : "Kies datum"}
+                    {end ? format(end, "d MMM yyyy", { locale: midslandLocale }) : mt("Kies datum")}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
@@ -313,15 +316,13 @@ export function PersonModal({ open, onClose, person }: PersonModalProps) {
             onClick={() => setShowDetails((s) => !s)}
             className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition"
           >
-            <ChevronDown className={`h-4 w-4 transition-transform ${showDetails ? "rotate-180" : ""}`} />
-            Meer details
-          </button>
+            <ChevronDown className={`h-4 w-4 transition-transform ${showDetails ? "rotate-180" : ""}`} />{mt("\n            Meer details\n          ")}</button>
 
           {showDetails && (
             <div className="space-y-3 pt-2 border-t">
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
-                  <Label>Dagen per week</Label>
+                  <Label>{mt("Dagen per week")}</Label>
                   <Select value={daysPerWeek} onValueChange={setDaysPerWeek}>
                     <SelectTrigger>
                       <SelectValue placeholder="—" />
@@ -336,36 +337,34 @@ export function PersonModal({ open, onClose, person }: PersonModalProps) {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Competentie</Label>
+                  <Label>{mt("Competentie")}</Label>
                   <Select value={competence} onValueChange={setCompetence}>
                     <SelectTrigger>
                       <SelectValue placeholder="—" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="sterk">Sterk</SelectItem>
-                      <SelectItem value="gemiddeld">Gemiddeld</SelectItem>
-                      <SelectItem value="zwak">Zwak</SelectItem>
+                      <SelectItem value="sterk">{mt("Sterk")}</SelectItem>
+                      <SelectItem value="gemiddeld">{mt("Gemiddeld")}</SelectItem>
+                      <SelectItem value="zwak">{mt("Zwak")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>Betaling</Label>
+                <Label>{mt("Betaling")}</Label>
                 <Input value={pay} onChange={(e) => setPay(e.target.value)} placeholder="bv. €14/uur" />
               </div>
               <div className="space-y-2">
-                <Label>Notities</Label>
+                <Label>{mt("Notities")}</Label>
                 <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} />
               </div>
             </div>
           )}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
-            Annuleren
-          </Button>
+          <Button variant="outline" onClick={onClose}>{mt("\n            Annuleren\n          ")}</Button>
           <Button disabled={!canSubmit || createMut.isPending || updateMut.isPending} onClick={handleSubmit}>
-            {person ? "Opslaan" : "Toevoegen"}
+            {person ? mt("Opslaan") : mt("Toevoegen")}
           </Button>
         </DialogFooter>
       </DialogContent>

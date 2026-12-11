@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -6,6 +7,8 @@ import { pijlRichting, prijsTooltip, type PrijsSignaal } from '@/lib/prijsSignaa
 
 /** Klein, rustig prijsicoon: alleen zichtbaar als de prijs duidelijk afwijkt van normaal. */
 export function PrijsPijl({ signaal, eenheid, alleenDuurder = false }: { signaal: PrijsSignaal | null; eenheid?: string | null; alleenDuurder?: boolean }) {
+  const mt = useMidslandVertaling();
+
   const [open, setOpen] = useState(false);
   const richting = pijlRichting(signaal);
   if (!signaal || !richting || (alleenDuurder && richting === 'omlaag')) return null;
@@ -13,7 +16,7 @@ export function PrijsPijl({ signaal, eenheid, alleenDuurder = false }: { signaal
   const inhoud = (
     <span className="block text-sm">
       {tekst}
-      <span className="block text-xs text-muted-foreground">per {eenheid || 'besteleenheid'}, excl. btw</span>
+      <span className="block text-xs text-muted-foreground">{mt("per ")}{eenheid || 'besteleenheid'}{mt(", excl. btw")}</span>
     </span>
   );
   const Icoon = richting === 'omlaag' ? ArrowDown : ArrowUp;

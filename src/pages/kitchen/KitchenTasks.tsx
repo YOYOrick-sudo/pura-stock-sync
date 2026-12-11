@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { KitchenLayout } from '@/components/kitchen/KitchenLayout';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -10,6 +11,8 @@ import { EmptyState } from '@/components/kitchen/EmptyState';
 import { devLog } from "@/lib/devLog";
 
 export default function KitchenTasks() {
+  const mt = useMidslandVertaling();
+
   // TODO: Replace with actual data from useKitchenTasks hook
   const todayTasks: any[] = [];
   const weekTasks: any[] = [];
@@ -34,8 +37,8 @@ export default function KitchenTasks() {
       return (
         <EmptyState
           icon={CheckSquare}
-          title="Geen taken"
-          description="Alle taken zijn voltooid of er zijn nog geen taken toegevoegd"
+          title={mt("Geen taken")}
+          description={mt("Alle taken zijn voltooid of er zijn nog geen taken toegevoegd")}
         />
       );
     }
@@ -89,21 +92,19 @@ export default function KitchenTasks() {
   };
 
   return (
-    <KitchenLayout title="Taken" subtitle="Schoonmaak & onderhoud">
+    <KitchenLayout title={mt("Taken")} subtitle={mt("Schoonmaak & onderhoud")}>
       <div className="space-y-6">
         <div className="flex justify-end">
           <Button className="bg-primary hover:bg-primary-hover">
-            <Plus className="h-4 w-4 mr-2" />
-            Nieuwe taak
-          </Button>
+            <Plus className="h-4 w-4 mr-2" />{mt("\n            Nieuwe taak\n          ")}</Button>
         </div>
 
         <Tabs defaultValue="today" className="space-y-6">
           <TabsList className="grid w-full grid-cols-4 bg-card">
-            <TabsTrigger value="today">Vandaag</TabsTrigger>
-            <TabsTrigger value="week">Deze week</TabsTrigger>
-            <TabsTrigger value="cleaning">Schoonmaak</TabsTrigger>
-            <TabsTrigger value="maintenance">Onderhoud</TabsTrigger>
+            <TabsTrigger value="today">{mt("Vandaag")}</TabsTrigger>
+            <TabsTrigger value="week">{mt("Deze week")}</TabsTrigger>
+            <TabsTrigger value="cleaning">{mt("Schoonmaak")}</TabsTrigger>
+            <TabsTrigger value="maintenance">{mt("Onderhoud")}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="today">{renderTaskList(todayTasks)}</TabsContent>

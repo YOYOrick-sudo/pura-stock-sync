@@ -1,3 +1,5 @@
+import { useMidslandDatumLocale } from '@/hooks/useMidslandVertaling';
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useMemo } from "react";
 import { eachDayOfInterval, format, isWithinInterval, parseISO, isAfter, isSameDay, differenceInDays } from "date-fns";
 import { nl } from "date-fns/locale";
@@ -71,6 +73,10 @@ function joinRanges(parts: string[]): string {
 }
 
 export function HousingOccupancyStrip({ housing, people, windowStart, windowEnd }: HousingOccupancyStripProps) {
+  const midslandLocale = useMidslandDatumLocale();
+
+  const mt = useMidslandVertaling();
+
   const today = useMemo(() => new Date(), []);
 
   const tiles = useMemo(() => {
@@ -134,7 +140,7 @@ export function HousingOccupancyStrip({ housing, people, windowStart, windowEnd 
       }
 
       const freeLabel = firstFreeDate
-        ? `vanaf ${format(firstFreeDate, "d MMMM", { locale: nl })}`
+        ? `vanaf ${format(firstFreeDate, "d MMMM", { locale: midslandLocale })}`
         : null;
 
       return { housing: h, counts, current, cap, status, busyLabel, freeLabel, overbookedIdx };
@@ -176,14 +182,12 @@ export function HousingOccupancyStrip({ housing, people, windowStart, windowEnd 
                       <button
                         type="button"
                         className="text-muted-foreground hover:text-foreground transition-colors"
-                        aria-label="Uitleg"
+                        aria-label={mt("Uitleg")}
                       >
                         <Info className="h-3.5 w-3.5" />
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent side="top" className="max-w-[260px] text-xs leading-relaxed">
-                      Bezetting in de periode die je in de tijdlijn ziet. Bewoners lossen elkaar af, dus het kan tijdelijk vol zijn en daarna weer ruimte hebben.
-                    </TooltipContent>
+                    <TooltipContent side="top" className="max-w-[260px] text-xs leading-relaxed">{mt("\n                      Bezetting in de periode die je in de tijdlijn ziet. Bewoners lossen elkaar af, dus het kan tijdelijk vol zijn en daarna weer ruimte hebben.\n                    ")}</TooltipContent>
                   </Tooltip>
                 </div>
               </div>
@@ -191,23 +195,23 @@ export function HousingOccupancyStrip({ housing, people, windowStart, windowEnd 
               {/* Info-regels */}
               <div className="space-y-1 text-sm">
                 <div className="flex gap-2">
-                  <span className="text-muted-foreground w-10 flex-shrink-0">Nu</span>
+                  <span className="text-muted-foreground w-10 flex-shrink-0">{mt("Nu")}</span>
                   <span>
                     {cap != null
-                      ? <><span className="font-medium">{current}</span> van {cap} plekken bezet</>
+                      ? <><span className="font-medium">{current}</span>{mt(" van ")}{cap}{mt(" plekken bezet")}</>
                       : <><span className="font-medium">{current}</span> {current === 1 ? "bewoner" : "bewoners"}</>
                     }
                   </span>
                 </div>
                 {busyLabel && (
                   <div className="flex gap-2">
-                    <span className="text-muted-foreground w-10 flex-shrink-0">Druk</span>
+                    <span className="text-muted-foreground w-10 flex-shrink-0">{mt("Druk")}</span>
                     <span className={overbookedIdx.length > 0 ? "text-destructive" : ""}>{busyLabel}</span>
                   </div>
                 )}
                 {freeLabel && (
                   <div className="flex gap-2">
-                    <span className="text-muted-foreground w-10 flex-shrink-0">Vrij</span>
+                    <span className="text-muted-foreground w-10 flex-shrink-0">{mt("Vrij")}</span>
                     <span>{freeLabel}</span>
                   </div>
                 )}

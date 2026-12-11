@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useEffect, useState } from 'react';
 import { Share, X } from 'lucide-react';
 
@@ -22,6 +23,8 @@ function isStandalone(): boolean {
 }
 
 export const PWAInstallHint = () => {
+  const mt = useMidslandVertaling();
+
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -53,16 +56,13 @@ export const PWAInstallHint = () => {
           <Share className="w-4 h-4 text-primary" />
         </div>
         <div className="flex-1 text-sm text-foreground leading-snug">
-          <div className="font-semibold mb-0.5">Tip voor de iPad</div>
-          <div className="text-muted-foreground">
-            Tik op <span className="font-medium text-foreground">Delen</span> →{' '}
-            <span className="font-medium text-foreground">Zet op beginscherm</span> voor een
-            stabielere sessie (minder vaak opnieuw inloggen).
-          </div>
+          <div className="font-semibold mb-0.5">{mt("Tip voor de iPad")}</div>
+          <div className="text-muted-foreground">{mt("\n            Tik op ")}<span className="font-medium text-foreground">{mt("Delen")}</span> →{' '}
+            <span className="font-medium text-foreground">{mt("Zet op beginscherm")}</span>{mt(" voor een\n            stabielere sessie (minder vaak opnieuw inloggen).\n          ")}</div>
         </div>
         <button
           onClick={dismiss}
-          aria-label="Sluiten"
+          aria-label={mt("Sluiten")}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] text-muted-foreground hover:bg-muted"
         >
           <X className="w-4 h-4" />

@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -44,6 +45,8 @@ const leeg = {
 };
 
 export function MethodesKaart({ receptId, kanBeheren = true }: Props) {
+  const mt = useMidslandVertaling();
+
   const { data: methodes = [], isLoading, isError } = useMethodes(receptId);
   const save = useSaveMethode();
   const del = useDeleteMethode();
@@ -74,11 +77,11 @@ export function MethodesKaart({ receptId, kanBeheren = true }: Props) {
 
   const opslaan = async () => {
     if (!form.visuele_eenheid.trim()) {
-      toast.error('Vul een zichtbare eenheid in, bijvoorbeeld "bak"');
+      toast.error(mt("Vul een zichtbare eenheid in, bijvoorbeeld \"bak\""));
       return;
     }
     if (!form.output_hoeveelheid || form.output_hoeveelheid <= 0) {
-      toast.error('Opbrengst moet groter dan 0 zijn');
+      toast.error(mt("Opbrengst moet groter dan 0 zijn"));
       return;
     }
     try {
@@ -104,7 +107,7 @@ export function MethodesKaart({ receptId, kanBeheren = true }: Props) {
   const verwijder = async (m: HalffabricaatMethode) => {
     try {
       await del.mutateAsync(m.id);
-      toast.success('Handeling verwijderd');
+      toast.success(mt("Handeling verwijderd"));
     } catch (e: any) {
       toast.error('Verwijderen mislukt: ' + (e?.message ?? 'onbekende fout'));
     }
@@ -113,23 +116,21 @@ export function MethodesKaart({ receptId, kanBeheren = true }: Props) {
   return (
     <Card>
       <div className="flex min-h-12 items-center justify-between gap-2 border-b border-border px-4 lg:px-6">
-        <h2 className="text-sm font-semibold text-foreground">Handelingen</h2>
+        <h2 className="text-sm font-semibold text-foreground">{mt("Handelingen")}</h2>
         {kanBeheren && (
           <Button size="touch" variant="outline" onClick={openNieuw}>
-            <Plus aria-hidden />
-            Handeling
-          </Button>
+            <Plus aria-hidden />{mt("\n            Handeling\n          ")}</Button>
         )}
       </div>
 
       {isLoading && !isError ? (
         <div className="space-y-2 px-4 py-2 lg:px-6" aria-busy="true">
-          <span className="sr-only">Handelingen laden</span>
+          <span className="sr-only">{mt("Handelingen laden")}</span>
           <Skeleton className="h-11 w-full rounded-polar-sm" />
           <Skeleton className="h-11 w-2/3 rounded-polar-sm" />
         </div>
       ) : methodes.length === 0 ? (
-        <p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">Geen handelingen.</p>
+        <p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">{mt("Geen handelingen.")}</p>
       ) : (
         <ul>
           {methodes.map((m) => (
@@ -143,13 +144,11 @@ export function MethodesKaart({ receptId, kanBeheren = true }: Props) {
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                   <span className="inline-flex items-center gap-2">
-                    <Clock className="h-4 w-4" aria-hidden />~{m.standaard_duur} min
-                  </span>
+                    <Clock className="h-4 w-4" aria-hidden />~{m.standaard_duur}{mt(" min\n                  ")}</span>
                   {m.houdbaarheid != null && (
                     <span className="inline-flex items-center gap-2">
                       <CalendarClock className="h-4 w-4" aria-hidden />
-                      {telwoord(m.houdbaarheid, 'dag', 'dagen')} houdbaar
-                    </span>
+                      {telwoord(m.houdbaarheid, 'dag', 'dagen')}{mt(" houdbaar\n                    ")}</span>
                   )}
                 </div>
                 {m.instructie && (
@@ -158,14 +157,14 @@ export function MethodesKaart({ receptId, kanBeheren = true }: Props) {
               </div>
               {kanBeheren && (
                 <div className="flex shrink-0 items-center gap-2">
-                  <Button size="touch-icon" variant="ghost" aria-label="Bewerken" onClick={() => openBewerk(m)}>
+                  <Button size="touch-icon" variant="ghost" aria-label={mt("Bewerken")} onClick={() => openBewerk(m)}>
                     <Pencil aria-hidden />
                   </Button>
                   <Button
                     size="touch-icon"
                     variant="ghost"
                     className="text-destructive hover:text-destructive"
-                    aria-label="Verwijderen"
+                    aria-label={mt("Verwijderen")}
                     onClick={() => verwijder(m)}
                   >
                     <Trash2 aria-hidden />
@@ -180,12 +179,12 @@ export function MethodesKaart({ receptId, kanBeheren = true }: Props) {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-[650px]">
           <DialogHeader>
-            <DialogTitle>{editId ? 'Handeling bewerken' : 'Handeling toevoegen'}</DialogTitle>
+            <DialogTitle>{editId ? mt("Handeling bewerken") : mt("Handeling toevoegen")}</DialogTitle>
           </DialogHeader>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label>Soort handeling</Label>
+              <Label>{mt("Soort handeling")}</Label>
               <Select value={form.type} onValueChange={(v) => setForm((f) => ({ ...f, type: v }))}>
                 <SelectTrigger className="h-11">
                   <SelectValue />
@@ -201,17 +200,17 @@ export function MethodesKaart({ receptId, kanBeheren = true }: Props) {
             </div>
 
             <div className="space-y-2">
-              <Label>Zichtbare eenheid</Label>
+              <Label>{mt("Zichtbare eenheid")}</Label>
               <Input
                 className="h-11"
-                placeholder="bak, bus, gastro"
+                placeholder={mt("bak, bus, gastro")}
                 value={form.visuele_eenheid}
                 onChange={(e) => setForm((f) => ({ ...f, visuele_eenheid: e.target.value }))}
               />
             </div>
 
             <div className="space-y-2">
-              <Label>Opbrengst per eenheid</Label>
+              <Label>{mt("Opbrengst per eenheid")}</Label>
               <Input
                 className="h-11"
                 type="number"
@@ -222,7 +221,7 @@ export function MethodesKaart({ receptId, kanBeheren = true }: Props) {
             </div>
 
             <div className="space-y-2">
-              <Label>Eenheid opbrengst</Label>
+              <Label>{mt("Eenheid opbrengst")}</Label>
               <Select
                 value={form.output_eenheid}
                 onValueChange={(v) => setForm((f) => ({ ...f, output_eenheid: v }))}
@@ -241,7 +240,7 @@ export function MethodesKaart({ receptId, kanBeheren = true }: Props) {
             </div>
 
             <div className="space-y-2">
-              <Label>Standaardduur (minuten)</Label>
+              <Label>{mt("Standaardduur (minuten)")}</Label>
               <Input
                 className="h-11"
                 type="number"
@@ -252,12 +251,12 @@ export function MethodesKaart({ receptId, kanBeheren = true }: Props) {
             </div>
 
             <div className="space-y-2">
-              <Label>Houdbaarheid (dagen)</Label>
+              <Label>{mt("Houdbaarheid (dagen)")}</Label>
               <Input
                 className="h-11"
                 type="number"
                 inputMode="numeric"
-                placeholder="leeg = onbekend"
+                placeholder={mt("leeg = onbekend")}
                 value={form.houdbaarheid ?? ''}
                 onChange={(e) =>
                   setForm((f) => ({
@@ -269,10 +268,10 @@ export function MethodesKaart({ receptId, kanBeheren = true }: Props) {
             </div>
 
             <div className="space-y-2 sm:col-span-2">
-              <Label>Korte instructie (optioneel)</Label>
+              <Label>{mt("Korte instructie (optioneel)")}</Label>
               <Textarea
                 rows={3}
-                placeholder="Wat moet er precies gebeuren?"
+                placeholder={mt("Wat moet er precies gebeuren?")}
                 value={form.instructie}
                 onChange={(e) => setForm((f) => ({ ...f, instructie: e.target.value }))}
               />
@@ -280,11 +279,9 @@ export function MethodesKaart({ receptId, kanBeheren = true }: Props) {
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)} disabled={save.isPending}>
-              Annuleren
-            </Button>
+            <Button variant="outline" onClick={() => setOpen(false)} disabled={save.isPending}>{mt("\n              Annuleren\n            ")}</Button>
             <Button onClick={opslaan} disabled={save.isPending}>
-              {save.isPending ? 'Opslaan…' : 'Opslaan'}
+              {save.isPending ? mt("Opslaan…") : mt("Opslaan")}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +21,8 @@ const contactSchema = z.object({
 });
 
 const ContactStep = ({ data, onSubmit, onBack }: ContactStepProps) => {
+  const mt = useMidslandVertaling();
+
   const [formData, setFormData] = useState({
     name: data.name,
     email: data.email,
@@ -50,21 +53,17 @@ const ContactStep = ({ data, onSubmit, onBack }: ContactStepProps) => {
 
   return (
     <div className="animate-slide-up max-w-md mx-auto">
-      <h2 className="text-2xl font-bold text-center mb-2">
-        Your Details
-      </h2>
-      <p className="text-center text-muted-foreground mb-8">
-        We'll send you a confirmation
-      </p>
+      <h2 className="text-2xl font-bold text-center mb-2">{mt("\n        Your Details\n      ")}</h2>
+      <p className="text-center text-muted-foreground mb-8">{mt("\n        We'll send you a confirmation\n      ")}</p>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="space-y-2">
-          <Label htmlFor="name">Name *</Label>
+          <Label htmlFor="name">{mt("Name *")}</Label>
           <Input
             id="name"
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            placeholder="John Doe"
+            placeholder={mt("John Doe")}
             className={errors.name ? "border-destructive" : ""}
           />
           {errors.name && (
@@ -73,7 +72,7 @@ const ContactStep = ({ data, onSubmit, onBack }: ContactStepProps) => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="email">Email *</Label>
+          <Label htmlFor="email">{mt("Email *")}</Label>
           <Input
             id="email"
             type="email"
@@ -88,7 +87,7 @@ const ContactStep = ({ data, onSubmit, onBack }: ContactStepProps) => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="phone">Phone *</Label>
+          <Label htmlFor="phone">{mt("Phone *")}</Label>
           <Input
             id="phone"
             type="tel"
@@ -103,23 +102,19 @@ const ContactStep = ({ data, onSubmit, onBack }: ContactStepProps) => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="notes">Special Requests (Optional)</Label>
+          <Label htmlFor="notes">{mt("Special Requests (Optional)")}</Label>
           <Textarea
             id="notes"
             value={formData.notes}
             onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-            placeholder="Allergies, dietary preferences, or special occasions..."
+            placeholder={mt("Allergies, dietary preferences, or special occasions...")}
             rows={4}
           />
         </div>
 
         <div className="flex gap-3">
-          <Button type="button" variant="outline" onClick={onBack} className="flex-1">
-            Back
-          </Button>
-          <Button type="submit" className="flex-1">
-            Complete Reservation
-          </Button>
+          <Button type="button" variant="outline" onClick={onBack} className="flex-1">{mt("\n            Back\n          ")}</Button>
+          <Button type="submit" className="flex-1">{mt("\n            Complete Reservation\n          ")}</Button>
         </div>
       </form>
     </div>

@@ -4,6 +4,9 @@ import { TALEN, VOERTAAL } from '@/lib/taalTerugval';
 import nl from './nl.json';
 import en from './en.json';
 import es from './es.json';
+import midslandNl from './midsland-nl.json';
+import midslandEn from './midsland-en.json';
+import midslandEs from './midsland-es.json';
 
 export const TAAL_SLEUTEL = 'app-taal';
 
@@ -17,7 +20,11 @@ function opgeslagenTaal() {
 }
 
 void i18n.use(initReactI18next).init({
-  resources: { nl: { translation: nl }, en: { translation: en }, es: { translation: es } },
+  resources: {
+    nl: { translation: nl, midsland: midslandNl },
+    en: { translation: en, midsland: midslandEn },
+    es: { translation: es, midsland: midslandEs },
+  },
   lng: typeof window === 'undefined' ? VOERTAAL : opgeslagenTaal(),
   fallbackLng: VOERTAAL,
   interpolation: { escapeValue: false },

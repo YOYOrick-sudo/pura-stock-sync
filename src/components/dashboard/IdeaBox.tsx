@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { Lightbulb, Send } from 'lucide-react';
 
@@ -9,6 +10,8 @@ import { toast } from 'sonner';
 import { devError } from "@/lib/devLog";
 
 export function IdeaBox() {
+  const mt = useMidslandVertaling();
+
   const [idea, setIdea] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const { userLocation } = useUserLocation();
@@ -28,16 +31,16 @@ export function IdeaBox() {
       const ontvangers = (data as { ontvangers?: number } | null)?.ontvangers ?? 0;
 
       if (mislukt > 0 && mislukt === ontvangers) {
-        toast.error('Idee opgeslagen, maar versturen van mail naar MT is mislukt.');
+        toast.error(mt("Idee opgeslagen, maar versturen van mail naar MT is mislukt."));
       } else if (mislukt > 0) {
         toast.warning(`Idee verstuurd, maar ${mislukt} van ${ontvangers} mails faalden.`);
       } else {
-        toast.success('Bedankt! Je idee is anoniem verstuurd naar het MT.');
+        toast.success(mt("Bedankt! Je idee is anoniem verstuurd naar het MT."));
       }
       setIdea('');
     } catch (error) {
       devError('Error submitting idea:', error);
-      toast.error('Er ging iets mis bij het versturen.');
+      toast.error(mt("Er ging iets mis bij het versturen."));
     } finally {
       setSubmitting(false);
     }
@@ -49,14 +52,14 @@ export function IdeaBox() {
           <div className="p-1.5 rounded-md bg-secondary">
             <Lightbulb size={16} className="text-primary" />
           </div>
-          <h3 className="text-sm font-semibold text-foreground">Ideeënbus</h3>
-          <span className="text-xs text-muted-foreground">— anoniem</span>
+          <h3 className="text-sm font-semibold text-foreground">{mt("Ideeënbus")}</h3>
+          <span className="text-xs text-muted-foreground">{mt("— anoniem")}</span>
         </div>
         
         <Textarea
           value={idea}
           onChange={(e) => setIdea(e.target.value)}
-          placeholder="Deel je idee, suggestie of feedback..."
+          placeholder={mt("Deel je idee, suggestie of feedback...")}
           maxLength={500}
           className="min-h-[80px] text-sm resize-none mb-2"
           disabled={submitting}
@@ -72,7 +75,7 @@ export function IdeaBox() {
             disabled={!idea.trim() || submitting}
           >
             <Send size={14} />
-            {submitting ? 'Versturen...' : 'Verstuur'}
+            {submitting ? mt("Versturen...") : mt("Verstuur")}
           </Button>
         </div>
     </div>

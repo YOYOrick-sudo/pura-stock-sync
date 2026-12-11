@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
@@ -24,6 +25,8 @@ function isInvalidState(data: unknown): boolean {
 }
 
 export default function LightspeedCallback() {
+  const mt = useMidslandVertaling();
+
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const [state, setState] = useState<State>({ phase: 'busy' });
@@ -82,23 +85,23 @@ export default function LightspeedCallback() {
         {state.phase === 'busy' && (
           <>
             <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto mb-4" />
-            <p className="text-sm text-muted-foreground">Bezig met koppelen…</p>
+            <p className="text-sm text-muted-foreground">{mt("Bezig met koppelen…")}</p>
           </>
         )}
         {state.phase === 'ok' && (
           <>
             <CheckCircle2 className="w-10 h-10 text-success mx-auto mb-3" />
-            <h1 className="text-lg font-semibold mb-1">{state.vestiging} gekoppeld</h1>
-            <p className="text-sm text-muted-foreground mb-4">De koppeling met Lightspeed is actief.</p>
-            <Button onClick={() => navigate('/cijfers')} className="w-full">Terug naar Cijfers</Button>
+            <h1 className="text-lg font-semibold mb-1">{state.vestiging}{mt(" gekoppeld")}</h1>
+            <p className="text-sm text-muted-foreground mb-4">{mt("De koppeling met Lightspeed is actief.")}</p>
+            <Button onClick={() => navigate('/cijfers')} className="w-full">{mt("Terug naar Cijfers")}</Button>
           </>
         )}
         {state.phase === 'error' && (
           <>
             <AlertCircle className="w-10 h-10 text-destructive mx-auto mb-3" />
-            <h1 className="text-lg font-semibold mb-1">Koppelen mislukt</h1>
+            <h1 className="text-lg font-semibold mb-1">{mt("Koppelen mislukt")}</h1>
             <p className="text-xs text-muted-foreground mb-4 break-words">{state.message}</p>
-            <Button onClick={() => navigate('/cijfers')} variant="outline" className="w-full">Terug naar Cijfers</Button>
+            <Button onClick={() => navigate('/cijfers')} variant="outline" className="w-full">{mt("Terug naar Cijfers")}</Button>
           </>
         )}
       </div>

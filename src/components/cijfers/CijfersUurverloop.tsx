@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -11,6 +12,8 @@ interface Props { periode: Periode; vestigingKeuze: VestKeuze; van: string; tot:
 type Cel = { isodow: number; uur: number; gem_omzet: number; n_dagen: number };
 
 export function CijfersUurverloop({ periode, vestigingKeuze, van: pvan, tot }: Props) {
+  const mt = useMidslandVertaling();
+
   const isSingle = periode === 'vandaag';
   const van = isSingle
     ? (() => { const d = new Date(tot); d.setDate(d.getDate() - 56); return d.toISOString().slice(0, 10); })()
@@ -67,11 +70,11 @@ export function CijfersUurverloop({ periode, vestigingKeuze, van: pvan, tot }: P
 
   return (
     <div className="bg-card border border-border rounded-[20px] shadow-card cj-card-in h-full flex flex-col" style={{ padding: '22px 24px 16px' }}>
-      <div style={{ fontSize: 15, fontWeight: 600, color: 'hsl(var(--foreground))' }}>Omzetverloop over de dag</div>
+      <div style={{ fontSize: 15, fontWeight: 600, color: 'hsl(var(--foreground))' }}>{mt("Omzetverloop over de dag")}</div>
       <div style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))', marginTop: 3 }}>{subtitle}</div>
       <div style={{ marginTop: 12 }}>
         {!heeft
-          ? <div className="py-10 text-center text-sm text-muted-foreground">Geen data.</div>
+          ? <div className="py-10 text-center text-sm text-muted-foreground">{mt("Geen data.")}</div>
           : <HourChart labels={labels} vals={vals} total={total} />}
       </div>
     </div>
@@ -79,6 +82,8 @@ export function CijfersUurverloop({ periode, vestigingKeuze, van: pvan, tot }: P
 }
 
 function HourChart({ labels, vals, total }: { labels: string[]; vals: number[]; total: number }) {
+  const mt = useMidslandVertaling();
+
   const [hv, setHv] = useState<number | null>(null);
   const n = vals.length;
   const W = 560, H = 240, padL = 50, padR = 16, padT = 32, padB = 28;
@@ -150,10 +155,9 @@ function HourChart({ labels, vals, total }: { labels: string[]; vals: number[]; 
         <div style={{ fontSize: 12, fontWeight: 600, color: 'hsl(var(--foreground))', marginBottom: 6 }}>
           {labels[hv]}:00 – {labels[hv]}:59
         </div>
-        <TipRow color="hsl(var(--primary))" label="Gem. omzet" value={EUR0.format(vals[hv])} />
+        <TipRow color="hsl(var(--primary))" label={mt("Gem. omzet")} value={EUR0.format(vals[hv])} />
         <div style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid hsl(var(--border))', fontSize: 10.5, color: 'hsl(var(--muted-foreground))' }}>
-          {share.toFixed(1)}% van de dagomzet
-        </div>
+          {share.toFixed(1)}{mt("% van de dagomzet\n        ")}</div>
       </TipCard>
     );
   }

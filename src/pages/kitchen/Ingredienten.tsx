@@ -1,3 +1,5 @@
+import { useMidslandDatumLocale } from '@/hooks/useMidslandVertaling';
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SidebarLayout } from '@/components/SidebarLayout';
@@ -51,6 +53,8 @@ const LEEG = new Set<string>();
 type SortKey = 'naam' | 'aantal';
 
 function RecipesPopover({ ingredient }: { ingredient: IngredientStat }) {
+  const mt = useMidslandVertaling();
+
   const [open, setOpen] = useState(false);
   const { data: recipes = [], isFetching } = useRecipesForIngredient(open ? ingredient.id : null);
   const navigate = useNavigate();
@@ -73,14 +77,13 @@ function RecipesPopover({ ingredient }: { ingredient: IngredientStat }) {
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-72 p-2" align="start">
-        <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
-          Recepten met {ingredient.naam}
+        <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">{mt("\n          Recepten met ")}{ingredient.naam}
         </div>
         {isFetching && (
-          <div className="px-2 py-4 text-xs text-muted-foreground text-center">Laden…</div>
+          <div className="px-2 py-4 text-xs text-muted-foreground text-center">{mt("Laden…")}</div>
         )}
         {!isFetching && recipes.length === 0 && (
-          <div className="px-2 py-4 text-xs text-muted-foreground text-center">Geen recepten.</div>
+          <div className="px-2 py-4 text-xs text-muted-foreground text-center">{mt("Geen recepten.")}</div>
         )}
         <div className="max-h-72 overflow-y-auto">
           {recipes.map((r) => (
@@ -105,6 +108,8 @@ function AllergenenCell({
   info?: IngredientAllergenen;
   onEdit: () => void;
 }) {
+  const mt = useMidslandVertaling();
+
   const confirmMut = useConfirmIngredientAllergenen();
   const codes = (info?.allergenen ?? []) as AllergeenCode[];
   const status = info?.allergenen_status ?? 'onbekend';
@@ -114,10 +119,10 @@ function AllergenenCell({
         type="button"
         onClick={onEdit}
         className="flex min-h-[44px] flex-wrap items-center gap-1 rounded-md px-2 text-left transition-colors hover:bg-muted"
-        title="Allergenen bewerken"
+        title={mt("Allergenen bewerken")}
       >
         {codes.length === 0 ? (
-          <span className="text-xs text-muted-foreground">Geen</span>
+          <span className="text-xs text-muted-foreground">{mt("Geen")}</span>
         ) : (
           codes.map((c) => (
             <span
@@ -130,7 +135,7 @@ function AllergenenCell({
         )}
         {status !== 'bevestigd' && (
           <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-medium text-warning">
-            {status === 'ai_voorstel' ? 'Voorstel' : 'Onbekend'}
+            {status === 'ai_voorstel' ? mt("Voorstel") : mt("Onbekend")}
           </span>
         )}
       </button>
@@ -139,9 +144,7 @@ function AllergenenCell({
           type="button"
           onClick={() => info && confirmMut.mutate(info.id)}
           className="min-h-[44px] rounded-full bg-primary/10 px-3 py-0.5 text-[11px] font-medium text-primary hover:bg-primary/20"
-        >
-          Klopt
-        </button>
+        >{mt("\n          Klopt\n        ")}</button>
       )}
     </div>
   );
@@ -165,6 +168,10 @@ function IngredientRow({
   vestigingen: Set<string>;
   kanKoppelen: boolean;
 }) {
+  const midslandLocale = useMidslandDatumLocale();
+
+  const mt = useMidslandVertaling();
+
 
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(ing.naam);
@@ -182,7 +189,7 @@ function IngredientRow({
     }
     try {
       await rename.mutateAsync({ id: ing.id, naam: draft });
-      toast.success('Hernoemd');
+      toast.success(mt("Hernoemd"));
       setEditing(false);
     } catch (e: any) {
       toast.error(e.message ?? 'Hernoemen mislukt');
@@ -211,14 +218,14 @@ function IngredientRow({
               onClick={save}
               disabled={rename.isPending}
               className="flex h-11 w-11 items-center justify-center rounded-md text-primary hover:bg-primary/10"
-              aria-label="Opslaan"
+              aria-label={mt("Opslaan")}
             >
               <Check className="h-4 w-4" />
             </button>
             <button
               onClick={cancel}
               className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted"
-              aria-label="Annuleren"
+              aria-label={mt("Annuleren")}
             >
               <X className="h-4 w-4" />
             </button>
@@ -235,7 +242,7 @@ function IngredientRow({
       </TableCell>
       <TableCell className="text-sm text-muted-foreground">
         {ing.laatst_gebruikt
-          ? format(new Date(ing.laatst_gebruikt), 'd MMM yyyy', { locale: nl })
+          ? format(new Date(ing.laatst_gebruikt), 'd MMM yyyy', { locale: midslandLocale })
           : '—'}
       </TableCell>
       <TableCell>
@@ -252,7 +259,7 @@ function IngredientRow({
           <button
             onClick={startEdit}
             className="inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted"
-            aria-label="Hernoemen"
+            aria-label={mt("Hernoemen")}
           >
             <Pencil className="h-4 w-4" />
           </button>
@@ -263,6 +270,10 @@ function IngredientRow({
 }
 
 export default function Ingredienten() {
+  const midslandLocale = useMidslandDatumLocale();
+
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const { data: rows = [], isLoading } = useIngredientenStats();
   const { data: allergenenRows = [] } = useIngredientAllergenen();
@@ -341,7 +352,7 @@ export default function Ingredienten() {
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Zoek ingrediënt…"
+                placeholder={mt("Zoek ingrediënt…")}
                 className={isMobile ? 'h-11 pl-10 text-base' : 'h-11 pl-10'}
               />
             </div>
@@ -364,45 +375,35 @@ export default function Ingredienten() {
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               ) : (
                 <Sparkles className="h-4 w-4 mr-2" />
-              )}
-              Voorstellen aanvullen ({ontbrekend.length})
+              )}{mt("\n              Voorstellen aanvullen (")}{ontbrekend.length})
             </Button>
             <Button
               variant={onlyTeChecken ? 'default' : 'outline'}
               onClick={() => setOnlyTeChecken((v) => !v)}
               className="min-h-[44px]"
-            >
-              Alleen te checken
-            </Button>
+            >{mt("\n              Alleen te checken\n            ")}</Button>
             <Button
               variant="outline"
               className="min-h-[44px]"
               onClick={() => setArtikelDialog({ open: true, id: null })}
             >
-              <Plus className="h-4 w-4 mr-2" />
-              Nieuw artikel
-            </Button>
+              <Plus className="h-4 w-4 mr-2" />{mt("\n              Nieuw artikel\n            ")}</Button>
             {selected.length === 1 && (
               <Button
                 variant="outline"
                 className="min-h-[44px]"
                 onClick={() => setArtikelDialog({ open: true, id: selected[0].id })}
               >
-                <Pencil className="h-4 w-4 mr-2" />
-                Bewerken
-              </Button>
+                <Pencil className="h-4 w-4 mr-2" />{mt("\n                Bewerken\n              ")}</Button>
             )}
             {canMerge && (
 
               <Button onClick={() => setMergeOpen(true)} className="min-h-[44px]">
-                <Merge className="h-4 w-4 mr-2" />
-                Samenvoegen ({selected.length})
+                <Merge className="h-4 w-4 mr-2" />{mt("\n                Samenvoegen (")}{selected.length})
               </Button>
             )}
             {selectedIds.size > 0 && !canMerge && (
-              <span className="text-xs text-muted-foreground">
-                Selecteer nog een ingrediënt om samen te voegen.
-              </span>
+              <span className="text-xs text-muted-foreground">{mt("\n                Selecteer nog een ingrediënt om samen te voegen.\n              ")}</span>
             )}
           </div>
 
@@ -411,18 +412,15 @@ export default function Ingredienten() {
 
 
           {isLoading ? (
-            <div className="py-12 text-center text-muted-foreground text-sm">Laden…</div>
+            <div className="py-12 text-center text-muted-foreground text-sm">{mt("Laden…")}</div>
           ) : rows.length === 0 ? (
             <div className="py-12 text-center">
               <ChefHat className="h-8 w-8 mx-auto text-muted-foreground mb-3" />
-              <p className="text-sm font-medium text-foreground">Nog geen ingrediënten</p>
-              <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
-                De lijst groeit vanzelf zodra je ingrediënten toevoegt aan een recept.
-              </p>
+              <p className="text-sm font-medium text-foreground">{mt("Nog geen ingrediënten")}</p>
+              <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">{mt("\n                De lijst groeit vanzelf zodra je ingrediënten toevoegt aan een recept.\n              ")}</p>
             </div>
           ) : filtered.length === 0 ? (
-            <div className="py-12 text-center text-sm text-muted-foreground">
-              Geen ingrediënten gevonden voor "{search}".
+            <div className="py-12 text-center text-sm text-muted-foreground">{mt("\n              Geen ingrediënten gevonden voor \"")}{search}".
             </div>
           ) : (
             <>
@@ -441,8 +439,8 @@ export default function Ingredienten() {
                       <p className="break-words text-sm font-semibold text-foreground">{ing.naam}</p>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {ing.laatst_gebruikt
-                          ? `Laatst gebruikt ${format(new Date(ing.laatst_gebruikt), 'd MMM yyyy', { locale: nl })}`
-                          : 'Nog niet gebruikt'}
+                          ? `Laatst gebruikt ${format(new Date(ing.laatst_gebruikt), 'd MMM yyyy', { locale: midslandLocale })}`
+                          : mt("Nog niet gebruikt")}
                       </p>
                     </div>
                     <Button
@@ -480,25 +478,21 @@ export default function Ingredienten() {
                       <button
                         onClick={() => toggleSort('naam')}
                         className="inline-flex items-center gap-1 font-medium hover:text-foreground"
-                      >
-                        Naam
-                        <ArrowUpDown className="h-3 w-3 opacity-60" />
+                      >{mt("\n                        Naam\n                        ")}<ArrowUpDown className="h-3 w-3 opacity-60" />
                       </button>
                     </TableHead>
-                    <TableHead>Allergenen</TableHead>
+                    <TableHead>{mt("Allergenen")}</TableHead>
                     <TableHead>
                       <button
                         onClick={() => toggleSort('aantal')}
                         className="inline-flex items-center gap-1 font-medium hover:text-foreground"
-                      >
-                        In recepten
-                        <ArrowUpDown className="h-3 w-3 opacity-60" />
+                      >{mt("\n                        In recepten\n                        ")}<ArrowUpDown className="h-3 w-3 opacity-60" />
                       </button>
                     </TableHead>
-                    <TableHead>Laatst gebruikt</TableHead>
-                    <TableHead>Aan bij</TableHead>
+                    <TableHead>{mt("Laatst gebruikt")}</TableHead>
+                    <TableHead>{mt("Aan bij")}</TableHead>
 
-                    <TableHead className="text-right">Acties</TableHead>
+                    <TableHead className="text-right">{mt("Acties")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

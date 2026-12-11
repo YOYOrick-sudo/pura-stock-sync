@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { Ruler } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -28,6 +29,8 @@ const GN_BOVENAAN: { code: string; woord: string; b: number; d: number }[] = [
 
 /** Eén GN-bak in zijaanzicht: smaller aan de bodem, met overstaande rand. */
 function BakjeZijaanzicht({ hoogte }: { hoogte: (typeof HOOGTE_VOLGORDE)[number] }) {
+  const mt = useMidslandVertaling();
+
   const mm = HOOGTE_MM[hoogte];
   // 150mm → 96px hoog getekend; bodem 12% smaller dan de rand.
   const h = Math.round((mm / 150) * 96);
@@ -66,7 +69,7 @@ function BakjeZijaanzicht({ hoogte }: { hoogte: (typeof HOOGTE_VOLGORDE)[number]
       </svg>
       <div className="text-center">
         <p className="text-[15px] font-bold text-foreground">{hoogte}</p>
-        <p className="text-[13px] tabular-nums text-muted-foreground">{(mm / 10).toLocaleString('nl-NL')} cm diep</p>
+        <p className="text-[13px] tabular-nums text-muted-foreground">{(mm / 10).toLocaleString('nl-NL')}{mt(" cm diep")}</p>
         <p className="text-[12px] text-muted-foreground">{HOOGTE_UITLEG[hoogte]}</p>
       </div>
     </div>
@@ -74,6 +77,8 @@ function BakjeZijaanzicht({ hoogte }: { hoogte: (typeof HOOGTE_VOLGORDE)[number]
 }
 
 export function BakmaatUitleg({ variant = 'knop' }: { variant?: 'knop' | 'link' }) {
+  const mt = useMidslandVertaling();
+
   const [open, setOpen] = useState(false);
 
   return (
@@ -84,14 +89,12 @@ export function BakmaatUitleg({ variant = 'knop' }: { variant?: 'knop' | 'link' 
           onClick={() => setOpen(true)}
           className="inline-flex h-11 items-center gap-2 rounded-[14px] border border-border bg-card px-4 text-[14px] font-medium text-muted-foreground transition-colors hover:bg-muted"
         >
-          <Ruler size={18} className="text-primary" />
-          Bakmaten bekijken
-        </button>
+          <Ruler size={18} className="text-primary" />{mt("\n          Bakmaten bekijken\n        ")}</button>
       ) : (
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Bakmaten bekijken"
+          aria-label={mt("Bakmaten bekijken")}
           className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-border text-muted-foreground"
         >
           <Ruler size={16} className="text-primary" />
@@ -101,12 +104,12 @@ export function BakmaatUitleg({ variant = 'knop' }: { variant?: 'knop' | 'link' 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-[650px] rounded-[24px]">
           <DialogHeader>
-            <DialogTitle className="text-[17px]">Zo groot zijn de bakjes</DialogTitle>
+            <DialogTitle className="text-[17px]">{mt("Zo groot zijn de bakjes")}</DialogTitle>
           </DialogHeader>
 
           {/* Zijaanzicht: hoe diep? */}
           <div>
-            <p className="mb-3 text-[13px] font-medium text-muted-foreground">Hoe diep? (zijaanzicht)</p>
+            <p className="mb-3 text-[13px] font-medium text-muted-foreground">{mt("Hoe diep? (zijaanzicht)")}</p>
             <div className="flex items-end justify-center gap-8 rounded-[16px] border border-border bg-muted/40 px-4 pb-4 pt-5">
               {HOOGTE_VOLGORDE.map((h) => (
                 <BakjeZijaanzicht key={h} hoogte={h} />
@@ -116,7 +119,7 @@ export function BakmaatUitleg({ variant = 'knop' }: { variant?: 'knop' | 'link' 
 
           {/* Bovenaanzicht: hoe groot? */}
           <div>
-            <p className="mb-3 mt-5 text-[13px] font-medium text-muted-foreground">Hoe groot? (van boven)</p>
+            <p className="mb-3 mt-5 text-[13px] font-medium text-muted-foreground">{mt("Hoe groot? (van boven)")}</p>
             <div className="grid grid-cols-3 gap-3">
               {GN_BOVENAAN.map((gn) => (
                 <div key={gn.code} className="flex flex-col items-center gap-1.5 rounded-[14px] border border-border bg-card px-2 py-3">
@@ -132,22 +135,18 @@ export function BakmaatUitleg({ variant = 'knop' }: { variant?: 'knop' | 'link' 
                       strokeWidth="1.5"
                     />
                   </svg>
-                  <p className="text-[13px] font-semibold text-foreground">GN {gn.code} · {gn.woord}</p>
+                  <p className="text-[13px] font-semibold text-foreground">{mt("GN ")}{gn.code} · {gn.woord}</p>
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-[12px] text-muted-foreground">
-              Maat en hoogte zijn twee losse keuzes: een standaard bakje (GN 1/6) kan laag, midden of hoog zijn.
-            </p>
+            <p className="mt-3 text-[12px] text-muted-foreground">{mt("\n              Maat en hoogte zijn twee losse keuzes: een standaard bakje (GN 1/6) kan laag, midden of hoog zijn.\n            ")}</p>
           </div>
 
           <button
             type="button"
             onClick={() => setOpen(false)}
             className="mt-2 h-12 w-full rounded-[14px] bg-primary text-[15px] font-semibold text-primary-foreground"
-          >
-            Sluiten
-          </button>
+          >{mt("\n            Sluiten\n          ")}</button>
         </DialogContent>
       </Dialog>
     </>

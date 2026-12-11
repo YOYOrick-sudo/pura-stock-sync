@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -79,6 +80,8 @@ export function TaakVervolgFormulier({
   onOpslaan: (invoer: KetenInvoer) => void;
   onSluiten: () => void;
 }) {
+  const mt = useMidslandVertaling();
+
   const [instructie, setInstructie] = useState(waarde.instructie);
   const [stapKoelcel, setStapKoelcel] = useState(waarde.stapKoelcel);
   const [stapVriezer, setStapVriezer] = useState(waarde.stapVriezer);
@@ -136,12 +139,12 @@ export function TaakVervolgFormulier({
   return (
     <div className="flex flex-col gap-4">
       <div className="space-y-2">
-        <Label htmlFor="taak-instructie">Instructie</Label>
+        <Label htmlFor="taak-instructie">{mt("Instructie")}</Label>
         <Textarea
           id="taak-instructie"
           value={instructie}
           onChange={(event) => setInstructie(event.target.value)}
-          placeholder="Korte tekst onder de taak"
+          placeholder={mt("Korte tekst onder de taak")}
           rows={2}
           className="min-h-11 text-[16px]"
           aria-label={`Instructie voor ${naam}`}
@@ -171,26 +174,24 @@ export function TaakVervolgFormulier({
           >
             {midsland ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : null}
           </span>
-          <span className="text-[16px] font-medium text-foreground">Komt uit Midsland</span>
+          <span className="text-[16px] font-medium text-foreground">{mt("Komt uit Midsland")}</span>
         </button>
         <p className="pb-1 pl-[38px] text-[13px] leading-snug text-muted-foreground">
           {midslandVast
-            ? 'Dit product staat bij de interne producten. De eindactie is intern bestellen bij Midsland.'
+            ? mt("Dit product staat bij de interne producten. De eindactie is intern bestellen bij Midsland.")
             : midsland
               ? internLaden
-                ? 'Even kijken of dit intern besteld kan worden.'
+                ? mt("Even kijken of dit intern besteld kan worden.")
                 : internBeschikbaar
-                  ? 'De eindactie is intern bestellen bij Midsland.'
-                  : 'De eindactie is intern bestellen bij Midsland. Bestellen lukt pas als het product bij de interne producten staat.'
-              : 'Staat dit uit, dan kies je hieronder Naar MEP of bijbestellen.'}
+                  ? mt("De eindactie is intern bestellen bij Midsland.")
+                  : mt("De eindactie is intern bestellen bij Midsland. Bestellen lukt pas als het product bij de interne producten staat.")
+              : mt("Staat dit uit, dan kies je hieronder Naar MEP of bijbestellen.")}
         </p>
       </div>
 
       <fieldset className="space-y-2">
-        <legend className="text-[13px] font-medium text-foreground">Voorraadstappen</legend>
-        <p className="text-[13px] leading-snug text-muted-foreground">
-          Altijd in deze volgorde. Alleen de stappen die aan staan komen op de lijst.
-        </p>
+        <legend className="text-[13px] font-medium text-foreground">{mt("Voorraadstappen")}</legend>
+        <p className="text-[13px] leading-snug text-muted-foreground">{mt("\n          Altijd in deze volgorde. Alleen de stappen die aan staan komen op de lijst.\n        ")}</p>
         <div className="flex flex-wrap gap-2">
           {STAPPEN.map((stap) => (
             <Chip
@@ -206,7 +207,7 @@ export function TaakVervolgFormulier({
 
       {!midsland && (
         <fieldset className="space-y-2">
-          <legend className="text-[13px] font-medium text-foreground">Eindactie</legend>
+          <legend className="text-[13px] font-medium text-foreground">{mt("Eindactie")}</legend>
           <div className="flex flex-wrap gap-2">
             {beschikbareEindacties(false).map((actie) => (
               <Chip key={actie} actief={eindactie === actie} onClick={() => setEindactie(actie)}>
@@ -222,11 +223,9 @@ export function TaakVervolgFormulier({
       </p>
       {fout && <p className="text-[13px] text-destructive">{fout}</p>}
       <DialogFooter className="gap-2 sm:gap-2">
-        <Button type="button" variant="ghost" className={cn('h-11', DRUK)} onClick={onSluiten} disabled={opslaanBezig}>
-          Sluiten
-        </Button>
+        <Button type="button" variant="ghost" className={cn('h-11', DRUK)} onClick={onSluiten} disabled={opslaanBezig}>{mt("\n          Sluiten\n        ")}</Button>
         <Button type="button" className={cn('h-11', DRUK)} onClick={bewaar} disabled={opslaanBezig}>
-          {opslaanBezig ? 'Bewaren…' : 'Bewaar'}
+          {opslaanBezig ? mt("Bewaren…") : mt("Bewaar")}
         </Button>
       </DialogFooter>
     </div>
@@ -257,6 +256,8 @@ export function TaakVervolgPaneel({
   onOpenChange: (open: boolean) => void;
   onOpslaan: (invoer: KetenInvoer) => void;
 }) {
+  const mt = useMidslandVertaling();
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[650px] max-h-[90dvh] overflow-y-auto">
@@ -264,8 +265,8 @@ export function TaakVervolgPaneel({
           <DialogTitle className="text-left text-[16px]">{naam}</DialogTitle>
           <DialogDescription className="text-left text-[13px]">
             {ketenAan
-              ? 'Welke stappen gelden, en wat er gebeurt als het overal op is.'
-              : 'Welke stappen gelden, en wat er gebeurt als het overal op is. Bewaren kan nu. Op de lijst wordt er pas iets aangemaakt als de aanvulketen aan staat.'}
+              ? mt("Welke stappen gelden, en wat er gebeurt als het overal op is.")
+              : mt("Welke stappen gelden, en wat er gebeurt als het overal op is. Bewaren kan nu. Op de lijst wordt er pas iets aangemaakt als de aanvulketen aan staat.")}
           </DialogDescription>
         </DialogHeader>
         <TaakVervolgFormulier

@@ -1,3 +1,5 @@
+import { useMidslandDatumLocale } from '@/hooks/useMidslandVertaling';
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SidebarLayout } from '@/components/SidebarLayout';
@@ -20,6 +22,10 @@ const PRIO_CLASS: Record<number, string> = {
 };
 
 export default function MepWeek() {
+  const midslandLocale = useMidslandDatumLocale();
+
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const { userLocation } = useUserLocation();
@@ -49,7 +55,7 @@ export default function MepWeek() {
   const weekLabel =
     weekOffset === 0
       ? 'Deze week'
-      : `${format(start, 'd MMM', { locale: nl })} – ${format(addDays(start, 6), 'd MMM', { locale: nl })}`;
+      : `${format(start, 'd MMM', { locale: midslandLocale })} – ${format(addDays(start, 6), 'd MMM', { locale: midslandLocale })}`;
 
   return (
     <SidebarLayout>
@@ -57,7 +63,7 @@ export default function MepWeek() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-[15px] font-medium">
-              {format(start, 'd MMMM', { locale: nl })} – {format(addDays(start, 6), 'd MMMM yyyy', { locale: nl })}
+              {format(start, 'd MMMM', { locale: midslandLocale })} – {format(addDays(start, 6), 'd MMMM yyyy', { locale: midslandLocale })}
             </p>
             <p className="text-sm text-muted-foreground">{vestiging}</p>
           </div>
@@ -67,7 +73,7 @@ export default function MepWeek() {
               variant="outline"
               className="h-11 w-11"
               onClick={() => setWeekOffset((w) => w - 1)}
-              aria-label="Vorige week"
+              aria-label={mt("Vorige week")}
             >
               <ChevronLeft className="w-5 h-5" />
             </Button>
@@ -77,24 +83,22 @@ export default function MepWeek() {
               variant="outline"
               className="h-11 w-11"
               onClick={() => setWeekOffset((w) => w + 1)}
-              aria-label="Volgende week"
+              aria-label={mt("Volgende week")}
             >
               <ChevronRight className="w-5 h-5" />
             </Button>
             {weekOffset !== 0 && (
-              <Button variant="ghost" className={isMobile ? 'h-11 w-11' : 'h-11'} onClick={() => setWeekOffset(0)} aria-label={isMobile ? 'Deze week' : undefined}>
+              <Button variant="ghost" className={isMobile ? 'h-11 w-11' : 'h-11'} onClick={() => setWeekOffset(0)} aria-label={isMobile ? mt("Deze week") : undefined}>
                 <CalendarDays className={isMobile ? 'h-4 w-4' : 'w-4 h-4 mr-1.5'} />
-                {isMobile ? <span className="sr-only">Deze week</span> : 'Deze week'}
+                {isMobile ? <span className="sr-only">{mt("Deze week")}</span> : mt("Deze week")}
               </Button>
             )}
-            <Button variant="outline" className="h-11" onClick={() => navigate('/kitchen/mep')}>
-              Vandaag
-            </Button>
+            <Button variant="outline" className="h-11" onClick={() => navigate('/kitchen/mep')}>{mt("\n              Vandaag\n            ")}</Button>
           </div>
         </div>
 
         {isLoading ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">Laden…</p>
+          <p className="py-10 text-center text-sm text-muted-foreground">{mt("Laden…")}</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
             {dagen.map((d) => {
@@ -119,10 +123,10 @@ export default function MepWeek() {
                   <div className="flex items-baseline justify-between mb-2">
                     <div>
                       <p className="text-[15px] font-semibold capitalize">
-                        {format(d, 'EEEE', { locale: nl })}
+                        {format(d, 'EEEE', { locale: midslandLocale })}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {format(d, 'd MMMM', { locale: nl })}
+                        {format(d, 'd MMMM', { locale: midslandLocale })}
                       </p>
                     </div>
                     <span className="text-xs text-muted-foreground tabular-nums">
@@ -133,7 +137,7 @@ export default function MepWeek() {
                   {rijen.length > 0 && <Progress value={pct} className="h-1.5 mb-3" />}
 
                   {rijen.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">Geen taken gepland</p>
+                    <p className="text-sm text-muted-foreground">{mt("Geen taken gepland")}</p>
                   ) : (
                     <ul className="space-y-1.5">
                       {rijen.slice(0, 4).map((t) => (
@@ -150,16 +154,13 @@ export default function MepWeek() {
                             <Badge
                               variant="outline"
                               className={cn('font-normal shrink-0', PRIO_CLASS[1])}
-                            >
-                              Moet
-                            </Badge>
+                            >{mt("\n                              Moet\n                            ")}</Badge>
                           )}
                         </li>
                       ))}
                       {rijen.length > 4 && (
                         <li className="text-xs text-muted-foreground">
-                          +{rijen.length - 4} meer
-                        </li>
+                          +{rijen.length - 4}{mt(" meer\n                        ")}</li>
                       )}
                     </ul>
                   )}

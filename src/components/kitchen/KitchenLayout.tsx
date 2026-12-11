@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -16,16 +17,18 @@ interface KitchenLayoutProps {
 }
 
 export function KitchenLayout({ children, title, subtitle, backTo = '/kitchen', backLabel = 'Keuken' }: KitchenLayoutProps) {
+  const mt = useMidslandVertaling();
+
   const navigate = useNavigate();
 
   const handleLogout = async () => {
     try {
       await supabase.auth.signOut();
-      toast.success('Uitgelogd');
+      toast.success(mt("Uitgelogd"));
       navigate('/auth');
     } catch (error) {
       devError('Logout error:', error);
-      toast.error('Uitloggen mislukt');
+      toast.error(mt("Uitloggen mislukt"));
     }
   };
 
@@ -45,7 +48,7 @@ export function KitchenLayout({ children, title, subtitle, backTo = '/kitchen', 
               {backLabel}
             </Button>
 
-            <img src={logoGreen} alt="Pura Vida Foodbar" className="h-12 sm:h-16 w-auto" />
+            <img src={logoGreen} alt={mt("Pura Vida Foodbar")} className="h-12 sm:h-16 w-auto" />
 
             <Button
               onClick={handleLogout}

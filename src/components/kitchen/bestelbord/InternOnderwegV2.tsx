@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { Warehouse } from 'lucide-react';
 import { toast } from 'sonner';
@@ -22,6 +23,8 @@ export function InternOnderwegV2Kaart({
   onOntvangen: (a: Aanvraag, aantal: number | null, opmerking: string | null) => Promise<unknown>;
   onAnnuleren: (a: Aanvraag, aantal: number) => Promise<unknown>;
 }) {
+  const mt = useMidslandVertaling();
+
   const open = aanvragen.filter((a) => openRestant(a) > 0);
   const [ander, setAnder] = useState<{ id: string; aantal: number; opmerking: string } | null>(null);
   const [annuleren, setAnnuleren] = useState<Aanvraag | null>(null);
@@ -40,7 +43,7 @@ export function InternOnderwegV2Kaart({
   if (open.length === 0) return null;
 
   return (
-    <LijstKaart kop={<KaartKop icoon={Warehouse} titel="Van Midsland" teller={open.length} />}>
+    <LijstKaart kop={<KaartKop icoon={Warehouse} titel={mt("Van Midsland")} teller={open.length} />}>
       <div className="divide-y divide-border">
         {open.map((a) => {
           const status = statusWeergave(a, vandaag);
@@ -53,40 +56,32 @@ export function InternOnderwegV2Kaart({
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-medium text-foreground">{a.naam}</p>
                     <StatusBadge tone={status.toon}>{status.label}</StatusBadge>
-                    {status.verstreken && <StatusBadge tone="warning">Levermoment verstreken</StatusBadge>}
+                    {status.verstreken && <StatusBadge tone="warning">{mt("Levermoment verstreken")}</StatusBadge>}
                   </div>
                   <p className="text-sm text-muted-foreground">
                     {[aantalRegel(a), a.verwachte_leverdag ? `leverdag ${leverdagTekst(a.verwachte_leverdag)}` : ''].filter(Boolean).join(' · ')}
                   </p>
                   {status.ontvangstVerschil != null && (
-                    <p className="text-sm text-foreground">Ontvangstverschil {status.ontvangstVerschil > 0 ? '+' : ''}{status.ontvangstVerschil}. Het restant blijft open.</p>
+                    <p className="text-sm text-foreground">{mt("Ontvangstverschil ")}{status.ontvangstVerschil > 0 ? '+' : ''}{status.ontvangstVerschil}{mt(". Het restant blijft open.")}</p>
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {onderweg > 0 && !openAnder && (
-                    <Button type="button" size="touch" className="min-w-[8rem]" aria-label={`Ontvangen ${a.naam}`} disabled={bezig} onClick={() => ontvangen(a, null, null)}>
-                      Ontvangen
-                    </Button>
+                    <Button type="button" size="touch" className="min-w-[8rem]" aria-label={`Ontvangen ${a.naam}`} disabled={bezig} onClick={() => ontvangen(a, null, null)}>{mt("\n                      Ontvangen\n                    ")}</Button>
                   )}
                   {onderweg > 0 && (
-                    <Button type="button" size="touch" variant="outline" aria-label={`Ander aantal ontvangen ${a.naam}`} onClick={() => setAnder({ id: a.id, aantal: onderweg, opmerking: '' })}>
-                      Ander aantal
-                    </Button>
+                    <Button type="button" size="touch" variant="outline" aria-label={`Ander aantal ontvangen ${a.naam}`} onClick={() => setAnder({ id: a.id, aantal: onderweg, opmerking: '' })}>{mt("\n                      Ander aantal\n                    ")}</Button>
                   )}
                   {magAnnuleren(a) && (
-                    <Button type="button" size="touch" variant="ghost" aria-label={`Annuleren ${a.naam}`} onClick={() => setAnnuleren(a)}>
-                      Annuleren
-                    </Button>
+                    <Button type="button" size="touch" variant="ghost" aria-label={`Annuleren ${a.naam}`} onClick={() => setAnnuleren(a)}>{mt("\n                      Annuleren\n                    ")}</Button>
                   )}
                 </div>
               </div>
               {openAnder && ander && (
                 <div className="space-y-2">
                   <AantalStapper waarde={ander.aantal} min={0} max={onderweg} eenheid={a.eenheid} label={`Ontvangen aantal ${a.naam}`} onChange={(n) => setAnder((h) => h && h.id === a.id ? { ...h, aantal: n } : h)} />
-                  <Textarea value={ander.opmerking} onChange={(e) => setAnder((h) => h && h.id === a.id ? { ...h, opmerking: e.target.value } : h)} placeholder="Opmerking (optioneel)" className="text-base" />
-                  <Button type="button" size="touch" aria-label={`Ontvangen ${a.naam} ander aantal`} disabled={bezig} onClick={() => ontvangen(a, ander.aantal, ander.opmerking.trim() || null)}>
-                    Ontvangen
-                  </Button>
+                  <Textarea value={ander.opmerking} onChange={(e) => setAnder((h) => h && h.id === a.id ? { ...h, opmerking: e.target.value } : h)} placeholder={mt("Opmerking (optioneel)")} className="text-base" />
+                  <Button type="button" size="touch" aria-label={`Ontvangen ${a.naam} ander aantal`} disabled={bezig} onClick={() => ontvangen(a, ander.aantal, ander.opmerking.trim() || null)}>{mt("\n                    Ontvangen\n                  ")}</Button>
                 </div>
               )}
             </div>
@@ -96,7 +91,7 @@ export function InternOnderwegV2Kaart({
       <Bevestig
         open={!!annuleren}
         onOpenChange={(openDialog) => !openDialog && setAnnuleren(null)}
-        titel={annuleren ? `${annuleren.naam} annuleren?` : 'Annuleren'}
+        titel={annuleren ? `${annuleren.naam} annuleren?` : mt("Annuleren")}
         tekst={annuleren ? annuleerTekst(annuleren) : ''}
         actie="Ja, annuleren"
         onBevestig={() => {

@@ -1,3 +1,5 @@
+import { useMidslandDatumLocale } from '@/hooks/useMidslandVertaling';
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { KitchenLayout } from '@/components/kitchen/KitchenLayout';
@@ -84,6 +86,8 @@ function MepRij({
   verplaatsLabel: string;
   verplaatsTerug: boolean;
 }) {
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: regel.id });
   const klaar = !!regel.completed_at;
@@ -102,14 +106,14 @@ function MepRij({
       )}
     >
       {!werkview && (
-        <button {...attributes} {...listeners} className="touch-none text-muted-foreground p-2 -ml-2" aria-label="Verslepen">
+        <button {...attributes} {...listeners} className="touch-none text-muted-foreground p-2 -ml-2" aria-label={mt("Verslepen")}>
           <GripVertical className="h-4 w-4" />
         </button>
       )}
 
       <button
         onClick={() => onAfvinken(!klaar)}
-        aria-label={klaar ? 'Terugzetten' : 'Afvinken'}
+        aria-label={klaar ? mt("Terugzetten") : mt("Afvinken")}
         className={cn(
           'shrink-0 rounded-polar border-2 flex items-center justify-center transition-default',
           werkview ? 'h-14 w-14' : 'h-11 w-11',
@@ -130,10 +134,10 @@ function MepRij({
           </Badge>
           {regel.bron === 'doorgeschoven' && (
             <Badge variant="outline" className="text-[11px] bg-warning/10 text-warning border-warning/20">
-              {regel.doorschuif_teller >= 3 ? `${regel.doorschuif_teller}e dag` : 'van gisteren'}
+              {regel.doorschuif_teller >= 3 ? `${regel.doorschuif_teller}e dag` : mt("van gisteren")}
             </Badge>
           )}
-          {regel.bron === 'bestelling' && <Badge variant="outline" className="text-[11px]">Bestelling</Badge>}
+          {regel.bron === 'bestelling' && <Badge variant="outline" className="text-[11px]">{mt("Bestelling")}</Badge>}
         </div>
         {(naam || regel.notes) && (
           <p className="text-xs text-muted-foreground truncate">{[naam, regel.notes].filter(Boolean).join(' · ')}</p>
@@ -144,7 +148,7 @@ function MepRij({
         <button
           onClick={() => onVoortgang(-1)}
           className={cn('rounded-polar border border-border text-muted-foreground', werkview ? 'h-14 w-11 text-lg' : 'h-11 w-9')}
-          aria-label="Voortgang omlaag"
+          aria-label={mt("Voortgang omlaag")}
         >
           –
         </button>
@@ -154,7 +158,7 @@ function MepRij({
             'rounded-polar border border-border px-3 text-sm font-medium tabular-nums',
             werkview ? 'h-14 min-w-[92px]' : 'h-11 min-w-[74px]',
           )}
-          aria-label="Voortgang omhoog"
+          aria-label={mt("Voortgang omhoog")}
         >
           {regel.aantal_klaar} / {totaal}
           {regel.eenheid && <span className="block text-[10px] text-muted-foreground">{regel.eenheid}</span>}
@@ -163,18 +167,18 @@ function MepRij({
 
       {!werkview && (
         isMobile ? <RijMenu naam={regel.titel} acties={[
-          { label: 'Opslaan als template', onClick: onTemplate },
+          { label: mt("Opslaan als template"), onClick: onTemplate },
           { label: verplaatsLabel, onClick: onVerplaats },
-          { label: 'Verwijderen', onClick: onVerwijder, gevaar: true },
+          { label: mt("Verwijderen"), onClick: onVerwijder, gevaar: true },
         ]} /> :
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" onClick={onTemplate} title="Opslaan als template" className="h-10 w-10">
+          <Button variant="ghost" size="icon" onClick={onTemplate} title={mt("Opslaan als template")} className="h-10 w-10">
             <CalendarPlus className="h-4 w-4 text-muted-foreground" />
           </Button>
           <Button variant="ghost" size="icon" onClick={onVerplaats} title={verplaatsLabel} className="h-10 w-10">
             {verplaatsTerug ? <ArrowLeft className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
           </Button>
-          <Button variant="ghost" size="icon" onClick={onVerwijder} title="Verwijderen" className="h-10 w-10">
+          <Button variant="ghost" size="icon" onClick={onVerwijder} title={mt("Verwijderen")} className="h-10 w-10">
             <Trash2 className="h-4 w-4 text-muted-foreground" />
           </Button>
         </div>
@@ -189,6 +193,10 @@ export default function MepPlanning() {
 }
 
 function MepPlanningPerVestiging({ userLocation }: { userLocation: string }) {
+  const midslandLocale = useMidslandDatumLocale();
+
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const Layout = isMobile ? SidebarLayout : KitchenLayout;
   const navigate = useNavigate();
@@ -232,10 +240,10 @@ function MepPlanningPerVestiging({ userLocation }: { userLocation: string }) {
     planning.verwijderen.mutate(r.id, {
       onSuccess: () =>
         toast.success(`"${r.titel}" verwijderd`, {
-          action: { label: 'Ongedaan maken', onClick: () => planning.herstellen.mutate(r.id) },
+          action: { label: mt("Ongedaan maken"), onClick: () => planning.herstellen.mutate(r.id) },
           duration: 8000,
         }),
-      onError: () => toast.error('Verwijderen mislukt'),
+      onError: () => toast.error(mt("Verwijderen mislukt")),
     });
 
   const opslaanAlsTemplate = (r: MepRegel) => {
@@ -253,8 +261,8 @@ function MepPlanningPerVestiging({ userLocation }: { userLocation: string }) {
       },
       {
         onSuccess: () =>
-          toast.success(`Staat nu elke ${format(actieveDatum, 'EEEE', { locale: nl })} op de lijst`),
-        onError: () => toast.error('Opslaan als template mislukt'),
+          toast.success(`Staat nu elke ${format(actieveDatum, 'EEEE', { locale: midslandLocale })} op de lijst`),
+        onError: () => toast.error(mt("Opslaan als template mislukt")),
       },
     );
   };
@@ -265,7 +273,7 @@ function MepPlanningPerVestiging({ userLocation }: { userLocation: string }) {
   ];
 
   return (
-    <Layout title="Mise-en-place" subtitle={`${format(kalender.vandaag, 'EEEE d MMMM', { locale: nl })}`}>
+    <Layout title={mt("Mise-en-place")} subtitle={`${format(kalender.vandaag, 'EEEE d MMMM', { locale: midslandLocale })}`}>
       <div className={isMobile ? 'min-w-0 max-w-full space-y-4 [&_button]:min-h-11 [&_button]:min-w-11 [&_input]:text-base' : 'space-y-5'}>
         <MepVerbindingBanner
           realtimeOk={planning.verbinding.realtimeOk}
@@ -285,7 +293,7 @@ function MepPlanningPerVestiging({ userLocation }: { userLocation: string }) {
             size="icon"
             className="h-10 w-10"
             onClick={() => setWeergave((w) => (w === 'persoon' ? 'alles' : 'persoon'))}
-            title="Per persoon"
+            title={mt("Per persoon")}
           >
             <Users className="h-4 w-4" />
           </Button>
@@ -294,11 +302,11 @@ function MepPlanningPerVestiging({ userLocation }: { userLocation: string }) {
             size="icon"
             className="h-10 w-10"
             onClick={() => setWeergave((w) => (w === 'werk' ? 'alles' : 'werk'))}
-            title="Werkview"
+            title={mt("Werkview")}
           >
             {werkview ? <List className="h-4 w-4" /> : <Monitor className="h-4 w-4" />}
           </Button>
-          <Button variant="outline" size="icon" className="h-10 w-10" onClick={() => navigate('/kitchen/mep/beheer')} title="Beheren">
+          <Button variant="outline" size="icon" className="h-10 w-10" onClick={() => navigate('/kitchen/mep/beheer')} title={mt("Beheren")}>
             <Settings className="h-4 w-4" />
           </Button>
         </div>
@@ -307,24 +315,20 @@ function MepPlanningPerVestiging({ userLocation }: { userLocation: string }) {
           <div className={isMobile ? 'flex min-w-0 flex-wrap items-center justify-between gap-2' : 'flex items-center justify-between gap-3'}>
             <div>
               <p className="text-sm font-semibold text-foreground">
-                {klaarAantal} van {regels.length} klaar
-              </p>
+                {klaarAantal}{mt(" van ")}{regels.length}{mt(" klaar\n              ")}</p>
               {dagDicht && (
-                <p className="text-xs text-muted-foreground">
-                  Gesloten dag{sluitReden ? ` · ${sluitReden}` : ''} — wordt niet automatisch gevuld
-                </p>
+                <p className="text-xs text-muted-foreground">{mt("\n                  Gesloten dag")}{sluitReden ? ` · ${sluitReden}` : ''}{mt(" — wordt niet automatisch gevuld\n                ")}</p>
               )}
             </div>
             <Button onClick={() => setDialogOpen(true)} className="h-11">
-              <Plus className="h-4 w-4 mr-2" /> Toevoegen
-            </Button>
+              <Plus className="h-4 w-4 mr-2" />{mt(" Toevoegen\n            ")}</Button>
           </div>
           <Progress value={regels.length ? (klaarAantal / regels.length) * 100 : 0} className="h-2" />
         </Card>
 
         {!werkview && chips.length > 0 && (
           <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">Vaak op deze dag</p>
+            <p className="text-xs font-medium text-muted-foreground">{mt("Vaak op deze dag")}</p>
             <div className={isMobile ? 'flex min-w-0 flex-nowrap gap-2 overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap' : 'flex flex-wrap gap-2'}>
               {chips.map((c) => (
                 <Button
@@ -343,7 +347,7 @@ function MepPlanningPerVestiging({ userLocation }: { userLocation: string }) {
                         },
                         dag: actieveKey,
                       },
-                      { onSuccess: () => toast.success('Toegevoegd'), onError: () => toast.error('Toevoegen mislukt') },
+                      { onSuccess: () => toast.success(mt("Toegevoegd")), onError: () => toast.error(mt("Toevoegen mislukt")) },
                     )
                   }
                 >
@@ -357,13 +361,13 @@ function MepPlanningPerVestiging({ userLocation }: { userLocation: string }) {
         )}
 
         {planning.loading ? (
-          <p className="text-sm text-muted-foreground">Laden…</p>
+          <p className="text-sm text-muted-foreground">{mt("Laden…")}</p>
         ) : regels.length === 0 ? (
           <EmptyState
             icon={Clock}
-            title="Nog niets gepland"
-            description="Voeg halfproducten of vrije taken toe voor deze dag"
-            action={{ label: 'Toevoegen', onClick: () => setDialogOpen(true) }}
+            title={mt("Nog niets gepland")}
+            description={mt("Voeg halfproducten of vrije taken toe voor deze dag")}
+            action={{ label: mt("Toevoegen"), onClick: () => setDialogOpen(true) }}
           />
         ) : weergave === 'persoon' ? (
           <MepPerPersoon
@@ -372,7 +376,7 @@ function MepPlanningPerVestiging({ userLocation }: { userLocation: string }) {
             onAfvinken={(regel, klaar) => planning.afvinken.mutate({ regel, klaar })}
             onVoortgang={(regel, richting) => planning.stapVoortgang.mutate({ regel, richting })}
             onToewijzen={(id, employeeId) =>
-              planning.toewijzen.mutate({ id, employeeId }, { onError: () => toast.error('Toewijzen mislukt') })
+              planning.toewijzen.mutate({ id, employeeId }, { onError: () => toast.error(mt("Toewijzen mislukt")) })
             }
             onHerordenen={(ids) => planning.herordenenPersoon.mutate(ids)}
           />
@@ -397,7 +401,7 @@ function MepPlanningPerVestiging({ userLocation }: { userLocation: string }) {
                             toast.success(
                               `Verplaatst naar ${tab === 'vandaag' ? kalender.dagLabel(kalender.volgendeDag) : 'vandaag'}`,
                             ),
-                          onError: () => toast.error('Staat daar al op de lijst'),
+                          onError: () => toast.error(mt("Staat daar al op de lijst")),
                         },
                       );
                     }}
@@ -422,8 +426,8 @@ function MepPlanningPerVestiging({ userLocation }: { userLocation: string }) {
           planning.toevoegen.mutate(
             { regel, dag },
             {
-              onSuccess: (r) => toast.success(r === 'opgehoogd' ? 'Bestaande regel opgehoogd' : 'Toegevoegd'),
-              onError: () => toast.error('Toevoegen mislukt'),
+              onSuccess: (r) => toast.success(r === 'opgehoogd' ? mt("Bestaande regel opgehoogd") : mt("Toegevoegd")),
+              onError: () => toast.error(mt("Toevoegen mislukt")),
             },
           )
         }

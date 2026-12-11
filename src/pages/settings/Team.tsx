@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { SidebarLayout } from '@/components/SidebarLayout';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -59,6 +60,8 @@ const STATUS_VARIANTS: Record<Status, string> = {
 };
 
 export default function Team() {
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const { loading: roleLoading, isOwner, userId: myId } = useRole();
   const [team, setTeam] = useState<TeamMember[] | null>(null);
@@ -69,7 +72,7 @@ export default function Team() {
     setLoading(true);
     const { data, error } = await supabase.functions.invoke('admin-list-team');
     if (error) {
-      toast.error('Kon team niet laden');
+      toast.error(mt("Kon team niet laden"));
       setLoading(false);
       return;
     }
@@ -97,14 +100,10 @@ export default function Team() {
       <div className={isMobile ? 'page-stack min-w-0 max-w-full [&_button]:min-h-11 [&_button]:min-w-11 [&_input]:min-h-11 [&_input]:text-base' : 'page-stack'}>
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <p className="text-muted-foreground text-sm">
-              Beheer teamleden, rollen en toegang.
-            </p>
+            <p className="text-muted-foreground text-sm">{mt("\n              Beheer teamleden, rollen en toegang.\n            ")}</p>
           </div>
           <Button onClick={() => setInviteOpen(true)} className="rounded-polar-md">
-            <UserPlus className="h-4 w-4 mr-2" />
-            Teamlid uitnodigen
-          </Button>
+            <UserPlus className="h-4 w-4 mr-2" />{mt("\n            Teamlid uitnodigen\n          ")}</Button>
         </div>
 
         <Card className="rounded-polar-xl overflow-hidden">
@@ -116,13 +115,13 @@ export default function Team() {
             <Table className={isMobile ? 'min-w-[64rem] [&_tr>th:first-child]:sticky [&_tr>th:first-child]:left-0 [&_tr>th:first-child]:z-10 [&_tr>th:first-child]:bg-card [&_tr>td:first-child]:sticky [&_tr>td:first-child]:left-0 [&_tr>td:first-child]:z-10 [&_tr>td:first-child]:bg-card [&_tr>td:first-child]:max-w-48 [&_tr>td:first-child_button]:max-w-full [&_tr>td:first-child_button]:truncate' : undefined}>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Naam</TableHead>
-                  <TableHead>E-mail</TableHead>
-                  <TableHead>Rol</TableHead>
-                  <TableHead>Locatie(s)</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Loonkosten</TableHead>
-                  <TableHead>Laatst actief</TableHead>
+                  <TableHead>{mt("Naam")}</TableHead>
+                  <TableHead>{mt("E-mail")}</TableHead>
+                  <TableHead>{mt("Rol")}</TableHead>
+                  <TableHead>{mt("Locatie(s)")}</TableHead>
+                  <TableHead>{mt("Status")}</TableHead>
+                  <TableHead>{mt("Loonkosten")}</TableHead>
+                  <TableHead>{mt("Laatst actief")}</TableHead>
                   <TableHead className="w-12"></TableHead>
                 </TableRow>
               </TableHeader>
@@ -138,9 +137,7 @@ export default function Team() {
                 ))}
                 {team?.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-10 text-muted-foreground">
-                      Nog geen teamleden.
-                    </TableCell>
+                    <TableCell colSpan={8} className="text-center py-10 text-muted-foreground">{mt("\n                      Nog geen teamleden.\n                    ")}</TableCell>
                   </TableRow>
                 )}
               </TableBody>
@@ -158,6 +155,8 @@ function TeamRow({ member, isSelf, onChanged, onLocalUpdate }: {
   member: TeamMember; isSelf: boolean; onChanged: () => void;
   onLocalUpdate: (patch: Partial<TeamMember>) => void;
 }) {
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const [busy, setBusy] = useState(false);
   const [loonBusy, setLoonBusy] = useState(false);
@@ -177,9 +176,9 @@ function TeamRow({ member, isSelf, onChanged, onLocalUpdate }: {
     if (error || data?.error) {
       const err = data?.error ?? error?.message ?? 'onbekende_fout';
       if (err === 'last_owner_protection') {
-        toast.error('Kan niet: laatste actieve owner moet blijven.');
+        toast.error(mt("Kan niet: laatste actieve owner moet blijven."));
       } else if (err === 'cannot_deactivate_self') {
-        toast.error('Je kunt jezelf niet deactiveren.');
+        toast.error(mt("Je kunt jezelf niet deactiveren."));
       } else {
         toast.error(`Mislukt: ${err}`);
       }
@@ -216,7 +215,7 @@ function TeamRow({ member, isSelf, onChanged, onLocalUpdate }: {
       toast.error(`Opnieuw versturen mislukt: ${data?.error ?? error?.message}`);
       return;
     }
-    toast.success('Uitnodiging opnieuw verstuurd');
+    toast.success(mt("Uitnodiging opnieuw verstuurd"));
     onChanged();
   };
 
@@ -246,7 +245,7 @@ function TeamRow({ member, isSelf, onChanged, onLocalUpdate }: {
             onChange={(e) => setNaam(e.target.value)}
             onBlur={bewaarNaam}
             onKeyDown={(e) => e.key === 'Enter' && bewaarNaam()}
-            placeholder="Naam of teamnaam"
+            placeholder={mt("Naam of teamnaam")}
             className="h-8 w-44"
           />
         ) : (
@@ -254,12 +253,12 @@ function TeamRow({ member, isSelf, onChanged, onLocalUpdate }: {
             type="button"
             className="text-left hover:underline"
             onClick={() => { setNaam(displayName === '—' ? '' : displayName); setNaamOpen(true); }}
-            title="Klik om de weergavenaam aan te passen"
+            title={mt("Klik om de weergavenaam aan te passen")}
           >
             {displayName}
           </button>
         )}
-        {isSelf && <span className="text-muted-foreground text-xs ml-1">(jij)</span>}
+        {isSelf && <span className="text-muted-foreground text-xs ml-1">{mt("(jij)")}</span>}
       </TableCell>
       <TableCell className="text-muted-foreground">{member.email}</TableCell>
 
@@ -273,9 +272,9 @@ function TeamRow({ member, isSelf, onChanged, onLocalUpdate }: {
             <SelectValue>{displayRole}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="staff">Staff</SelectItem>
-            <SelectItem value="manager">Manager</SelectItem>
-            <SelectItem value="owner">Owner</SelectItem>
+            <SelectItem value="staff">{mt("Staff")}</SelectItem>
+            <SelectItem value="manager">{mt("Manager")}</SelectItem>
+            <SelectItem value="owner">{mt("Owner")}</SelectItem>
           </SelectContent>
         </Select>
       </TableCell>
@@ -333,25 +332,17 @@ function TeamRow({ member, isSelf, onChanged, onLocalUpdate }: {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className={isMobile ? '[&_[role=menuitem]]:min-h-11' : undefined}>
-            <DropdownMenuItem onClick={() => setLocations(['West'])} disabled={busy}>
-              Alleen West
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setLocations(['Midsland'])} disabled={busy}>
-              Alleen Midsland
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setLocations(['West', 'Midsland'])} disabled={busy}>
-              Beide locaties
-            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setLocations(['West'])} disabled={busy}>{mt("\n              Alleen West\n            ")}</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setLocations(['Midsland'])} disabled={busy}>{mt("\n              Alleen Midsland\n            ")}</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setLocations(['West', 'Midsland'])} disabled={busy}>{mt("\n              Beide locaties\n            ")}</DropdownMenuItem>
             <DropdownMenuSeparator />
             {member.status === 'invited' && (
               <DropdownMenuItem onClick={resend} disabled={busy}>
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Uitnodiging opnieuw versturen
-              </DropdownMenuItem>
+                <RefreshCw className="h-4 w-4 mr-2" />{mt("\n                Uitnodiging opnieuw versturen\n              ")}</DropdownMenuItem>
             )}
             {!isSelf && (
               <DropdownMenuItem onClick={toggleActive} disabled={busy} className="text-destructive">
-                {member.status === 'deactivated' ? 'Heractiveren' : 'Deactiveren'}
+                {member.status === 'deactivated' ? mt("Heractiveren") : mt("Deactiveren")}
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>
@@ -364,6 +355,8 @@ function TeamRow({ member, isSelf, onChanged, onLocalUpdate }: {
 function InviteDialog({ open, onOpenChange, onDone }: {
   open: boolean; onOpenChange: (v: boolean) => void; onDone: () => void;
 }) {
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -379,11 +372,11 @@ function InviteDialog({ open, onOpenChange, onDone }: {
   };
 
   const submit = async () => {
-    if (!email.trim()) return toast.error('E-mail is verplicht');
+    if (!email.trim()) return toast.error(mt("E-mail is verplicht"));
     const locs: Location[] = [];
     if (west) locs.push('West');
     if (midsland) locs.push('Midsland');
-    if (locs.length === 0) return toast.error('Kies minstens één locatie');
+    if (locs.length === 0) return toast.error(mt("Kies minstens één locatie"));
 
     setBusy(true);
     const { data, error } = await supabase.functions.invoke('admin-invite-user', {
@@ -400,13 +393,13 @@ function InviteDialog({ open, onOpenChange, onDone }: {
     if (error || data?.error) {
       const err = data?.error ?? error?.message ?? 'onbekende_fout';
       if (err === 'user_already_confirmed') {
-        toast.error('Dit e-mailadres is al in gebruik door een actieve account.');
+        toast.error(mt("Dit e-mailadres is al in gebruik door een actieve account."));
       } else {
         toast.error(`Uitnodigen mislukt: ${err}`);
       }
       return;
     }
-    toast.success('Uitnodiging verstuurd');
+    toast.success(mt("Uitnodiging verstuurd"));
     reset();
     onOpenChange(false);
     onDone();
@@ -416,59 +409,49 @@ function InviteDialog({ open, onOpenChange, onDone }: {
     <Dialog open={open} onOpenChange={(v) => { if (!v) reset(); onOpenChange(v); }}>
       <DialogContent className={isMobile ? 'max-w-[650px] min-w-0 [&_input]:min-h-11 [&_input]:min-w-0 [&_input]:text-base [&_button]:min-h-11 [&_button]:min-w-11 [&_.grid]:!grid-cols-1 [&_label.cursor-pointer]:min-h-11 [&_label.cursor-pointer]:min-w-11' : 'max-w-[650px]'}>
         <DialogHeader>
-          <DialogTitle>Teamlid uitnodigen</DialogTitle>
-          <DialogDescription>
-            Er wordt een uitnodigingsmail verstuurd met een link om een wachtwoord te kiezen.
-          </DialogDescription>
+          <DialogTitle>{mt("Teamlid uitnodigen")}</DialogTitle>
+          <DialogDescription>{mt("\n            Er wordt een uitnodigingsmail verstuurd met een link om een wachtwoord te kiezen.\n          ")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>Voornaam</Label>
+              <Label>{mt("Voornaam")}</Label>
               <Input value={firstName} onChange={e => setFirstName(e.target.value)} />
             </div>
             <div>
-              <Label>Achternaam</Label>
+              <Label>{mt("Achternaam")}</Label>
               <Input value={lastName} onChange={e => setLastName(e.target.value)} />
             </div>
           </div>
           <div>
-            <Label>E-mail *</Label>
+            <Label>{mt("E-mail *")}</Label>
             <Input type="email" value={email} onChange={e => setEmail(e.target.value)} />
           </div>
           <div>
-            <Label>Rol</Label>
+            <Label>{mt("Rol")}</Label>
             <Select value={role} onValueChange={(v) => setRole(v as Role)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="staff">Staff — dashboard, taken, stickers, recepten, kassatelling, onderhoud melden</SelectItem>
-                <SelectItem value="manager">Manager — + onderhoud afhandelen, taken-admin, kas-controle, personeel</SelectItem>
-                <SelectItem value="owner">Owner — volledige toegang</SelectItem>
+                <SelectItem value="staff">{mt("Staff — dashboard, taken, stickers, recepten, kassatelling, onderhoud melden")}</SelectItem>
+                <SelectItem value="manager">{mt("Manager — + onderhoud afhandelen, taken-admin, kas-controle, personeel")}</SelectItem>
+                <SelectItem value="owner">{mt("Owner — volledige toegang")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div>
-            <Label>Locatie(s)</Label>
+            <Label>{mt("Locatie(s)")}</Label>
             <div className="flex gap-6 pt-2">
               <label className="flex items-center gap-2 cursor-pointer">
-                <Checkbox checked={west} onCheckedChange={(v) => setWest(v === true)} />
-                West
-              </label>
+                <Checkbox checked={west} onCheckedChange={(v) => setWest(v === true)} />{mt("\n                West\n              ")}</label>
               <label className="flex items-center gap-2 cursor-pointer">
-                <Checkbox checked={midsland} onCheckedChange={(v) => setMidsland(v === true)} />
-                Midsland
-              </label>
+                <Checkbox checked={midsland} onCheckedChange={(v) => setMidsland(v === true)} />{mt("\n                Midsland\n              ")}</label>
             </div>
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
-            Annuleren
-          </Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>{mt("\n            Annuleren\n          ")}</Button>
           <Button onClick={submit} disabled={busy}>
-            {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-            Uitnodiging versturen
-          </Button>
+            {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}{mt("\n            Uitnodiging versturen\n          ")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

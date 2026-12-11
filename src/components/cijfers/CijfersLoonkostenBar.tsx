@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -28,6 +29,8 @@ type Sam = {
 };
 
 export function CijfersLoonkostenBar({ periode, vestigingKeuze, van, tot, mode }: Props) {
+  const mt = useMidslandVertaling();
+
   const vestigingen = vestigingenVan(vestigingKeuze);
   const effMode = mode ?? vergelijkModeVan(periode);
   const q = useQuery({
@@ -90,16 +93,16 @@ export function CijfersLoonkostenBar({ periode, vestigingKeuze, van, tot, mode }
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
         <Col first
           icon={Banknote}
-          label="Loonkosten"
+          label={mt("Loonkosten")}
           value={<Money v={loonkosten} />}
-          sub={(pctVanOmzet != null ? `${pctVanOmzet.toString().replace('.', ',')}% van omzet` : 'geen omzet in periode') + vsSub}
+          sub={(pctVanOmzet != null ? `${pctVanOmzet.toString().replace('.', ',')}% van omzet` : mt("geen omzet in periode")) + vsSub}
           dp={dpLoon}
           intent="neutraal"
           dpTitle={prevLbl ? `t.o.v. ${prevLbl}` : undefined}
         />
         <Col
           icon={TrendingUp}
-          label="Omzet / gewerkt uur"
+          label={mt("Omzet / gewerkt uur")}
           value={omzPerUur == null ? <span>—</span> : <Money v={omzPerUur} decimals={2} />}
           sub={`${gewerkt.toFixed(1).replace('.', ',')} u gewerkt${vsSub}`}
           dp={dpOmzPerUur}
@@ -108,11 +111,11 @@ export function CijfersLoonkostenBar({ periode, vestigingKeuze, van, tot, mode }
         />
         <Col
           icon={Clock}
-          label="Uren gewerkt vs gepland"
+          label={mt("Uren gewerkt vs gepland")}
           value={<span>{gewerkt.toFixed(0)} / {gepland.toFixed(0)}</span>}
           sub={
             afwijking == null
-              ? 'geen planning'
+              ? mt("geen planning")
               : `${gewerkt.toFixed(0).replace('.', ',')} u gewerkt · ${gepland.toFixed(0)} u gepland`
           }
           dp={afwijking}
@@ -130,17 +133,14 @@ export function CijfersLoonkostenBar({ periode, vestigingKeuze, van, tot, mode }
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <AlertTriangle size={14} className="text-amber-600" />
               <span>
-                {berekend} {berekend === 1 ? 'dag berekend' : 'dagen berekend'} met vangnet-uurloon
-                {' '}(geen geldig tarief in Eitje). Loonkosten kunnen afwijken van werkelijk.
-              </span>
+                {berekend} {berekend === 1 ? mt("dag berekend") : mt("dagen berekend")}{mt(" met vangnet-uurloon\n                ")}{' '}{mt("(geen geldig tarief in Eitje). Loonkosten kunnen afwijken van werkelijk.\n              ")}</span>
             </div>
           )}
           {omsEitje > 0 && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <AlertTriangle size={14} className="text-amber-600" />
               <span>
-                {omsEitje} {omsEitje === 1 ? 'dag omzet' : 'dagen omzet'} uit Eitje (Lightspeed leeg of niet-representatief).
-              </span>
+                {omsEitje} {omsEitje === 1 ? mt("dag omzet") : mt("dagen omzet")}{mt(" uit Eitje (Lightspeed leeg of niet-representatief).\n              ")}</span>
             </div>
           )}
         </div>

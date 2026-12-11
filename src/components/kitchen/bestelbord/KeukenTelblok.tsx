@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { Calculator, Check, CheckCircle, ChevronDown, ImageIcon, Info, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
@@ -24,6 +25,8 @@ type Props = {
 };
 
 export function KeukenTelblok({ regels, pool, telinfo, laden, onOpslaan, bezig }: Props) {
+  const mt = useMidslandVertaling();
+
   const [invoer, setInvoer] = useState<Record<string, string>>({});
   const { vandaag, overig } = splitsTelpool(regels, pool);
   const dicht = !!pool?.length && vandaag.length === 0 && overig.every((r) => r.pool?.reden === 'vestiging dicht: schuift door');
@@ -51,15 +54,15 @@ export function KeukenTelblok({ regels, pool, telinfo, laden, onOpslaan, bezig }
       <div className="flex max-w-full flex-wrap items-center gap-3">
       {r.pool?.geteld_vandaag && <Popover>
         <PopoverTrigger asChild>
-          <TikIcoon aria-label="geteld vandaag" className="text-muted-foreground"><CheckCircle /></TikIcoon>
+          <TikIcoon aria-label={mt("geteld vandaag")} className="text-muted-foreground"><CheckCircle /></TikIcoon>
         </PopoverTrigger>
-        <PopoverContent className="text-sm">Vandaag geteld</PopoverContent>
+        <PopoverContent className="text-sm">{mt("Vandaag geteld")}</PopoverContent>
       </Popover>}
       {r.pool?.controle && <Popover>
         <PopoverTrigger asChild>
           <TikIcoon className="text-warning" aria-label={`Controletelling ${r.naam}`}><RefreshCw /></TikIcoon>
         </PopoverTrigger>
-        <PopoverContent className="text-sm">Controletelling: de vorige telling week sterk af van het verwachte verbruik.</PopoverContent>
+        <PopoverContent className="text-sm">{mt("Controletelling: de vorige telling week sterk af van het verwachte verbruik.")}</PopoverContent>
       </Popover>}
       {info.tel_hint && <Popover>
         <PopoverTrigger asChild>
@@ -86,7 +89,7 @@ export function KeukenTelblok({ regels, pool, telinfo, laden, onOpslaan, bezig }
         </PopoverTrigger>
         <PopoverContent className="space-y-1 text-sm">
           <p className="font-medium">{r.naam}</p>
-          <p>{r.laatste_telling ? `laatst geteld ${kortDatum(r.laatste_telling)}` : 'nog niet geteld'}</p>
+          <p>{r.laatste_telling ? `laatst geteld ${kortDatum(r.laatste_telling)}` : mt("nog niet geteld")}</p>
           {r.pool?.reden && <p>{r.pool.reden}</p>}
           <p>{`tel in: ${r.pool?.tel_label ?? info.tel_label ?? kort ?? 'onbekend'}`}</p>
           <p>{`Verwachte stand: ${formatTelHoeveelheid(r.stand, info) ?? 'onbekend'}`}</p>
@@ -96,8 +99,8 @@ export function KeukenTelblok({ regels, pool, telinfo, laden, onOpslaan, bezig }
       </div>
     </div>
     <div className="ml-auto flex shrink-0 items-center gap-3">
-        <label htmlFor={`keuken-telling-${r.telartikel_id}`} className="sr-only">Aantal</label>
-        <Input id={`keuken-telling-${r.telartikel_id}`} inputMode="decimal" min={0} aria-label={`Aantal ${r.naam} in ${kort ?? ''}`} placeholder="Aantal" value={invoer[r.telartikel_id] ?? ''} disabled={bezig}
+        <label htmlFor={`keuken-telling-${r.telartikel_id}`} className="sr-only">{mt("Aantal")}</label>
+        <Input id={`keuken-telling-${r.telartikel_id}`} inputMode="decimal" min={0} aria-label={`Aantal ${r.naam} in ${kort ?? ''}`} placeholder={mt("Aantal")} value={invoer[r.telartikel_id] ?? ''} disabled={bezig}
           onChange={(e) => setInvoer((vorig) => ({ ...vorig, [r.telartikel_id]: e.target.value }))}
           className="h-11 w-20 shrink-0 px-2 text-base tabular-nums sm:w-24" />
         <span className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">{kort}</span>
@@ -106,11 +109,11 @@ export function KeukenTelblok({ regels, pool, telinfo, laden, onOpslaan, bezig }
   </div>;
   };
 
-  return <LijstKaart kop={<KaartKop titel={dicht ? 'Vanavond dicht' : 'Vanavond tellen'} icoon={Calculator} teller={dicht ? undefined : vandaag.length} rechts={dicht ? <Popover>
-    <PopoverTrigger asChild><TikIcoon className="text-muted-foreground" aria-label="Info vanavond dicht"><Info /></TikIcoon></PopoverTrigger>
-    <PopoverContent className="text-sm">Niemand tellen. Wat aan de beurt was schuift door naar de volgende open avond.</PopoverContent>
+  return <LijstKaart kop={<KaartKop titel={dicht ? mt("Vanavond dicht") : mt("Vanavond tellen")} icoon={Calculator} teller={dicht ? undefined : vandaag.length} rechts={dicht ? <Popover>
+    <PopoverTrigger asChild><TikIcoon className="text-muted-foreground" aria-label={mt("Info vanavond dicht")}><Info /></TikIcoon></PopoverTrigger>
+    <PopoverContent className="text-sm">{mt("Niemand tellen. Wat aan de beurt was schuift door naar de volgende open avond.")}</PopoverContent>
   </Popover> : undefined} />}>
-    {laden ? <LaadRijen /> : !regels.length ? <EmptyState icon={Calculator} title="Nog geen telartikelen" description="" className="border-0 shadow-none" /> : <>
+    {laden ? <LaadRijen /> : !regels.length ? <EmptyState icon={Calculator} title={mt("Nog geen telartikelen")} description="" className="border-0 shadow-none" /> : <>
       <div className="divide-y divide-border">{vandaag.map(rij)}</div>
       {overig.length > 0 && <Collapsible className="border-t border-border">
         <CollapsibleTrigger asChild>

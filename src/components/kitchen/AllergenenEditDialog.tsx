@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useEffect, useState } from 'react';
 import {
   Dialog,
@@ -21,6 +22,8 @@ interface Props {
 }
 
 export function AllergenenEditDialog({ ingredient, open, onOpenChange }: Props) {
+  const mt = useMidslandVertaling();
+
   const [codes, setCodes] = useState<AllergeenCode[]>([]);
   const [sporen, setSporen] = useState<AllergeenCode[]>([]);
   const [bron, setBron] = useState('');
@@ -58,16 +61,13 @@ export function AllergenenEditDialog({ ingredient, open, onOpenChange }: Props) 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[650px]">
         <DialogHeader>
-          <DialogTitle>Allergenen — {ingredient?.naam}</DialogTitle>
-          <DialogDescription>
-            Vink aan wat volgens het productetiket in dit ingrediënt zit. "Bevestigen" betekent: gecontroleerd op de
-            verpakking of leveranciersspecificatie.
-          </DialogDescription>
+          <DialogTitle>{mt("Allergenen — ")}{ingredient?.naam}</DialogTitle>
+          <DialogDescription>{mt("\n            Vink aan wat volgens het productetiket in dit ingrediënt zit. \"Bevestigen\" betekent: gecontroleerd op de\n            verpakking of leveranciersspecificatie.\n          ")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2">Bevat</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2">{mt("Bevat")}</p>
             <div className="flex flex-wrap gap-2">
               {ALLERGEEN_CODES.map((c) => (
                 <button
@@ -88,9 +88,7 @@ export function AllergenenEditDialog({ ingredient, open, onOpenChange }: Props) 
           </div>
 
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2">
-              Kan sporen bevatten
-            </p>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2">{mt("\n              Kan sporen bevatten\n            ")}</p>
             <div className="flex flex-wrap gap-2">
               {ALLERGEEN_CODES.map((c) => (
                 <button
@@ -111,23 +109,19 @@ export function AllergenenEditDialog({ ingredient, open, onOpenChange }: Props) 
           </div>
 
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2">Bron / notitie</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2">{mt("Bron / notitie")}</p>
             <Textarea
               value={bron}
               onChange={(e) => setBron(e.target.value)}
-              placeholder="Bijv. etiket Hanos-verpakking, gecontroleerd op 12-01"
+              placeholder={mt("Bijv. etiket Hanos-verpakking, gecontroleerd op 12-01")}
               rows={2}
             />
           </div>
         </div>
 
         <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => save('ai_voorstel')} disabled={update.isPending}>
-            Opslaan als voorstel
-          </Button>
-          <Button onClick={() => save('bevestigd')} disabled={update.isPending}>
-            Bevestigen
-          </Button>
+          <Button variant="outline" onClick={() => save('ai_voorstel')} disabled={update.isPending}>{mt("\n            Opslaan als voorstel\n          ")}</Button>
+          <Button onClick={() => save('bevestigd')} disabled={update.isPending}>{mt("\n            Bevestigen\n          ")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

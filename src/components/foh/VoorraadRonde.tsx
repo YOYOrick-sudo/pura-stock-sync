@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -185,11 +186,13 @@ function WeekStrip({
   telDag: Date;
   isOpen: (dag: Date) => boolean;
 }) {
+  const mt = useMidslandVertaling();
+
   const dagen = Array.from({ length: 7 }, (_, i) => plusDagen(vandaag, i));
   const telYmd = ymd(telDag);
   const vandaagYmd = ymd(vandaag);
   return (
-    <div className="mb-2 flex gap-1" aria-label="Telritme groente en fruit">
+    <div className="mb-2 flex gap-1" aria-label={mt("Telritme groente en fruit")}>
       {dagen.map((d) => {
         const key = ymd(d);
         const open = isOpen(d);
@@ -335,6 +338,8 @@ function TelRegel({
   onZet: (aantal: number) => void;
   onHerstel: () => void;
 }) {
+  const mt = useMidslandVertaling();
+
   const reserve = modus === 'reserve';
   const vulling = modus === 'vulling';
   const afwijkend = geteld !== undefined;
@@ -410,17 +415,13 @@ function TelRegel({
             className="flex items-center justify-center gap-1.5 rounded-[12px] border border-primary bg-primary text-[14px] font-semibold text-primary-foreground"
             style={{ minHeight: 44 }}
           >
-            <Check size={16} />
-            Binnengekomen
-          </button>
+            <Check size={16} />{mt("\n            Binnengekomen\n          ")}</button>
           <button
             type="button"
             onClick={() => onZet(0)}
             className="flex items-center justify-center rounded-[12px] border border-border bg-card text-[14px] font-semibold text-foreground"
             style={{ minHeight: 44 }}
-          >
-            Nog niet binnen
-          </button>
+          >{mt("\n            Nog niet binnen\n          ")}</button>
         </div>
       </div>
     );
@@ -453,18 +454,16 @@ function TelRegel({
               {statusChip}
               {tekort &&
                 (tekortActie === 'mep' ? (
-                  statusTekst !== 'op de MEP' && <VoorraadChip variant="klaar">op de MEP</VoorraadChip>
+                  statusTekst !== 'op de MEP' && <VoorraadChip variant="klaar">{mt("op de MEP")}</VoorraadChip>
                 ) : (
-                  <VoorraadChip variant="actie">bijvullen</VoorraadChip>
+                  <VoorraadChip variant="actie">{mt("bijvullen")}</VoorraadChip>
                 ))}
               {afwijkend && (
                 <button
                   type="button"
                   onClick={onHerstel}
                   className="shrink-0 text-[12px] font-medium text-muted-foreground underline-offset-2 hover:underline"
-                >
-                  wissen
-                </button>
+                >{mt("\n                  wissen\n                ")}</button>
               )}
             </span>
           )}
@@ -525,12 +524,12 @@ function TelRegel({
         <div className="space-y-2 border-t border-amber-400/40 px-3 py-2">
           <div className="flex items-center justify-between gap-3">
             <span className="text-[13px] font-medium text-foreground">
-              {reserve ? 'Hoeveel reserve staat er?' : 'Hoeveel ligt er?'}
+              {reserve ? mt("Hoeveel reserve staat er?") : mt("Hoeveel ligt er?")}
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                aria-label="Minder"
+                aria-label={mt("Minder")}
                 onClick={() => zetHeel(heel - 1)}
                 className="flex h-11 w-11 items-center justify-center rounded-[12px] border border-border bg-card"
               >
@@ -541,7 +540,7 @@ function TelRegel({
               </span>
               <button
                 type="button"
-                aria-label="Meer"
+                aria-label={mt("Meer")}
                 onClick={() => zetHeel(heel + 1)}
                 className="flex h-11 w-11 items-center justify-center rounded-[12px] border border-border bg-card"
               >
@@ -552,7 +551,7 @@ function TelRegel({
 
           {!reserve && (
             <div>
-              <p className="mb-1 text-[12px] text-muted-foreground">Laatste, aangebroken bak</p>
+              <p className="mb-1 text-[12px] text-muted-foreground">{mt("Laatste, aangebroken bak")}</p>
               <div className="grid grid-cols-3 gap-2">
                 {REST_KEUZES.map((k) => {
                   const actief = rest === k.waarde;
@@ -782,6 +781,8 @@ export function VoorraadRonde({
   /** Alleen deze plekken tellen (teldag in de afvinkronde). */
   alleenPlekken?: VoorraadPlek[];
 }) {
+  const mt = useMidslandVertaling();
+
   const itemsQuery = useKoelcelCheckItems(vestiging);
   const onderwegQuery = useOpenstaandeBestellingen(vestiging);
   const bestelbordQuery = useBestelbordOpen(vestiging);
@@ -1313,7 +1314,7 @@ export function VoorraadRonde({
   /** Kop in de vaste sectiebalk van de takenlijst. */
   const kop = (
     <SectieBalk
-      titel="Voorraadronde"
+      titel={mt("Voorraadronde")}
       stand={afgerond ? 'afgerond' : `${klaarAantal}/${alleSleutels.length}`}
       afgerond={afgerond}
       open={open}
@@ -1326,14 +1327,12 @@ export function VoorraadRonde({
     <>
       <p className="mb-3 text-[12px] text-muted-foreground">
         {afgerond
-          ? 'Afgerond — aanvulbon is doorgezet'
+          ? mt("Afgerond — aanvulbon is doorgezet")
           : `${klaarAantal}/${alleSleutels.length} onderdelen geteld`}
       </p>
       {teruggezet && !afgerond && (
         <p role="status" className="mb-3 flex items-center gap-1.5 text-[12px] font-medium text-primary">
-          <History size={14} />
-          Telling hervat op dit apparaat.
-        </p>
+          <History size={14} />{mt("\n          Telling hervat op dit apparaat.\n        ")}</p>
       )}
     </>
   );
@@ -1346,13 +1345,13 @@ export function VoorraadRonde({
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
             <Check size={24} />
           </div>
-          <h3 className="text-[17px] font-bold text-foreground">Voorraadronde afgerond</h3>
+          <h3 className="text-[17px] font-bold text-foreground">{mt("Voorraadronde afgerond")}</h3>
           <p className="mt-1 text-[14px] text-muted-foreground">
             {samenvatting
               ? BON_GROEPEN.filter((g) => (samenvatting[g.soort] ?? 0) > 0)
                   .map((g) => `${samenvatting[g.soort]} ${g.titel.toLowerCase()}`)
                   .join(' · ') || 'Alles lag er — niets door te zetten.'
-              : 'Alles verwerkt.'}
+              : mt("Alles verwerkt.")}
           </p>
         </div>
       );
@@ -1364,19 +1363,15 @@ export function VoorraadRonde({
         <div className="mt-2 bg-card px-0 py-2 sm:rounded-[18px] sm:border sm:border-border sm:p-4">
           <div className="mb-3 flex items-center gap-2">
             <ClipboardList size={20} className="text-primary" />
-            <h3 className="text-[17px] font-bold text-foreground">Aanvulbon</h3>
+            <h3 className="text-[17px] font-bold text-foreground">{mt("Aanvulbon")}</h3>
           </div>
 
           {bon.length === 0 ? (
-            <p className="text-[14px] text-muted-foreground">
-              Alles lag er. Er hoeft niets gehaald of besteld te worden.
-            </p>
+            <p className="text-[14px] text-muted-foreground">{mt("\n              Alles lag er. Er hoeft niets gehaald of besteld te worden.\n            ")}</p>
           ) : (
             <>
               <p className="mb-3 flex items-start gap-1.5 text-[12px] text-muted-foreground">
-                <Clock size={14} className="mt-0.5 shrink-0" />
-                Oudste eerst gebruiken (FIFO) — nieuwe voorraad achteraan zetten.
-              </p>
+                <Clock size={14} className="mt-0.5 shrink-0" />{mt("\n                Oudste eerst gebruiken (FIFO) — nieuwe voorraad achteraan zetten.\n              ")}</p>
               <div className="space-y-3">
               {BON_GROEPEN.map((groep) => {
                 const regels = bon.filter((r) => r.soort === groep.soort);
@@ -1428,7 +1423,7 @@ export function VoorraadRonde({
                             }`}
                           >
                             {r.soort === 'mep'
-                              ? `bijmaken (${r.prioriteit === 1 ? 'vandaag' : 'mag morgen'})`
+                              ? `bijmaken (${r.prioriteit === 1 ? 'vandaag' : mt("mag morgen")})`
                               : r.bestelLabel
                                 ? r.bestelLabel
                                 : telModus(r.item) === 'vulling'
@@ -1448,12 +1443,10 @@ export function VoorraadRonde({
           )}
 
           <div className="sticky bottom-[calc(8px+var(--onderbalk)+env(safe-area-inset-bottom,0px))] z-20 mt-4 flex gap-2 rounded-[16px] border border-border bg-card/95 p-2 backdrop-blur">
-            <Button variant="outline" className="h-12 flex-1 rounded-[14px]" onClick={() => setStap('tellen')} disabled={bezig}>
-              Terug
-            </Button>
+            <Button variant="outline" className="h-12 flex-1 rounded-[14px]" onClick={() => setStap('tellen')} disabled={bezig}>{mt("\n              Terug\n            ")}</Button>
             <Button className="h-12 flex-[2] rounded-[14px] text-[15px] font-semibold" onClick={bevestigBon} disabled={bezig}>
               {bezig ? <Loader2 size={18} className="mr-1 animate-spin" /> : <Check size={18} className="mr-1" />}
-              {bon.length === 0 ? 'Ronde afsluiten' : 'Bevestigen en doorzetten'}
+              {bon.length === 0 ? mt("Ronde afsluiten") : mt("Bevestigen en doorzetten")}
             </Button>
           </div>
         </div>
@@ -1526,7 +1519,7 @@ export function VoorraadRonde({
                           onClick={() => sluitGroep(g.sleutel)}
                         >
                           <Check size={18} className="mr-1.5" />
-                          {g.lade ? 'Lade klaar' : `${g.titel} klaar`}
+                          {g.lade ? mt("Lade klaar") : `${g.titel} klaar`}
                         </Button>
                       )}
                     </div>
@@ -1543,9 +1536,7 @@ export function VoorraadRonde({
             <Button
               className="h-14 w-full rounded-[16px] text-[16px] font-bold shadow-lg"
               onClick={() => setStap('bon')}
-            >
-              Naar de aanvulbon
-              <ArrowRight size={20} className="ml-1" />
+            >{mt("\n              Naar de aanvulbon\n              ")}<ArrowRight size={20} className="ml-1" />
             </Button>
           ) : volgendeGroep ? (
             <button
@@ -1561,7 +1552,7 @@ export function VoorraadRonde({
                 {klaarAantal}/{alleSleutels.length}
               </span>
               <span className="min-w-0 flex-1 truncate text-[15px] text-foreground">
-                <span className="text-muted-foreground">Volgende: </span>
+                <span className="text-muted-foreground">{mt("Volgende: ")}</span>
                 <span className="font-semibold">{volgendeGroep.titel}</span>
               </span>
               <ArrowRight size={18} className="shrink-0 text-muted-foreground" />

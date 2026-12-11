@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import type { ReactNode } from 'react';
 import { Check, ChefHat, Loader2, PackageX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -49,6 +50,8 @@ export function KetenLijstRij({
   onHerstel: () => void;
   onBewerk?: () => void;
 }) {
+  const mt = useMidslandVertaling();
+
   return (
     <>
       <li
@@ -100,9 +103,7 @@ export function KetenLijstRij({
           </Button>
         )}
         {doorgezet && (
-          <Button type="button" variant="ghost" className="h-11 shrink-0 px-2 text-[13px] text-muted-foreground" disabled={laden} onClick={onHerstel}>
-            Herstel
-          </Button>
+          <Button type="button" variant="ghost" className="h-11 shrink-0 px-2 text-[13px] text-muted-foreground" disabled={laden} onClick={onHerstel}>{mt("\n            Herstel\n          ")}</Button>
         )}
       </li>
       {stap && (
@@ -138,11 +139,9 @@ export function KetenLijstRij({
               disabled={laden}
               onClick={stap.onOokOp}
               aria-label={`Ook op: ${stap.titel}`}
-            >
-              Ook op
-            </Button>
+            >{mt("\n              Ook op\n            ")}</Button>
           )}
-          {fout && !stap.afgevinkt && <p className="w-full text-[13px] text-destructive">Niet opgeslagen. Tik opnieuw.</p>}
+          {fout && !stap.afgevinkt && <p className="w-full text-[13px] text-destructive">{mt("Niet opgeslagen. Tik opnieuw.")}</p>}
         </li>
       )}
     </>

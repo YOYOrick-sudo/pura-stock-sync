@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useMemo, useState } from 'react';
 import { SidebarLayout } from '@/components/SidebarLayout';
 import { Card } from '@/components/ui/card';
@@ -66,6 +67,8 @@ function InhoudChips({ gerecht }: { gerecht: Gerecht }) {
 }
 
 export default function Gerechten() {
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const { t } = useTranslation();
   const { isManager } = useRole();
@@ -143,10 +146,9 @@ export default function Gerechten() {
             <span className="font-medium text-foreground">{g.naam}</span>
             {isVegan && (
               <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
-                <Leaf className="h-3 w-3" />Vegan
-              </span>
+                <Leaf className="h-3 w-3" />{mt("Vegan\n              ")}</span>
             )}
-            {!g.gecontroleerd && <span className="inline-flex items-center gap-1 text-xs text-warning"><span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />Nog te controleren</span>}
+            {!g.gecontroleerd && <span className="inline-flex items-center gap-1 text-xs text-warning"><span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />{mt("Nog te controleren")}</span>}
           </div>
           {(g.kaart_omschrijving || g.notitie) && (
             <p className="mt-0.5 truncate text-xs text-muted-foreground" title={g.kaart_omschrijving ?? g.notitie ?? ''}>
@@ -207,11 +209,11 @@ export default function Gerechten() {
   const GerechtTabel = ({ rijen }: { rijen: Gerecht[] }) => (
     <DataTable className={isMobile ? 'rounded-none border-0 [&_td]:px-2 [&_th]:px-2' : 'rounded-none border-0'}>
       <DataTableHeader>
-        <DataTableHead className={isMobile ? 'w-auto' : 'w-[45%] md:w-[30%]'}>Gerecht</DataTableHead>
-        <DataTableHead className={isMobile ? 'hidden' : 'w-auto md:w-[38%]'}>Bevat</DataTableHead>
-        <DataTableHead className="hidden md:table-cell w-auto">Kan bevatten</DataTableHead>
-        <DataTableHead className={isMobile ? 'w-20 text-right' : 'w-[110px] text-right'}>Prijs</DataTableHead>
-        {isManager && <DataTableHead className={isMobile ? 'w-14' : 'w-[104px]'}><span className="sr-only">Acties</span></DataTableHead>}
+        <DataTableHead className={isMobile ? 'w-auto' : 'w-[45%] md:w-[30%]'}>{mt("Gerecht")}</DataTableHead>
+        <DataTableHead className={isMobile ? 'hidden' : 'w-auto md:w-[38%]'}>{mt("Bevat")}</DataTableHead>
+        <DataTableHead className="hidden md:table-cell w-auto">{mt("Kan bevatten")}</DataTableHead>
+        <DataTableHead className={isMobile ? 'w-20 text-right' : 'w-[110px] text-right'}>{mt("Prijs")}</DataTableHead>
+        {isManager && <DataTableHead className={isMobile ? 'w-14' : 'w-[104px]'}><span className="sr-only">{mt("Acties")}</span></DataTableHead>}
       </DataTableHeader>
       <DataTableBody>{rijen.map(renderRij)}</DataTableBody>
     </DataTable>
@@ -233,9 +235,7 @@ export default function Gerechten() {
             </div>
             {isManager && (
               <Button onClick={openNieuw} className="min-h-[44px]">
-                <Plus className="h-4 w-4 mr-2" />
-                Nieuw gerecht
-              </Button>
+                <Plus className="h-4 w-4 mr-2" />{mt("\n                Nieuw gerecht\n              ")}</Button>
             )}
           </div>
 
@@ -318,9 +318,7 @@ export default function Gerechten() {
         ) : (
           <>
             {veilig.length === 0 && (
-              <Card className="p-5 bg-card shadow-sm text-sm text-muted-foreground">
-                Geen gerecht dat we kunnen garanderen {filterOmschrijving}. Kijk hieronder wat nog nagevraagd moet worden.
-              </Card>
+              <Card className="p-5 bg-card shadow-sm text-sm text-muted-foreground">{mt("\n                Geen gerecht dat we kunnen garanderen ")}{filterOmschrijving}{mt(". Kijk hieronder wat nog nagevraagd moet worden.\n              ")}</Card>
             )}
 
             {groepen.map((groep) => {
@@ -342,8 +340,7 @@ export default function Gerechten() {
               <Card className="bg-card shadow-sm overflow-hidden border-warning/40">
                 <div className="px-5 py-3 border-b bg-warning/10 flex items-center gap-2">
                   <AlertTriangle className="h-4 w-4 text-warning" />
-                  <h2 className="text-xs font-semibold uppercase tracking-wider text-warning">
-                    Niet te garanderen — eerst navragen in de keuken · {onzeker.length}
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-warning">{mt("\n                    Niet te garanderen — eerst navragen in de keuken · ")}{onzeker.length}
                   </h2>
                 </div>
                 <GerechtTabel rijen={onzeker} />
@@ -352,9 +349,7 @@ export default function Gerechten() {
           </>
         )}
 
-        <p className={cn('text-xs text-muted-foreground', filterActief && 'text-sm font-medium text-foreground')}>
-          Bij twijfel is het productetiket of de keuken leidend. Meld wijzigingen in recepturen direct hier.
-        </p>
+        <p className={cn('text-xs text-muted-foreground', filterActief && 'text-sm font-medium text-foreground')}>{mt("\n          Bij twijfel is het productetiket of de keuken leidend. Meld wijzigingen in recepturen direct hier.\n        ")}</p>
       </div>
 
       <GerechtDialog open={dialogOpen} onOpenChange={setDialogOpen} gerecht={bewerken} categorie={categorie} />

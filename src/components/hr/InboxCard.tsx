@@ -1,3 +1,5 @@
+import { useMidslandDatumLocale } from '@/hooks/useMidslandVertaling';
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { Card } from '@/components/ui/card';
 import { ChevronRight } from 'lucide-react';
 import { Application, STATUS_LABELS } from '@/types/hr';
@@ -12,6 +14,10 @@ interface InboxCardProps {
 }
 
 export function InboxCard({ application, onClick }: InboxCardProps) {
+  const midslandLocale = useMidslandDatumLocale();
+
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const candidate = application.candidate;
   const candidateName = candidate 
@@ -20,12 +26,12 @@ export function InboxCard({ application, onClick }: InboxCardProps) {
 
   const nextActionLabel = application.next_action_type || 'Actie nodig';
   const nextActionDate = application.next_action_at 
-    ? format(new Date(application.next_action_at), 'd MMM, HH:mm', { locale: nl })
+    ? format(new Date(application.next_action_at), 'd MMM, HH:mm', { locale: midslandLocale })
     : null;
 
   const createdAgo = formatDistanceToNow(new Date(application.created_at), { 
     addSuffix: true, 
-    locale: nl 
+    locale: midslandLocale 
   });
 
   return (
@@ -56,12 +62,9 @@ export function InboxCard({ application, onClick }: InboxCardProps) {
                 {nextActionLabel} - {nextActionDate}
               </span>
             ) : (
-              <span className="text-destructive font-medium">
-                Geen volgende actie gepland
-              </span>
+              <span className="text-destructive font-medium">{mt("\n                Geen volgende actie gepland\n              ")}</span>
             )}
-            <span className="text-muted-foreground">
-              Ontvangen {createdAgo}
+            <span className="text-muted-foreground">{mt("\n              Ontvangen ")}{createdAgo}
             </span>
           </div>
         </div>

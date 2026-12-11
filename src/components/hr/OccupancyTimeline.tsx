@@ -1,3 +1,5 @@
+import { useMidslandDatumLocale } from '@/hooks/useMidslandVertaling';
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { AccommodationAssignment } from '@/types/hr';
 import { format, differenceInDays, startOfMonth, endOfMonth, addMonths, isSameMonth, isWithinInterval, startOfDay } from 'date-fns';
 import { nl } from 'date-fns/locale';
@@ -8,15 +10,17 @@ interface OccupancyTimelineProps {
 }
 
 export function OccupancyTimeline({ assignments, capacity }: OccupancyTimelineProps) {
+  const midslandLocale = useMidslandDatumLocale();
+
+  const mt = useMidslandVertaling();
+
   // Show 6 months starting from current month
   const today = new Date();
   const months = Array.from({ length: 6 }, (_, i) => addMonths(startOfMonth(today), i));
 
   if (assignments.length === 0) {
     return (
-      <div className="py-4 text-center text-sm text-muted-foreground">
-        Geen huidige bewoners
-      </div>
+      <div className="py-4 text-center text-sm text-muted-foreground">{mt("\n        Geen huidige bewoners\n      ")}</div>
     );
   }
 
@@ -30,7 +34,7 @@ export function OccupancyTimeline({ assignments, capacity }: OccupancyTimelinePr
             key={month.toISOString()} 
             className="flex-1 text-xs text-muted-foreground text-center"
           >
-            {format(month, 'MMM', { locale: nl })}
+            {format(month, 'MMM', { locale: midslandLocale })}
           </div>
         ))}
       </div>
@@ -112,8 +116,7 @@ export function OccupancyTimeline({ assignments, capacity }: OccupancyTimelinePr
       {assignments.length < capacity && (
         <div className="flex gap-1 items-center">
           <div className="w-32 flex-shrink-0 text-sm text-muted-foreground italic">
-            +{capacity - assignments.length} vrij
-          </div>
+            +{capacity - assignments.length}{mt(" vrij\n          ")}</div>
           {months.map((month) => (
             <div 
               key={month.toISOString()} 

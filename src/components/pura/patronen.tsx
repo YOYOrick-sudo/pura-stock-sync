@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { ChevronDown, RotateCw, type LucideIcon } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -93,16 +94,20 @@ export function LijstKaart({ kop, children, voet, clip = true }: { kop?: ReactNo
 
 /** Laadrijen: skelet in dezelfde rijhoogte als de lijst. */
 export function LaadRijen({ aantal = 3 }: { aantal?: number }) {
-  return <div className="divide-y divide-border" aria-busy="true" aria-label="Laden">
+  const mt = useMidslandVertaling();
+
+  return <div className="divide-y divide-border" aria-busy="true" aria-label={mt("Laden")}>
     {Array.from({ length: aantal }, (_, i) => <div key={i} className="flex h-12 items-center gap-3 px-4 lg:px-6"><Skeleton className="h-5 w-5 rounded-full" /><Skeleton className="h-4 flex-1" /><Skeleton className="h-4 w-12" /></div>)}
   </div>;
 }
 
 /** Foutregel met één herstelactie. */
 export function FoutRegel({ tekst = 'Laden mislukt.', onOpnieuw }: { tekst?: string; onOpnieuw?: () => void }) {
+  const mt = useMidslandVertaling();
+
   return <div className="flex min-h-12 items-center justify-between gap-2 px-4 text-sm lg:px-6">
     <StatusDot toon="fout" label={tekst} />
-    {onOpnieuw && <Button variant="ghost" size="touch" onClick={onOpnieuw}><RotateCw className="h-4 w-4" />Opnieuw</Button>}
+    {onOpnieuw && <Button variant="ghost" size="touch" onClick={onOpnieuw}><RotateCw className="h-4 w-4" />{mt("Opnieuw")}</Button>}
   </div>;
 }
 
@@ -163,10 +168,12 @@ export function FormSectie({ titel, info, children }: { titel: string; info?: Re
 
 /** Bevestigen: alleen voor verwijderen/archiveren. */
 export function Bevestig({ open, onOpenChange, titel, tekst, actie, onBevestig }: { open: boolean; onOpenChange: (o: boolean) => void; titel: string; tekst?: string; actie: string; onBevestig: () => void }) {
+  const mt = useMidslandVertaling();
+
   return <AlertDialog open={open} onOpenChange={onOpenChange}>
     <AlertDialogContent>
       <AlertDialogHeader><AlertDialogTitle>{titel}</AlertDialogTitle>{tekst && <AlertDialogDescription>{tekst}</AlertDialogDescription>}</AlertDialogHeader>
-      <AlertDialogFooter><AlertDialogCancel>Annuleren</AlertDialogCancel><AlertDialogAction className={buttonVariants({ variant: 'destructive' })} onClick={onBevestig}>{actie}</AlertDialogAction></AlertDialogFooter>
+      <AlertDialogFooter><AlertDialogCancel>{mt("Annuleren")}</AlertDialogCancel><AlertDialogAction className={buttonVariants({ variant: 'destructive' })} onClick={onBevestig}>{actie}</AlertDialogAction></AlertDialogFooter>
     </AlertDialogContent>
   </AlertDialog>;
 }

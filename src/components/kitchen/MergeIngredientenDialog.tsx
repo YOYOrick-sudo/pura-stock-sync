@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import {
   Dialog,
@@ -21,6 +22,8 @@ interface Props {
 }
 
 export function MergeIngredientenDialog({ open, onOpenChange, selected, onDone }: Props) {
+  const mt = useMidslandVertaling();
+
   const [keep, setKeep] = useState<string>('');
   const merge = useMergeIngredienten();
 
@@ -52,10 +55,8 @@ export function MergeIngredientenDialog({ open, onOpenChange, selected, onDone }
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[650px]">
         <DialogHeader>
-          <DialogTitle>Ingrediënten samenvoegen</DialogTitle>
-          <DialogDescription>
-            Welke naam blijft bestaan? De andere ingrediënten worden vervangen en verwijderd.
-          </DialogDescription>
+          <DialogTitle>{mt("Ingrediënten samenvoegen")}</DialogTitle>
+          <DialogDescription>{mt("\n            Welke naam blijft bestaan? De andere ingrediënten worden vervangen en verwijderd.\n          ")}</DialogDescription>
         </DialogHeader>
 
         <div className="py-2">
@@ -69,7 +70,7 @@ export function MergeIngredientenDialog({ open, onOpenChange, selected, onDone }
                 <RadioGroupItem value={s.id} id={`keep-${s.id}`} />
                 <span className="flex-1 font-medium">{s.naam}</span>
                 <span className="text-xs text-muted-foreground">
-                  {s.aantal_recepten} recept{s.aantal_recepten === 1 ? '' : 'en'}
+                  {s.aantal_recepten}{mt(" recept")}{s.aantal_recepten === 1 ? '' : 'en'}
                 </span>
               </label>
             ))}
@@ -77,19 +78,16 @@ export function MergeIngredientenDialog({ open, onOpenChange, selected, onDone }
 
           {defaultKeep && drop.length > 0 && (
             <div className="mt-4 rounded-polar-lg bg-primary/5 border border-primary/20 p-3 text-sm">
-              <span className="font-semibold">{affected}</span>{' '}
-              recept{affected === 1 ? '' : 'en'} worden omgezet naar{' '}
+              <span className="font-semibold">{affected}</span>{' '}{mt("\n              recept")}{affected === 1 ? '' : 'en'}{mt(" worden omgezet naar")}{' '}
               <span className="font-semibold">"{keepNaam}"</span>.
             </div>
           )}
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={merge.isPending}>
-            Annuleren
-          </Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={merge.isPending}>{mt("\n            Annuleren\n          ")}</Button>
           <Button onClick={handleConfirm} disabled={merge.isPending || !defaultKeep || drop.length === 0}>
-            {merge.isPending ? 'Samenvoegen…' : 'Samenvoegen'}
+            {merge.isPending ? mt("Samenvoegen…") : mt("Samenvoegen")}
           </Button>
         </DialogFooter>
       </DialogContent>

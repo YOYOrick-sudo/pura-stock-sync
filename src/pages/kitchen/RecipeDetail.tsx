@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { SidebarLayout } from '@/components/SidebarLayout';
@@ -44,6 +45,8 @@ function Kenmerk({ label, children }: { label: string; children: React.ReactNode
 }
 
 export default function RecipeDetail() {
+  const mt = useMidslandVertaling();
+
   const { id } = useParams();
   const navigate = useNavigate();
   const { data, isLoading } = useRecipe(id);
@@ -59,7 +62,7 @@ export default function RecipeDetail() {
   if (isLoading) {
     return (
       <SidebarLayout>
-        <p className="py-2 text-center text-sm text-muted-foreground">Laden…</p>
+        <p className="py-2 text-center text-sm text-muted-foreground">{mt("Laden…")}</p>
       </SidebarLayout>
     );
   }
@@ -67,7 +70,7 @@ export default function RecipeDetail() {
   if (!data?.recipe) {
     return (
       <SidebarLayout>
-        <p className="py-2 text-center text-sm text-muted-foreground">Recept niet gevonden.</p>
+        <p className="py-2 text-center text-sm text-muted-foreground">{mt("Recept niet gevonden.")}</p>
       </SidebarLayout>
     );
   }
@@ -77,7 +80,7 @@ export default function RecipeDetail() {
   const onDelete = async () => {
     try {
       await deleteMut.mutateAsync(recipe.id);
-      toast.success('Recept verwijderd');
+      toast.success(mt("Recept verwijderd"));
       navigate('/kitchen/recipes');
     } catch (e: any) {
       toast.error('Verwijderen mislukt: ' + (e?.message ?? 'onbekende fout'));
@@ -92,38 +95,32 @@ export default function RecipeDetail() {
           onClick={() => navigate('/kitchen/recipes')}
           className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
         >
-          <ChevronLeft className="h-4 w-4" aria-hidden />
-          Recepten
-        </button>
+          <ChevronLeft className="h-4 w-4" aria-hidden />{mt("\n          Recepten\n        ")}</button>
 
         <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0 space-y-2">
             <p className="text-xl font-semibold text-foreground">{toonNaam(recipe.name)}</p>
             <div className="flex flex-wrap gap-2">
               {recipe.category && <Badge variant="secondary">{recipe.category}</Badge>}
-              <Badge variant="outline">{recipe.type === 'halffabricaat' ? 'Halffabricaat' : 'Recept'}</Badge>
+              <Badge variant="outline">{recipe.type === 'halffabricaat' ? mt("Halffabricaat") : mt("Recept")}</Badge>
             </div>
           </div>
           <div className="flex flex-wrap gap-2 lg:shrink-0">
             <Button type="button" variant="outline" size="touch" onClick={() => navigate(`/kitchen/recipes/${recipe.id}/bewerken`)}>
-              <SquarePen aria-hidden />
-              Bewerken
-            </Button>
+              <SquarePen aria-hidden />{mt("\n              Bewerken\n            ")}</Button>
             <Popover open={printOpen} onOpenChange={setPrintOpen}>
               <PopoverTrigger asChild>
                 <Button type="button" variant="outline" size="touch" disabled={createPrintJob.isPending}>
-                  <Printer aria-hidden />
-                  Printen
-                </Button>
+                  <Printer aria-hidden />{mt("\n                  Printen\n                ")}</Button>
               </PopoverTrigger>
               <PopoverContent align="end" className="w-56 space-y-4 p-4">
-                <p className="text-sm font-semibold text-foreground">Aantal stickers</p>
+                <p className="text-sm font-semibold text-foreground">{mt("Aantal stickers")}</p>
                 <div className="flex items-center justify-center gap-2">
-                  <Button type="button" variant="outline" size="touch-icon" aria-label="Minder" disabled={printAantal <= 1} onClick={() => setPrintAantal((n) => Math.max(1, n - 1))}>
+                  <Button type="button" variant="outline" size="touch-icon" aria-label={mt("Minder")} disabled={printAantal <= 1} onClick={() => setPrintAantal((n) => Math.max(1, n - 1))}>
                     <Minus aria-hidden />
                   </Button>
                   <span className="w-12 text-center text-sm font-semibold tabular-nums">{printAantal}</span>
-                  <Button type="button" variant="outline" size="touch-icon" aria-label="Meer" disabled={printAantal >= 20} onClick={() => setPrintAantal((n) => Math.min(20, n + 1))}>
+                  <Button type="button" variant="outline" size="touch-icon" aria-label={mt("Meer")} disabled={printAantal >= 20} onClick={() => setPrintAantal((n) => Math.min(20, n + 1))}>
                     <Plus aria-hidden />
                   </Button>
                 </div>
@@ -144,23 +141,21 @@ export default function RecipeDetail() {
                   }}
                 >
                   <Printer aria-hidden />
-                  {printAantal > 1 ? `Print ${printAantal}` : 'Print'}
+                  {printAantal > 1 ? `Print ${printAantal}` : mt("Print")}
                 </Button>
               </PopoverContent>
             </Popover>
             <Button type="button" variant="ghost" size="touch" className="text-destructive hover:text-destructive" onClick={() => setConfirmOpen(true)}>
-              <Trash2 aria-hidden />
-              Verwijderen
-            </Button>
+              <Trash2 aria-hidden />{mt("\n              Verwijderen\n            ")}</Button>
           </div>
         </div>
 
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="space-y-4">
             <Card>
-              <Sectiekop titel="Ingrediënten" teller={ingredients.length || undefined} />
+              <Sectiekop titel={mt("Ingrediënten")} teller={ingredients.length || undefined} />
               {ingredients.length === 0 ? (
-                <p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">Geen ingrediënten.</p>
+                <p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">{mt("Geen ingrediënten.")}</p>
               ) : (
                 <ul>
                   {ingredients.map((ing) => {
@@ -177,24 +172,24 @@ export default function RecipeDetail() {
             </Card>
 
             <Card>
-              <Sectiekop titel="Bereiding" />
+              <Sectiekop titel={mt("Bereiding")} />
               {recipe.bereiding ? (
                 <p className="whitespace-pre-wrap px-4 py-2 text-sm text-foreground lg:px-6">{recipe.bereiding}</p>
               ) : (
-                <p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">Geen bereiding.</p>
+                <p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">{mt("Geen bereiding.")}</p>
               )}
             </Card>
           </div>
 
           <div className="space-y-4 lg:sticky lg:top-3">
             <Card>
-              <Sectiekop titel="Kenmerken" />
-              <Kenmerk label="Categorie">{recipe.category || '—'}</Kenmerk>
-              <Kenmerk label="Type">{recipe.type === 'halffabricaat' ? 'Halffabricaat' : 'Recept'}</Kenmerk>
-              <Kenmerk label="THT"><span className="tabular-nums">{recipe.tht_dagen} d</span></Kenmerk>
-              {recipe.porties != null && <Kenmerk label="Porties"><span className="tabular-nums">{recipe.porties}</span></Kenmerk>}
-              {recipe.arbeid_minuten != null && <Kenmerk label="Arbeid"><span className="tabular-nums">{recipe.arbeid_minuten} min</span></Kenmerk>}
-              <Kenmerk label="Vestigingen">
+              <Sectiekop titel={mt("Kenmerken")} />
+              <Kenmerk label={mt("Categorie")}>{recipe.category || '—'}</Kenmerk>
+              <Kenmerk label={mt("Type")}>{recipe.type === 'halffabricaat' ? mt("Halffabricaat") : mt("Recept")}</Kenmerk>
+              <Kenmerk label={mt("THT")}><span className="tabular-nums">{recipe.tht_dagen} d</span></Kenmerk>
+              {recipe.porties != null && <Kenmerk label={mt("Porties")}><span className="tabular-nums">{recipe.porties}</span></Kenmerk>}
+              {recipe.arbeid_minuten != null && <Kenmerk label={mt("Arbeid")}><span className="tabular-nums">{recipe.arbeid_minuten}{mt(" min")}</span></Kenmerk>}
+              <Kenmerk label={mt("Vestigingen")}>
                 <VestigingToggles
                   soort="recept"
                   id={recipe.id}
@@ -202,7 +197,7 @@ export default function RecipeDetail() {
                   disabled={!isManager}
                 />
               </Kenmerk>
-              <Kenmerk label="Allergenen">
+              <Kenmerk label={mt("Allergenen")}>
                 <div className="space-y-2">
                   <AllergenenBadges
                     className="justify-end"
@@ -225,19 +220,18 @@ export default function RecipeDetail() {
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Recept verwijderen?</AlertDialogTitle>
+            <AlertDialogTitle>{mt("Recept verwijderen?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              "{recipe.name}" wordt uit de lijst verwijderd. Deze actie kan niet vanuit de app ongedaan gemaakt worden.
-            </AlertDialogDescription>
+              "{recipe.name}{mt("\" wordt uit de lijst verwijderd. Deze actie kan niet vanuit de app ongedaan gemaakt worden.\n            ")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleteMut.isPending}>Annuleren</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleteMut.isPending}>{mt("Annuleren")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={onDelete}
               disabled={deleteMut.isPending}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {deleteMut.isPending ? 'Verwijderen…' : 'Verwijderen'}
+              {deleteMut.isPending ? mt("Verwijderen…") : mt("Verwijderen")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -1,3 +1,4 @@
+import { useMidslandTaal, useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { Calendar, ExternalLink } from 'lucide-react';
 import { PolarKPICard } from '@/components/polar';
 import {
@@ -11,6 +12,10 @@ import {
 const VVV_URL = 'https://www.vvvterschelling.nl/evenementen/';
 
 export function TerschellingEventsCard() {
+  const mt = useMidslandVertaling();
+  const taal = useMidslandTaal();
+  const eventDatum = (datum: string) => taal === 'nl' ? formatEventDate(datum) : new Intl.DateTimeFormat(taal, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Amsterdam' }).format(new Date(datum));
+
   const next = useNextEvent();
   const second = useSecondNextEvent();
   const upcomingCount = useUpcomingEventsCount();
@@ -24,11 +29,11 @@ export function TerschellingEventsCard() {
       >
         <PolarKPICard
           compact
-          title="VVV Event kalender"
+          title={mt("VVV Event kalender")}
           value="—"
           contentText={{
-            primary: 'Geen aankomende events',
-            secondary: 'Bekijk vvvterschelling.nl',
+            primary: mt('Geen aankomende events'),
+            secondary: mt('Bekijk vvvterschelling.nl'),
           }}
           statusColor={{
             bg: 'transparent',
@@ -40,13 +45,13 @@ export function TerschellingEventsCard() {
   }
 
   const days = getDaysUntil(next.startDate);
-  const dateLabel = formatEventDate(next.startDate);
+  const dateLabel = eventDatum(next.startDate);
 
   let dayBadge: string;
-  if (days === 0) dayBadge = 'Vandaag';
-  else if (days === 1) dayBadge = 'Morgen';
-  else if (days < 0) dayBadge = 'Loopt nu';
-  else dayBadge = `Nog ${days} dagen`;
+  if (days === 0) dayBadge = mt('Vandaag');
+  else if (days === 1) dayBadge = mt('Morgen');
+  else if (days < 0) dayBadge = mt('Loopt nu');
+  else dayBadge = `${mt('Nog')} ${days} ${mt('dagen')}`;
 
   return (
     <div
@@ -60,9 +65,7 @@ export function TerschellingEventsCard() {
         style={{ boxShadow: 'var(--shadow-card)' }}
       >
         <div className="text-[11px] font-medium text-foreground/45 flex items-center gap-1.5">
-          <Calendar size={16} className="text-primary" />
-          VVV Event kalender
-        </div>
+          <Calendar size={16} className="text-primary" />{mt("\n          VVV Event kalender\n        ")}</div>
         <div className="text-[18px] font-semibold text-foreground tracking-tight leading-tight mt-1">
           {next.name}
         </div>
@@ -71,12 +74,12 @@ export function TerschellingEventsCard() {
         </div>
         <div className="text-xs text-muted-foreground">
           {dayBadge}
-          {upcomingCount > (second ? 2 : 1) && ` · +${upcomingCount - (second ? 2 : 1)} meer`}
+          {upcomingCount > (second ? 2 : 1) && ` · +${upcomingCount - (second ? 2 : 1)} ${mt('meer')}`}
         </div>
         {second && (
           <div className="mt-2 pt-2 border-t border-border/60 text-xs text-muted-foreground">
-            <span className="font-medium text-foreground/80">Daarna:</span>{' '}
-            {second.name} · {formatEventDate(second.startDate)}
+            <span className="font-medium text-foreground/80">{mt("Daarna:")}</span>{' '}
+            {second.name} · {eventDatum(second.startDate)}
           </div>
         )}
       </div>

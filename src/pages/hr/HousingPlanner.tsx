@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useNavigate } from 'react-router-dom';
 import { SidebarLayout } from '@/components/SidebarLayout';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,8 @@ import { OccupancyTimeline } from '@/components/hr/OccupancyTimeline';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function HousingPlanner() {
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const { data: occupancy, isLoading: occupancyLoading } = useAccommodationOccupancy();
@@ -32,15 +35,11 @@ export default function HousingPlanner() {
               className="mb-2 -ml-2"
               onClick={() => navigate('/hr')}
             >
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Terug naar inbox
-            </Button>
-            <p className="text-muted-foreground">Beheer woonruimtes en bezetting</p>
+              <ArrowLeft className="h-4 w-4 mr-2" />{mt("\n              Terug naar inbox\n            ")}</Button>
+            <p className="text-muted-foreground">{mt("Beheer woonruimtes en bezetting")}</p>
           </div>
           <Button onClick={() => navigate('/hr/housing/new')}>
-            <Plus className="h-4 w-4 mr-2" />
-            Nieuwe Woonruimte
-          </Button>
+            <Plus className="h-4 w-4 mr-2" />{mt("\n            Nieuwe Woonruimte\n          ")}</Button>
         </div>
 
         {/* Summary */}
@@ -50,17 +49,17 @@ export default function HousingPlanner() {
               <div className="flex items-center gap-2">
                 <Users className="h-5 w-5 text-muted-foreground" />
                 <span className="text-lg font-semibold">{totalCapacity}</span>
-                <span className="text-muted-foreground">totaal</span>
+                <span className="text-muted-foreground">{mt("totaal")}</span>
               </div>
               <div className="h-8 w-px bg-border" />
               <div>
                 <span className="text-lg font-semibold text-primary">{totalOccupied}</span>
-                <span className="text-muted-foreground ml-1">bezet</span>
+                <span className="text-muted-foreground ml-1">{mt("bezet")}</span>
               </div>
               <div className="h-8 w-px bg-border" />
               <div>
                 <span className="text-lg font-semibold text-emerald-600">{totalAvailable}</span>
-                <span className="text-muted-foreground ml-1">vrij</span>
+                <span className="text-muted-foreground ml-1">{mt("vrij")}</span>
               </div>
             </div>
             
@@ -105,7 +104,7 @@ export default function HousingPlanner() {
                         }`}>
                           {accommodation.available_spots}
                         </span>
-                        <span className="text-muted-foreground">/ {accommodation.capacity} vrij</span>
+                        <span className="text-muted-foreground">/ {accommodation.capacity}{mt(" vrij")}</span>
                       </div>
                       <div className="w-24 h-2 bg-muted rounded-full overflow-hidden mt-1">
                         <div 
@@ -130,9 +129,7 @@ export default function HousingPlanner() {
                       variant="outline" 
                       size="sm"
                       onClick={() => navigate(`/hr/housing/${accommodation.id}`)}
-                    >
-                      Details bekijken
-                    </Button>
+                    >{mt("\n                      Details bekijken\n                    ")}</Button>
                   </div>
                 </Card>
               );
@@ -140,11 +137,9 @@ export default function HousingPlanner() {
           </div>
         ) : (
           <Card className="p-8 text-center">
-            <p className="text-muted-foreground mb-4">Nog geen woonruimtes toegevoegd</p>
+            <p className="text-muted-foreground mb-4">{mt("Nog geen woonruimtes toegevoegd")}</p>
             <Button variant={isMobile ? 'outline' : 'default'} className={isMobile ? 'max-w-full whitespace-normal' : undefined} onClick={() => navigate('/hr/housing/new')}>
-              <Plus className="h-4 w-4 mr-2" />
-              Eerste woonruimte toevoegen
-            </Button>
+              <Plus className="h-4 w-4 mr-2" />{mt("\n              Eerste woonruimte toevoegen\n            ")}</Button>
           </Card>
         )}
       </div>

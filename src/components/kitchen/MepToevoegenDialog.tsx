@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useEffect, useMemo, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -25,6 +26,8 @@ const PRIOS = [
 ];
 
 export function MepToevoegenDialog({ open, onOpenChange, location, dagOpties, standaardDag, onOpslaan }: Props) {
+  const mt = useMidslandVertaling();
+
   const [titel, setTitel] = useState('');
   const [recipeId, setRecipeId] = useState<string | null>(null);
   const [handeling, setHandeling] = useState<string>('geen');
@@ -93,13 +96,13 @@ export function MepToevoegenDialog({ open, onOpenChange, location, dagOpties, st
     >
       <DialogContent className="max-w-[650px]">
         <DialogHeader>
-          <DialogTitle>Toevoegen aan mise-en-place</DialogTitle>
+          <DialogTitle>{mt("Toevoegen aan mise-en-place")}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
           {/* Dag-toggle */}
           <div className="space-y-2">
-            <Label>Dag</Label>
+            <Label>{mt("Dag")}</Label>
             <div className="grid grid-cols-2 gap-2 sm:flex">
               {dagOpties.map((o) => (
                 <Button
@@ -117,7 +120,7 @@ export function MepToevoegenDialog({ open, onOpenChange, location, dagOpties, st
 
           {/* Titel met autocomplete */}
           <div className="space-y-2">
-            <Label htmlFor="mep-titel">Halfproduct of taak</Label>
+            <Label htmlFor="mep-titel">{mt("Halfproduct of taak")}</Label>
             <Input
               id="mep-titel"
               value={titel}
@@ -125,7 +128,7 @@ export function MepToevoegenDialog({ open, onOpenChange, location, dagOpties, st
                 setTitel(e.target.value);
                 setRecipeId(null);
               }}
-              placeholder="Bijv. Kip vacumeren"
+              placeholder={mt("Bijv. Kip vacumeren")}
               autoComplete="off"
             />
             {matches.length > 0 && (
@@ -141,25 +144,24 @@ export function MepToevoegenDialog({ open, onOpenChange, location, dagOpties, st
                     }}
                   >
                     <span>{s.titel}</span>
-                    {s.recipe_id && <Badge variant="outline" className="text-[11px]">Recept</Badge>}
+                    {s.recipe_id && <Badge variant="outline" className="text-[11px]">{mt("Recept")}</Badge>}
                   </button>
                 ))}
               </div>
             )}
             {titel.trim().length >= 2 && !exact && (
               <p className="text-xs text-muted-foreground flex items-center gap-1">
-                <Plus className="h-3 w-3" /> Nieuw: "{titel.trim()}" wordt als nieuwe taak aangemaakt
-              </p>
+                <Plus className="h-3 w-3" />{mt(" Nieuw: \"")}{titel.trim()}{mt("\" wordt als nieuwe taak aangemaakt\n              ")}</p>
             )}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label>Handeling</Label>
+              <Label>{mt("Handeling")}</Label>
               <Select value={handeling} onValueChange={setHandeling}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="geen">Geen</SelectItem>
+                  <SelectItem value="geen">{mt("Geen")}</SelectItem>
                   {handelingen.map((h) => (
                     <SelectItem key={h.id} value={h.naam}>{h.naam}</SelectItem>
                   ))}
@@ -167,11 +169,11 @@ export function MepToevoegenDialog({ open, onOpenChange, location, dagOpties, st
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Medewerker</Label>
+              <Label>{mt("Medewerker")}</Label>
               <Select value={medewerker} onValueChange={setMedewerker}>
-                <SelectTrigger><SelectValue placeholder="Niemand" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder={mt("Niemand")} /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="geen">Niemand</SelectItem>
+                  <SelectItem value="geen">{mt("Niemand")}</SelectItem>
                   {medewerkers.map((m) => (
                     <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
                   ))}
@@ -182,15 +184,15 @@ export function MepToevoegenDialog({ open, onOpenChange, location, dagOpties, st
 
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-2">
-              <Label htmlFor="mep-aantal">Aantal</Label>
+              <Label htmlFor="mep-aantal">{mt("Aantal")}</Label>
               <Input id="mep-aantal" type="number" min="1" value={aantal} onChange={(e) => setAantal(e.target.value)} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="mep-eenheid">Eenheid</Label>
+              <Label htmlFor="mep-eenheid">{mt("Eenheid")}</Label>
               <Input id="mep-eenheid" value={eenheid} onChange={(e) => setEenheid(e.target.value)} placeholder="bakken" />
             </div>
             <div className="space-y-2">
-              <Label>Prioriteit</Label>
+              <Label>{mt("Prioriteit")}</Label>
               <Select value={String(prioriteit)} onValueChange={(v) => setPrioriteit(Number(v))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -202,12 +204,12 @@ export function MepToevoegenDialog({ open, onOpenChange, location, dagOpties, st
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="mep-notitie">Notitie</Label>
+            <Label htmlFor="mep-notitie">{mt("Notitie")}</Label>
             <Input
               id="mep-notitie"
               value={notitie}
               onChange={(e) => setNotitie(e.target.value)}
-              placeholder="Bijv. dubbele portie, gaat naar West"
+              placeholder={mt("Bijv. dubbele portie, gaat naar West")}
             />
           </div>
         </div>
@@ -215,8 +217,8 @@ export function MepToevoegenDialog({ open, onOpenChange, location, dagOpties, st
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Annuleren</Button>
-          <Button onClick={opslaan} disabled={!titel.trim()} className={cn('min-w-[120px]')}>Toevoegen</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>{mt("Annuleren")}</Button>
+          <Button onClick={opslaan} disabled={!titel.trim()} className={cn('min-w-[120px]')}>{mt("Toevoegen")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

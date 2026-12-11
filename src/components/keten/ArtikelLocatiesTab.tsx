@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useMemo, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -34,6 +35,8 @@ function NumCel({ rij, veld }: { rij: ArtikelLocatie; veld: 'min_voorraad' | 'ma
 }
 
 export function ArtikelLocatiesTab() {
+  const mt = useMidslandVertaling();
+
   const [vestiging, setVestiging] = useState<string>('West');
   const [zoek, setZoek] = useState('');
   const { data: artikelen = [] } = useArtikelen();
@@ -71,19 +74,19 @@ export function ArtikelLocatiesTab() {
       </div>
 
       {isLoading ? (
-        <div className="py-8 text-center text-sm text-muted-foreground">Laden…</div>
+        <div className="py-8 text-center text-sm text-muted-foreground">{mt("Laden…")}</div>
       ) : (
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Artikel</TableHead>
-                <TableHead>Minimum (bestelgrens)</TableHead>
-                <TableHead>Aanvullen tot</TableHead>
-                <TableHead>Aanvul-bron</TableHead>
-                <TableHead>Bron-vestiging</TableHead>
-                <TableHead>Opslag</TableHead>
-                <TableHead>Telvolgorde</TableHead>
+                <TableHead>{mt("Artikel")}</TableHead>
+                <TableHead>{mt("Minimum (bestelgrens)")}</TableHead>
+                <TableHead>{mt("Aanvullen tot")}</TableHead>
+                <TableHead>{mt("Aanvul-bron")}</TableHead>
+                <TableHead>{mt("Bron-vestiging")}</TableHead>
+                <TableHead>{mt("Opslag")}</TableHead>
+                <TableHead>{mt("Telvolgorde")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -99,7 +102,7 @@ export function ArtikelLocatiesTab() {
                     >
                       <SelectTrigger className="h-10 w-40"><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value={GEEN}>Onbekend</SelectItem>
+                        <SelectItem value={GEEN}>{mt("Onbekend")}</SelectItem>
                         {AANVUL_BRONNEN.map((b) => <SelectItem key={b} value={b}>{b.replace('_', ' ')}</SelectItem>)}
                       </SelectContent>
                     </Select>

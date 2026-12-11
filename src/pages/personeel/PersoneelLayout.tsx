@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from "react";
 import { Outlet, NavLink } from "react-router-dom";
 import { Plus } from "lucide-react";
@@ -19,6 +20,8 @@ const PIN_CODE = "0000";
 const PIN_KEY = "personeel_unlocked";
 
 export default function PersoneelLayout() {
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const [showNewModal, setShowNewModal] = useState(false);
   const [unlocked, setUnlocked] = useState(
@@ -38,7 +41,7 @@ export default function PersoneelLayout() {
     return (
       <SidebarLayout hideHeader>
         <div className="min-h-[70vh] flex items-center justify-center p-4 animate-fade-in">
-          <PincodeNumpad title="Planning" onSubmit={handlePin} />
+          <PincodeNumpad title={mt("Planning")} onSubmit={handlePin} />
         </div>
       </SidebarLayout>
     );
@@ -53,14 +56,14 @@ export default function PersoneelLayout() {
         <div className="border-b border-border bg-card">
           <div className={isMobile ? 'px-4 md:px-10 lg:px-16 pt-4 min-w-0' : 'px-6 md:px-10 lg:px-16 pt-4'}>
             <div className={isMobile ? 'flex flex-wrap items-center justify-between mb-3 gap-3' : 'flex items-center justify-between mb-3 gap-3'}>
-              <h1 className="text-2xl font-semibold">{copy.module}</h1>
+              <h1 className="text-2xl font-semibold">{mt(copy.module)}</h1>
               <Button
                 size="sm"
                 onClick={() => setShowNewModal(true)}
                 className={isMobile ? 'rounded-polar-lg min-h-11 min-w-11' : 'rounded-[14px]'}
               >
                 <Plus className="h-4 w-4 mr-2" />
-                {copy.nieuweCollega}
+                {mt(copy.nieuweCollega)}
               </Button>
             </div>
             <nav className="flex gap-1 overflow-x-auto">
@@ -77,7 +80,7 @@ export default function PersoneelLayout() {
                     }`
                   }
                 >
-                  {t.label}
+                  {mt(t.label)}
                 </NavLink>
               ))}
             </nav>

@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -27,6 +28,8 @@ function labelVoor(bucket: string, gran: 'uur' | 'dag' | 'maand'): string {
 }
 
 export function CijfersHoofdgrafiek({ periode, vestigingKeuze, van, tot }: Props) {
+  const mt = useMidslandVertaling();
+
   const vestigingen = vestigingenVan(vestigingKeuze);
   const gran = granulariteitVoor(periode, van, tot);
   const prevVan = zelfdeWeekdagVorigJaar(van);
@@ -102,7 +105,7 @@ export function CijfersHoofdgrafiek({ periode, vestigingKeuze, van, tot }: Props
   if (curQ.error) {
     return (
       <div className="bg-card border border-border rounded-[20px] shadow-card p-6 cj-card-in">
-        <EmptyState icon={BarChart3} title="Kan grafiek niet laden" description={(curQ.error as Error).message} />
+        <EmptyState icon={BarChart3} title={mt("Kan grafiek niet laden")} description={(curQ.error as Error).message} />
       </div>
     );
   }
@@ -110,7 +113,7 @@ export function CijfersHoofdgrafiek({ periode, vestigingKeuze, van, tot }: Props
     return (
       <div className="bg-card border border-border rounded-[20px] shadow-card p-[22px_24px_16px] cj-card-in">
         <Header sub={perfSub} />
-        <EmptyState icon={BarChart3} title="Geen data in deze periode" description="Zodra er omzet is, verschijnt hij hier." />
+        <EmptyState icon={BarChart3} title={mt("Geen data in deze periode")} description={mt("Zodra er omzet is, verschijnt hij hier.")} />
       </div>
     );
   }
@@ -126,13 +129,9 @@ export function CijfersHoofdgrafiek({ periode, vestigingKeuze, van, tot }: Props
         <Header sub={perfSub} />
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 14, fontSize: 12, color: 'hsl(var(--muted-foreground))' }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ width: 16, height: 3, borderRadius: 2, background: 'hsl(var(--primary))' }} />
-            Deze periode
-          </span>
+            <span style={{ width: 16, height: 3, borderRadius: 2, background: 'hsl(var(--primary))' }} />{mt("\n            Deze periode\n          ")}</span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ width: 16, height: 3, borderRadius: 2, background: 'repeating-linear-gradient(90deg, hsl(var(--chart-prev-line)) 0 4px, transparent 4px 7px)' }} />
-            Vorige periode
-          </span>
+            <span style={{ width: 16, height: 3, borderRadius: 2, background: 'repeating-linear-gradient(90deg, hsl(var(--chart-prev-line)) 0 4px, transparent 4px 7px)' }} />{mt("\n            Vorige periode\n          ")}</span>
         </div>
       </div>
       <div style={{ marginTop: 10 }}>
@@ -146,8 +145,7 @@ export function CijfersHoofdgrafiek({ periode, vestigingKeuze, van, tot }: Props
         }}>
           <span style={{ color: 'hsl(38 92% 45%)' }}>⚠</span>
           <span>
-            {nEitje} {nEitje === 1 ? 'punt' : 'punten'} met omzet uit Eitje (Lightspeed leeg of niet-representatief).
-          </span>
+            {nEitje} {nEitje === 1 ? 'punt' : 'punten'}{mt(" met omzet uit Eitje (Lightspeed leeg of niet-representatief).\n          ")}</span>
         </div>
       )}
     </div>
@@ -157,9 +155,11 @@ export function CijfersHoofdgrafiek({ periode, vestigingKeuze, van, tot }: Props
 /* ------------------------------------------------------------------ */
 
 function Header({ sub }: { sub: string }) {
+  const mt = useMidslandVertaling();
+
   return (
     <div>
-      <div style={{ fontSize: 15, fontWeight: 600, color: 'hsl(var(--foreground))' }}>Omzet</div>
+      <div style={{ fontSize: 15, fontWeight: 600, color: 'hsl(var(--foreground))' }}>{mt("Omzet")}</div>
       <div style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))', marginTop: 3 }}>{sub}</div>
     </div>
   );
@@ -173,6 +173,8 @@ type SeriesData = {
 function LineChart({
   series, periode,
 }: { series: SeriesData; periode: Periode }) {
+  const mt = useMidslandVertaling();
+
   const [hv, setHv] = useState<number | null>(null);
   const showCmp = series.prev.some((v) => v > 0);
 
@@ -243,8 +245,8 @@ function LineChart({
             }}>{(dp >= 0 ? '▲ +' : '▼ ') + dp.toFixed(1) + '%'}</span>
           )}
         </div>
-        <TipRow color="hsl(var(--primary))" label="Deze periode" value={EUR0.format(c)} />
-        {showCmp && <TipRow color="hsl(var(--chart-prev-line))" label="Vorige periode" value={EUR0.format(p)} />}
+        <TipRow color="hsl(var(--primary))" label={mt("Deze periode")} value={EUR0.format(c)} />
+        {showCmp && <TipRow color="hsl(var(--chart-prev-line))" label={mt("Vorige periode")} value={EUR0.format(p)} />}
         <div style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid hsl(var(--border))', fontSize: 10.5, color: 'hsl(var(--muted-foreground))' }}>
           {series.bonnen[hv] != null
             ? `≈ ${NUM.format(series.bonnen[hv] as number)} bonnen`

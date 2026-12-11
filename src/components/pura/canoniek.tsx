@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { AlertTriangle, CircleAlert, CircleCheck, Minus, Plus, type LucideIcon } from 'lucide-react';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
@@ -64,6 +65,8 @@ export function AantalStapper({ waarde, min, max, eenheid, onChange, label = 'Aa
   onChange: (n: number) => void;
   label?: string;
 }) {
+  const mt = useMidslandVertaling();
+
   const conceptRef = useRef<string | null>(null);
   const [concept, setConcept] = useState<string | null>(null);
   const toon = (tekst: string | null) => {
@@ -78,7 +81,7 @@ export function AantalStapper({ waarde, min, max, eenheid, onChange, label = 'Aa
   };
   return (
     <div className="flex h-11 shrink-0 items-center rounded-polar-lg border border-input bg-background">
-      <Button type="button" variant="ghost" size="touch-icon" aria-label="Minder" disabled={lees() <= min} onClick={() => zet(lees() - 1)}>
+      <Button type="button" variant="ghost" size="touch-icon" aria-label={mt("Minder")} disabled={lees() <= min} onClick={() => zet(lees() - 1)}>
         <Minus className="h-4 w-4" />
       </Button>
       <label className="flex h-11 min-w-[5.5rem] cursor-text items-center justify-center gap-2 px-1 leading-none">
@@ -100,7 +103,7 @@ export function AantalStapper({ waarde, min, max, eenheid, onChange, label = 'Aa
         />
         {eenheid && <span className="text-xs leading-none text-muted-foreground">{eenheid}</span>}
       </label>
-      <Button type="button" variant="ghost" size="touch-icon" aria-label="Meer" disabled={max != null && lees() >= max} onClick={() => zet(lees() + 1)}>
+      <Button type="button" variant="ghost" size="touch-icon" aria-label={mt("Meer")} disabled={max != null && lees() >= max} onClick={() => zet(lees() + 1)}>
         <Plus className="h-4 w-4" />
       </Button>
     </div>
@@ -159,12 +162,14 @@ export function Werkkaart({
   children: ReactNode;
   voet?: ReactNode;
 }) {
+  const mt = useMidslandVertaling();
+
   return (
     <LijstKaart
       kop={<KaartKop icoon={icoon} titel={titel} teller={teller} rechts={actie} />}
       voet={voet}
     >
-      {voortgang != null && <VoortgangBalk waarde={voortgang} label="Voortgang" />}
+      {voortgang != null && <VoortgangBalk waarde={voortgang} label={mt("Voortgang")} />}
       {children}
     </LijstKaart>
   );
@@ -184,10 +189,12 @@ export function Sectiekop({
   voortgang?: number;
   groep?: boolean;
 }) {
+  const mt = useMidslandVertaling();
+
   return (
     <div className={cn('flex min-h-12 items-center justify-between gap-3 px-4 lg:px-6', groep && 'border-t border-border')}>
       <div className="flex min-w-0 items-center gap-3 text-sm font-semibold text-foreground">
-        {voortgang != null && <VoortgangRing waarde={voortgang} label="Voortgang" />}
+        {voortgang != null && <VoortgangRing waarde={voortgang} label={mt("Voortgang")} />}
         <span className="truncate">{titel}</span>
         {teller != null && <span className="tabular-nums font-normal text-muted-foreground">{teller}</span>}
       </div>

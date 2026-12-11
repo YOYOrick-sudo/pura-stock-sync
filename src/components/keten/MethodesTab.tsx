@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useMemo, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -51,6 +52,8 @@ function MethodeRij({
   regelCount?: number;
   openFix?: number;
 }) {
+  const mt = useMidslandVertaling();
+
   const { data: methodes = [] } = useMethodes(artikel.recept_id ?? undefined);
   const { data: eenheden = [] } = useEenheden();
   const { data: logboek = [] } = useLogboek(true);
@@ -74,12 +77,12 @@ function MethodeRij({
 
   const opslaan = async () => {
     if (!artikel.recept_id) {
-      toast.error('Dit artikel hangt niet aan een recept');
+      toast.error(mt("Dit artikel hangt niet aan een recept"));
       return;
     }
     const hoeveelheid = Number(outputHoeveelheid.replace(',', '.'));
     if (!outputEenheid || !Number.isFinite(hoeveelheid) || hoeveelheid <= 0) {
-      toast.error('Vul output-hoeveelheid en -eenheid in');
+      toast.error(mt("Vul output-hoeveelheid en -eenheid in"));
       return;
     }
     try {
@@ -103,7 +106,7 @@ function MethodeRij({
         const log = logboek.find((l) => l.bron_tabel === 'artikelen' && l.bron_id === artikel.id);
         if (log) await afronden.mutateAsync(log.id);
       }
-      toast.success('Methode opgeslagen');
+      toast.success(mt("Methode opgeslagen"));
     } catch (e: any) {
       toast.error(e?.message ?? 'Opslaan mislukt');
     }
@@ -115,12 +118,12 @@ function MethodeRij({
         {artikel.naam}
         {bestaand && (
           <Badge variant={bestaand.output_gaat_op_voorraad ? 'secondary' : 'outline'} className="ml-2 text-xs">
-            {bestaand.output_gaat_op_voorraad ? 'Voorraad' : 'Direct'}
+            {bestaand.output_gaat_op_voorraad ? mt("Voorraad") : mt("Direct")}
           </Badge>
         )}
       </div>
       <div className="w-36">
-        <label className="text-xs text-muted-foreground">Handeling</label>
+        <label className="text-xs text-muted-foreground">{mt("Handeling")}</label>
         <Select value={type} onValueChange={setType}>
           <SelectTrigger className="h-11 mt-1"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -129,46 +132,48 @@ function MethodeRij({
         </Select>
       </div>
       <div className="w-24">
-        <label className="text-xs text-muted-foreground">Output</label>
+        <label className="text-xs text-muted-foreground">{mt("Output")}</label>
         <Input value={outputHoeveelheid} onChange={(e) => setOutputHoeveelheid(e.target.value)} inputMode="decimal" className="h-11 mt-1" />
       </div>
       <div className="w-32">
-        <label className="text-xs text-muted-foreground">Eenheid</label>
+        <label className="text-xs text-muted-foreground">{mt("Eenheid")}</label>
         <Select value={outputEenheid} onValueChange={setOutputEenheid}>
-          <SelectTrigger className="h-11 mt-1"><SelectValue placeholder="Kies" /></SelectTrigger>
+          <SelectTrigger className="h-11 mt-1"><SelectValue placeholder={mt("Kies")} /></SelectTrigger>
           <SelectContent>
             {eenheden.map((e) => <SelectItem key={e.id} value={e.code}>{e.code}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
       <div className="w-28">
-        <label className="text-xs text-muted-foreground">Houdbaar (d)</label>
+        <label className="text-xs text-muted-foreground">{mt("Houdbaar (d)")}</label>
         <Input value={houdbaarheid} onChange={(e) => setHoudbaarheid(e.target.value)} inputMode="numeric" className="h-11 mt-1" />
       </div>
       <div className="w-28">
-        <label className="text-xs text-muted-foreground">Leadtime (d)</label>
+        <label className="text-xs text-muted-foreground">{mt("Leadtime (d)")}</label>
         <Input value={leadtime} onChange={(e) => setLeadtime(e.target.value)} inputMode="numeric" className="h-11 mt-1" />
       </div>
       <div className="w-32">
-        <label className="text-xs text-muted-foreground">Output</label>
+        <label className="text-xs text-muted-foreground">{mt("Output")}</label>
         <Select value={naarVoorraad ? 'voorraad' : 'direct'} onValueChange={(v) => setNaarVoorraad(v === 'voorraad')}>
           <SelectTrigger className="h-11 mt-1"><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="voorraad">Op voorraad</SelectItem>
-            <SelectItem value="direct">Direct verkoop</SelectItem>
+            <SelectItem value="voorraad">{mt("Op voorraad")}</SelectItem>
+            <SelectItem value="direct">{mt("Direct verkoop")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
-      <Button className="h-11" onClick={opslaan} disabled={save.isPending}>Opslaan</Button>
+      <Button className="h-11" onClick={opslaan} disabled={save.isPending}>{mt("Opslaan")}</Button>
       {regelCount === 0 && <GeenRegelsWaarschuwing />}
       {!!openFix && (
-        <Badge variant="outline" className="text-[10px]">{openFix} fixlijst</Badge>
+        <Badge variant="outline" className="text-[10px]">{openFix}{mt(" fixlijst")}</Badge>
       )}
     </div>
   );
 }
 
 export function MethodesTab() {
+  const mt = useMidslandVertaling();
+
   const { data: artikelen = [], isLoading } = useArtikelen();
   const { data: alleMethodes = [] } = useAlleMethodes();
   const { data: recepten = [] } = useRecipes('', null);
@@ -207,11 +212,8 @@ export function MethodesTab() {
 
   return (
     <Card className="p-4 sm:p-5">
-      <h3 className="font-semibold mb-1">Methodes</h3>
-      <p className="text-xs text-muted-foreground mb-3">
-        Bij "Op voorraad" wordt de output-eenheid automatisch de basis-eenheid van het artikel.
-        "Direct verkoop" (bv. afbakken) raakt de voorraad niet.
-      </p>
+      <h3 className="font-semibold mb-1">{mt("Methodes")}</h3>
+      <p className="text-xs text-muted-foreground mb-3">{mt("\n        Bij \"Op voorraad\" wordt de output-eenheid automatisch de basis-eenheid van het artikel.\n        \"Direct verkoop\" (bv. afbakken) raakt de voorraad niet.\n      ")}</p>
       <Input
         value={zoek}
         onChange={(e) => setZoek(e.target.value)}
@@ -219,9 +221,9 @@ export function MethodesTab() {
         className="h-11 mb-3 max-w-sm"
       />
       {isLoading ? (
-        <div className="py-6 text-center text-sm text-muted-foreground">Laden…</div>
+        <div className="py-6 text-center text-sm text-muted-foreground">{mt("Laden…")}</div>
       ) : halffabricaten.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Geen halffabricaten gevonden.</p>
+        <p className="text-sm text-muted-foreground">{mt("Geen halffabricaten gevonden.")}</p>
       ) : (
         halffabricaten.map((a) => (
           <MethodeRij
@@ -235,24 +237,20 @@ export function MethodesTab() {
 
       {overigeMethodes.length > 0 && (
         <div className="mt-6">
-          <h4 className="text-sm font-semibold mb-2">Methodes zonder voorraadartikel</h4>
-          <p className="text-xs text-muted-foreground mb-2">
-            Ingevuld vanuit het receptenscherm (bv. afbakken of ontdooien van ingekocht product).
-          </p>
+          <h4 className="text-sm font-semibold mb-2">{mt("Methodes zonder voorraadartikel")}</h4>
+          <p className="text-xs text-muted-foreground mb-2">{mt("\n            Ingevuld vanuit het receptenscherm (bv. afbakken of ontdooien van ingekocht product).\n          ")}</p>
           {overigeMethodes.map((m) => (
             <div key={m.recept_id} className="flex items-center gap-2 border-b border-border py-2.5">
               <span className="flex-1 text-sm font-medium">{m.naam}</span>
               <Badge variant="secondary" className="text-xs">{m.type}</Badge>
               <Badge variant={m.naarVoorraad ? 'secondary' : 'outline'} className="text-xs">
-                {m.naarVoorraad ? 'Voorraad' : 'Direct'}
+                {m.naarVoorraad ? mt("Voorraad") : mt("Direct")}
               </Badge>
               {m.regelCount === 0 && <GeenRegelsWaarschuwing compact />}
               {!!fixlijst?.get(m.recept_id) && (
-                <Badge variant="outline" className="text-[10px]">{fixlijst.get(m.recept_id)} fixlijst</Badge>
+                <Badge variant="outline" className="text-[10px]">{fixlijst.get(m.recept_id)}{mt(" fixlijst")}</Badge>
               )}
-              <Button variant="ghost" size="sm" className="h-8 px-2 text-xs" onClick={() => setBewerk({ id: m.recept_id, naam: m.naam })}>
-                Bewerk
-              </Button>
+              <Button variant="ghost" size="sm" className="h-8 px-2 text-xs" onClick={() => setBewerk({ id: m.recept_id, naam: m.naam })}>{mt("\n                Bewerk\n              ")}</Button>
             </div>
           ))}
         </div>

@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -51,9 +52,11 @@ export function GerechtReceptBevat({ gerecht, recept, laden, fout }: {
   laden: boolean;
   fout: boolean;
 }) {
-  if (gerecht.horeko_match !== 'zeker') return <StatusDot tone="muted">Nog geen recept gekoppeld</StatusDot>;
-  if (laden) return <span className="text-sm text-muted-foreground">Laden…</span>;
-  if (fout || !recept) return <StatusDot>Niet beschikbaar</StatusDot>;
+  const mt = useMidslandVertaling();
+
+  if (gerecht.horeko_match !== 'zeker') return <StatusDot tone="muted">{mt("Nog geen recept gekoppeld")}</StatusDot>;
+  if (laden) return <span className="text-sm text-muted-foreground">{mt("Laden…")}</span>;
+  if (fout || !recept) return <StatusDot>{mt("Niet beschikbaar")}</StatusDot>;
   const { bevat } = receptAllergenen(recept);
   return (
     <div className="space-y-1">
@@ -63,11 +66,11 @@ export function GerechtReceptBevat({ gerecht, recept, laden, fout }: {
         ))}
       </div>
       {recept.recept_status === 'onvolledig' ? (
-        <StatusDot>{recept.recept_ingredienten_onbekend ?? 0} ingrediënten zonder allergeneninfo</StatusDot>
+        <StatusDot>{recept.recept_ingredienten_onbekend ?? 0}{mt(" ingrediënten zonder allergeneninfo")}</StatusDot>
       ) : recept.recept_status === 'geen_regels' ? (
-        <StatusDot>Geen allergeneninfo uit recept</StatusDot>
+        <StatusDot>{mt("Geen allergeneninfo uit recept")}</StatusDot>
       ) : (
-        <p className="text-xs text-muted-foreground">Uit recept (nog niet gecontroleerd)</p>
+        <p className="text-xs text-muted-foreground">{mt("Uit recept (nog niet gecontroleerd)")}</p>
       )}
     </div>
   );

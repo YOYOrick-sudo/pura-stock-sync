@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
@@ -51,6 +52,8 @@ export function BackfillProgressDialog({
   onCancel: () => void;
   onRetryFailed: () => void;
 }) {
+  const mt = useMidslandVertaling();
+
   if (!state) return null;
 
   const total = state.weken.length;
@@ -80,9 +83,9 @@ export function BackfillProgressDialog({
     const text = gefaald.map((w) => `${w.van} → ${w.tot}   ${w.fout ?? ''}`).join('\n');
     try {
       await navigator.clipboard.writeText(text);
-      toast({ title: 'Gekopieerd', description: `${gefaald.length} gefaalde weken op klembord` });
+      toast({ title: mt("Gekopieerd"), description: `${gefaald.length} gefaalde weken op klembord` });
     } catch {
-      toast({ title: 'Kopiëren mislukt', variant: 'destructive' });
+      toast({ title: mt("Kopiëren mislukt"), variant: 'destructive' });
     }
   };
 
@@ -101,13 +104,13 @@ export function BackfillProgressDialog({
       <DialogContent className="max-w-3xl max-h-[85vh] flex flex-col p-0 gap-0">
         <DialogHeader className="p-5 pb-3 border-b border-border">
           <DialogTitle className="flex items-center gap-3">
-            <span>Backfill {state.vestiging}</span>
+            <span>{mt("Backfill ")}{state.vestiging}</span>
             <span className="text-sm font-normal text-muted-foreground">— {huidigeWeekLabel}</span>
           </DialogTitle>
           <div className="mt-3 space-y-2">
             <Progress value={pct} className="h-2" />
             <div className="text-xs text-muted-foreground flex justify-between">
-              <span>{gedaan} / {total} weken</span>
+              <span>{gedaan} / {total}{mt(" weken")}</span>
               <span>{pct}%</span>
             </div>
           </div>
@@ -117,11 +120,11 @@ export function BackfillProgressDialog({
           <table className="w-full text-xs">
             <thead className="sticky top-0 bg-card z-10">
               <tr className="text-left text-muted-foreground border-b border-border">
-                <th className="py-2 pr-2 font-medium">week</th>
-                <th className="py-2 pr-2 font-medium">status</th>
-                <th className="py-2 pr-2 font-medium text-right">bonnen</th>
-                <th className="py-2 pr-2 font-medium text-right">omzet</th>
-                <th className="py-2 pr-2 font-medium text-right">duur</th>
+                <th className="py-2 pr-2 font-medium">{mt("week")}</th>
+                <th className="py-2 pr-2 font-medium">{mt("status")}</th>
+                <th className="py-2 pr-2 font-medium text-right">{mt("bonnen")}</th>
+                <th className="py-2 pr-2 font-medium text-right">{mt("omzet")}</th>
+                <th className="py-2 pr-2 font-medium text-right">{mt("duur")}</th>
               </tr>
             </thead>
             <tbody>
@@ -133,14 +136,13 @@ export function BackfillProgressDialog({
                   <td className="py-2 pr-2">
                     {w.status === 'bezig' ? (
                       <span className="inline-flex items-center gap-1 text-primary">
-                        <Loader2 className="w-3 h-3 animate-spin" /> bezig
-                      </span>
+                        <Loader2 className="w-3 h-3 animate-spin" />{mt(" bezig\n                      ")}</span>
                     ) : w.status === 'ok' ? (
-                      <StatusBadge tone="success">ok</StatusBadge>
+                      <StatusBadge tone="success">{mt("ok")}</StatusBadge>
                     ) : w.status === 'fout' ? (
-                      <StatusBadge tone="danger">fout</StatusBadge>
+                      <StatusBadge tone="danger">{mt("fout")}</StatusBadge>
                     ) : (
-                      <span className="text-muted-foreground">wachtend</span>
+                      <span className="text-muted-foreground">{mt("wachtend")}</span>
                     )}
                   </td>
                   <td className="py-2 pr-2 text-right font-mono">{fmtInt(w.bonnen)}</td>
@@ -154,7 +156,7 @@ export function BackfillProgressDialog({
           {state.klaar && gefaald.length > 0 && (
             <div className="mt-5 rounded-[14px] border border-destructive/30 bg-destructive/5 p-4">
               <div className="text-sm font-semibold text-destructive mb-2">
-                {gefaald.length} {gefaald.length === 1 ? 'week faalde' : 'weken faalden'}
+                {gefaald.length} {gefaald.length === 1 ? mt("week faalde") : mt("weken faalden")}
               </div>
               <div className="space-y-1 text-xs font-mono">
                 {gefaald.map((w) => (
@@ -166,11 +168,9 @@ export function BackfillProgressDialog({
               </div>
               <div className="flex gap-2 mt-3">
                 <Button size="sm" onClick={onRetryFailed}>
-                  <RefreshCw className="w-3.5 h-3.5 mr-2" /> Opnieuw proberen
-                </Button>
+                  <RefreshCw className="w-3.5 h-3.5 mr-2" />{mt(" Opnieuw proberen\n                ")}</Button>
                 <Button size="sm" variant="outline" onClick={copyFailed}>
-                  <Copy className="w-3.5 h-3.5 mr-2" /> Kopieer als tekst
-                </Button>
+                  <Copy className="w-3.5 h-3.5 mr-2" />{mt(" Kopieer als tekst\n                ")}</Button>
               </div>
             </div>
           )}
@@ -178,21 +178,21 @@ export function BackfillProgressDialog({
 
         <div className="border-t border-border p-4 flex items-center gap-4 bg-muted/30">
           <div className="flex-1 text-xs">
-            <span className="font-semibold text-foreground">Verwerkt:</span>{' '}
+            <span className="font-semibold text-foreground">{mt("Verwerkt:")}</span>{' '}
             <span className="text-muted-foreground">
-              {gedaan} weken · {fmtInt(totBonnen)} bonnen ·{' '}
+              {gedaan}{mt(" weken · ")}{fmtInt(totBonnen)}{mt(" bonnen ·")}{' '}
               <span className="text-foreground font-medium">{fmtEuro(totOmzet)}</span>
               {foutCount > 0 && (
-                <> · <span className="text-destructive font-medium">{foutCount} gefaald</span></>
+                <> · <span className="text-destructive font-medium">{foutCount}{mt(" gefaald")}</span></>
               )}
               {okCount > 0 && foutCount === 0 && gedaan === total && (
-                <> · <span className="text-success font-medium">alles ok</span></>
+                <> · <span className="text-success font-medium">{mt("alles ok")}</span></>
               )}
             </span>
           </div>
           <Button size="sm" variant={state.klaar ? 'default' : 'outline'} onClick={handleClose}>
             <X className="w-3.5 h-3.5 mr-2" />
-            {state.klaar ? 'Sluiten' : 'Stop backfill'}
+            {state.klaar ? mt("Sluiten") : mt("Stop backfill")}
           </Button>
         </div>
       </DialogContent>

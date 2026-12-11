@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Menu, type LucideIcon } from 'lucide-react';
@@ -14,6 +15,8 @@ import { Button } from '@/components/ui/button';
 const HOOGTE = '64px';
 
 export function MobielOnderbalk() {
+  const mt = useMidslandVertaling();
+
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const items = useNavigatieItems();
@@ -42,14 +45,14 @@ export function MobielOnderbalk() {
       )}
     >
       <Icon className="h-5 w-5" strokeWidth={actief ? 2.25 : 1.75} />
-      {label}
+      {mt(label)}
     </Button>
   );
 
   return (
     <>
     <nav
-      aria-label="Hoofdmenu"
+      aria-label={mt("Hoofdmenu")}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[var(--safe-bottom)] pl-[var(--safe-left)] pr-[var(--safe-right)]"
     >
       <div className="flex h-16 items-stretch px-1">

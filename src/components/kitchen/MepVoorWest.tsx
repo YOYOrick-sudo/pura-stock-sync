@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useRef, useState, type ReactNode } from 'react';
 import { MepInklapKop, useAutoInklap } from '@/components/kitchen/MepInklapKop';
 import { Warehouse } from 'lucide-react';
@@ -22,13 +23,15 @@ function regelTekst(r: InterneMepRegel) {
 }
 
 function MepRij({ r, actie }: { r: InterneMepRegel; actie?: ReactNode }) {
+  const mt = useMidslandVertaling();
+
   return (
     <div className="space-y-2 px-4 py-3 lg:px-6">
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="break-words font-medium text-foreground">{r.naam}</span>
-            {r.te_laat && <StatusBadge tone="warning">te laat</StatusBadge>}
+            {r.te_laat && <StatusBadge tone="warning">{mt("te laat")}</StatusBadge>}
           </div>
           <p className="text-sm text-muted-foreground">{regelTekst(r)}</p>
           {r.notitie && <p className="text-xs text-muted-foreground">{r.notitie}</p>}
@@ -41,6 +44,8 @@ function MepRij({ r, actie }: { r: InterneMepRegel; actie?: ReactNode }) {
 
 /** Open bestellingen voor de makende vestiging. Bestaande MEP-taken blijven de Klaar-flow. */
 export function MepVoorWest({ vestiging, startAnderId }: { vestiging: string; startAnderId?: string }) {
+  const mt = useMidslandVertaling();
+
   const aan = useFase2VlagAan(vestiging || null, 'interne_levering');
   const q = useInterneMep(aan ? vestiging : null);
   const geleverdMut = useInterneGeleverd();
@@ -82,11 +87,9 @@ export function MepVoorWest({ vestiging, startAnderId }: { vestiging: string; st
                   r={r}
                   actie={<>
                     {!openAnder && (
-                      <Button type="button" size="touch" className="shrink-0" aria-label={`Geleverd ${r.naam}`} disabled={geleverdMut.isPending} onClick={() => geleverd(r, null)}>
-                        Geleverd
-                      </Button>
+                      <Button type="button" size="touch" className="shrink-0" aria-label={`Geleverd ${r.naam}`} disabled={geleverdMut.isPending} onClick={() => geleverd(r, null)}>{mt("\n                        Geleverd\n                      ")}</Button>
                     )}
-                    <RijMenu naam={r.naam} acties={[{ label: 'Ander aantal geleverd', onClick: () => {
+                    <RijMenu naam={r.naam} acties={[{ label: mt("Ander aantal geleverd"), onClick: () => {
                       const volgend = { id: r.bestelling_id, aantal: Math.max(1, alsGetal(r.aantal) ?? 1) };
                       anderRef.current = volgend;
                       setAnder(volgend);
@@ -99,9 +102,7 @@ export function MepVoorWest({ vestiging, startAnderId }: { vestiging: string; st
                       if (anderRef.current?.id === r.bestelling_id) anderRef.current = { ...anderRef.current, aantal: n };
                       setAnder((h) => h && h.id === r.bestelling_id ? { ...h, aantal: n } : h);
                     }} />
-                    <Button type="button" size="touch" aria-label={`Geleverd ${r.naam} ander aantal`} disabled={geleverdMut.isPending} onClick={() => geleverd(r, anderRef.current?.id === r.bestelling_id ? anderRef.current.aantal : ander.aantal)}>
-                      Geleverd
-                    </Button>
+                    <Button type="button" size="touch" aria-label={`Geleverd ${r.naam} ander aantal`} disabled={geleverdMut.isPending} onClick={() => geleverd(r, anderRef.current?.id === r.bestelling_id ? anderRef.current.aantal : ander.aantal)}>{mt("\n                      Geleverd\n                    ")}</Button>
                   </div>
                 )}
               </div>
@@ -110,7 +111,7 @@ export function MepVoorWest({ vestiging, startAnderId }: { vestiging: string; st
         </div>
       )}
       {meegegeven.length > 0 && (
-        <InklapGroep titel="Meegegeven" aantal={meegegeven.length}>
+        <InklapGroep titel={mt("Meegegeven")} aantal={meegegeven.length}>
           <div className="divide-y divide-border border-t border-border">
             {meegegeven.map((r) => <MepRij key={r.bestelling_id} r={r} />)}
           </div>

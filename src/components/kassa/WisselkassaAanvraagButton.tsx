@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,8 @@ import { devError } from '@/lib/devLog';
  * Wordt gebruikt op het kassatelblad en in kas-controle.
  */
 export function WisselkassaAanvraagButton() {
+  const mt = useMidslandVertaling();
+
   const { userLocation } = useUserLocation();
   const displayLocation = getLocationDisplayName(userLocation);
   const [open, setOpen] = useState(false);
@@ -28,13 +31,13 @@ export function WisselkassaAanvraagButton() {
 
   const verstuur = async () => {
     if (!userLocation) {
-      toast.error('Geen vestiging bekend. Probeer opnieuw in te loggen.');
+      toast.error(mt("Geen vestiging bekend. Probeer opnieuw in te loggen."));
       return;
     }
 
     const trimmedNaam = naam.trim();
     if (trimmedNaam.length < 2) {
-      toast.error('Vul je naam in zodat Helga weet wie de aanvraag doet.');
+      toast.error(mt("Vul je naam in zodat Helga weet wie de aanvraag doet."));
       return;
     }
 
@@ -64,14 +67,14 @@ export function WisselkassaAanvraagButton() {
 
       await Promise.race([werk, timeout]);
 
-      toast.success('Aanvraag verstuurd.');
+      toast.success(mt("Aanvraag verstuurd."));
       setOpen(false);
     } catch (e: any) {
       devError(e);
       if (e?.message === 'timeout') {
-        toast.error('Versturen duurde te lang — probeer het opnieuw.');
+        toast.error(mt("Versturen duurde te lang — probeer het opnieuw."));
       } else {
-        toast.error('Versturen mislukt. Probeer het opnieuw.');
+        toast.error(mt("Versturen mislukt. Probeer het opnieuw."));
       }
     } finally {
       setSending(false);
@@ -86,18 +89,16 @@ export function WisselkassaAanvraagButton() {
         onClick={openDialog}
         style={{ minHeight: 44 }}
       >
-        <Banknote className="h-4 w-4 mr-2" />
-        Nieuwe wisselkassa
-      </Button>
+        <Banknote className="h-4 w-4 mr-2" />{mt("\n        Nieuwe wisselkassa\n      ")}</Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent style={{ maxWidth: 420 }}>
           <DialogHeader>
-            <DialogTitle>Nieuwe wisselkassa aanvragen</DialogTitle>
+            <DialogTitle>{mt("Nieuwe wisselkassa aanvragen")}</DialogTitle>
           </DialogHeader>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 8 }}>
             <div>
-              <label style={{ fontSize: 12, fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase' }}>Vestiging</label>
+              <label style={{ fontSize: 12, fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase' }}>{mt("Vestiging")}</label>
               <div
                 style={{
                   width: '100%', marginTop: 4, padding: '10px 12px', minHeight: 44,
@@ -111,11 +112,11 @@ export function WisselkassaAanvraagButton() {
             </div>
 
             <div>
-              <label style={{ fontSize: 12, fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase' }}>Jouw naam</label>
+              <label style={{ fontSize: 12, fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase' }}>{mt("Jouw naam")}</label>
               <Input
                 value={naam}
                 onChange={e => setNaam(e.target.value)}
-                placeholder="Bijv. Sanne"
+                placeholder={mt("Bijv. Sanne")}
                 autoFocus
                 style={{ marginTop: 4, borderRadius: 14, minHeight: 44 }}
               />
@@ -126,9 +127,7 @@ export function WisselkassaAanvraagButton() {
               disabled={sending || naam.trim().length < 2}
               style={{ minHeight: 44 }}
             >
-              {sending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              Aanvraag versturen
-            </Button>
+              {sending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}{mt("\n              Aanvraag versturen\n            ")}</Button>
           </div>
         </DialogContent>
       </Dialog>

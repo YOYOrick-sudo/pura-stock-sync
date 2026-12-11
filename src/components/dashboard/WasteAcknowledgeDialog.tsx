@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -14,6 +15,8 @@ interface Props {
 }
 
 export function WasteAcknowledgeDialog({ pickupId, open, onOpenChange, onDone }: Props) {
+  const mt = useMidslandVertaling();
+
   const [reason, setReason] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -31,7 +34,7 @@ export function WasteAcknowledgeDialog({ pickupId, open, onOpenChange, onDone }:
       .eq('id', pickupId);
     setSaving(false);
     if (error) {
-      toast.error('Kon niet opslaan');
+      toast.error(mt("Kon niet opslaan"));
       return;
     }
     setReason('');
@@ -43,13 +46,11 @@ export function WasteAcknowledgeDialog({ pickupId, open, onOpenChange, onDone }:
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[650px]">
         <DialogHeader>
-          <DialogTitle>Melding wegklikken</DialogTitle>
-          <DialogDescription>
-            Geef een korte reden waarom de container niet aan de weg is gezet. Dit wordt gelogd voor audit.
-          </DialogDescription>
+          <DialogTitle>{mt("Melding wegklikken")}</DialogTitle>
+          <DialogDescription>{mt("\n            Geef een korte reden waarom de container niet aan de weg is gezet. Dit wordt gelogd voor audit.\n          ")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3 py-2">
-          <Label htmlFor="reason">Reden</Label>
+          <Label htmlFor="reason">{mt("Reden")}</Label>
           <Textarea
             id="reason"
             value={reason}
@@ -59,10 +60,8 @@ export function WasteAcknowledgeDialog({ pickupId, open, onOpenChange, onDone }:
           />
         </div>
         <div className="flex justify-end gap-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Annuleren</Button>
-          <Button onClick={handleSubmit} disabled={saving || reason.trim().length < 3}>
-            Opslaan
-          </Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>{mt("Annuleren")}</Button>
+          <Button onClick={handleSubmit} disabled={saving || reason.trim().length < 3}>{mt("\n            Opslaan\n          ")}</Button>
         </div>
       </DialogContent>
     </Dialog>

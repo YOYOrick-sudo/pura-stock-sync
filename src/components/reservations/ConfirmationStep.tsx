@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { CheckCircle, Calendar, Users, Clock, Mail, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
@@ -10,6 +11,8 @@ interface ConfirmationStepProps {
 }
 
 const ConfirmationStep = ({ reservation, onNewReservation }: ConfirmationStepProps) => {
+  const mt = useMidslandVertaling();
+
   const handleDownloadICS = () => {
     const { date, timeSlot, partySize, name } = reservation;
     if (!date || !timeSlot) return;
@@ -48,7 +51,7 @@ END:VCALENDAR`;
     link.click();
     URL.revokeObjectURL(url);
 
-    toast.success("Calendar event downloaded!");
+    toast.success(mt("Calendar event downloaded!"));
   };
 
   const handleEmailConfirmation = () => {
@@ -63,19 +66,15 @@ END:VCALENDAR`;
         </div>
       </div>
 
-      <h2 className="text-3xl font-bold mb-2">
-        Reservation Confirmed!
-      </h2>
-      <p className="text-muted-foreground mb-8">
-        We look forward to welcoming you
-      </p>
+      <h2 className="text-3xl font-bold mb-2">{mt("\n        Reservation Confirmed!\n      ")}</h2>
+      <p className="text-muted-foreground mb-8">{mt("\n        We look forward to welcoming you\n      ")}</p>
 
       {/* Reservation Details */}
       <div className="bg-card border border-border rounded-lg p-6 space-y-4 mb-6 text-left">
         <div className="flex items-start gap-3">
           <Calendar className="h-5 w-5 text-primary mt-0.5" />
           <div>
-            <p className="font-semibold">Date</p>
+            <p className="font-semibold">{mt("Date")}</p>
             <p className="text-muted-foreground">
               {reservation.date && format(reservation.date, "EEEE, MMMM d, yyyy")}
             </p>
@@ -85,7 +84,7 @@ END:VCALENDAR`;
         <div className="flex items-start gap-3">
           <Clock className="h-5 w-5 text-primary mt-0.5" />
           <div>
-            <p className="font-semibold">Time</p>
+            <p className="font-semibold">{mt("Time")}</p>
             <p className="text-muted-foreground">{reservation.timeSlot}</p>
           </div>
         </div>
@@ -93,7 +92,7 @@ END:VCALENDAR`;
         <div className="flex items-start gap-3">
           <Users className="h-5 w-5 text-primary mt-0.5" />
           <div>
-            <p className="font-semibold">Party Size</p>
+            <p className="font-semibold">{mt("Party Size")}</p>
             <p className="text-muted-foreground">
               {reservation.partySize} {reservation.partySize === 1 ? "person" : "people"}
             </p>
@@ -103,7 +102,7 @@ END:VCALENDAR`;
         <div className="flex items-start gap-3">
           <Mail className="h-5 w-5 text-primary mt-0.5" />
           <div>
-            <p className="font-semibold">Contact</p>
+            <p className="font-semibold">{mt("Contact")}</p>
             <p className="text-muted-foreground">{reservation.name}</p>
             <p className="text-muted-foreground text-sm">{reservation.email}</p>
             <p className="text-muted-foreground text-sm">{reservation.phone}</p>
@@ -112,7 +111,7 @@ END:VCALENDAR`;
 
         {reservation.notes && (
           <div className="pt-4 border-t border-border">
-            <p className="font-semibold mb-1">Special Requests</p>
+            <p className="font-semibold mb-1">{mt("Special Requests")}</p>
             <p className="text-muted-foreground text-sm">{reservation.notes}</p>
           </div>
         )}
@@ -121,23 +120,15 @@ END:VCALENDAR`;
       {/* Actions */}
       <div className="space-y-3">
         <Button onClick={handleDownloadICS} variant="outline" className="w-full gap-2">
-          <Download className="h-4 w-4" />
-          Add to Calendar
-        </Button>
+          <Download className="h-4 w-4" />{mt("\n          Add to Calendar\n        ")}</Button>
         
         <Button onClick={handleEmailConfirmation} variant="outline" className="w-full gap-2">
-          <Mail className="h-4 w-4" />
-          Resend Confirmation Email
-        </Button>
+          <Mail className="h-4 w-4" />{mt("\n          Resend Confirmation Email\n        ")}</Button>
 
-        <Button onClick={onNewReservation} className="w-full">
-          Make Another Reservation
-        </Button>
+        <Button onClick={onNewReservation} className="w-full">{mt("\n          Make Another Reservation\n        ")}</Button>
       </div>
 
-      <p className="text-xs text-muted-foreground mt-6">
-        Need to modify your reservation? Contact us at reservations@puravida.com
-      </p>
+      <p className="text-xs text-muted-foreground mt-6">{mt("\n        Need to modify your reservation? Contact us at reservations@puravida.com\n      ")}</p>
     </div>
   );
 };

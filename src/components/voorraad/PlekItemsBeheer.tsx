@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -14,6 +15,8 @@ const PLEKKEN: { plek: string; label: string }[] = [
 
 /** Producten in koelcel, vriescel en magazijn: aan/uit, doel en omschrijving. */
 export function PlekItemsBeheer({ vestiging }: { vestiging: string }) {
+  const mt = useMidslandVertaling();
+
   const qc = useQueryClient();
   const [plek, setPlek] = useState('koelcel');
 
@@ -39,7 +42,7 @@ export function PlekItemsBeheer({ vestiging }: { vestiging: string }) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['plek-items-beheer', vestiging] });
       qc.invalidateQueries({ queryKey: ['koelcel-check-items', vestiging] });
-      toast.success('Opgeslagen');
+      toast.success(mt("Opgeslagen"));
     },
     onError: (e: any) => toast.error(e?.message ?? 'Opslaan mislukt'),
   });
@@ -55,10 +58,8 @@ export function PlekItemsBeheer({ vestiging }: { vestiging: string }) {
   return (
     <section className="space-y-3 rounded-[20px] border border-border bg-card p-4">
       <div>
-        <h2 className="text-base font-semibold text-foreground">Koelcel, vriescel en magazijn</h2>
-        <p className="text-sm text-muted-foreground">
-          Zet producten aan of uit (bijv. bij drukte) en pas aan hoeveel er moet liggen.
-        </p>
+        <h2 className="text-base font-semibold text-foreground">{mt("Koelcel, vriescel en magazijn")}</h2>
+        <p className="text-sm text-muted-foreground">{mt("\n          Zet producten aan of uit (bijv. bij drukte) en pas aan hoeveel er moet liggen.\n        ")}</p>
       </div>
 
       <div className="flex gap-2">
@@ -83,7 +84,7 @@ export function PlekItemsBeheer({ vestiging }: { vestiging: string }) {
               <div className="text-sm font-medium text-foreground">{i.naam}</div>
               <div className="text-xs text-muted-foreground">
                 {i.categorie ?? '—'}
-                {i.actief ? '' : ' · uit'}
+                {i.actief ? '' : mt(" · uit")}
               </div>
             </div>
             <Input
@@ -119,7 +120,7 @@ export function PlekItemsBeheer({ vestiging }: { vestiging: string }) {
             </div>
           </li>
         ))}
-        {lijst.length === 0 && <li className="py-4 text-sm text-muted-foreground">Geen producten.</li>}
+        {lijst.length === 0 && <li className="py-4 text-sm text-muted-foreground">{mt("Geen producten.")}</li>}
       </ul>
     </section>
   );

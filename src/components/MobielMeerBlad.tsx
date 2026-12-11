@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { Check, ChevronDown, LogOut, MapPin } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
@@ -25,6 +26,8 @@ export function MobielMeerBlad({ open, onOpenChange, items }: {
   onOpenChange: (open: boolean) => void;
   items: NavigatieItem[];
 }) {
+  const mt = useMidslandVertaling();
+
   const navLabel = useMobielNavLabel();
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -40,13 +43,13 @@ export function MobielMeerBlad({ open, onOpenChange, items }: {
   return (
     <Drawer open={open} onOpenChange={onOpenChange} direction="bottom" shouldScaleBackground={false}>
       <DrawerContent aria-describedby={undefined} className="max-h-[85dvh] rounded-t-polar-2xl border-t border-border bg-card">
-        <DrawerTitle className="sr-only">Meer</DrawerTitle>
+        <DrawerTitle className="sr-only">{mt("Meer")}</DrawerTitle>
         <div className="min-h-0 overflow-y-auto overscroll-contain px-[calc(1rem+var(--safe-left))] pb-[calc(1rem+var(--safe-bottom))] pr-[calc(1rem+var(--safe-right))] pt-4">
           <div className="flex min-w-0 items-center gap-2 border-b border-border pb-3">
             {availableLocations.length > 1 ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="touch" aria-label="Vestiging wisselen" className="min-w-0 max-w-[50%] gap-1.5 px-2">
+                  <Button variant="ghost" size="touch" aria-label={mt("Vestiging wisselen")} className="min-w-0 max-w-[50%] gap-1.5 px-2">
                     <MapPin className="h-5 w-5 shrink-0" />
                     <span className="truncate">{displayLocation}</span>
                     <ChevronDown className="h-4 w-4 shrink-0" />
@@ -71,17 +74,17 @@ export function MobielMeerBlad({ open, onOpenChange, items }: {
               <ThemeToggle compact />
               <TaalKeuze />
             </div>
-            <Button variant="ghost" size="touch-icon" onClick={handleLogout} aria-label="Uitloggen">
+            <Button variant="ghost" size="touch-icon" onClick={handleLogout} aria-label={mt("Uitloggen")}>
               <LogOut className="h-5 w-5 text-muted-foreground" />
             </Button>
           </div>
-          <nav aria-label="Meer navigatie" className="space-y-4 pt-4">
+          <nav aria-label={mt("Meer navigatie")} className="space-y-4 pt-4">
             {GROEPEN.map(groep => {
               const groepItems = items.filter(item => item.group === groep.key);
               if (!groepItems.length) return null;
               return (
                 <section key={groep.key}>
-                  <h2 className="mb-2 text-xs font-medium text-muted-foreground">{groep.label}</h2>
+                  <h2 className="mb-2 text-xs font-medium text-muted-foreground">{mt(groep.label)}</h2>
                   <div className="grid grid-cols-3 gap-1">
                     {groepItems.map(item => {
                       const actief = isNavActief(pathname, item.url);
@@ -91,7 +94,7 @@ export function MobielMeerBlad({ open, onOpenChange, items }: {
                           onClick={() => { navigate(item.url); onOpenChange(false); }}
                           className={cn('h-auto min-h-16 min-w-11 flex-col gap-1 whitespace-normal px-1 py-2 text-center text-xs', actief ? 'text-primary' : 'text-muted-foreground')}>
                           <Icon className="h-5 w-5 shrink-0" strokeWidth={actief ? 2.25 : 1.75} />
-                          <span className="w-full break-words">{navLabel(item)}</span>
+                          <span className="w-full break-words">{mt(navLabel(item))}</span>
                         </Button>
                       );
                     })}

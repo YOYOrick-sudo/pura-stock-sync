@@ -1,3 +1,5 @@
+import { useMidslandDatumLocale } from '@/hooks/useMidslandVertaling';
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useMemo, useState } from "react";
 import { addDays, format } from "date-fns";
 import { nl } from "date-fns/locale";
@@ -16,6 +18,10 @@ interface DensityBarProps {
 }
 
 export function DensityBar({ people, windowStart, totalDays, cellWidth, height, visibleStartIdx, visibleEndIdx }: DensityBarProps) {
+  const midslandLocale = useMidslandDatumLocale();
+
+  const mt = useMidslandVertaling();
+
   const density = useMemo(() => {
     return getDensityPerDay(people, windowStart, addDays(windowStart, totalDays - 1));
   }, [people, windowStart, totalDays]);
@@ -52,7 +58,7 @@ export function DensityBar({ people, windowStart, totalDays, cellWidth, height, 
             <button
               key={key}
               type="button"
-              aria-label={`0 collega's op ${format(d, "d MMMM", { locale: nl })}`}
+              aria-label={`0 collega's op ${format(d, "d MMMM", { locale: midslandLocale })}`}
               className="absolute bottom-0"
               style={{ left: i * cellWidth, width: cellWidth, height }}
               onClick={() => setOpenIdx(isOpen ? null : i)}
@@ -65,7 +71,7 @@ export function DensityBar({ people, windowStart, totalDays, cellWidth, height, 
             <PopoverTrigger asChild>
               <button
                 type="button"
-                aria-label={`${v} ${v === 1 ? "collega" : "collega's"} op ${format(d, "d MMMM", { locale: nl })}`}
+                aria-label={`${v} ${v === 1 ? "collega" : mt("collega's")} op ${format(d, "d MMMM", { locale: midslandLocale })}`}
                 className="absolute bottom-1 bg-primary/70 hover:bg-primary rounded-sm transition-colors"
                 style={{
                   left: i * cellWidth + 2,
@@ -75,9 +81,9 @@ export function DensityBar({ people, windowStart, totalDays, cellWidth, height, 
               />
             </PopoverTrigger>
             <PopoverContent className="w-48">
-              <div className="text-sm font-medium">{format(d, "EEEE d MMMM", { locale: nl })}</div>
+              <div className="text-sm font-medium">{format(d, "EEEE d MMMM", { locale: midslandLocale })}</div>
               <div className="text-2xl font-bold mt-1">{v}</div>
-              <div className="text-xs text-muted-foreground">{v === 1 ? "collega aanwezig" : "collega's aanwezig"}</div>
+              <div className="text-xs text-muted-foreground">{v === 1 ? mt("collega aanwezig") : mt("collega's aanwezig")}</div>
             </PopoverContent>
           </Popover>
         );

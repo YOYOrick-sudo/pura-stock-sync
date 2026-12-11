@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -14,6 +15,8 @@ interface Props {
 }
 
 export function ExtraBestellenDialog({ open, onOpenChange, vestiging, routes }: Props) {
+  const mt = useMidslandVertaling();
+
   const [routeKey, setRouteKey] = useState<string | null>(null);
   const [artikelId, setArtikelId] = useState<string | null>(null);
   const [aantal, setAantal] = useState('1');
@@ -35,15 +38,15 @@ export function ExtraBestellenDialog({ open, onOpenChange, vestiging, routes }: 
     if (!route || !artikelId) return;
     const waarde = Number(aantal.replace(',', '.'));
     if (!Number.isFinite(waarde) || waarde <= 0) {
-      toast.error('Vul een aantal groter dan nul in');
+      toast.error(mt("Vul een aantal groter dan nul in"));
       return;
     }
     try {
       const res = await extra.mutateAsync({ vestiging, route, artikelId, aantal: waarde });
-      toast.success('Toegevoegd aan de bestelling', { description: res?.melding ?? undefined });
+      toast.success(mt("Toegevoegd aan de bestelling"), { description: res?.melding ?? undefined });
       sluit();
     } catch (e: any) {
-      toast.error('Toevoegen mislukt', { description: e.message });
+      toast.error(mt("Toevoegen mislukt"), { description: e.message });
     }
   };
 
@@ -53,14 +56,14 @@ export function ExtraBestellenDialog({ open, onOpenChange, vestiging, routes }: 
     <Dialog open={open} onOpenChange={(v) => (v ? onOpenChange(true) : sluit())}>
       <DialogContent className="max-w-[650px]">
         <DialogHeader>
-          <DialogTitle>Extra bestellen</DialogTitle>
+          <DialogTitle>{mt("Extra bestellen")}</DialogTitle>
         </DialogHeader>
 
         {!route && (
           <div className="space-y-2">
-            <Label>Waar bestel je het?</Label>
+            <Label>{mt("Waar bestel je het?")}</Label>
             {routes.length === 0 && (
-              <p className="text-sm text-muted-foreground">Er zijn nog geen routes ingesteld.</p>
+              <p className="text-sm text-muted-foreground">{mt("Er zijn nog geen routes ingesteld.")}</p>
             )}
             {routes.map((r) => (
               <button
@@ -69,7 +72,7 @@ export function ExtraBestellenDialog({ open, onOpenChange, vestiging, routes }: 
                 className="w-full flex items-center justify-between rounded-polar border border-border p-4 text-left hover:bg-muted/50 min-h-[56px]"
               >
                 <span className="font-medium">{r.naam}</span>
-                {r.vandaag && <span className="text-xs text-primary">vandaag aan de beurt</span>}
+                {r.vandaag && <span className="text-xs text-primary">{mt("vandaag aan de beurt")}</span>}
               </button>
             ))}
           </div>
@@ -77,21 +80,16 @@ export function ExtraBestellenDialog({ open, onOpenChange, vestiging, routes }: 
 
         {route && (
           <div className="space-y-3">
-            <div className="text-sm text-muted-foreground">
-              Route: <span className="font-medium text-foreground">{route.naam}</span>{' '}
-              <button className="underline ml-2" onClick={() => { setRouteKey(null); setArtikelId(null); }}>
-                wijzigen
-              </button>
+            <div className="text-sm text-muted-foreground">{mt("\n              Route: ")}<span className="font-medium text-foreground">{route.naam}</span>{' '}
+              <button className="underline ml-2" onClick={() => { setRouteKey(null); setArtikelId(null); }}>{mt("\n                wijzigen\n              ")}</button>
             </div>
 
             <div className="space-y-2">
-              <Label>Artikel</Label>
-              <Input placeholder="Zoeken…" value={zoek} onChange={(e) => setZoek(e.target.value)} className="h-12" />
+              <Label>{mt("Artikel")}</Label>
+              <Input placeholder={mt("Zoeken…")} value={zoek} onChange={(e) => setZoek(e.target.value)} className="h-12" />
               <div className="max-h-56 overflow-auto space-y-1">
                 {zichtbaar.length === 0 && (
-                  <p className="text-sm text-muted-foreground">
-                    Geen artikelen gevonden op deze route. Koppel ze via Instellingen → Voorraadketen.
-                  </p>
+                  <p className="text-sm text-muted-foreground">{mt("\n                    Geen artikelen gevonden op deze route. Koppel ze via Instellingen → Voorraadketen.\n                  ")}</p>
                 )}
                 {zichtbaar.map((a: any) => (
                   <button
@@ -108,7 +106,7 @@ export function ExtraBestellenDialog({ open, onOpenChange, vestiging, routes }: 
             </div>
 
             <div className="space-y-2">
-              <Label>Aantal</Label>
+              <Label>{mt("Aantal")}</Label>
               <Input
                 type="number"
                 inputMode="decimal"
@@ -123,9 +121,7 @@ export function ExtraBestellenDialog({ open, onOpenChange, vestiging, routes }: 
               className="w-full h-14"
               disabled={!artikelId || extra.isPending}
               onClick={bevestig}
-            >
-              Toevoegen aan bestelling
-            </Button>
+            >{mt("\n              Toevoegen aan bestelling\n            ")}</Button>
           </div>
         )}
       </DialogContent>

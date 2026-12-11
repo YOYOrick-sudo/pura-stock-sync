@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { Plus, AlertTriangle, Clock, CheckCircle2, MapPin, Image as ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -47,6 +48,8 @@ const statusConfig: Record<
 type StatusFilter = 'open' | 'klaar' | 'alles';
 
 export function TicketList({ actor, onNewTicket, onTicketClick }: TicketListProps) {
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('open');
 
@@ -76,19 +79,19 @@ export function TicketList({ actor, onNewTicket, onTicketClick }: TicketListProp
       {/* KPI Tellers */}
       <div className={isMobile ? 'grid min-w-0 grid-cols-3 gap-2 [&>div]:min-w-0 [&>div]:flex-col [&>div]:items-start [&>div]:!gap-2 [&>div]:!p-3 [&>div>div]:max-w-full [&_svg]:shrink-0 [&_p]:break-words' : 'grid grid-cols-3 gap-3 sm:gap-4'}>
         <StatCard
-          label="Hoog"
+          label={mt("Hoog")}
           value={isLoading ? <Skeleton className="h-7 w-8" /> : counts.hoog}
           icon={<AlertTriangle />}
           tone="danger"
         />
         <StatCard
-          label="Openstaand"
+          label={mt("Openstaand")}
           value={isLoading ? <Skeleton className="h-7 w-8" /> : counts.openstaand}
           icon={<Clock />}
           tone="warning"
         />
         <StatCard
-          label="Klaar"
+          label={mt("Klaar")}
           value={isLoading ? <Skeleton className="h-7 w-8" /> : counts.afgehandeld}
           icon={<CheckCircle2 />}
           tone="success"
@@ -100,9 +103,9 @@ export function TicketList({ actor, onNewTicket, onTicketClick }: TicketListProp
           value={statusFilter}
           onValueChange={setStatusFilter}
           options={[
-            { value: 'open', label: 'Open' },
-            { value: 'klaar', label: 'Klaar' },
-            { value: 'alles', label: 'Alles' },
+            { value: 'open', label: mt("Open") },
+            { value: 'klaar', label: mt("Klaar") },
+            { value: 'alles', label: mt("Alles") },
           ]}
         />
         <Button
@@ -110,9 +113,7 @@ export function TicketList({ actor, onNewTicket, onTicketClick }: TicketListProp
           size="lg"
           className={isMobile ? 'h-11 w-full gap-2' : 'h-11 px-5 text-[15px] gap-2 rounded-polar-xl'}
         >
-          <Plus className="h-[18px] w-[18px]" strokeWidth={2} />
-          Nieuwe melding
-        </Button>
+          <Plus className="h-[18px] w-[18px]" strokeWidth={2} />{mt("\n          Nieuwe melding\n        ")}</Button>
       </div>
 
 
@@ -124,8 +125,8 @@ export function TicketList({ actor, onNewTicket, onTicketClick }: TicketListProp
         ) : sortedTickets.length === 0 ? (
           <EmptyState
             icon={CheckCircle2}
-            title="Niks te melden hier"
-            description="Zie je iets dat niet in de haak is? Tik op 'Nieuwe melding' rechtsboven."
+            title={mt("Niks te melden hier")}
+            description={mt("Zie je iets dat niet in de haak is? Tik op 'Nieuwe melding' rechtsboven.")}
           />
         ) : (
           isMobile ? (

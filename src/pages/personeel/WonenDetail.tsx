@@ -1,3 +1,5 @@
+import { useMidslandDatumLocale } from '@/hooks/useMidslandVertaling';
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { addDays, format, isAfter, isBefore, parseISO, startOfDay, eachDayOfInterval, isWithinInterval, max as dateMax } from "date-fns";
@@ -16,6 +18,10 @@ import type { Person, PersoneelRoom } from "@/types/personeel";
 import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function WonenDetail() {
+  const midslandLocale = useMidslandDatumLocale();
+
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const { id } = useParams<{ id: string }>();
   const { data: housing = [], isLoading } = useHousing();
@@ -59,9 +65,8 @@ export default function WonenDetail() {
     return (
       <div className="space-y-4">
         <Link to="/personeel/wonen" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
-          <ArrowLeft className="h-4 w-4" /> Terug naar overzicht
-        </Link>
-        <p>Slaapplek niet gevonden.</p>
+          <ArrowLeft className="h-4 w-4" />{mt(" Terug naar overzicht\n        ")}</Link>
+        <p>{mt("Slaapplek niet gevonden.")}</p>
       </div>
     );
   }
@@ -75,35 +80,33 @@ export default function WonenDetail() {
       <div className={isMobile ? 'flex flex-wrap items-start justify-between gap-3' : 'flex items-start justify-between gap-3'}>
         <div className={isMobile ? 'space-y-1 min-w-0 flex-1' : 'space-y-1'}>
           <Link to="/personeel/wonen" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
-            <ArrowLeft className="h-4 w-4" /> Terug naar overzicht
-          </Link>
+            <ArrowLeft className="h-4 w-4" />{mt(" Terug naar overzicht\n          ")}</Link>
           <h1 className="text-2xl font-semibold flex items-center gap-3">
             <span className="w-4 h-4 rounded-full inline-block" style={{ backgroundColor: item.color }} />
             {item.name}
           </h1>
         </div>
         <Button onClick={() => setEditing(true)}>
-          <Pencil className="h-4 w-4 mr-2" /> Bewerken
-        </Button>
+          <Pencil className="h-4 w-4 mr-2" />{mt(" Bewerken\n        ")}</Button>
       </div>
 
       {/* Basisinfo */}
       <Card className="rounded-[20px]">
-        <CardHeader><CardTitle className="text-lg">Basisinfo</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-lg">{mt("Basisinfo")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 text-sm">
-          <InfoRow label="Adres" value={item.address} />
-          <InfoRow label="Contactpersoon" value={item.contact_name} />
-          <InfoRow label="Kosten per maand" value={item.cost_per_month != null ? fmtEur(item.cost_per_month) : null} />
-          <InfoRow label="Capaciteit" value={item.capacity != null ? `${item.capacity} personen` : null} />
-          <InfoRow label="Aantal kamers" value={item.rooms != null ? `${item.rooms}` : null} />
-          <InfoRow label="Kamergrootte" value={item.room_size_m2 != null ? `${item.room_size_m2} m²` : null} />
+          <InfoRow label={mt("Adres")} value={item.address} />
+          <InfoRow label={mt("Contactpersoon")} value={item.contact_name} />
+          <InfoRow label={mt("Kosten per maand")} value={item.cost_per_month != null ? fmtEur(item.cost_per_month) : null} />
+          <InfoRow label={mt("Capaciteit")} value={item.capacity != null ? `${item.capacity} personen` : null} />
+          <InfoRow label={mt("Aantal kamers")} value={item.rooms != null ? `${item.rooms}` : null} />
+          <InfoRow label={mt("Kamergrootte")} value={item.room_size_m2 != null ? `${item.room_size_m2} m²` : null} />
         </CardContent>
       </Card>
 
       {/* Facilities */}
       {item.facilities && item.facilities.length > 0 && (
         <Card className="rounded-[20px]">
-          <CardHeader><CardTitle className="text-lg">Voorzieningen</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-lg">{mt("Voorzieningen")}</CardTitle></CardHeader>
           <CardContent className="flex flex-wrap gap-2">
             {item.facilities.map(f => (
               <Badge key={f} variant="secondary" className="capitalize">{f}</Badge>
@@ -115,7 +118,7 @@ export default function WonenDetail() {
       {/* Beschrijving */}
       {item.description && (
         <Card className="rounded-[20px]">
-          <CardHeader><CardTitle className="text-lg">Beschrijving</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-lg">{mt("Beschrijving")}</CardTitle></CardHeader>
           <CardContent className="text-sm text-foreground/90 whitespace-pre-wrap">
             {item.description}
           </CardContent>
@@ -125,7 +128,7 @@ export default function WonenDetail() {
       {/* Notities */}
       {item.notes && (
         <Card className="rounded-[20px] bg-muted/40">
-          <CardHeader><CardTitle className="text-lg">Notities</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-lg">{mt("Notities")}</CardTitle></CardHeader>
           <CardContent className="text-sm text-foreground/90 whitespace-pre-wrap">
             {item.notes}
           </CardContent>
@@ -137,8 +140,7 @@ export default function WonenDetail() {
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold flex items-center gap-2">
-              <BedDouble className="h-5 w-5 text-muted-foreground" />
-              Kamers ({rooms.length})
+              <BedDouble className="h-5 w-5 text-muted-foreground" />{mt("\n              Kamers (")}{rooms.length})
             </h2>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
@@ -160,21 +162,18 @@ export default function WonenDetail() {
         <div className="grid gap-4 md:grid-cols-2">
           <Card className="rounded-[20px]">
             <CardHeader>
-              <CardTitle className="text-lg flex items-center justify-between">
-                Huidige bewoners
-                <Badge variant="secondary">{current.length}</Badge>
+              <CardTitle className="text-lg flex items-center justify-between">{mt("\n                Huidige bewoners\n                ")}<Badge variant="secondary">{current.length}</Badge>
               </CardTitle>
             </CardHeader>
             <CardContent>
               {current.length === 0 ? (
-                <p className="text-sm text-muted-foreground italic">Niemand op dit moment</p>
+                <p className="text-sm text-muted-foreground italic">{mt("Niemand op dit moment")}</p>
               ) : (
                 <ul className="space-y-2">
                   {current.map(p => (
                     <li key={p.id} className="text-sm flex items-center justify-between">
                       <span className="font-medium">{p.name}</span>
-                      <span className="text-xs text-muted-foreground">
-                        tot {format(parseISO(p.end_date), "d MMM yyyy", { locale: nl })}
+                      <span className="text-xs text-muted-foreground">{mt("\n                        tot ")}{format(parseISO(p.end_date), "d MMM yyyy", { locale: midslandLocale })}
                       </span>
                     </li>
                   ))}
@@ -185,21 +184,18 @@ export default function WonenDetail() {
 
           <Card className="rounded-[20px]">
             <CardHeader>
-              <CardTitle className="text-lg flex items-center justify-between">
-                Komende bewoners
-                <Badge variant="secondary">{upcoming.length}</Badge>
+              <CardTitle className="text-lg flex items-center justify-between">{mt("\n                Komende bewoners\n                ")}<Badge variant="secondary">{upcoming.length}</Badge>
               </CardTitle>
             </CardHeader>
             <CardContent>
               {upcoming.length === 0 ? (
-                <p className="text-sm text-muted-foreground italic">Geen aankomende bewoners (komende 90 dagen)</p>
+                <p className="text-sm text-muted-foreground italic">{mt("Geen aankomende bewoners (komende 90 dagen)")}</p>
               ) : (
                 <ul className="space-y-2">
                   {upcoming.map(p => (
                     <li key={p.id} className="text-sm flex items-center justify-between">
                       <span className="font-medium">{p.name}</span>
-                      <span className="text-xs text-muted-foreground">
-                        vanaf {format(parseISO(p.start_date), "d MMM yyyy", { locale: nl })}
+                      <span className="text-xs text-muted-foreground">{mt("\n                        vanaf ")}{format(parseISO(p.start_date), "d MMM yyyy", { locale: midslandLocale })}
                       </span>
                     </li>
                   ))}
@@ -218,16 +214,14 @@ export default function WonenDetail() {
               type="button"
               className="w-full px-6 py-4 flex items-center justify-between hover:bg-muted/30 transition rounded-t-[20px]"
             >
-              <span className="text-base font-medium">Kamers beheren</span>
+              <span className="text-base font-medium">{mt("Kamers beheren")}</span>
               <ChevronDown className={`h-4 w-4 transition-transform ${manageOpen ? "rotate-180" : ""}`} />
             </button>
           </CollapsibleTrigger>
           <CollapsibleContent>
             <CardContent className="pt-0 space-y-2">
               {rooms.length === 0 && (
-                <p className="text-sm text-muted-foreground italic py-2">
-                  Geen kamers gedefinieerd. Voeg er één toe om bewoners per kamer te plannen.
-                </p>
+                <p className="text-sm text-muted-foreground italic py-2">{mt("\n                  Geen kamers gedefinieerd. Voeg er één toe om bewoners per kamer te plannen.\n                ")}</p>
               )}
               {[...rooms].sort((a, b) => a.sort_order - b.sort_order).map(room => {
                 const occupants = peopleInHousing.filter(p => p.room_id === room.id);
@@ -241,7 +235,7 @@ export default function WonenDetail() {
                       <div className="text-xs text-muted-foreground">
                         {room.size_m2 != null && <>{room.size_m2} m² · </>}
                         {room.capacity} {room.capacity === 1 ? "bed" : "bedden"}
-                        {occupants.length > 0 && <> · {occupants.length} bewoner(s) gekoppeld</>}
+                        {occupants.length > 0 && <> · {occupants.length}{mt(" bewoner(s) gekoppeld")}</>}
                       </div>
                     </div>
                     <Button variant="ghost" size="sm" onClick={() => setRoomModal({ open: true, room })}>
@@ -266,8 +260,7 @@ export default function WonenDetail() {
                 className="w-full mt-2"
                 onClick={() => setRoomModal({ open: true, room: null })}
               >
-                <Plus className="h-4 w-4 mr-2" /> Kamer toevoegen
-              </Button>
+                <Plus className="h-4 w-4 mr-2" />{mt(" Kamer toevoegen\n              ")}</Button>
             </CardContent>
           </CollapsibleContent>
         </Card>
@@ -304,6 +297,10 @@ interface RoomCardProps {
 }
 
 function RoomCard({ room, people, today, onEdit }: RoomCardProps) {
+  const midslandLocale = useMidslandDatumLocale();
+
+  const mt = useMidslandVertaling();
+
   const occupants = useMemo(
     () => people.filter(p => p.room_id === room.id),
     [people, room.id],
@@ -358,7 +355,7 @@ function RoomCard({ room, people, today, onEdit }: RoomCardProps) {
         type="button"
         onClick={onEdit}
         className="absolute top-3 right-3 p-1.5 rounded-md hover:bg-muted opacity-60 hover:opacity-100 transition z-10"
-        aria-label="Kamer bewerken"
+        aria-label={mt("Kamer bewerken")}
       >
         <Pencil className="h-4 w-4" />
       </button>
@@ -366,7 +363,7 @@ function RoomCard({ room, people, today, onEdit }: RoomCardProps) {
         <CardTitle className="text-base flex items-center justify-between gap-2 pr-8">
           <span className="truncate">{room.name}</span>
           {isOverbooked && (
-            <Badge variant="destructive" className="text-[10px] uppercase tracking-wide">Overboekt</Badge>
+            <Badge variant="destructive" className="text-[10px] uppercase tracking-wide">{mt("Overboekt")}</Badge>
           )}
         </CardTitle>
         <p className="text-xs text-muted-foreground">
@@ -379,16 +376,15 @@ function RoomCard({ room, people, today, onEdit }: RoomCardProps) {
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         <div>
-          <div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Nu</div>
+          <div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">{mt("Nu")}</div>
           {currentNow.length === 0 ? (
-            <p className="text-muted-foreground italic text-xs">Leeg</p>
+            <p className="text-muted-foreground italic text-xs">{mt("Leeg")}</p>
           ) : (
             <ul className="space-y-1">
               {currentNow.map(p => (
                 <li key={p.id} className="flex items-center justify-between">
                   <span className="font-medium truncate">{p.name}</span>
-                  <span className="text-xs text-muted-foreground shrink-0 ml-2">
-                    tot {format(parseISO(p.end_date), "d MMM yyyy", { locale: nl })}
+                  <span className="text-xs text-muted-foreground shrink-0 ml-2">{mt("\n                    tot ")}{format(parseISO(p.end_date), "d MMM yyyy", { locale: midslandLocale })}
                   </span>
                 </li>
               ))}
@@ -397,21 +393,20 @@ function RoomCard({ room, people, today, onEdit }: RoomCardProps) {
         </div>
 
         <div>
-          <div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Daarna</div>
+          <div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">{mt("Daarna")}</div>
           {visibleFuture.length === 0 ? (
-            <p className="text-muted-foreground italic text-xs">Geen opvolger gepland</p>
+            <p className="text-muted-foreground italic text-xs">{mt("Geen opvolger gepland")}</p>
           ) : (
             <ul className="space-y-1">
               {visibleFuture.map(p => (
                 <li key={p.id} className="flex items-center justify-between">
                   <span className="font-medium truncate">{p.name}</span>
-                  <span className="text-xs text-muted-foreground shrink-0 ml-2">
-                    vanaf {format(parseISO(p.start_date), "d MMM yyyy", { locale: nl })}
+                  <span className="text-xs text-muted-foreground shrink-0 ml-2">{mt("\n                    vanaf ")}{format(parseISO(p.start_date), "d MMM yyyy", { locale: midslandLocale })}
                   </span>
                 </li>
               ))}
               {extraFuture > 0 && (
-                <li className="text-xs text-muted-foreground italic">+ {extraFuture} meer</li>
+                <li className="text-xs text-muted-foreground italic">+ {extraFuture}{mt(" meer")}</li>
               )}
             </ul>
           )}
@@ -419,8 +414,7 @@ function RoomCard({ room, people, today, onEdit }: RoomCardProps) {
 
         {!isOverbooked && freeSlots > 0 && currentNow.length > 0 && (
           <p className="text-xs text-muted-foreground italic">
-            {freeSlots} {freeSlots === 1 ? "plek" : "plekken"} vrij
-          </p>
+            {freeSlots} {freeSlots === 1 ? "plek" : "plekken"}{mt(" vrij\n          ")}</p>
         )}
       </CardContent>
     </Card>
@@ -434,6 +428,10 @@ interface ResidentsWithoutRoomProps {
 }
 
 function ResidentsWithoutRoom({ people, today, horizon }: ResidentsWithoutRoomProps) {
+  const midslandLocale = useMidslandDatumLocale();
+
+  const mt = useMidslandVertaling();
+
   const withoutRoom = useMemo(
     () => people.filter(p => p.room_id === null),
     [people],
@@ -461,23 +459,20 @@ function ResidentsWithoutRoom({ people, today, horizon }: ResidentsWithoutRoomPr
   return (
     <Card className="rounded-[20px] border-dashed">
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">Bewoners zonder specifieke kamer</CardTitle>
-        <p className="text-xs text-muted-foreground">
-          Deze collega's horen bij deze woonruimte maar hebben geen kamer toegewezen
-        </p>
+        <CardTitle className="text-base">{mt("Bewoners zonder specifieke kamer")}</CardTitle>
+        <p className="text-xs text-muted-foreground">{mt("\n          Deze collega's horen bij deze woonruimte maar hebben geen kamer toegewezen\n        ")}</p>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         <div>
-          <div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Nu</div>
+          <div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">{mt("Nu")}</div>
           {currentNow.length === 0 ? (
-            <p className="text-muted-foreground italic text-xs">Leeg</p>
+            <p className="text-muted-foreground italic text-xs">{mt("Leeg")}</p>
           ) : (
             <ul className="space-y-1">
               {currentNow.map(p => (
                 <li key={p.id} className="flex items-center justify-between">
                   <span className="font-medium truncate">{p.name}</span>
-                  <span className="text-xs text-muted-foreground shrink-0 ml-2">
-                    tot {format(parseISO(p.end_date), "d MMM yyyy", { locale: nl })}
+                  <span className="text-xs text-muted-foreground shrink-0 ml-2">{mt("\n                    tot ")}{format(parseISO(p.end_date), "d MMM yyyy", { locale: midslandLocale })}
                   </span>
                 </li>
               ))}
@@ -486,16 +481,15 @@ function ResidentsWithoutRoom({ people, today, horizon }: ResidentsWithoutRoomPr
         </div>
 
         <div>
-          <div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Daarna</div>
+          <div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">{mt("Daarna")}</div>
           {future.length === 0 ? (
-            <p className="text-muted-foreground italic text-xs">Geen aankomende bewoners (komende 90 dagen)</p>
+            <p className="text-muted-foreground italic text-xs">{mt("Geen aankomende bewoners (komende 90 dagen)")}</p>
           ) : (
             <ul className="space-y-1">
               {future.map(p => (
                 <li key={p.id} className="flex items-center justify-between">
                   <span className="font-medium truncate">{p.name}</span>
-                  <span className="text-xs text-muted-foreground shrink-0 ml-2">
-                    vanaf {format(parseISO(p.start_date), "d MMM yyyy", { locale: nl })}
+                  <span className="text-xs text-muted-foreground shrink-0 ml-2">{mt("\n                    vanaf ")}{format(parseISO(p.start_date), "d MMM yyyy", { locale: midslandLocale })}
                   </span>
                 </li>
               ))}

@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -48,6 +49,8 @@ export function KoppelPaneel({
   startGekozen?: BordSuggestie | null;
   beginNieuw?: NieuwArtikelStart;
 }) {
+  const mt = useMidslandVertaling();
+
   const startVormen = startGekozen ? bereidVormen(startGekozen.vormen) : [];
   const startEnige = startVormen.length === 1 && !startVormen[0].geblokkeerd ? startVormen[0].id : null;
   const [tab, setTab] = useState(startTab);
@@ -84,13 +87,13 @@ export function KoppelPaneel({
 
   return <Tabs value={tab} onValueChange={(v) => setTab(v as 'koppel' | 'nieuw')}>
     <TabsList className="grid h-auto w-full grid-cols-2 p-1 [&>button]:min-h-11 [&>button]:min-w-0 [&>button]:px-2">
-      <TabsTrigger value="koppel" className="whitespace-normal text-center leading-tight">Koppel aan artikel</TabsTrigger>
-      <TabsTrigger value="nieuw" className="whitespace-normal text-center leading-tight">Nieuw artikel</TabsTrigger>
+      <TabsTrigger value="koppel" className="whitespace-normal text-center leading-tight">{mt("Koppel aan artikel")}</TabsTrigger>
+      <TabsTrigger value="nieuw" className="whitespace-normal text-center leading-tight">{mt("Nieuw artikel")}</TabsTrigger>
     </TabsList>
     <TabsContent value="koppel" className="mt-4 space-y-4">
-      <p className="text-sm text-muted-foreground">Zoek een artikel dat je al kent.</p>
+      <p className="text-sm text-muted-foreground">{mt("Zoek een artikel dat je al kent.")}</p>
       <div className="space-y-2">
-        <Label htmlFor="koppel-zoek">Zoek artikel</Label>
+        <Label htmlFor="koppel-zoek">{mt("Zoek artikel")}</Label>
         <Input
           id="koppel-zoek"
           value={zoekTekst}
@@ -100,10 +103,10 @@ export function KoppelPaneel({
             if (gekozen && v !== gekozen.naam) { setGekozen(null); setVormId(null); }
           }}
           className="h-11 text-base"
-          placeholder="Naam van het artikel"
-          aria-label="Zoek artikel"
+          placeholder={mt("Naam van het artikel")}
+          aria-label={mt("Zoek artikel")}
         />
-        {suggesties.some(isArtikelSuggestie) && <div role="listbox" aria-label="Suggesties" className="overflow-hidden rounded-polar-md border border-border">
+        {suggesties.some(isArtikelSuggestie) && <div role="listbox" aria-label={mt("Suggesties")} className="overflow-hidden rounded-polar-md border border-border">
           {suggesties.filter(isArtikelSuggestie).map((s) => {
             const sub = suggestieOnderschrift(s, soorten, leveranciers);
             return <Button variant="ghost" key={s.artikel_id} type="button" role="option" onClick={() => kies(s)} className="block h-auto min-h-11 w-full justify-start rounded-none px-3 py-2 text-left">
@@ -118,56 +121,56 @@ export function KoppelPaneel({
       <Button className="h-12 w-full" disabled={!kanOpslaan || bezig || !gekozen || !gekozenVorm || !!gekozenVorm.geblokkeerd} onClick={() => {
         if (!gekozen?.artikel_id || !gekozenVorm) return;
         void onKoppel({ artikelId: gekozen.artikel_id, artikelVormId: gekozenVorm.id, leverancierNaam: vormLeverancier(gekozenVorm, leveranciers), artikelNaam: gekozen.naam });
-      }}>Koppelen</Button>
+      }}>{mt("Koppelen")}</Button>
     </TabsContent>
     <TabsContent value="nieuw" className="mt-4 space-y-4">
-      <p className="text-sm text-muted-foreground">Maak een artikel en koppel het meteen.</p>
+      <p className="text-sm text-muted-foreground">{mt("Maak een artikel en koppel het meteen.")}</p>
       <div className="space-y-2">
-        <Label htmlFor="nieuw-naam">Naam</Label>
+        <Label htmlFor="nieuw-naam">{mt("Naam")}</Label>
         <Input id="nieuw-naam" value={nieuwNaam} onChange={(e) => setNieuwNaam(e.target.value)} className="h-11 text-base" />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="nieuw-leverancier">Leverancier</Label>
+        <Label htmlFor="nieuw-leverancier">{mt("Leverancier")}</Label>
         <Select value={leverancierId || undefined} onValueChange={setLeverancierId}>
-          <SelectTrigger id="nieuw-leverancier" className="h-11 text-base" aria-label="Leverancier"><SelectValue placeholder="Kies leverancier" /></SelectTrigger>
+          <SelectTrigger id="nieuw-leverancier" className="h-11 text-base" aria-label={mt("Leverancier")}><SelectValue placeholder={mt("Kies leverancier")} /></SelectTrigger>
           <SelectContent>
             {leveranciersKeuze.map((l) => <SelectItem key={l.id} value={l.id} className="min-h-11">{leverancierKeuzeLabel(l)}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
       <div className="space-y-2">
-        <Label>Eenheid</Label>
+        <Label>{mt("Eenheid")}</Label>
         {renderSoortKeuze(eenheid, setEenheid)}
       </div>
       <div className="space-y-2">
-        <Label htmlFor="nieuw-vorm">Omschrijving van de verpakking</Label>
-        <Input id="nieuw-vorm" value={vormTekst} onChange={(e) => setVormTekst(e.target.value)} placeholder="bijv. bakje 125 g" className="h-11 text-base" />
+        <Label htmlFor="nieuw-vorm">{mt("Omschrijving van de verpakking")}</Label>
+        <Input id="nieuw-vorm" value={vormTekst} onChange={(e) => setVormTekst(e.target.value)} placeholder={mt("bijv. bakje 125 g")} className="h-11 text-base" />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="nieuw-inhoud">Inhoud</Label>
+        <Label htmlFor="nieuw-inhoud">{mt("Inhoud")}</Label>
         <div className="flex flex-wrap items-center gap-2">
-          <Input id="nieuw-inhoud" value={inhoud} inputMode="decimal" onChange={(e) => setInhoud(e.target.value.replace(/[^0-9.,]/g, ''))} className="h-11 w-28 text-base" aria-label="Inhoud" />
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Inhoud-eenheid">
+          <Input id="nieuw-inhoud" value={inhoud} inputMode="decimal" onChange={(e) => setInhoud(e.target.value.replace(/[^0-9.,]/g, ''))} className="h-11 w-28 text-base" aria-label={mt("Inhoud")} />
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={mt("Inhoud-eenheid")}>
             {INHOUD_EENHEDEN.map((e) => <Button key={e} type="button" variant={inhoudEenheid === e ? 'default' : 'outline'} className="h-11 px-3.5" onClick={() => setInhoudEenheid(inhoudEenheid === e ? null : e)}>{e}</Button>)}
           </div>
         </div>
-        {inhoudScheef && <p className="text-sm text-muted-foreground">Vul getal en eenheid allebei in, of laat allebei leeg.</p>}
+        {inhoudScheef && <p className="text-sm text-muted-foreground">{mt("Vul getal en eenheid allebei in, of laat allebei leeg.")}</p>}
       </div>
       <div className="space-y-2">
-        <Label htmlFor="nieuw-nummer">Artikelnummer</Label>
+        <Label htmlFor="nieuw-nummer">{mt("Artikelnummer")}</Label>
         <Input id="nieuw-nummer" value={artikelnummer} onChange={(e) => setArtikelnummer(e.target.value)} className="h-11 text-base" />
       </div>
       {isManager && <div className="space-y-2">
-        <Label htmlFor="nieuw-prijs">Prijs</Label>
+        <Label htmlFor="nieuw-prijs">{mt("Prijs")}</Label>
         <div className="relative">
           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">€</span>
-          <Input id="nieuw-prijs" value={prijs} inputMode="decimal" aria-label="Prijs" placeholder="0,00" className="h-11 pl-8 text-base" onChange={(e) => {
+          <Input id="nieuw-prijs" value={prijs} inputMode="decimal" aria-label={mt("Prijs")} placeholder="0,00" className="h-11 pl-8 text-base" onChange={(e) => {
             const v = e.target.value.replace('.', ',');
             if (v === '' || /^\d+,?\d{0,2}$/.test(v)) setPrijs(v);
           }} />
         </div>
       </div>}
-      <Button className="h-12 w-full" disabled={!kanOpslaan || bezig || !gebouwd.ok} onClick={() => { if (gebouwd.ok) void onAanmaken(gebouwd.velden); }}>Aanmaken en koppelen</Button>
+      <Button className="h-12 w-full" disabled={!kanOpslaan || bezig || !gebouwd.ok} onClick={() => { if (gebouwd.ok) void onAanmaken(gebouwd.velden); }}>{mt("Aanmaken en koppelen")}</Button>
     </TabsContent>
   </Tabs>;
 }

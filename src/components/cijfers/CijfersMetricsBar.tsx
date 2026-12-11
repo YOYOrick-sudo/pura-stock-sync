@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -73,6 +74,8 @@ function fmtRange(van?: string, tot?: string): string {
 }
 
 export function CijfersMetricsBar({ periode, vestigingKeuze, van, tot, mode }: Props) {
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const vestigingen = vestigingenVan(vestigingKeuze);
   const effMode = mode ?? vergelijkModeVan(periode);
@@ -128,24 +131,24 @@ export function CijfersMetricsBar({ periode, vestigingKeuze, van, tot, mode }: P
 
   const cols: { label: string; value: React.ReactNode; sub: React.ReactNode; dp?: number | null; intent?: DeltaIntent }[] = [
     {
-      label: 'Omzet',
+      label: mt("Omzet"),
       value: <Money v={omzet} />,
       sub: beideSubline((p) => `${p.vestiging} ${EUR.format(Number(p.omzet))}`) ?? `vestiging ${vestigingKeuze}`,
       dp: pct,
       intent: 'hoger-is-goed',
     },
     {
-      label: 'Bonnen',
+      label: mt("Bonnen"),
       value: bonnen == null ? <span>{dash}</span> : <Count v={bonnen} />,
       sub: bonnen == null ? 'niet beschikbaar bij Eitje-omzet' : 'aantal transacties',
     },
     {
-      label: 'Gem. besteding / bon',
+      label: mt("Gem. besteding / bon"),
       value: gemBon == null ? <span>{dash}</span> : <Money v={gemBon} decimals={2} />,
       sub: gemBon == null ? 'niet beschikbaar bij Eitje-omzet' : 'per bon',
     },
     {
-      label: 'Gem. per open dag',
+      label: mt("Gem. per open dag"),
       value: gemDag == null ? <span>{dash}</span> : <Money v={gemDag} />,
       sub: opnDgn == null
         ? 'niet beschikbaar bij Eitje-omzet'
@@ -163,13 +166,13 @@ export function CijfersMetricsBar({ periode, vestigingKeuze, van, tot, mode }: P
         const label = prev == null ? 'geen vergelijkbare omzet' : `t.o.v. ${prevRange}`;
         const tip = (
           <div className="text-xs leading-snug space-y-1">
-            <div><b>Huidig:</b> {EUR2.format(omzet)} ({curBron})<br /><span className="text-muted-foreground">{curRange}</span></div>
-            <div><b>Vorig:</b> {prev == null ? '—' : `${EUR2.format(prev)} (${prvBron})`}<br /><span className="text-muted-foreground">{prevRange || '—'}</span></div>
+            <div><b>{mt("Huidig:")}</b> {EUR2.format(omzet)} ({curBron})<br /><span className="text-muted-foreground">{curRange}</span></div>
+            <div><b>{mt("Vorig:")}</b> {prev == null ? '—' : `${EUR2.format(prev)} (${prvBron})`}<br /><span className="text-muted-foreground">{prevRange || '—'}</span></div>
             {prev != null && (
-              <div>Verschil: {omzet - prev >= 0 ? '+' : ''}{EUR2.format(omzet - prev)}</div>
+              <div>{mt("Verschil: ")}{omzet - prev >= 0 ? '+' : ''}{EUR2.format(omzet - prev)}</div>
             )}
             {mismatch && (
-              <div className="text-amber-600 pt-1 border-t">Vergelijking over verschillende bronnen — betrouwbaarheid beperkt.</div>
+              <div className="text-amber-600 pt-1 border-t">{mt("Vergelijking over verschillende bronnen — betrouwbaarheid beperkt.")}</div>
             )}
           </div>
         );
@@ -216,9 +219,7 @@ export function CijfersMetricsBar({ periode, vestigingKeuze, van, tot, mode }: P
         }}>
           <AlertTriangle size={14} className="text-amber-600" />
           <span>
-            {nEitje} {nEitje === 1 ? 'dag omzet' : 'dagen omzet'} uit Eitje (Lightspeed leeg of niet-representatief).
-            Bonnen, gem. besteding en gem. per open dag zijn dan niet beschikbaar.
-          </span>
+            {nEitje} {nEitje === 1 ? mt("dag omzet") : mt("dagen omzet")}{mt(" uit Eitje (Lightspeed leeg of niet-representatief).\n            Bonnen, gem. besteding en gem. per open dag zijn dan niet beschikbaar.\n          ")}</span>
         </div>
       )}
     </div>

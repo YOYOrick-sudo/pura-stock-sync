@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useRef, useState } from 'react';
 import { Warehouse } from 'lucide-react';
 import { toast } from 'sonner';
@@ -26,6 +27,8 @@ function startAantal(r: InterneBestelling) {
 
 /** Open interne leveringen voor West: ontvangen of, zolang het nog op de MEP staat, annuleren. */
 export function InternOnderweg({ vestiging, aan, startAnderId }: { vestiging: string; aan: boolean; startAnderId?: string }) {
+  const mt = useMidslandVertaling();
+
   const q = useInterneBestellingen(aan ? vestiging : null);
   const ontvangenMut = useInterneOntvangen();
   const annulerenMut = useInterneAnnuleren();
@@ -65,7 +68,7 @@ export function InternOnderweg({ vestiging, aan, startAnderId }: { vestiging: st
   if (!aan || q.data == null || regels.length === 0) return null;
 
   return (
-    <LijstKaart kop={<KaartKop icoon={Warehouse} titel="Van Midsland" teller={regels.length} />}>
+    <LijstKaart kop={<KaartKop icoon={Warehouse} titel={mt("Van Midsland")} teller={regels.length} />}>
       <div className="divide-y divide-border">
         {regels.map((r) => {
           const status = statusVan(r.status);
@@ -84,9 +87,7 @@ export function InternOnderweg({ vestiging, aan, startAnderId }: { vestiging: st
                 </div>
                 <div className="flex items-center gap-2 sm:shrink-0">
                   {r.kan_ontvangen && !openAnder && (
-                    <Button type="button" size="touch" className="min-w-[8rem] flex-1 sm:flex-none" aria-label={`Ontvangen ${r.naam}`} disabled={ontvangenMut.isPending} onClick={() => ontvangen(r, null, null)}>
-                      Ontvangen
-                    </Button>
+                    <Button type="button" size="touch" className="min-w-[8rem] flex-1 sm:flex-none" aria-label={`Ontvangen ${r.naam}`} disabled={ontvangenMut.isPending} onClick={() => ontvangen(r, null, null)}>{mt("\n                      Ontvangen\n                    ")}</Button>
                   )}
                   {menu.length > 0 && (
                     <RijMenu
@@ -117,13 +118,11 @@ export function InternOnderweg({ vestiging, aan, startAnderId }: { vestiging: st
                     const opmerking = e.target.value;
                     if (anderRef.current?.id === r.bestelling_id) anderRef.current = { ...anderRef.current, opmerking };
                     setAnder((h) => h && h.id === r.bestelling_id ? { ...h, opmerking } : h);
-                  }} placeholder="Opmerking (optioneel)" className="text-base" />
+                  }} placeholder={mt("Opmerking (optioneel)")} className="text-base" />
                   <Button type="button" size="touch" aria-label={`Ontvangen ${r.naam} ander aantal`} disabled={ontvangenMut.isPending} onClick={() => {
                     const gekozen = anderRef.current?.id === r.bestelling_id ? anderRef.current : ander;
                     ontvangen(r, gekozen?.aantal ?? ander.aantal, (gekozen?.opmerking ?? '').trim() || null);
-                  }}>
-                    Ontvangen
-                  </Button>
+                  }}>{mt("\n                    Ontvangen\n                  ")}</Button>
                 </div>
               )}
             </div>
@@ -133,7 +132,7 @@ export function InternOnderweg({ vestiging, aan, startAnderId }: { vestiging: st
       <Bevestig
         open={!!annuleren}
         onOpenChange={(open) => !open && setAnnuleren(null)}
-        titel={annuleren ? `${annuleren.naam} annuleren?` : 'Annuleren'}
+        titel={annuleren ? `${annuleren.naam} annuleren?` : mt("Annuleren")}
         tekst="De bestelling gaat van de MEP van Midsland af."
         actie="Ja, annuleren"
         onBevestig={() => {

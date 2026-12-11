@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { bakjeLabel, GN_MATEN, HOOGTES, type Hoogte } from '@/lib/voorraad-formaat';
 
@@ -14,6 +15,8 @@ export function BakmaatKiezer({
   onWijzig: (formaat: string | null) => void;
   className?: string;
 }) {
+  const mt = useMidslandVertaling();
+
   const bakje = bakjeLabel(formaat);
   const maat = bakje?.code ? (bakje.code.match(/\d\/\d/)?.[0] ?? '') : '';
   const hoogte: Hoogte = bakje?.hoogte ?? 'midden';
@@ -27,11 +30,11 @@ export function BakmaatKiezer({
   return (
     <div className={`flex items-center gap-1.5 ${className}`}>
       <Select value={maat || 'geen'} onValueChange={(v) => zet(v === 'geen' ? '' : v, hoogte)}>
-        <SelectTrigger className="h-11 w-[132px] rounded-[10px] text-[13px]" aria-label="Bakmaat">
+        <SelectTrigger className="h-11 w-[132px] rounded-[10px] text-[13px]" aria-label={mt("Bakmaat")}>
           <SelectValue placeholder="maat" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="geen">{geenGn ? formaat : 'geen bakje'}</SelectItem>
+          <SelectItem value="geen">{geenGn ? formaat : mt("geen bakje")}</SelectItem>
           {GN_MATEN.map((m) => {
             const b = bakjeLabel(`GN ${m}`);
             return (
@@ -44,7 +47,7 @@ export function BakmaatKiezer({
       </Select>
       {maat && (
         <Select value={hoogte} onValueChange={(v) => zet(maat, v as Hoogte)}>
-          <SelectTrigger className="h-11 w-[96px] rounded-[10px] text-[13px]" aria-label="Hoogte">
+          <SelectTrigger className="h-11 w-[96px] rounded-[10px] text-[13px]" aria-label={mt("Hoogte")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

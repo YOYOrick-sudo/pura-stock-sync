@@ -1,3 +1,5 @@
+import { useMidslandDatumLocale } from '@/hooks/useMidslandVertaling';
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useEffect, useMemo, useState } from 'react';
 import { format } from 'date-fns';
 import { nl } from 'date-fns/locale';
@@ -236,6 +238,8 @@ function StickyFilters(props: {
   presets: { snel: Preset[]; vergelijk: Preset[] };
   applyPresetMode: (p: Periode, override: VergelijkMode | null) => void;
 }) {
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const scrolled = useScrolled();
   return (
@@ -262,11 +266,11 @@ function StickyFilters(props: {
           value={props.periode}
           onChange={(v) => props.setPeriode(v as Periode)}
           options={[
-            { value: 'vandaag', label: 'Vandaag' },
-            { value: 'week', label: 'Week' },
-            { value: 'maand', label: 'Maand' },
-            { value: 'jaar', label: 'Jaar' },
-            { value: 'aangepast', label: 'Aangepast' },
+            { value: 'vandaag', label: mt("Vandaag") },
+            { value: 'week', label: mt("Week") },
+            { value: 'maand', label: mt("Maand") },
+            { value: 'jaar', label: mt("Jaar") },
+            { value: 'aangepast', label: mt("Aangepast") },
           ]}
         />
         <div style={{ width: 1, height: 22, background: 'hsl(var(--border))' }} className="hidden md:block" />
@@ -274,9 +278,9 @@ function StickyFilters(props: {
           value={props.vestKeuze}
           onChange={(v) => props.setVestKeuze(v as VestKeuze)}
           options={[
-            { value: 'Midsland', label: 'Midsland' },
-            { value: 'West', label: 'West' },
-            { value: 'Beide', label: 'Beide' },
+            { value: 'Midsland', label: mt("Midsland") },
+            { value: 'West', label: mt("West") },
+            { value: 'Beide', label: mt("Beide") },
           ]}
         />
         <div style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12.5, color: 'hsl(var(--muted-foreground))' }}>
@@ -286,9 +290,7 @@ function StickyFilters(props: {
               boxShadow: '0 0 0 3px rgba(45,179,125,0.18)',
               animation: 'cj-pulseDot 2s ease-in-out infinite',
             }}
-          />
-          Live · gesynchroniseerd
-        </div>
+          />{mt("\n          Live · gesynchroniseerd\n        ")}</div>
       </div>
     </div>
   );
@@ -310,6 +312,10 @@ function DateRangePopover({
   setPeriode: (p: Periode) => void;
   applyPresetMode: (p: Periode, override: VergelijkMode | null) => void;
 }) {
+  const midslandLocale = useMidslandDatumLocale();
+
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
   const parseISO = (s: string) => { const d = new Date(s); d.setHours(0,0,0,0); return d; };
@@ -419,7 +425,7 @@ function DateRangePopover({
               toYear={toYear}
               fromDate={minDate}
               toDate={today}
-              initialFocus locale={nl} weekStartsOn={1}
+              initialFocus locale={midslandLocale} weekStartsOn={1}
               className={isMobile ? 'p-2 pointer-events-auto min-w-[20.25rem] [&_select]:text-base [&_button]:min-h-11 [&_button]:min-w-11 [&_.rdp-head_cell]:!w-11 [&_.rdp-cell]:!h-11 [&_.rdp-cell]:!w-11 [&_.rdp-day]:!h-11 [&_.rdp-day]:!w-11' : 'p-2 pointer-events-auto'}
               classNames={{
                 caption_label: 'hidden',
@@ -432,12 +438,12 @@ function DateRangePopover({
               <Button
                 variant="ghost" size="sm" className="h-7 px-2.5 text-xs"
                 onClick={() => setOpen(false)}
-              >Annuleren</Button>
+              >{mt("Annuleren")}</Button>
               <Button
                 size="sm" className="h-7 px-3 text-xs"
                 disabled={!canApply}
                 onClick={() => { if (range.from && range.to) applyCustom(range.from, range.to); }}
-              >Toepassen</Button>
+              >{mt("Toepassen")}</Button>
             </div>
           </div>
         </div>

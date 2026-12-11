@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -17,6 +18,8 @@ type Cel = {
 };
 
 export function CijfersHeatmap({ periode, vestigingKeuze, van: pvan, tot }: Props) {
+  const mt = useMidslandVertaling();
+
   const isSingle = periode === 'vandaag';
   const van = isSingle
     ? (() => { const d = new Date(tot); d.setDate(d.getDate() - 56); return d.toISOString().slice(0, 10); })()
@@ -56,9 +59,9 @@ export function CijfersHeatmap({ periode, vestigingKeuze, van: pvan, tot }: Prop
   if (q.error) {
     return (
       <div className="bg-card border border-border rounded-[20px] shadow-card" style={{ padding: '22px 24px' }}>
-        <div style={{ fontSize: 15, fontWeight: 600, color: 'hsl(var(--foreground))' }}>Uur-heatmap — omzet × bezetting</div>
+        <div style={{ fontSize: 15, fontWeight: 600, color: 'hsl(var(--foreground))' }}>{mt("Uur-heatmap — omzet × bezetting")}</div>
         <div style={{ marginTop: 12, padding: '12px 14px', borderRadius: 10, background: 'hsl(var(--destructive) / 0.08)', border: '1px solid hsl(var(--destructive) / 0.3)', fontSize: 12.5, color: 'hsl(var(--destructive))' }}>
-          <b>RPC-fout:</b> {(q.error as any)?.message ?? String(q.error)}
+          <b>{mt("RPC-fout:")}</b> {(q.error as any)?.message ?? String(q.error)}
         </div>
       </div>
     );
@@ -92,17 +95,17 @@ export function CijfersHeatmap({ periode, vestigingKeuze, van: pvan, tot }: Prop
     <div className="bg-card border border-border rounded-[20px] shadow-card cj-card-in" style={{ padding: '22px 24px' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
         <div>
-          <div style={{ fontSize: 15, fontWeight: 600, color: 'hsl(var(--foreground))' }}>Uur-heatmap — omzet × bezetting</div>
+          <div style={{ fontSize: 15, fontWeight: 600, color: 'hsl(var(--foreground))' }}>{mt("Uur-heatmap — omzet × bezetting")}</div>
           <div style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))', marginTop: 3 }}>{heatSubtitle}</div>
         </div>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 10.5, color: 'hsl(var(--muted-foreground))' }}>
-          <span>rustig</span>
+          <span>{mt("rustig")}</span>
           <span style={{ display: 'inline-flex', gap: 3 }}>
             {[0.08, 0.24, 0.42, 0.62, 0.82].map((op) => (
               <span key={op} style={{ width: 16, height: 12, borderRadius: 3, background: `hsl(var(--primary) / ${op})` }} />
             ))}
           </span>
-          <span>druk</span>
+          <span>{mt("druk")}</span>
         </div>
       </div>
 
@@ -174,8 +177,8 @@ export function CijfersHeatmap({ periode, vestigingKeuze, van: pvan, tot }: Prop
         </div>
       </div>
       <div style={{ marginTop: 12, fontSize: 10.5, color: 'hsl(var(--muted-foreground))', display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-        <span><b style={{ color: 'hsl(var(--foreground))' }}>groter cijfer</b> = gemiddeld aantal medewerkers</span>
-        <span><b style={{ color: 'hsl(var(--foreground))' }}>kleiner cijfer</b> = FTE-fractie (met pauze-correctie)</span>
+        <span><b style={{ color: 'hsl(var(--foreground))' }}>{mt("groter cijfer")}</b>{mt(" = gemiddeld aantal medewerkers")}</span>
+        <span><b style={{ color: 'hsl(var(--foreground))' }}>{mt("kleiner cijfer")}</b>{mt(" = FTE-fractie (met pauze-correctie)")}</span>
       </div>
     </div>
   );

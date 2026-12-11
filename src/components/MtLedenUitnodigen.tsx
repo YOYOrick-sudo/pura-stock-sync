@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -29,6 +30,8 @@ async function foutUitRespons(error: unknown): Promise<{ status?: number; code?:
 }
 
 export function MtLedenUitnodigen() {
+  const mt = useMidslandVertaling();
+
   const queryClient = useQueryClient();
   const [bevestig, setBevestig] = useState<Lid | null>(null);
 
@@ -54,19 +57,19 @@ export function MtLedenUitnodigen() {
     },
     onError: async (error) => {
       const { status, code } = await foutUitRespons(error);
-      if (status === 409) toast.error('Heeft al een account');
-      else toast.error('Uitnodigen is niet gelukt', { description: code });
+      if (status === 409) toast.error(mt("Heeft al een account"));
+      else toast.error(mt("Uitnodigen is niet gelukt"), { description: code });
       queryClient.invalidateQueries({ queryKey: ['mt-leden-status'] });
     },
   });
 
   return (
     <Card className="p-4 md:p-6 space-y-3">
-      <h2 className="text-base font-semibold">MT-leden uitnodigen</h2>
+      <h2 className="text-base font-semibold">{mt("MT-leden uitnodigen")}</h2>
       {isLoading ? (
         <div className="flex justify-center py-4"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
       ) : isError ? (
-        <p className="text-sm text-muted-foreground">Status kon niet worden opgehaald.</p>
+        <p className="text-sm text-muted-foreground">{mt("Status kon niet worden opgehaald.")}</p>
       ) : (
         <ul className="divide-y">
           {leden.map((l) => {
@@ -86,9 +89,7 @@ export function MtLedenUitnodigen() {
                 >
                   {uitnodigen.isPending && uitnodigen.variables === l.email
                     ? <Loader2 className="h-4 w-4 animate-spin" />
-                    : <Mail className="h-4 w-4" />}
-                  Nodig uit
-                </Button>
+                    : <Mail className="h-4 w-4" />}{mt("\n                  Nodig uit\n                ")}</Button>
               </li>
             );
           })}
@@ -98,19 +99,15 @@ export function MtLedenUitnodigen() {
       <AlertDialog open={!!bevestig} onOpenChange={(o) => !o && setBevestig(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Uitnodiging versturen</AlertDialogTitle>
-            <AlertDialogDescription>
-              Er gaat een mail naar {bevestig?.email} met een link om een wachtwoord te kiezen. Versturen?
-            </AlertDialogDescription>
+            <AlertDialogTitle>{mt("Uitnodiging versturen")}</AlertDialogTitle>
+            <AlertDialogDescription>{mt("\n              Er gaat een mail naar ")}{bevestig?.email}{mt(" met een link om een wachtwoord te kiezen. Versturen?\n            ")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="min-h-[44px]">Annuleren</AlertDialogCancel>
+            <AlertDialogCancel className="min-h-[44px]">{mt("Annuleren")}</AlertDialogCancel>
             <AlertDialogAction
               className="min-h-[44px]"
               onClick={() => { if (bevestig) uitnodigen.mutate(bevestig.email); setBevestig(null); }}
-            >
-              Versturen
-            </AlertDialogAction>
+            >{mt("\n              Versturen\n            ")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

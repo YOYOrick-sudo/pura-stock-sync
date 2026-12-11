@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { MepInklapKop, useAutoInklap } from '@/components/kitchen/MepInklapKop';
 import { Warehouse } from 'lucide-react';
@@ -37,6 +38,8 @@ export function MepVoorWestV2Kaart({
   onKoppelen: (a: Aanvraag, productId: string) => Promise<unknown>;
   onAnnuleren: (a: Aanvraag, aantal: number) => Promise<unknown>;
 }) {
+  const mt = useMidslandVertaling();
+
   const open = mepRegels(regels, gekozenDag);
   const inklap = useAutoInklap(`mep-v2:${vestiging ?? ''}`, open.length);
   const afgerond = regels.filter((r) => !open.some((o) => o.id === r.id));
@@ -73,12 +76,10 @@ export function MepVoorWestV2Kaart({
   return (
     <LijstKaart kop={<MepInklapKop icoon={Warehouse} titel={MEP_TITEL} teller={open.length} open={inklap.open} nieuw={inklap.nieuw} onWissel={inklap.wissel} />}>
       {inklap.open && <>
-      <p className="px-4 pb-1 pt-3 text-sm text-muted-foreground lg:px-6">
-        Alle open aanvragen, los van de dag die je hierboven koos.
-        {nieuw > 0 ? ` ${nieuw} nieuw.` : ''}
+      <p className="px-4 pb-1 pt-3 text-sm text-muted-foreground lg:px-6">{mt("\n        Alle open aanvragen, los van de dag die je hierboven koos.\n        ")}{nieuw > 0 ? ` ${nieuw} nieuw.` : ''}
       </p>
       {melding && <p role="alert" className="px-4 pb-2 text-sm text-foreground lg:px-6">{melding}</p>}
-      {open.length === 0 && <p className="px-4 py-4 text-sm text-muted-foreground lg:px-6">Geen open aanvragen.</p>}
+      {open.length === 0 && <p className="px-4 py-4 text-sm text-muted-foreground lg:px-6">{mt("Geen open aanvragen.")}</p>}
       <div className="divide-y divide-border">
         {open.map((a) => {
           const status = statusWeergave(a, vandaag);
@@ -89,8 +90,8 @@ export function MepVoorWestV2Kaart({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="min-w-0 break-words font-medium text-foreground">{a.naam}</span>
                 <StatusBadge tone={status.toon}>{status.label}</StatusBadge>
-                {status.nieuw && <StatusBadge tone="brand">Nieuw</StatusBadge>}
-                {status.verstreken && <StatusBadge tone="warning">Levermoment verstreken</StatusBadge>}
+                {status.nieuw && <StatusBadge tone="brand">{mt("Nieuw")}</StatusBadge>}
+                {status.verstreken && <StatusBadge tone="warning">{mt("Levermoment verstreken")}</StatusBadge>}
               </div>
               <p className="text-sm text-muted-foreground">
                 {[
@@ -102,34 +103,30 @@ export function MepVoorWestV2Kaart({
               </p>
               <div className="flex flex-wrap gap-2">
                 {geblokkeerd ? (
-                  <Button type="button" size="touch" aria-label={`Koppelen ${a.naam}`} onClick={() => start(a, 'koppel')}>Artikel koppelen</Button>
+                  <Button type="button" size="touch" aria-label={`Koppelen ${a.naam}`} onClick={() => start(a, 'koppel')}>{mt("Artikel koppelen")}</Button>
                 ) : (
                   <>
                     {nogTeVerdelen(a) > 0 && !zonderMep && (
-                      <Button type="button" size="touch" aria-label={`Inplannen ${a.naam}`} onClick={() => start(a, 'mep')}>Inplannen op MEP</Button>
+                      <Button type="button" size="touch" aria-label={`Inplannen ${a.naam}`} onClick={() => start(a, 'mep')}>{mt("Inplannen op MEP")}</Button>
                     )}
                     {nogTeVerdelen(a) > 0 && (
-                      <Button type="button" size="touch" variant="outline" aria-label={`Klaarzetten ${a.naam}`} onClick={() => start(a, 'voorraad')}>Uit voorraad klaarzetten</Button>
+                      <Button type="button" size="touch" variant="outline" aria-label={`Klaarzetten ${a.naam}`} onClick={() => start(a, 'voorraad')}>{mt("Uit voorraad klaarzetten")}</Button>
                     )}
                     {nogMeeTeGeven(a) > 0 && (
                       <Button type="button" size="touch" variant="outline" aria-label={`Meegegeven ${a.naam}`} disabled={bezig} onClick={() => {
                         onMeegeven(a, nogMeeTeGeven(a)).then(() => toast.success(`${a.naam} meegegeven`)).catch((e) => toast.error(foutTekst(e)));
-                      }}>
-                        Meegegeven
-                      </Button>
+                      }}>{mt("\n                        Meegegeven\n                      ")}</Button>
                     )}
                   </>
                 )}
                 {magAnnuleren(a) && (
-                  <Button type="button" size="touch" variant="ghost" aria-label={`Annuleren ${a.naam}`} onClick={() => setAnnuleren(a)}>
-                    Annuleren
-                  </Button>
+                  <Button type="button" size="touch" variant="ghost" aria-label={`Annuleren ${a.naam}`} onClick={() => setAnnuleren(a)}>{mt("\n                    Annuleren\n                  ")}</Button>
                 )}
               </div>
               {formulier && modus === 'koppel' && (
                 <div className="flex flex-wrap items-center gap-2">
                   {producten.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">Maak het artikel eerst intern beschikbaar.</p>
+                    <p className="text-sm text-muted-foreground">{mt("Maak het artikel eerst intern beschikbaar.")}</p>
                   ) : (
                     <>
                       <select value={productId} onChange={(e) => setProductId(e.target.value)} aria-label={`Artikel voor ${a.naam}`} className="h-11 min-w-[12rem] flex-1 rounded-polar-lg border border-input bg-background px-2 text-base">
@@ -143,7 +140,7 @@ export function MepVoorWestV2Kaart({
                         } catch (e) {
                           toast.error(foutTekst(e));
                         }
-                      }}>Koppelen</Button>
+                      }}>{mt("Koppelen")}</Button>
                     </>
                   )}
                 </div>
@@ -167,11 +164,11 @@ export function MepVoorWestV2Kaart({
                         if (netjes) setInplanFout(netjes);
                         else toast.error(foutTekst(e));
                       }
-                    }}>Inplannen</Button>
+                    }}>{mt("Inplannen")}</Button>
                   ) : (
                     <>
-                      <Button type="button" size="touch" aria-label={`Bevestig klaarzetten ${a.naam}`} disabled={bezig} onClick={() => klaar(a, false)}>Klaarzetten</Button>
-                      <Button type="button" size="touch" variant="outline" aria-label={`Klaarzetten en meegeven ${a.naam}`} disabled={bezig} onClick={() => klaar(a, true)}>Klaarzetten en meegeven</Button>
+                      <Button type="button" size="touch" aria-label={`Bevestig klaarzetten ${a.naam}`} disabled={bezig} onClick={() => klaar(a, false)}>{mt("Klaarzetten")}</Button>
+                      <Button type="button" size="touch" variant="outline" aria-label={`Klaarzetten en meegeven ${a.naam}`} disabled={bezig} onClick={() => klaar(a, true)}>{mt("Klaarzetten en meegeven")}</Button>
                     </>
                   )}
                 </div>
@@ -183,7 +180,7 @@ export function MepVoorWestV2Kaart({
       <Bevestig
         open={!!annuleren}
         onOpenChange={(openDialog) => !openDialog && setAnnuleren(null)}
-        titel={annuleren ? `${annuleren.naam} annuleren?` : 'Annuleren'}
+        titel={annuleren ? `${annuleren.naam} annuleren?` : mt("Annuleren")}
         tekst={annuleren ? annuleerTekst(annuleren) : ''}
         actie="Ja, annuleren"
         onBevestig={() => {
@@ -196,7 +193,7 @@ export function MepVoorWestV2Kaart({
         }}
       />
       {afgerond.length > 0 && (
-        <InklapGroep titel="Afgerond" aantal={afgerond.length}>
+        <InklapGroep titel={mt("Afgerond")} aantal={afgerond.length}>
           <div className="divide-y divide-border border-t border-border">
             {afgerond.map((a) => (
               <div key={a.id} className="px-4 py-3 lg:px-6">

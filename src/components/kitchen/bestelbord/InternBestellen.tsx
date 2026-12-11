@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useRef, useState, type ReactNode } from 'react';
 import { Warehouse } from 'lucide-react';
 import { toast } from 'sonner';
@@ -30,6 +31,8 @@ export function InternBestelKaart({ producten, onBestellen, bezigId, bestaande }
   bezigId?: string | null;
   bestaande?: ReactNode;
 }) {
+  const mt = useMidslandVertaling();
+
   const [aantallen, setAantallen] = useState<Record<string, number>>({});
   const gekozen = useRef<Record<string, number>>({});
   const sleutels = useRef(new Map<string, string>());
@@ -61,7 +64,7 @@ export function InternBestelKaart({ producten, onBestellen, bezigId, bestaande }
   };
 
   return (
-    <LijstKaart kop={<KaartKop icoon={Warehouse} titel="Intern uit Midsland" teller={lijst.length} />}>
+    <LijstKaart kop={<KaartKop icoon={Warehouse} titel={mt("Intern uit Midsland")} teller={lijst.length} />}>
       <p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">{subregel(lijst)}</p>
       <div>
         {lijst.map((p) => {
@@ -89,9 +92,7 @@ export function InternBestelKaart({ producten, onBestellen, bezigId, bestaande }
                     setAantallen((huidig) => ({ ...huidig, [p.product_id]: n }));
                   }}
                 />
-                <Button type="button" size="touch" variant="outline" className="shrink-0" aria-label={`Bestellen ${p.naam}`} disabled={bezigId === p.product_id} onClick={() => bestellen(p)}>
-                  Bestellen
-                </Button>
+                <Button type="button" size="touch" variant="outline" className="shrink-0" aria-label={`Bestellen ${p.naam}`} disabled={bezigId === p.product_id} onClick={() => bestellen(p)}>{mt("\n                  Bestellen\n                ")}</Button>
               </div>
             </div>
           );

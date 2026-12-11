@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -13,6 +14,8 @@ function tijd(iso: string) {
 
 /** Toont de laatste mislukte automatische ophaalpogingen (laatste 48 uur). */
 export function SyncStoringBlok() {
+  const mt = useMidslandVertaling();
+
   const q = useQuery({
     queryKey: ['sync-cron-storingen'],
     queryFn: async () => {
@@ -30,13 +33,9 @@ export function SyncStoringBlok() {
     <div className="rounded-[20px] border border-destructive/30 bg-destructive/5 p-5">
       <div className="flex items-center gap-2 mb-1">
         <AlertTriangle className="w-4 h-4 text-destructive" />
-        <span className="text-sm font-semibold text-destructive">
-          Automatisch ophalen mislukt ({rijen.length}× in 48 uur)
-        </span>
+        <span className="text-sm font-semibold text-destructive">{mt("\n          Automatisch ophalen mislukt (")}{rijen.length}{mt("× in 48 uur)\n        ")}</span>
       </div>
-      <p className="text-xs text-muted-foreground mb-3">
-        De cijfers worden dan niet bijgewerkt. Hieronder de laatste pogingen.
-      </p>
+      <p className="text-xs text-muted-foreground mb-3">{mt("\n        De cijfers worden dan niet bijgewerkt. Hieronder de laatste pogingen.\n      ")}</p>
       <ul className="space-y-1.5">
         {rijen.slice(0, 5).map((r, i) => (
           <li key={i} className="text-xs text-foreground">

@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useEffect, useState } from 'react';
 import { SidebarLayout } from '@/components/SidebarLayout';
 import { TicketList } from '@/components/maintenance/TicketList';
@@ -20,6 +21,8 @@ function toVestiging(loc: string): Vestiging | null {
 }
 
 export default function Onderhoud() {
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const { userLocation } = useUserLocation();
   const [screen, setScreen] = useState<Screen>({ type: 'list' });
@@ -79,9 +82,7 @@ export default function Onderhoud() {
             )}
           </>
         ) : (
-          <div className="py-16 text-center text-sm text-muted-foreground">
-            Even geduld...
-          </div>
+          <div className="py-16 text-center text-sm text-muted-foreground">{mt("\n            Even geduld...\n          ")}</div>
         )}
       </div>
     </SidebarLayout>

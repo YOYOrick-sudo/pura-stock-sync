@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,8 @@ interface Props {
 }
 
 export const DagBeoordelingDialog = ({ open, location, date, onClose }: Props) => {
+  const mt = useMidslandVertaling();
+
   const [keuzes, setKeuzes] = useState<Record<string, Beoordeling | undefined>>({});
   const [isSaving, setIsSaving] = useState(false);
 
@@ -58,11 +61,11 @@ export const DagBeoordelingDialog = ({ open, location, date, onClose }: Props) =
         )
       );
       if (error) throw error;
-      toast.success('Dagbeoordeling opgeslagen');
+      toast.success(mt("Dagbeoordeling opgeslagen"));
       onClose();
     } catch (e: any) {
       devError('Dagbeoordeling opslaan mislukt:', e);
-      toast.error('Beoordeling opslaan mislukt — je kassatelling is wel verzonden');
+      toast.error(mt("Beoordeling opslaan mislukt — je kassatelling is wel verzonden"));
       onClose();
     } finally {
       setIsSaving(false);
@@ -73,12 +76,8 @@ export const DagBeoordelingDialog = ({ open, location, date, onClose }: Props) =
     <Dialog open={open} onOpenChange={(v) => { if (!v && !isSaving) onClose(); }}>
       <DialogContent className="max-w-[650px]">
         <DialogHeader>
-          <DialogTitle className="text-xl font-bold text-foreground">
-            Hoe was de dag?
-          </DialogTitle>
-          <DialogDescription className="text-foreground/70">
-            Vink per moment aan hoe druk het was. Zo kijken we later makkelijk terug.
-          </DialogDescription>
+          <DialogTitle className="text-xl font-bold text-foreground">{mt("\n            Hoe was de dag?\n          ")}</DialogTitle>
+          <DialogDescription className="text-foreground/70">{mt("\n            Vink per moment aan hoe druk het was. Zo kijken we later makkelijk terug.\n          ")}</DialogDescription>
         </DialogHeader>
 
         <div className="mt-4 space-y-3">
@@ -114,15 +113,13 @@ export const DagBeoordelingDialog = ({ open, location, date, onClose }: Props) =
             className="flex-1 min-h-[44px]"
             onClick={onClose}
             disabled={isSaving}
-          >
-            Overslaan
-          </Button>
+          >{mt("\n            Overslaan\n          ")}</Button>
           <Button
             className="flex-1 min-h-[44px]"
             onClick={opslaan}
             disabled={isSaving}
           >
-            {isSaving ? 'Opslaan…' : 'Opslaan'}
+            {isSaving ? mt("Opslaan…") : mt("Opslaan")}
           </Button>
         </div>
       </DialogContent>

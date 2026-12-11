@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -40,6 +41,8 @@ interface Task {
 }
 
 export function ServiceTasks() {
+  const mt = useMidslandVertaling();
+
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -71,7 +74,7 @@ export function ServiceTasks() {
       setTasks(data || []);
     } catch (error) {
       devError('Error fetching tasks:', error);
-      toast.error('Kon taken niet laden');
+      toast.error(mt("Kon taken niet laden"));
     } finally {
       setLoading(false);
     }
@@ -97,7 +100,7 @@ export function ServiceTasks() {
       fetchTasks();
     } catch (error) {
       devError('Error toggling task:', error);
-      toast.error('Kon taak niet updaten');
+      toast.error(mt("Kon taak niet updaten"));
     }
   };
 
@@ -133,7 +136,7 @@ export function ServiceTasks() {
 
       if (error) throw error;
 
-      toast.success('Taak aangemaakt!');
+      toast.success(mt("Taak aangemaakt!"));
       setDialogOpen(false);
       setNewTask({
         title: '',
@@ -145,7 +148,7 @@ export function ServiceTasks() {
       fetchTasks();
     } catch (error) {
       devError('Error creating task:', error);
-      toast.error('Kon taak niet aanmaken');
+      toast.error(mt("Kon taak niet aanmaken"));
     }
   };
 
@@ -154,7 +157,7 @@ export function ServiceTasks() {
   };
 
   if (loading) {
-    return <div className="text-center py-8">Laden...</div>;
+    return <div className="text-center py-8">{mt("Laden...")}</div>;
   }
 
   const todayTasks = tasks.filter(
@@ -169,39 +172,37 @@ export function ServiceTasks() {
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
             <Button className="bg-primary hover:bg-primary-hover">
-              <Plus className="h-4 w-4 mr-2" />
-              Nieuwe taak
-            </Button>
+              <Plus className="h-4 w-4 mr-2" />{mt("\n              Nieuwe taak\n            ")}</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Nieuwe taak aanmaken</DialogTitle>
+              <DialogTitle>{mt("Nieuwe taak aanmaken")}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
               <div>
-                <Label htmlFor="title">Titel</Label>
+                <Label htmlFor="title">{mt("Titel")}</Label>
                 <Input
                   id="title"
                   value={newTask.title}
                   onChange={(e) =>
                     setNewTask({ ...newTask, title: e.target.value })
                   }
-                  placeholder="Bijv. Tafels dekken"
+                  placeholder={mt("Bijv. Tafels dekken")}
                 />
               </div>
               <div>
-                <Label htmlFor="description">Beschrijving</Label>
+                <Label htmlFor="description">{mt("Beschrijving")}</Label>
                 <Textarea
                   id="description"
                   value={newTask.description}
                   onChange={(e) =>
                     setNewTask({ ...newTask, description: e.target.value })
                   }
-                  placeholder="Extra details..."
+                  placeholder={mt("Extra details...")}
                 />
               </div>
               <div>
-                <Label htmlFor="frequency">Frequentie</Label>
+                <Label htmlFor="frequency">{mt("Frequentie")}</Label>
                 <Select
                   value={newTask.frequency}
                   onValueChange={(value) =>
@@ -212,15 +213,15 @@ export function ServiceTasks() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="daily">Dagelijks</SelectItem>
-                    <SelectItem value="weekly">Wekelijks</SelectItem>
-                    <SelectItem value="monthly">Maandelijks</SelectItem>
-                    <SelectItem value="once">Eenmalig</SelectItem>
+                    <SelectItem value="daily">{mt("Dagelijks")}</SelectItem>
+                    <SelectItem value="weekly">{mt("Wekelijks")}</SelectItem>
+                    <SelectItem value="monthly">{mt("Maandelijks")}</SelectItem>
+                    <SelectItem value="once">{mt("Eenmalig")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <Label htmlFor="due_date">Datum</Label>
+                <Label htmlFor="due_date">{mt("Datum")}</Label>
                 <Input
                   id="due_date"
                   type="date"
@@ -230,9 +231,7 @@ export function ServiceTasks() {
                   }
                 />
               </div>
-              <Button onClick={createTask} className="w-full">
-                Taak aanmaken
-              </Button>
+              <Button onClick={createTask} className="w-full">{mt("\n                Taak aanmaken\n              ")}</Button>
             </div>
           </DialogContent>
         </Dialog>
@@ -240,16 +239,16 @@ export function ServiceTasks() {
 
       <Tabs defaultValue="today" className="space-y-6">
         <TabsList className="grid w-full grid-cols-2 bg-card">
-          <TabsTrigger value="today">Vandaag</TabsTrigger>
-          <TabsTrigger value="all">Alle taken</TabsTrigger>
+          <TabsTrigger value="today">{mt("Vandaag")}</TabsTrigger>
+          <TabsTrigger value="all">{mt("Alle taken")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="today">
           {todayTasks.length === 0 ? (
             <EmptyState
               icon={CheckSquare}
-              title="Geen taken vandaag"
-              description="Alle taken zijn voltooid of er zijn geen taken voor vandaag"
+              title={mt("Geen taken vandaag")}
+              description={mt("Alle taken zijn voltooid of er zijn geen taken voor vandaag")}
             />
           ) : (
             <div className="space-y-3">
@@ -275,9 +274,7 @@ export function ServiceTasks() {
                         >
                           {task.title}
                         </h3>
-                        <Badge className={getCategoryColor(task.category)}>
-                          Bediening
-                        </Badge>
+                        <Badge className={getCategoryColor(task.category)}>{mt("\n                          Bediening\n                        ")}</Badge>
                       </div>
                       {task.description && (
                         <p className="text-sm text-muted-foreground mb-2">
@@ -299,8 +296,8 @@ export function ServiceTasks() {
           {allTasks.length === 0 ? (
             <EmptyState
               icon={CheckSquare}
-              title="Geen taken"
-              description="Er zijn nog geen taken toegevoegd"
+              title={mt("Geen taken")}
+              description={mt("Er zijn nog geen taken toegevoegd")}
             />
           ) : (
             <div className="space-y-3">
@@ -326,9 +323,7 @@ export function ServiceTasks() {
                         >
                           {task.title}
                         </h3>
-                        <Badge className={getCategoryColor(task.category)}>
-                          Bediening
-                        </Badge>
+                        <Badge className={getCategoryColor(task.category)}>{mt("\n                          Bediening\n                        ")}</Badge>
                       </div>
                       {task.description && (
                         <p className="text-sm text-muted-foreground mb-2">

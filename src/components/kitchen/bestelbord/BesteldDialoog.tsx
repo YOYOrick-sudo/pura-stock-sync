@@ -1,3 +1,5 @@
+import { useMidslandDatumLocale } from '@/hooks/useMidslandVertaling';
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useEffect, useState } from 'react';
 import { nl } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
@@ -23,6 +25,10 @@ export function BesteldDialoog({ groep, leverdatum, keuzes, minDatum, maxDatum, 
   onSluiten: () => void;
   onBevestig: (regels: BestelSignaal[], leverdatum: string, referentie: string) => void;
 }) {
+  const midslandLocale = useMidslandDatumLocale();
+
+  const mt = useMidslandVertaling();
+
   const [datum, setDatum] = useState(leverdatum);
   const [referentie, setReferentie] = useState('');
   const [aan, setAan] = useState<string[]>([]);
@@ -45,11 +51,11 @@ export function BesteldDialoog({ groep, leverdatum, keuzes, minDatum, maxDatum, 
     <Dialog open={!!groep} onOpenChange={(open) => { if (!open && !bezig) onSluiten(); }}>
       <DialogContent className="gap-4">
         <DialogHeader>
-          <DialogTitle>Besteld bij {groep?.naam}</DialogTitle>
+          <DialogTitle>{mt("Besteld bij ")}{groep?.naam}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label id="besteld-leverdag">Leverdag</Label>
+            <Label id="besteld-leverdag">{mt("Leverdag")}</Label>
             <div className="flex flex-wrap gap-2" role="group" aria-labelledby="besteld-leverdag">
               {keuzes.map((dag) => (
                 <Button
@@ -67,13 +73,13 @@ export function BesteldDialoog({ groep, leverdatum, keuzes, minDatum, maxDatum, 
               <Popover open={kalenderOpen} onOpenChange={setKalenderOpen}>
                 <PopoverTrigger asChild>
                   <Button type="button" variant="outline" size="touch" aria-pressed={andere} className={cn(andere && 'border-foreground bg-muted')}>
-                    {andere ? leverdagLabel(datum) : 'andere datum'}
+                    {andere ? leverdagLabel(datum) : mt("andere datum")}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="z-[60] w-auto rounded-polar-lg p-0" align="start">
                   <Calendar
                     mode="single"
-                    locale={nl}
+                    locale={midslandLocale}
                     weekStartsOn={1}
                     selected={datum ? parseYmd(datum) : undefined}
                     defaultMonth={parseYmd(datum || minDatum)}
@@ -89,10 +95,10 @@ export function BesteldDialoog({ groep, leverdatum, keuzes, minDatum, maxDatum, 
                 </PopoverContent>
               </Popover>
             </div>
-            <p className="text-xs text-muted-foreground">Voorstel uit het leverschema.</p>
+            <p className="text-xs text-muted-foreground">{mt("Voorstel uit het leverschema.")}</p>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="besteld-ordernummer">Ordernummer</Label>
+            <Label htmlFor="besteld-ordernummer">{mt("Ordernummer")}</Label>
             <Input
               id="besteld-ordernummer"
               value={referentie}
@@ -121,9 +127,9 @@ export function BesteldDialoog({ groep, leverdatum, keuzes, minDatum, maxDatum, 
           </ul>
         </div>
         <DialogFooter className="gap-2">
-          <Button type="button" variant="ghost" size="touch" disabled={bezig} onClick={onSluiten}>Annuleren</Button>
+          <Button type="button" variant="ghost" size="touch" disabled={bezig} onClick={onSluiten}>{mt("Annuleren")}</Button>
           <Button type="button" size="touch" disabled={bezig || !gekozen.length || !datumOk} onClick={() => onBevestig(gekozen, datum, referentie.trim())}>
-            {bezig ? 'Bezig…' : 'Besteld'}
+            {bezig ? mt("Bezig…") : mt("Besteld")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { Link } from 'react-router-dom';
 import { BookOpen, Calendar, ArrowRightLeft, CheckSquare, ArrowLeft, Package } from 'lucide-react';
 import { Card } from '@/components/ui/card';
@@ -44,6 +45,8 @@ const MenuCard = ({ to, icon: Icon, title, description, color }: MenuCardProps) 
 };
 
 export default function KitchenMenu() {
+  const mt = useMidslandVertaling();
+
   const navigate = useNavigate();
   const { userLocation } = useUserLocation();
 
@@ -59,17 +62,15 @@ export default function KitchenMenu() {
               size="sm"
               className="text-foreground/50 hover:text-foreground hover:bg-transparent"
             >
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Voorraad
-            </Button>
+              <ArrowLeft className="h-4 w-4 mr-2" />{mt("\n              Voorraad\n            ")}</Button>
 
-            <img src={logoGreen} alt="Pura Vida Foodbar" className="h-16 w-auto" />
+            <img src={logoGreen} alt={mt("Pura Vida Foodbar")} className="h-16 w-auto" />
 
             <div className="w-24" />
           </div>
 
           <div className="text-center mt-4">
-            <p className="text-sm text-muted-foreground">Pura Vida - {userLocation}</p>
+            <p className="text-sm text-muted-foreground">{mt("Pura Vida - ")}{userLocation}</p>
           </div>
         </div>
       </div>
@@ -80,29 +81,29 @@ export default function KitchenMenu() {
           <MenuCard
             to="/kitchen/recipes"
             icon={BookOpen}
-            title="Recepten"
-            description="Bekijk stappenplannen"
+            title={mt("Recepten")}
+            description={mt("Bekijk stappenplannen")}
             color="sea"
           />
           <MenuCard
             to="/kitchen/mep"
             icon={Calendar}
-            title="Mise-en-place"
-            description="Plan je voorbereidingen"
+            title={mt("Mise-en-place")}
+            description={mt("Plan je voorbereidingen")}
             color="sunset"
           />
           <MenuCard
             to="/kitchen/orders"
             icon={ArrowRightLeft}
-            title="Interne bestellingen"
-            description="Bestel tussen locaties"
+            title={mt("Interne bestellingen")}
+            description={mt("Bestel tussen locaties")}
             color="sky"
           />
           <MenuCard
             to="/kitchen/tasks"
             icon={CheckSquare}
-            title="Taken"
-            description="Schoonmaak & onderhoud"
+            title={mt("Taken")}
+            description={mt("Schoonmaak & onderhoud")}
             color="moonlight"
           />
         </div>

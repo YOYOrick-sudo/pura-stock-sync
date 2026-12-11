@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { AlertTriangle, Check } from 'lucide-react';
 import type { VoorraadLade } from '@/hooks/useVoorraadLades';
 
@@ -54,6 +55,8 @@ export function KastOverzicht({
   losseVakken: KastVak[];
   onTik: (sleutel: string) => void;
 }) {
+  const mt = useMidslandVertaling();
+
   if (vakken.length === 0 && losseVakken.length === 0) return null;
 
   const klaar = [...vakken, ...losseVakken].filter((v) => v.status !== 'open').length;
@@ -89,8 +92,7 @@ export function KastOverzicht({
       )}
 
       <p className="mt-2 text-center text-[12px] font-medium tabular-nums text-muted-foreground">
-        {klaar} van {totaal} lades geteld
-      </p>
+        {klaar}{mt(" van ")}{totaal}{mt(" lades geteld\n      ")}</p>
     </div>
   );
 }

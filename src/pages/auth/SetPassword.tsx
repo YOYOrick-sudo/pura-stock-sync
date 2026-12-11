@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -15,6 +16,8 @@ type PendingLink = {
 };
 
 export default function SetPassword() {
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const [linkState, setLinkState] = useState<LinkState>('checking');
@@ -93,8 +96,8 @@ export default function SetPassword() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password.length < 8) { toast.error('Minimaal 8 tekens'); return; }
-    if (password !== confirm) { toast.error('Wachtwoorden komen niet overeen'); return; }
+    if (password.length < 8) { toast.error(mt("Minimaal 8 tekens")); return; }
+    if (password !== confirm) { toast.error(mt("Wachtwoorden komen niet overeen")); return; }
     setSaving(true);
     if (pendingLink) {
       const verifyPayload = pendingLink.tokenHash
@@ -103,7 +106,7 @@ export default function SetPassword() {
 
       if (!pendingLink.tokenHash && (!pendingLink.token || !pendingLink.email)) {
         setSaving(false);
-        toast.error('Link mist gegevens', { description: 'Vraag een nieuwe mail aan.' });
+        toast.error(mt("Link mist gegevens"), { description: mt("Vraag een nieuwe mail aan.") });
         return;
       }
 
@@ -118,9 +121,9 @@ export default function SetPassword() {
 
     const { error } = await supabase.auth.updateUser({ password });
     setSaving(false);
-    if (error) { toast.error('Instellen mislukt', { description: error.message }); return; }
+    if (error) { toast.error(mt("Instellen mislukt"), { description: error.message }); return; }
     setLinkState('saved');
-    toast.success('Wachtwoord ingesteld');
+    toast.success(mt("Wachtwoord ingesteld"));
     setTimeout(() => navigate(nextPath ?? '/dashboard'), 1200);
   };
 
@@ -129,7 +132,7 @@ export default function SetPassword() {
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <div className="text-center space-y-4">
           <Loader2 className="w-7 h-7 animate-spin text-primary mx-auto" />
-          <p className="text-sm text-muted-foreground">Link verwerken…</p>
+          <p className="text-sm text-muted-foreground">{mt("Link verwerken…")}</p>
         </div>
       </div>
     );
@@ -139,17 +142,15 @@ export default function SetPassword() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <div className={`w-full max-w-[420px] bg-card border border-border/60 rounded-[20px] p-8 shadow-sm text-center space-y-4 ${isMobile ? '!p-5 min-w-0 break-words [overflow-wrap:anywhere]' : ''}`}>
-          <img src={logoOfficial} alt="Pura Vida" className="h-14 w-auto mx-auto" />
+          <img src={logoOfficial} alt={mt("Pura Vida")} className="h-14 w-auto mx-auto" />
           <AlertCircle className="w-8 h-8 text-destructive mx-auto" />
-          <h1 className="text-xl font-semibold">Ongeldige of verlopen link</h1>
+          <h1 className="text-xl font-semibold">{mt("Ongeldige of verlopen link")}</h1>
           <p className="text-muted-foreground text-sm">{errorMessage}</p>
           <button
             type="button"
             onClick={() => navigate('/')}
             className={`h-11 px-5 rounded-xl bg-primary text-primary-foreground font-semibold hover:opacity-90 ${isMobile ? 'w-full h-auto min-h-11 py-2' : ''}`}
-          >
-            Naar persoonlijk inloggen
-          </button>
+          >{mt("\n            Naar persoonlijk inloggen\n          ")}</button>
         </div>
       </div>
     );
@@ -159,10 +160,10 @@ export default function SetPassword() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <div className={`w-full max-w-[420px] bg-card border border-border/60 rounded-[20px] p-8 shadow-sm text-center space-y-4 ${isMobile ? '!p-5 min-w-0 break-words' : ''}`}>
-          <img src={logoOfficial} alt="Pura Vida" className="h-14 w-auto mx-auto" />
+          <img src={logoOfficial} alt={mt("Pura Vida")} className="h-14 w-auto mx-auto" />
           <CheckCircle2 className="w-9 h-9 text-primary mx-auto" />
-          <h1 className="text-xl font-semibold">Wachtwoord ingesteld</h1>
-          <p className="text-muted-foreground text-sm">Je wordt doorgestuurd naar de app.</p>
+          <h1 className="text-xl font-semibold">{mt("Wachtwoord ingesteld")}</h1>
+          <p className="text-muted-foreground text-sm">{mt("Je wordt doorgestuurd naar de app.")}</p>
         </div>
       </div>
     );
@@ -171,15 +172,15 @@ export default function SetPassword() {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className={`w-full max-w-[420px] bg-card border border-border/60 rounded-[20px] p-8 shadow-sm ${isMobile ? '!p-5 min-w-0 [&_input]:min-w-0 [&_input]:text-base' : ''}`}>
-        <img src={logoOfficial} alt="Pura Vida" className="h-14 w-auto mx-auto mb-6" />
-        <h1 className="text-lg font-semibold text-center mb-1">Kies je nieuwe wachtwoord</h1>
-        <p className="text-sm text-muted-foreground text-center mb-6">Voor je persoonlijke Pura Vida account</p>
+        <img src={logoOfficial} alt={mt("Pura Vida")} className="h-14 w-auto mx-auto mb-6" />
+        <h1 className="text-lg font-semibold text-center mb-1">{mt("Kies je nieuwe wachtwoord")}</h1>
+        <p className="text-sm text-muted-foreground text-center mb-6">{mt("Voor je persoonlijke Pura Vida account")}</p>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <input
             type="password"
             value={password}
             onChange={e => setPassword(e.target.value)}
-            placeholder="Nieuw wachtwoord (min. 8 tekens)"
+            placeholder={mt("Nieuw wachtwoord (min. 8 tekens)")}
             autoFocus
             autoComplete="new-password"
             className="h-12 px-4 rounded-xl border border-border/60 bg-background outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20"
@@ -188,7 +189,7 @@ export default function SetPassword() {
             type="password"
             value={confirm}
             onChange={e => setConfirm(e.target.value)}
-            placeholder="Herhaal wachtwoord"
+            placeholder={mt("Herhaal wachtwoord")}
             autoComplete="new-password"
             className="h-12 px-4 rounded-xl border border-border/60 bg-background outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20"
           />
@@ -197,7 +198,7 @@ export default function SetPassword() {
             disabled={saving}
             className="h-12 rounded-xl bg-primary text-primary-foreground font-semibold hover:opacity-90 disabled:opacity-50"
           >
-            {saving ? 'Bezig…' : 'Wachtwoord opslaan'}
+            {saving ? mt("Bezig…") : mt("Wachtwoord opslaan")}
           </button>
         </form>
       </div>

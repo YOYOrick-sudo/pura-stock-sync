@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Card } from '@/components/ui/card';
@@ -5,7 +6,9 @@ import { cn } from '@/lib/utils';
 
 /** Stappen: voortgang van een proces (besteld → onderweg → geleverd). Alleen tonen, nooit klikbaar. */
 export function Stappen({ stappen, huidig }: { stappen: string[]; huidig: number }) {
-  return <ol className="flex items-start" aria-label="Voortgang">
+  const mt = useMidslandVertaling();
+
+  return <ol className="flex items-start" aria-label={mt("Voortgang")}>
     {stappen.map((s, i) => <li key={s} className="flex flex-1 flex-col items-center gap-2 text-center" aria-current={i === huidig ? 'step' : undefined}>
       <div className="flex w-full items-center">
         <span className={cn('h-0.5 flex-1', i === 0 ? 'bg-transparent' : i <= huidig ? 'bg-primary' : 'bg-border')} />

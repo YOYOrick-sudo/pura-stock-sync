@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -16,6 +17,8 @@ import {
 const DAGEN = ['Zondag', 'Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag'];
 
 export function LeverdagenTab() {
+  const mt = useMidslandVertaling();
+
   const { data: dagen = [], isLoading } = useInterneLeverdagen();
   const mut = useLeverdagMutatie();
   const { data: instellingen = [] } = useKetenInstellingen();
@@ -35,7 +38,7 @@ export function LeverdagenTab() {
         deadline_tijd: deadline || null,
         actief: true,
       });
-      toast.success('Leverdag toegevoegd');
+      toast.success(mt("Leverdag toegevoegd"));
     } catch (e: any) {
       toast.error(e?.message ?? 'Toevoegen mislukt');
     }
@@ -44,11 +47,11 @@ export function LeverdagenTab() {
   return (
     <div className="space-y-4">
       <Card className="p-4 sm:p-5">
-        <h3 className="font-semibold mb-3">Interne leverdagen</h3>
+        <h3 className="font-semibold mb-3">{mt("Interne leverdagen")}</h3>
         {isLoading ? (
-          <div className="py-6 text-center text-sm text-muted-foreground">Laden…</div>
+          <div className="py-6 text-center text-sm text-muted-foreground">{mt("Laden…")}</div>
         ) : dagen.length === 0 ? (
-          <p className="text-sm text-muted-foreground mb-3">Nog geen interne leverdagen vastgelegd.</p>
+          <p className="text-sm text-muted-foreground mb-3">{mt("Nog geen interne leverdagen vastgelegd.")}</p>
         ) : (
           <div className="space-y-2 mb-4">
             {dagen.map((d) => (
@@ -60,7 +63,7 @@ export function LeverdagenTab() {
                 <button
                   onClick={() => mut.mutate({ id: d.id, verwijder: true })}
                   className="h-9 w-9 inline-flex items-center justify-center rounded-md hover:bg-muted text-muted-foreground"
-                  aria-label="Verwijderen"
+                  aria-label={mt("Verwijderen")}
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -71,21 +74,21 @@ export function LeverdagenTab() {
 
         <div className="flex flex-wrap gap-2 items-end">
           <div className="w-36">
-            <label className="text-xs text-muted-foreground">Van (vraagt)</label>
+            <label className="text-xs text-muted-foreground">{mt("Van (vraagt)")}</label>
             <Select value={van} onValueChange={setVan}>
               <SelectTrigger className="h-11 mt-1"><SelectValue /></SelectTrigger>
               <SelectContent>{VESTIGINGEN.map((v) => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div className="w-36">
-            <label className="text-xs text-muted-foreground">Naar (levert)</label>
+            <label className="text-xs text-muted-foreground">{mt("Naar (levert)")}</label>
             <Select value={naar} onValueChange={setNaar}>
               <SelectTrigger className="h-11 mt-1"><SelectValue /></SelectTrigger>
               <SelectContent>{VESTIGINGEN.map((v) => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div className="w-40">
-            <label className="text-xs text-muted-foreground">Weekdag</label>
+            <label className="text-xs text-muted-foreground">{mt("Weekdag")}</label>
             <Select value={weekdag} onValueChange={setWeekdag}>
               <SelectTrigger className="h-11 mt-1"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -94,18 +97,16 @@ export function LeverdagenTab() {
             </Select>
           </div>
           <div className="w-32">
-            <label className="text-xs text-muted-foreground">Deadline</label>
+            <label className="text-xs text-muted-foreground">{mt("Deadline")}</label>
             <Input type="time" value={deadline} onChange={(e) => setDeadline(e.target.value)} className="h-11 mt-1" />
           </div>
-          <Button className="h-11" onClick={toevoegen}><Plus className="h-4 w-4 mr-1" /> Toevoegen</Button>
+          <Button className="h-11" onClick={toevoegen}><Plus className="h-4 w-4 mr-1" />{mt(" Toevoegen")}</Button>
         </div>
       </Card>
 
       <Card className="p-4 sm:p-5">
-        <h3 className="font-semibold mb-1">Kalibratie per bestelronde</h3>
-        <p className="text-xs text-muted-foreground mb-3">
-          Aantal artikelen dat het systeem later per bestelronde laat natellen (0 = uit).
-        </p>
+        <h3 className="font-semibold mb-1">{mt("Kalibratie per bestelronde")}</h3>
+        <p className="text-xs text-muted-foreground mb-3">{mt("\n          Aantal artikelen dat het systeem later per bestelronde laat natellen (0 = uit).\n        ")}</p>
         <div className="flex flex-wrap gap-4">
           {instellingen.map((i) => (
             <div key={i.id} className="w-40">

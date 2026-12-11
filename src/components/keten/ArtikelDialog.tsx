@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -28,6 +29,8 @@ export function ArtikelDialog({
   open: boolean;
   onOpenChange: (v: boolean) => void;
 }) {
+  const mt = useMidslandVertaling();
+
   const { data: artikelen = [] } = useArtikelen();
   const { data: eenheden = [] } = useEenheden();
   const artikel = artikelId ? artikelen.find((a) => a.id === artikelId) : undefined;
@@ -62,7 +65,7 @@ export function ArtikelDialog({
 
   const opslaan = async () => {
     if (!naam.trim()) {
-      toast.error('Naam is verplicht');
+      toast.error(mt("Naam is verplicht"));
       return;
     }
     try {
@@ -75,7 +78,7 @@ export function ArtikelDialog({
         is_voorraad_artikel: isVoorraad,
       } as any);
       setNieuwId(id);
-      toast.success('Artikel opgeslagen');
+      toast.success(mt("Artikel opgeslagen"));
     } catch (e: any) {
       toast.error(e?.message ?? 'Opslaan mislukt');
     }
@@ -88,12 +91,12 @@ export function ArtikelDialog({
 
   const voegEenheidToe = async () => {
     if (!effectiefId) {
-      toast.error('Sla het artikel eerst op');
+      toast.error(mt("Sla het artikel eerst op"));
       return;
     }
     const factor = Number(nieuwFactor.replace(',', '.'));
     if (!nieuwEenheidId || !Number.isFinite(factor) || factor <= 0) {
-      toast.error('Kies een eenheid en vul een geldige factor in');
+      toast.error(mt("Kies een eenheid en vul een geldige factor in"));
       return;
     }
     try {
@@ -115,22 +118,22 @@ export function ArtikelDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[650px] max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{artikelId ? 'Artikel bewerken' : 'Nieuw artikel'}</DialogTitle>
+          <DialogTitle>{artikelId ? mt("Artikel bewerken") : mt("Nieuw artikel")}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
           <div>
-            <Label>Naam</Label>
+            <Label>{mt("Naam")}</Label>
             <Input value={naam} onChange={(e) => setNaam(e.target.value)} className="h-11 mt-1" />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <Label>Soort</Label>
+              <Label>{mt("Soort")}</Label>
               <Select value={soort} onValueChange={setSoort}>
-                <SelectTrigger className="h-11 mt-1"><SelectValue placeholder="Kies" /></SelectTrigger>
+                <SelectTrigger className="h-11 mt-1"><SelectValue placeholder={mt("Kies")} /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={GEEN}>Onbekend</SelectItem>
+                  <SelectItem value={GEEN}>{mt("Onbekend")}</SelectItem>
                   {ARTIKEL_SOORTEN.map((s) => (
                     <SelectItem key={s} value={s}>{s.replace('_', ' ')}</SelectItem>
                   ))}
@@ -138,15 +141,15 @@ export function ArtikelDialog({
               </Select>
             </div>
             <div>
-              <Label>Categorie</Label>
-              <Input value={categorie} onChange={(e) => setCategorie(e.target.value)} className="h-11 mt-1" placeholder="bijv. Zuivel" />
+              <Label>{mt("Categorie")}</Label>
+              <Input value={categorie} onChange={(e) => setCategorie(e.target.value)} className="h-11 mt-1" placeholder={mt("bijv. Zuivel")} />
             </div>
             <div>
-              <Label>Basis-eenheid</Label>
+              <Label>{mt("Basis-eenheid")}</Label>
               <Select value={basisEenheid} onValueChange={setBasisEenheid}>
-                <SelectTrigger className="h-11 mt-1"><SelectValue placeholder="Kies" /></SelectTrigger>
+                <SelectTrigger className="h-11 mt-1"><SelectValue placeholder={mt("Kies")} /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={GEEN}>Nog onbekend</SelectItem>
+                  <SelectItem value={GEEN}>{mt("Nog onbekend")}</SelectItem>
                   {eenheden.map((e) => (
                     <SelectItem key={e.id} value={e.id}>{e.naam} ({e.code})</SelectItem>
                   ))}
@@ -155,30 +158,29 @@ export function ArtikelDialog({
             </div>
             <div className="flex items-center gap-2 pt-6">
               <Checkbox id="voorraad" checked={isVoorraad} onCheckedChange={(v) => setIsVoorraad(Boolean(v))} />
-              <Label htmlFor="voorraad" className="cursor-pointer">Voorraadartikel</Label>
+              <Label htmlFor="voorraad" className="cursor-pointer">{mt("Voorraadartikel")}</Label>
             </div>
           </div>
 
           <div className="rounded-polar-md border border-border p-3">
-            <div className="text-sm font-medium mb-2">Eenheden van dit artikel</div>
+            <div className="text-sm font-medium mb-2">{mt("Eenheden van dit artikel")}</div>
             {!effectiefId ? (
-              <p className="text-xs text-muted-foreground">Sla het artikel eerst op om eenheden toe te voegen.</p>
+              <p className="text-xs text-muted-foreground">{mt("Sla het artikel eerst op om eenheden toe te voegen.")}</p>
             ) : (
               <>
                 <div className="space-y-2 mb-3">
                   {artikelEenheden.length === 0 && (
-                    <p className="text-xs text-muted-foreground">Nog geen omrekeningen. Bijv. 1 bak = 2,5 kg.</p>
+                    <p className="text-xs text-muted-foreground">{mt("Nog geen omrekeningen. Bijv. 1 bak = 2,5 kg.")}</p>
                   )}
                   {artikelEenheden.map((ae) => (
                     <div key={ae.id} className="flex items-center justify-between text-sm bg-muted/40 rounded-polar-sm px-3 py-2">
                       <span>
-                        1 {eenheidLabel(ae.eenheid_id)} = {ae.factor_naar_basis} basis
-                        {ae.rendement_pct ? ` · rendement ${ae.rendement_pct}%` : ''}
+                        1 {eenheidLabel(ae.eenheid_id)} = {ae.factor_naar_basis}{mt(" basis\n                        ")}{ae.rendement_pct ? ` · rendement ${ae.rendement_pct}%` : ''}
                       </span>
                       <button
                         onClick={() => delEenheid.mutate(ae.id)}
                         className="h-9 w-9 inline-flex items-center justify-center rounded-md hover:bg-muted text-muted-foreground"
-                        aria-label="Verwijderen"
+                        aria-label={mt("Verwijderen")}
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -187,9 +189,9 @@ export function ArtikelDialog({
                 </div>
                 <div className="flex flex-wrap gap-2 items-end">
                   <div className="min-w-[150px] flex-1">
-                    <Label className="text-xs">Eenheid</Label>
+                    <Label className="text-xs">{mt("Eenheid")}</Label>
                     <Select value={nieuwEenheidId} onValueChange={setNieuwEenheidId}>
-                      <SelectTrigger className="h-11 mt-1"><SelectValue placeholder="Kies" /></SelectTrigger>
+                      <SelectTrigger className="h-11 mt-1"><SelectValue placeholder={mt("Kies")} /></SelectTrigger>
                       <SelectContent>
                         {eenheden.map((e) => (
                           <SelectItem key={e.id} value={e.id}>{e.naam} ({e.code})</SelectItem>
@@ -198,24 +200,23 @@ export function ArtikelDialog({
                     </Select>
                   </div>
                   <div className="w-28">
-                    <Label className="text-xs">Factor</Label>
+                    <Label className="text-xs">{mt("Factor")}</Label>
                     <Input value={nieuwFactor} onChange={(e) => setNieuwFactor(e.target.value)} className="h-11 mt-1" placeholder="2,5" inputMode="decimal" />
                   </div>
                   <div className="w-28">
-                    <Label className="text-xs">Rendement %</Label>
+                    <Label className="text-xs">{mt("Rendement %")}</Label>
                     <Input value={nieuwRendement} onChange={(e) => setNieuwRendement(e.target.value)} className="h-11 mt-1" placeholder="optioneel" inputMode="decimal" />
                   </div>
                   <Button onClick={voegEenheidToe} className="h-11">
-                    <Plus className="h-4 w-4 mr-1" /> Toevoegen
-                  </Button>
+                    <Plus className="h-4 w-4 mr-1" />{mt(" Toevoegen\n                  ")}</Button>
                 </div>
               </>
             )}
           </div>
 
           <div className="flex justify-end gap-2">
-            <Button variant="outline" className="h-11" onClick={() => onOpenChange(false)}>Sluiten</Button>
-            <Button className="h-11" onClick={opslaan} disabled={saveArtikel.isPending}>Opslaan</Button>
+            <Button variant="outline" className="h-11" onClick={() => onOpenChange(false)}>{mt("Sluiten")}</Button>
+            <Button className="h-11" onClick={opslaan} disabled={saveArtikel.isPending}>{mt("Opslaan")}</Button>
           </div>
         </div>
       </DialogContent>

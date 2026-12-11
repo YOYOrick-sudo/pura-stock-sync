@@ -8,10 +8,12 @@ import { WisselkassaAanvraagButton } from '@/components/kassa/WisselkassaAanvraa
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Button } from '@/components/ui/button';
 import { segmentTabsKlasse } from '@/components/pura';
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 
 type Tab = 'overdag' | 'avond' | 'controle';
 
 export default function Kassatelling() {
+  const mt = useMidslandVertaling();
   const isMobile = useIsMobile();
   const [activeTab, setActiveTab] = useState<Tab>('avond');
   const [pwOpen, setPwOpen] = useState(false);
@@ -52,7 +54,7 @@ export default function Kassatelling() {
                 <div className={`${segmentTabsKlasse} !w-max min-w-full flex-nowrap rounded-polar-lg bg-muted`}>
                   {tabs.map(t => (
                     <Button key={t.key} variant="ghost" size="touch" onClick={() => handleTabClick(t.key)} className={`shrink-0 whitespace-nowrap ${activeTab === t.key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'}`}>
-                      {t.label}
+                      {mt(t.label)}
                     </Button>
                   ))}
                 </div>
@@ -67,7 +69,7 @@ export default function Kassatelling() {
                     : 'bg-card text-foreground border border-border hover:bg-muted'
                   }`}
               >
-                {t.label}
+                {mt(t.label)}
               </button>
             ))}
             <div className="ml-auto">

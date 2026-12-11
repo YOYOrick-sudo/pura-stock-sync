@@ -1,3 +1,5 @@
+import { useMidslandDatumLocale } from '@/hooks/useMidslandVertaling';
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { addDays, format, getDay, isSameMonth, startOfDay, differenceInCalendarDays, subYears } from "date-fns";
@@ -34,6 +36,10 @@ const FUNCTION_HEIGHT = 30;
 const HISTORY_ROW_HEIGHT = 24;
 
 export default function Tijdlijn() {
+  const midslandLocale = useMidslandDatumLocale();
+
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const { data: people = [], isLoading } = usePeople();
   const { data: housing = [] } = useHousing();
@@ -178,7 +184,7 @@ export default function Tijdlijn() {
         segments.push({
           startIdx: currentStart,
           endIdx: i - 1,
-          label: format(days[currentStart], "MMMM yyyy", { locale: nl }),
+          label: format(days[currentStart], "MMMM yyyy", { locale: midslandLocale }),
         });
         currentStart = i;
       }
@@ -290,14 +296,14 @@ export default function Tijdlijn() {
     >
       <div className={isMobile ? 'flex flex-wrap items-center justify-between p-3 border-b border-border bg-card gap-2 min-w-0' : 'flex items-center justify-between p-3 border-b border-border bg-card gap-3'}>
         <div className="text-sm text-muted-foreground truncate">
-          {format(windowStart, "d MMM yyyy", { locale: nl })} – {format(addDays(windowStart, TOTAL_DAYS - 1), "d MMM yyyy", { locale: nl })}
+          {format(windowStart, "d MMM yyyy", { locale: midslandLocale })} – {format(addDays(windowStart, TOTAL_DAYS - 1), "d MMM yyyy", { locale: midslandLocale })}
         </div>
         <div className={isMobile ? 'flex items-center justify-between gap-3 w-full' : 'flex items-center gap-3'}>
           <div className={isMobile ? 'flex items-center gap-2 min-h-11 [&_button]:min-h-11 [&_button]:min-w-11 [&_label]:min-h-11 [&_label]:inline-flex [&_label]:items-center' : 'flex items-center gap-2'}>
             <Switch id="show-history" checked={showHistory} onCheckedChange={setShowHistory} />
-            <Label htmlFor="show-history" className="text-xs cursor-pointer select-none">Vorig jaar</Label>
+            <Label htmlFor="show-history" className="text-xs cursor-pointer select-none">{mt("Vorig jaar")}</Label>
           </div>
-          <Button size="sm" className={isMobile ? 'min-h-11 min-w-11' : undefined} onClick={() => scrollToToday(true)}>Vandaag</Button>
+          <Button size="sm" className={isMobile ? 'min-h-11 min-w-11' : undefined} onClick={() => scrollToToday(true)}>{mt("Vandaag")}</Button>
         </div>
       </div>
 
@@ -400,7 +406,7 @@ export default function Tijdlijn() {
                         style={{ top, height: FUNCTION_HEIGHT }}
                       >
                         <Icon className="h-3.5 w-3.5" />
-                        {r.group === "keuken" ? "Keuken" : "Bediening"}
+                        {r.group === "keuken" ? mt("Keuken") : mt("Bediening")}
                       </div>
                     );
                   }
@@ -411,9 +417,9 @@ export default function Tijdlijn() {
                         className="absolute left-0 right-0 flex items-center bg-muted/20 border-b border-border text-[10px] font-medium uppercase tracking-wide text-muted-foreground"
                         style={{ top, height: SUBHEADER_HEIGHT }}
                       >
-                        <div className="px-3 truncate" style={{ width: NAME_WIDTH }}>Naam</div>
+                        <div className="px-3 truncate" style={{ width: NAME_WIDTH }}>{mt("Naam")}</div>
                         <div className="px-2 truncate" style={{ width: HOUSING_WIDTH }}>
-                          <span className="hidden md:inline">Woonruimte</span>
+                          <span className="hidden md:inline">{mt("Woonruimte")}</span>
                         </div>
                       </div>
                     );
@@ -424,9 +430,7 @@ export default function Tijdlijn() {
                         key={`hist-name-${r.locId}`}
                         className="absolute left-0 right-0 px-3 flex items-center text-xs text-muted-foreground bg-muted/10 border-b border-border/50"
                         style={{ top, height: HISTORY_ROW_HEIGHT }}
-                      >
-                        Vorig jaar
-                      </div>
+                      >{mt("\n                        Vorig jaar\n                      ")}</div>
                     );
                   }
                   const p = r.person;
@@ -443,12 +447,12 @@ export default function Tijdlijn() {
                         {multi && (
                           <span
                             className="shrink-0 w-1.5 h-1.5 rounded-full bg-primary"
-                            title="Actief op meerdere vestigingen"
-                            aria-label="Multi-locatie"
+                            title={mt("Actief op meerdere vestigingen")}
+                            aria-label={mt("Multi-locatie")}
                           />
                         )}
                       </div>
-                      <div className="px-2 text-sm" style={{ width: HOUSING_WIDTH }} title={h?.name ?? (p.housing_not_needed ? "Eigen woonruimte – geen slaapplek nodig" : "Nog geen slaapplek toegewezen")}>
+                      <div className="px-2 text-sm" style={{ width: HOUSING_WIDTH }} title={h?.name ?? (p.housing_not_needed ? mt("Eigen woonruimte – geen slaapplek nodig") : mt("Nog geen slaapplek toegewezen"))}>
                         {h ? (
                           <Link
                             to={`/personeel/wonen/${h.id}`}
@@ -460,7 +464,7 @@ export default function Tijdlijn() {
                         ) : p.housing_not_needed ? (
                           <span className="flex items-center gap-1.5 text-primary/80 text-xs">
                             <Home className="h-3.5 w-3.5" />
-                            <span className="truncate hidden md:inline">Eigen woonruimte</span>
+                            <span className="truncate hidden md:inline">{mt("Eigen woonruimte")}</span>
                           </span>
                         ) : (
                           <button
@@ -469,7 +473,7 @@ export default function Tijdlijn() {
                             className="flex items-center gap-1.5 text-amber-600 text-xs hover:underline"
                           >
                             <AlertCircle className="h-3.5 w-3.5" />
-                            <span className="truncate hidden md:inline">toewijzen</span>
+                            <span className="truncate hidden md:inline">{mt("toewijzen")}</span>
                           </button>
                         )}
                       </div>
@@ -559,7 +563,7 @@ export default function Tijdlijn() {
                             </PopoverTrigger>
                             <PopoverContent className="w-56 p-3" align="center">
                               <div className="text-sm font-semibold mb-2">
-                                {format(target, "d MMMM yyyy", { locale: nl })}
+                                {format(target, "d MMMM yyyy", { locale: midslandLocale })}
                               </div>
                               <div className="border-t border-border/50 pt-2 space-y-1">
                                 {teams.map(([team, cnt]) => (
@@ -570,7 +574,7 @@ export default function Tijdlijn() {
                                 ))}
                               </div>
                               <div className="border-t border-border mt-2 pt-2 flex justify-between text-xs font-semibold">
-                                <span>Totaal</span>
+                                <span>{mt("Totaal")}</span>
                                 <span className="tabular-nums">{total}</span>
                               </div>
                             </PopoverContent>
@@ -620,9 +624,7 @@ export default function Tijdlijn() {
       {/* Woonruimte-bezetting in het zichtbare venster */}
       {housing.length > 0 && (
         <div className="mt-6 space-y-2">
-          <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide px-1">
-            Woonruimte in zichtbaar venster
-          </div>
+          <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide px-1">{mt("\n            Woonruimte in zichtbaar venster\n          ")}</div>
           <HousingOccupancyStrip
             housing={housing}
             people={people}

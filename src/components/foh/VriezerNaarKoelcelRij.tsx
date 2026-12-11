@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { Check, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -29,6 +30,8 @@ export function VriezerNaarKoelcelRij({
   onNietBijTeVullen,
   nietBijTeVullenUitleg,
 }: Props) {
+  const mt = useMidslandVertaling();
+
   return (
     <li
       data-aanvulketen="vriezer-koelcel"
@@ -82,14 +85,12 @@ export function VriezerNaarKoelcelRij({
           disabled={laden}
           title={nietBijTeVullenUitleg ?? undefined}
           onClick={onNietBijTeVullen}
-        >
-          Niet bij te vullen
-        </Button>
+        >{mt("\n          Niet bij te vullen\n        ")}</Button>
       )}
       {nietBijTeVullenUitleg && !afgevinkt && (
         <p className="w-full text-[13px] text-muted-foreground">{nietBijTeVullenUitleg}</p>
       )}
-      {fout && !afgevinkt && <p className="w-full text-[13px] text-destructive">Niet opgeslagen. Tik opnieuw.</p>}
+      {fout && !afgevinkt && <p className="w-full text-[13px] text-destructive">{mt("Niet opgeslagen. Tik opnieuw.")}</p>}
     </li>
   );
 }

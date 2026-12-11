@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -17,6 +18,8 @@ import { KaartKop, LijstKaart, StatusLabel } from '@/components/pura';
 const MAX_LENGTE = 2000;
 
 export default function MtPunt() {
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const [punt, setPunt] = useState('');
   const queryClient = useQueryClient();
@@ -45,10 +48,10 @@ export default function MtPunt() {
     onSuccess: () => {
       setPunt('');
       queryClient.invalidateQueries({ queryKey: ['mt-punten-eigen'] });
-      toast.success('Punt ontvangen');
+      toast.success(mt("Punt ontvangen"));
     },
     onError: () => {
-      toast.error('Versturen is niet gelukt. Probeer het opnieuw.');
+      toast.error(mt("Versturen is niet gelukt. Probeer het opnieuw."));
     },
   });
 
@@ -61,7 +64,7 @@ export default function MtPunt() {
 
         <Card className="p-4 md:p-6 space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="mt-punt-tekst">Punt</Label>
+            <Label htmlFor="mt-punt-tekst">{mt("Punt")}</Label>
             <Textarea
               id="mt-punt-tekst"
               value={punt}
@@ -69,7 +72,7 @@ export default function MtPunt() {
               maxLength={MAX_LENGTE}
               required
               rows={6}
-              placeholder="Waar moet het MT over praten?"
+              placeholder={mt("Waar moet het MT over praten?")}
               className={isMobile ? 'min-h-[140px] text-base' : 'min-h-[140px]'}
             />
           </div>
@@ -78,19 +81,17 @@ export default function MtPunt() {
             disabled={!kanVersturen}
             className={isMobile ? 'min-h-[44px] w-full' : 'min-h-[44px] w-full sm:w-auto'}
           >
-            {verstuur.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-            Verstuur
-          </Button>
+            {verstuur.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}{mt("\n            Verstuur\n          ")}</Button>
         </Card>
 
         {isMobile ? (
-          <LijstKaart kop={<KaartKop titel="Mijn punten" />}>
+          <LijstKaart kop={<KaartKop titel={mt("Mijn punten")} />}>
             {isLoading ? (
               <div className="flex justify-center py-6">
                 <Loader2 className="h-6 w-6 animate-spin text-primary" />
               </div>
             ) : punten.length === 0 ? (
-              <p className="px-4 py-4 text-sm text-muted-foreground">Je hebt nog geen punten ingediend.</p>
+              <p className="px-4 py-4 text-sm text-muted-foreground">{mt("Je hebt nog geen punten ingediend.")}</p>
             ) : (
               <ul className="divide-y divide-border">
                 {punten.map((p) => (
@@ -107,13 +108,13 @@ export default function MtPunt() {
           </LijstKaart>
         ) : (
         <section className="space-y-3">
-          <h2 className="text-base font-semibold">Mijn punten</h2>
+          <h2 className="text-base font-semibold">{mt("Mijn punten")}</h2>
           {isLoading ? (
             <div className="flex justify-center py-6">
               <Loader2 className="h-6 w-6 animate-spin text-primary" />
             </div>
           ) : punten.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Je hebt nog geen punten ingediend.</p>
+            <p className="text-sm text-muted-foreground">{mt("Je hebt nog geen punten ingediend.")}</p>
           ) : (
             <ul className="space-y-2">
               {punten.map((p) => (

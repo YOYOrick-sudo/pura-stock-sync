@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useMemo, useState } from 'react';
 import { SidebarLayout } from '@/components/SidebarLayout';
 import { Card } from '@/components/ui/card';
@@ -9,6 +10,8 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { KaartKop, LijstKaart } from '@/components/pura';
 
 export default function VoorraadStand() {
+  const mt = useMidslandVertaling();
+
   const isMobile = useIsMobile();
   const { userLocation } = useUserLocation();
   const { data: regels = [], isLoading } = useLaatstGeteld(userLocation ?? undefined);
@@ -31,7 +34,7 @@ export default function VoorraadStand() {
   if (!userLocation) {
     return (
       <SidebarLayout>
-        <div className="p-6 text-muted-foreground">Vestiging onbekend.</div>
+        <div className="p-6 text-muted-foreground">{mt("Vestiging onbekend.")}</div>
       </SidebarLayout>
     );
   }
@@ -39,9 +42,7 @@ export default function VoorraadStand() {
   return (
     <SidebarLayout>
       <div className={isMobile ? 'page-stack min-w-0 max-w-full !p-0 pb-24' : 'page-stack max-w-5xl pb-24'}>
-        <p className="text-sm text-muted-foreground">
-          Wat er bij de laatste telling stond. Dit is geen live voorraad — verbruik wordt niet bijgehouden.
-        </p>
+        <p className="text-sm text-muted-foreground">{mt("\n          Wat er bij de laatste telling stond. Dit is geen live voorraad — verbruik wordt niet bijgehouden.\n        ")}</p>
 
         <Input
           placeholder="Zoek artikel…"
@@ -50,9 +51,9 @@ export default function VoorraadStand() {
           className={isMobile ? 'h-11 min-w-0 text-base' : 'h-12'}
         />
 
-        {isLoading && <Card className="p-4 text-sm">Laden…</Card>}
+        {isLoading && <Card className="p-4 text-sm">{mt("Laden…")}</Card>}
         {!isLoading && zichtbaar.length === 0 && (
-          <Card className="p-4 text-sm text-muted-foreground">Geen artikelen gevonden.</Card>
+          <Card className="p-4 text-sm text-muted-foreground">{mt("Geen artikelen gevonden.")}</Card>
         )}
 
         {gegroepeerd.map(([categorie, items]) => (

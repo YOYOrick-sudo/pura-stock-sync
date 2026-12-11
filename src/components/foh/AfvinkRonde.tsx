@@ -1,3 +1,4 @@
+import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -87,6 +88,8 @@ function isVrijdag(datum: string) {
  * als de hele keten leeg is gaat het naar het bestelbord of Midsland.
  */
 export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: string }) {
+  const mt = useMidslandVertaling();
+
   const { data: items = [], isLoading } = useKoelcelCheckItems(vestiging);
   const { data: lades = [] } = useVoorraadLades(vestiging);
   const { data: checksLijst = [] } = useKoelcelChecks(vestiging, datum);
@@ -370,7 +373,7 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
   return (
     <div id="afvinkronde-blok" style={{ marginBottom: '32px' }}>
       <SectieBalk
-        titel="Bijvullen"
+        titel={mt("Bijvullen")}
         stand={`${klaar}/${alle.length}`}
         afgerond={klaar === alle.length}
       />
@@ -381,14 +384,13 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
           {openFouten.length > 0 && (
             <div className="mb-3 flex items-center gap-3 rounded-[14px] border border-warning/40 bg-warning/10 p-3">
               <WifiOff className="h-4 w-4 shrink-0" />
-              <span className="flex-1 text-sm">{openFouten.length} nog niet opgeslagen</span>
+              <span className="flex-1 text-sm">{openFouten.length}{mt(" nog niet opgeslagen")}</span>
               <Button
                 variant="outline"
                 className="h-11"
                 onClick={() => openFouten.forEach(([, f]) => f())}
               >
-                <RotateCcw className="h-4 w-4" /> Opnieuw
-              </Button>
+                <RotateCcw className="h-4 w-4" />{mt(" Opnieuw\n              ")}</Button>
             </div>
           )}
 
@@ -457,7 +459,7 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
                           laden={laden}
                           fout={fout}
                           knop={knop}
-                          voorbeeld={raw?.voorbeeldEind ? 'Voorbeeld. Er wordt niets op de MEP, het bestelbord of bij Midsland gezet.' : null}
+                          voorbeeld={raw?.voorbeeldEind ? mt("Voorbeeld. Er wordt niets op de MEP, het bestelbord of bij Midsland gezet.") : null}
                           uitleg={doorgezet ? (UITKOMST[c!.doorgezet_naar ?? ''] ?? 'Gemeld') : (
                             <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                               <span className="inline-flex items-center gap-2">
@@ -548,8 +550,7 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
                               aria-label={`Bijbestellen: ${i.naam}`}
                               title={bron ? `Gaat naar ${bron.bestemming.label}` : undefined}
                             >
-                              <PackageX className="h-4 w-4" /> Bijbestellen
-                            </Button>
+                              <PackageX className="h-4 w-4" />{mt(" Bijbestellen\n                            ")}</Button>
                           ) : (
                             <Button
                               variant="ghost"
@@ -557,8 +558,7 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
                               disabled={laden}
                               onClick={() => mep(i)}
                             >
-                              <ChefHat className="h-4 w-4" /> Naar MEP
-                            </Button>
+                              <ChefHat className="h-4 w-4" />{mt(" Naar MEP\n                            ")}</Button>
                           )
                         )}
                         {doorgezet && (
@@ -569,9 +569,7 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
                             onClick={() =>
                               metStatus(i.id, () => zetStatus.mutateAsync({ item: i, status: 'aanwezig', uit: true }), () => {})
                             }
-                          >
-                            Herstel
-                          </Button>
+                          >{mt("\n                            Herstel\n                          ")}</Button>
                         )}
                       </li>
                     );
@@ -593,16 +591,14 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
               setKoelcelKeuze(null);
               vink(item);
             }}>
-              <Check className="h-4 w-4" /> Aanvullen uit koelcel
-            </Button>
+              <Check className="h-4 w-4" />{mt(" Aanvullen uit koelcel\n            ")}</Button>
             <Button variant="outline" size="touch" onClick={() => {
               if (!koelcelKeuze) return;
               const item = koelcelKeuze;
               setKoelcelKeuze(null);
               op(item, true);
             }}>
-              <PackageX className="h-4 w-4" /> Koelcel is leeg — bijbestellen
-            </Button>
+              <PackageX className="h-4 w-4" />{mt(" Koelcel is leeg — bijbestellen\n            ")}</Button>
           </div>
         </DialogContent>
       </Dialog>
