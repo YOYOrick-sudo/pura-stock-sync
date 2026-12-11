@@ -1,5 +1,5 @@
-import { useMidslandDatumLocale } from '@/hooks/useMidslandVertaling';
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { datumLocale } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useEffect, useMemo, useState } from 'react';
 import { format } from 'date-fns';
 import { nl } from 'date-fns/locale';
@@ -59,18 +59,18 @@ function buildPresets(): { snel: Preset[]; vergelijk: Preset[] } {
   return {
     // Snelle presets — 1-op-1 met de periode-pill; geen override nodig.
     snel: [
-      { label: 'Vandaag',    van: today,          tot: today,  periode: 'vandaag', override: null },
-      { label: 'Deze week',  van: thisMon,        tot: today,  periode: 'week',    override: null },
-      { label: 'Deze maand', van: firstThisMonth, tot: today,  periode: 'maand',   override: null },
-      { label: 'Dit jaar',   van: firstThisYear,  tot: today,  periode: 'jaar',    override: null },
+      { label: tx('Vandaag'),    van: today,          tot: today,  periode: 'vandaag', override: null },
+      { label: tx('Deze week'),  van: thisMon,        tot: today,  periode: 'week',    override: null },
+      { label: tx('Deze maand'), van: firstThisMonth, tot: today,  periode: 'maand',   override: null },
+      { label: tx('Dit jaar'),   van: firstThisYear,  tot: today,  periode: 'jaar',    override: null },
     ],
     // Vergelijk-shortcuts — datums vast, mode gedwongen via override.
     vergelijk: [
       // Shortcuts: vergelijking = week ervoor (niet vorig jaar), want dat is hun bedoeling.
-      { label: 'Gisteren',              van: gisteren,        tot: gisteren,       periode: 'aangepast', override: 'dag_prev' },
-      { label: 'Vorige week',           van: prevMon,         tot: prevSun,        periode: 'aangepast', override: 'week_prev' },
-      { label: 'Vorig weekend',         van: laatsteZa,       tot: laatsteZo,      periode: 'aangepast', override: 'weekend_prev' },
-      { label: 'Deze maand vorig jaar', van: firstLYSameMonth, tot: lastLYSameMonth, periode: 'aangepast', override: 'maand' },
+      { label: tx('Gisteren'),              van: gisteren,        tot: gisteren,       periode: 'aangepast', override: 'dag_prev' },
+      { label: tx('Vorige week'),           van: prevMon,         tot: prevSun,        periode: 'aangepast', override: 'week_prev' },
+      { label: tx('Vorig weekend'),         van: laatsteZa,       tot: laatsteZo,      periode: 'aangepast', override: 'weekend_prev' },
+      { label: tx('Deze maand vorig jaar'), van: firstLYSameMonth, tot: lastLYSameMonth, periode: 'aangepast', override: 'maand' },
     ],
   };
 }
@@ -81,13 +81,13 @@ const MAX_TERUG_DAGEN = 366;
 
 function rangeLabel(periode: Periode, van: string, tot: string): string {
   const dv = new Date(van); const dt = new Date(tot);
-  if (periode === 'vandaag') return format(dv, 'EEE d MMM yyyy', { locale: nl });
+  if (periode === 'vandaag') return format(dv, 'EEE d MMM yyyy', { locale: datumLocale() });
   if (periode === 'jaar')    return `jan – dec ${dv.getFullYear()}`;
-  if (periode === 'maand')   return format(dv, 'LLLL yyyy', { locale: nl });
+  if (periode === 'maand')   return format(dv, 'LLLL yyyy', { locale: datumLocale() });
   if (dv.getFullYear() === dt.getFullYear() && dv.getMonth() === dt.getMonth()) {
-    return `${format(dv, 'd', { locale: nl })} – ${format(dt, 'd MMM yyyy', { locale: nl })}`;
+    return `${format(dv, 'd', { locale: datumLocale() })} – ${format(dt, 'd MMM yyyy', { locale: datumLocale() })}`;
   }
-  return `${format(dv, 'd MMM', { locale: nl })} – ${format(dt, 'd MMM yyyy', { locale: nl })}`;
+  return `${format(dv, 'd MMM', { locale: datumLocale() })} – ${format(dt, 'd MMM yyyy', { locale: datumLocale() })}`;
 }
 
 export default function Cijfers() {
@@ -123,7 +123,8 @@ export default function Cijfers() {
 
   const effectiveMode: VergelijkMode = modeOverride ?? vergelijkModeVan(periode);
 
-  const presets = useMemo(buildPresets, []);
+  const schermTaal = useTaalVersie();
+  const presets = useMemo(buildPresets, [schermTaal]);
   const label = rangeLabel(periode, range.van, range.tot);
 
   return (
@@ -238,8 +239,7 @@ function StickyFilters(props: {
   presets: { snel: Preset[]; vergelijk: Preset[] };
   applyPresetMode: (p: Periode, override: VergelijkMode | null) => void;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const scrolled = useScrolled();
   return (
@@ -266,11 +266,11 @@ function StickyFilters(props: {
           value={props.periode}
           onChange={(v) => props.setPeriode(v as Periode)}
           options={[
-            { value: 'vandaag', label: mt("Vandaag") },
-            { value: 'week', label: mt("Week") },
-            { value: 'maand', label: mt("Maand") },
-            { value: 'jaar', label: mt("Jaar") },
-            { value: 'aangepast', label: mt("Aangepast") },
+            { value: 'vandaag', label: tx('Vandaag') },
+            { value: 'week', label: tx('Week') },
+            { value: 'maand', label: tx('Maand') },
+            { value: 'jaar', label: tx('Jaar') },
+            { value: 'aangepast', label: tx('Aangepast', { context: 'periode' }) },
           ]}
         />
         <div style={{ width: 1, height: 22, background: 'hsl(var(--border))' }} className="hidden md:block" />
@@ -278,9 +278,9 @@ function StickyFilters(props: {
           value={props.vestKeuze}
           onChange={(v) => props.setVestKeuze(v as VestKeuze)}
           options={[
-            { value: 'Midsland', label: mt("Midsland") },
-            { value: 'West', label: mt("West") },
-            { value: 'Beide', label: mt("Beide") },
+            { value: 'Midsland', label: tx('Midsland') },
+            { value: 'West', label: tx('West') },
+            { value: 'Beide', label: tx('Beide') },
           ]}
         />
         <div style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12.5, color: 'hsl(var(--muted-foreground))' }}>
@@ -290,7 +290,9 @@ function StickyFilters(props: {
               boxShadow: '0 0 0 3px rgba(45,179,125,0.18)',
               animation: 'cj-pulseDot 2s ease-in-out infinite',
             }}
-          />{mt("\n          Live · gesynchroniseerd\n        ")}</div>
+          />
+          {tx('Live · gesynchroniseerd')}
+        </div>
       </div>
     </div>
   );
@@ -298,7 +300,7 @@ function StickyFilters(props: {
 
 function fmtNL(d?: Date): string {
   if (!d) return '—';
-  return format(d, 'd MMM yyyy', { locale: nl });
+  return format(d, 'd MMM yyyy', { locale: datumLocale() });
 }
 
 function DateRangePopover({
@@ -312,10 +314,7 @@ function DateRangePopover({
   setPeriode: (p: Periode) => void;
   applyPresetMode: (p: Periode, override: VergelijkMode | null) => void;
 }) {
-  const midslandLocale = useMidslandDatumLocale();
-
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
   const parseISO = (s: string) => { const d = new Date(s); d.setHours(0,0,0,0); return d; };
@@ -353,7 +352,7 @@ function DateRangePopover({
     ? `${fmtNL(range.from)}  →  ${fmtNL(range.to)}`
     : range.from
       ? `${fmtNL(range.from)}  →  kies einddatum…`
-      : 'Kies een startdatum…';
+      : tx('Kies een startdatum…');
 
   const fromYear = minDate.getFullYear();
   const toYear = today.getFullYear();
@@ -425,7 +424,7 @@ function DateRangePopover({
               toYear={toYear}
               fromDate={minDate}
               toDate={today}
-              initialFocus locale={midslandLocale} weekStartsOn={1}
+              initialFocus locale={nl} weekStartsOn={1}
               className={isMobile ? 'p-2 pointer-events-auto min-w-[20.25rem] [&_select]:text-base [&_button]:min-h-11 [&_button]:min-w-11 [&_.rdp-head_cell]:!w-11 [&_.rdp-cell]:!h-11 [&_.rdp-cell]:!w-11 [&_.rdp-day]:!h-11 [&_.rdp-day]:!w-11' : 'p-2 pointer-events-auto'}
               classNames={{
                 caption_label: 'hidden',
@@ -438,12 +437,12 @@ function DateRangePopover({
               <Button
                 variant="ghost" size="sm" className="h-7 px-2.5 text-xs"
                 onClick={() => setOpen(false)}
-              >{mt("Annuleren")}</Button>
+              >{tx('Annuleren')}</Button>
               <Button
                 size="sm" className="h-7 px-3 text-xs"
                 disabled={!canApply}
                 onClick={() => { if (range.from && range.to) applyCustom(range.from, range.to); }}
-              >{mt("Toepassen")}</Button>
+              >{tx('Toepassen')}</Button>
             </div>
           </div>
         </div>

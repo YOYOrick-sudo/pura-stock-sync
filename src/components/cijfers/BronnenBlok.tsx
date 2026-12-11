@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState, useRef, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -89,10 +89,10 @@ const statusTone: Record<StatusRow['status'], StatusTone> = {
   fout: 'danger',
 };
 const statusLabel: Record<StatusRow['status'], string> = {
-  niet_gekoppeld: 'Niet gekoppeld',
-  gekoppeld: 'Gekoppeld',
-  token_verlopen: 'Token verlopen',
-  fout: 'Fout',
+  get niet_gekoppeld() { return tx('Niet gekoppeld'); },
+  get gekoppeld() { return tx('Gekoppeld'); },
+  get token_verlopen() { return tx('Token verlopen'); },
+  get fout() { return tx('Fout'); },
 };
 
 const eitjeTone: Record<EitjeConn['status'], StatusTone> = {
@@ -101,9 +101,9 @@ const eitjeTone: Record<EitjeConn['status'], StatusTone> = {
   fout: 'danger',
 };
 const eitjeLabel: Record<EitjeConn['status'], string> = {
-  niet_gekoppeld: 'Niet gekoppeld',
-  gekoppeld: 'Gekoppeld',
-  fout: 'Fout',
+  get niet_gekoppeld() { return tx('Niet gekoppeld'); },
+  get gekoppeld() { return tx('Gekoppeld'); },
+  get fout() { return tx('Fout'); },
 };
 
 function formatRelative(iso: string | null): string {
@@ -119,8 +119,7 @@ function formatRelative(iso: string | null): string {
 }
 
 export function BronnenBlok() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const qc = useQueryClient();
 
   const statusQ = useQuery({
@@ -170,7 +169,7 @@ export function BronnenBlok() {
       if (!data?.authorize_url) throw new Error('Geen authorize URL ontvangen');
       window.location.href = data.authorize_url;
     },
-    onError: (e: Error) => toast({ title: mt("Koppelen mislukt"), description: e.message, variant: 'destructive' }),
+    onError: (e: Error) => toast({ title: tx('Koppelen mislukt'), description: e.message, variant: 'destructive' }),
   });
 
   // ------- Client-side week-loop backfill (>30 dagen) + kleine handmatig-sync (≤30 dagen) -------
@@ -282,13 +281,13 @@ export function BronnenBlok() {
     },
     onSuccess: (res: any, vars) => {
       if (res.path === 'backfill') {
-        toast({ title: `Backfill gestart`, description: `${vars.vestiging}: ${telwoord(res.dagen, 'dag', 'dagen')} in ${telwoord(splitInWeken(vars.van, vars.tot).length, 'week', 'weken')}` });
+        toast({ title: tx('Backfill gestart'), description: tx('{{v0}}: {{v1}} in {{v2}}', { v0: vars.vestiging, v1: telwoord(res.dagen, 'dag', 'dagen'), v2: telwoord(splitInWeken(vars.van, vars.tot).length, 'week', 'weken') }) });
       } else {
-        toast({ title: mt("Sync klaar"), description: `${vars.vestiging}: ${res.bonnen ?? 0} bonnen` });
+        toast({ title: tx('Sync klaar'), description: tx('{{v0}}: {{v1}} bonnen', { v0: vars.vestiging, v1: res.bonnen ?? 0 }) });
         qc.invalidateQueries();
       }
     },
-    onError: (e: Error) => toast({ title: mt("Sync mislukt"), description: e.message, variant: 'destructive' }),
+    onError: (e: Error) => toast({ title: tx('Sync mislukt'), description: e.message, variant: 'destructive' }),
   });
 
   const eitjeVerkennen = useMutation({
@@ -299,10 +298,10 @@ export function BronnenBlok() {
       return data;
     },
     onSuccess: () => {
-      toast({ title: mt("Verkennen gestart"), description: mt("Details staan in de sync-runs onder details.") });
+      toast({ title: tx('Verkennen gestart'), description: tx('Details staan in de sync-runs onder details.') });
       qc.invalidateQueries();
     },
-    onError: (e: Error) => toast({ title: mt("Verkennen mislukt"), description: e.message, variant: 'destructive' }),
+    onError: (e: Error) => toast({ title: tx('Verkennen mislukt'), description: e.message, variant: 'destructive' }),
   });
 
   const eitjeSync = useMutation({
@@ -312,11 +311,11 @@ export function BronnenBlok() {
       return data;
     },
     onSuccess: (data: any) => {
-      if (data?.ok) toast({ title: mt("Eitje-sync klaar") });
-      else toast({ title: mt("Eitje-sync"), description: data?.error ?? 'Zie sync-runs', variant: 'destructive' });
+      if (data?.ok) toast({ title: tx('Eitje-sync klaar') });
+      else toast({ title: tx('Eitje-sync'), description: data?.error ?? 'Zie sync-runs', variant: 'destructive' });
       qc.invalidateQueries();
     },
-    onError: (e: Error) => toast({ title: mt("Eitje-sync mislukt"), description: e.message, variant: 'destructive' }),
+    onError: (e: Error) => toast({ title: tx('Eitje-sync mislukt'), description: e.message, variant: 'destructive' }),
   });
 
   const mapEnv = useMutation({
@@ -327,7 +326,7 @@ export function BronnenBlok() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['eitje-environments'] });
     },
-    onError: (e: Error) => toast({ title: mt("Mapping mislukt"), description: e.message, variant: 'destructive' }),
+    onError: (e: Error) => toast({ title: tx('Mapping mislukt'), description: e.message, variant: 'destructive' }),
   });
 
   const eitje = eitjeConnQ.data;
@@ -341,7 +340,7 @@ export function BronnenBlok() {
         onCancel={() => { cancelRef.current = true; setBackfill((s) => s && ({ ...s, geannuleerd: true })); }}
         onRetryFailed={retryFailed}
       />
-      <div className="text-base font-semibold text-foreground">{mt("Bronnen")}</div>
+      <div className="text-base font-semibold text-foreground">{tx('Bronnen')}</div>
 
       <SyncStoringBlok />
 
@@ -350,19 +349,20 @@ export function BronnenBlok() {
       {statusQ.isLoading ? (
         <div className="flex justify-center py-6"><Loader2 className="animate-spin text-primary" /></div>
       ) : statusQ.error ? (
-        <EmptyState icon={AlertCircle} title={mt("Kan status niet laden")} description={(statusQ.error as Error).message} />
+        <EmptyState icon={AlertCircle} title={tx('Kan status niet laden')} description={(statusQ.error as Error).message} />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {(statusQ.data ?? []).map((row) => (
             <div key={row.vestiging} className="bg-card border border-border rounded-[20px] shadow-card p-5">
               <div className="flex items-start justify-between mb-2">
                 <div>
-                  <div className="text-sm font-semibold">{mt("Lightspeed · ")}{row.vestiging}</div>
-                  <div className="text-xs text-muted-foreground mt-0.5">{mt("Merchant: ")}{row.merchant_id}</div>
+                  <div className="text-sm font-semibold">{tx('Lightspeed · {{v0}}', { v0: row.vestiging })}</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">{tx('Merchant: {{v0}}', { v0: row.merchant_id })}</div>
                 </div>
                 <StatusBadge tone={statusTone[row.status]}>{statusLabel[row.status]}</StatusBadge>
               </div>
-              <div className="text-xs text-muted-foreground mb-3">{mt("\n                Laatste sync: ")}<span className="text-foreground">{formatRelative(row.laatste_sync_op)}</span>
+              <div className="text-xs text-muted-foreground mb-3">
+                {tx('Laatste sync:')} <span className="text-foreground">{formatRelative(row.laatste_sync_op)}</span>
               </div>
               {row.laatste_fout && (
                 <div className="mb-3 rounded-[12px] bg-destructive/10 text-destructive text-xs p-2 border border-destructive/20">
@@ -377,11 +377,14 @@ export function BronnenBlok() {
                       pending={syncNow.isPending}
                       onSubmit={(van, tot) => syncNow.mutate({ vestiging: row.vestiging, van, tot })}
                     />
-                    <Button size="sm" onClick={() => startOAuth.mutate(row.vestiging)} disabled={startOAuth.isPending} variant="outline">{mt("\n                      Opnieuw koppelen\n                    ")}</Button>
+                    <Button size="sm" onClick={() => startOAuth.mutate(row.vestiging)} disabled={startOAuth.isPending} variant="outline">
+                      {tx('Opnieuw koppelen')}
+                    </Button>
                   </>
                 ) : (
                   <Button size="sm" onClick={() => startOAuth.mutate(row.vestiging)} disabled={startOAuth.isPending} className="flex-1">
-                    <Link2 className="w-3.5 h-3.5 mr-2" />{mt("\n                    Koppel ")}{row.vestiging}
+                    <Link2 className="w-3.5 h-3.5 mr-2" />
+                    {tx('Koppel {{v0}}', { v0: row.vestiging })}
                     <ExternalLink className="w-3 h-3 ml-2 opacity-60" />
                   </Button>
                 )}
@@ -396,14 +399,19 @@ export function BronnenBlok() {
         <div className="flex items-start justify-between mb-2">
           <div>
             <div className="text-sm font-semibold flex items-center gap-2">
-              <Users className="w-4 h-4 text-muted-foreground" />{mt("\n              Eitje · personeel & loonkosten\n            ")}</div>
-            <div className="text-xs text-muted-foreground mt-0.5">{mt("\n              Gewerkte/geplande uren, loonkosten en Eitje-omzet per dag\n            ")}</div>
+              <Users className="w-4 h-4 text-muted-foreground" />
+              {tx('Eitje · personeel & loonkosten')}
+            </div>
+            <div className="text-xs text-muted-foreground mt-0.5">
+              {tx('Gewerkte/geplande uren, loonkosten en Eitje-omzet per dag')}
+            </div>
           </div>
           <StatusBadge tone={eitjeTone[eitje?.status ?? 'niet_gekoppeld']}>
             {eitjeLabel[eitje?.status ?? 'niet_gekoppeld']}
           </StatusBadge>
         </div>
-        <div className="text-xs text-muted-foreground mb-3">{mt("\n          Laatste sync: ")}<span className="text-foreground">{formatRelative(eitje?.laatste_sync_op ?? null)}</span>
+        <div className="text-xs text-muted-foreground mb-3">
+          {tx('Laatste sync:')} <span className="text-foreground">{formatRelative(eitje?.laatste_sync_op ?? null)}</span>
         </div>
         {eitje?.laatste_fout && (
           <div className="mb-3 rounded-[12px] bg-destructive/10 text-destructive text-xs p-2 border border-destructive/20 whitespace-pre-wrap">
@@ -415,27 +423,33 @@ export function BronnenBlok() {
             size="sm" variant="outline"
             onClick={() => eitjeVerkennen.mutate()} disabled={eitjeVerkennen.isPending}
           >
-            <Search className="w-3.5 h-3.5 mr-2" />{mt(" Verkennen\n          ")}</Button>
+            <Search className="w-3.5 h-3.5 mr-2" /> {tx('Verkennen')}
+          </Button>
           <Button
             size="sm"
             onClick={() => eitjeSync.mutate()} disabled={eitjeSync.isPending}
           >
-            <RefreshCw className="w-3.5 h-3.5 mr-2" />{mt(" Sync nu\n          ")}</Button>
-          <div className="ml-auto text-[11px] text-muted-foreground self-center">{mt("\n            Credentials nog niet ingevoerd → verkennen levert een fout tot Eitje reageert.\n          ")}</div>
+            <RefreshCw className="w-3.5 h-3.5 mr-2" /> {tx('Sync nu')}
+          </Button>
+          <div className="ml-auto text-[11px] text-muted-foreground self-center">
+            {tx('Credentials nog niet ingevoerd → verkennen levert een fout tot Eitje reageert.')}
+          </div>
         </div>
 
         {/* Environment-mapping */}
         <div className="border-t border-border pt-3">
-          <div className="text-xs font-semibold mb-2 text-foreground">{mt("Eitje-omgevingen → Pura-vestiging")}</div>
+          <div className="text-xs font-semibold mb-2 text-foreground">{tx('Eitje-omgevingen → Pura-vestiging')}</div>
           {envs.length === 0 ? (
-            <div className="text-xs text-muted-foreground">{mt("\n              Nog geen omgevingen gevonden. Draai eerst ")}<span className="font-medium text-foreground">{mt("Verkennen")}</span>{mt(" zodra Eitje-credentials binnen zijn.\n            ")}</div>
+            <div className="text-xs text-muted-foreground">
+              {tx('Nog geen omgevingen gevonden. Draai eerst')} <span className="font-medium text-foreground">{tx('Verkennen')}</span> {tx('zodra Eitje-credentials binnen zijn.')}
+            </div>
           ) : (
             <div className="space-y-1">
               {envs.map((e) => (
                 <div key={e.id} className="flex items-center gap-3 py-1.5 border-b border-border/40 last:border-0 text-xs">
                   <div className="flex-1 min-w-0">
-                    <div className="font-medium truncate">{e.eitje_naam ?? '(geen naam)'}</div>
-                    <div className="text-muted-foreground text-[11px]">{mt("ID: ")}{e.eitje_environment_id}</div>
+                    <div className="font-medium truncate">{e.eitje_naam ?? tx('(geen naam)')}</div>
+                    <div className="text-muted-foreground text-[11px]">{tx('ID: {{v0}}', { v0: e.eitje_environment_id })}</div>
                   </div>
                   {(['Midsland', 'West'] as const).map((v) => (
                     <Button
@@ -453,7 +467,9 @@ export function BronnenBlok() {
                     variant={e.vestiging === null ? 'secondary' : 'outline'}
                     className="h-7 px-2 text-[11px]"
                     onClick={() => mapEnv.mutate({ id: e.id, vestiging: null })}
-                  >{mt("\n                    Negeren\n                  ")}</Button>
+                  >
+                    {tx('Negeren')}
+                  </Button>
                 </div>
               ))}
             </div>
@@ -462,9 +478,9 @@ export function BronnenBlok() {
       </div>
 
       <div className="bg-card border border-border rounded-[20px] shadow-card p-5">
-        <div className="text-sm font-semibold mb-3">{mt("Laatste sync-runs")}</div>
+        <div className="text-sm font-semibold mb-3">{tx('Laatste sync-runs')}</div>
         {(runsQ.data ?? []).length === 0 ? (
-          <div className="text-xs text-muted-foreground">{mt("Nog geen sync uitgevoerd.")}</div>
+          <div className="text-xs text-muted-foreground">{tx('Nog geen sync uitgevoerd.')}</div>
         ) : (
           <div className="space-y-1">
             {(runsQ.data ?? []).map((r) => (
@@ -497,8 +513,7 @@ function SyncPopover({
   pending: boolean;
   onSubmit: (van: string, tot: string) => void;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
   const [van, setVan] = useState(isoYesterday());
@@ -510,12 +525,15 @@ function SyncPopover({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button size="sm" disabled={pending} className="flex-1">
-          <RefreshCw className={`w-3.5 h-3.5 mr-2 ${pending ? 'animate-spin' : ''}`} />{mt(" Sync nu\n        ")}</Button>
+          <RefreshCw className={`w-3.5 h-3.5 mr-2 ${pending ? 'animate-spin' : ''}`} /> {tx('Sync nu')}
+        </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className={isMobile ? 'w-72 max-w-[calc(100vw-2rem)] p-3 space-y-3 [&_input]:min-h-11 [&_input]:min-w-0 [&_input]:text-base [&_button]:min-h-11 [&_button]:min-w-11 [&_button]:whitespace-normal [&_.flex]:flex-wrap' : 'w-72 p-3 space-y-3'}>
-        <div className="text-xs font-semibold">{mt("Sync ")}{vestiging}</div>
+        <div className="text-xs font-semibold">{tx('Sync {{v0}}', { v0: vestiging })}</div>
         <div className="space-y-2">
-          <label className="block text-[11px] text-muted-foreground">{mt("\n            Van\n            ")}<Input
+          <label className="block text-[11px] text-muted-foreground">
+            {tx('Van')}
+            <Input
               type="date"
               value={van}
               max={today}
@@ -523,7 +541,9 @@ function SyncPopover({
               className="mt-1 h-8 text-xs"
             />
           </label>
-          <label className="block text-[11px] text-muted-foreground">{mt("\n            Tot\n            ")}<Input
+          <label className="block text-[11px] text-muted-foreground">
+            {tx('Tot')}
+            <Input
               type="date"
               value={tot}
               max={today}
@@ -534,10 +554,10 @@ function SyncPopover({
           </label>
         </div>
         {!valid && (
-          <div className="text-[11px] text-destructive">{mt("Van ≤ tot en niet in de toekomst.")}</div>
+          <div className="text-[11px] text-destructive">{tx('Van ≤ tot en niet in de toekomst.')}</div>
         )}
         <div className="flex gap-2 justify-end">
-          <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>{mt("Annuleer")}</Button>
+          <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>{tx('Annuleer')}</Button>
           <Button
             size="sm"
             disabled={!valid || pending}
@@ -545,7 +565,8 @@ function SyncPopover({
               onSubmit(van, tot);
               setOpen(false);
             }}
-          >{mt("\n            Sync ")}{van === tot ? van : `${van} → ${tot}`}
+          >
+            {tx('Sync {{v0}}', { v0: van === tot ? van : `${van} → ${tot}` })}
           </Button>
         </div>
       </PopoverContent>

@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useEffect, useState } from 'react';
 import {
   Dialog,
@@ -31,8 +31,7 @@ interface Props {
  * De output-eenheid wordt automatisch de basis-eenheid van het gekoppelde artikel.
  */
 export function MethodeDialog({ receptId, receptNaam, open, onOpenChange }: Props) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const { data: methodes = [] } = useMethodes(open && receptId ? receptId : undefined);
   const { data: eenheden = [] } = useEenheden();
   const { data: artikelen = [] } = useArtikelen();
@@ -72,7 +71,7 @@ export function MethodeDialog({ receptId, receptNaam, open, onOpenChange }: Prop
     if (!receptId) return;
     const hoeveelheid = Number(outputHoeveelheid.replace(',', '.'));
     if (!outputEenheid || !Number.isFinite(hoeveelheid) || hoeveelheid <= 0) {
-      toast.error(mt("Vul output-hoeveelheid en -eenheid in"));
+      toast.error(tx('Vul output-hoeveelheid en -eenheid in'));
       return;
     }
     try {
@@ -101,7 +100,7 @@ export function MethodeDialog({ receptId, receptNaam, open, onOpenChange }: Prop
         const log = logboek.find((l) => l.bron_tabel === 'artikelen' && l.bron_id === artikel.id);
         if (log) await afronden.mutateAsync(log.id);
       }
-      toast.success(mt("Methode opgeslagen"));
+      toast.success(tx('Methode opgeslagen'));
       onOpenChange(false);
     } catch (e: any) {
       toast.error(e?.message ?? 'Opslaan mislukt');
@@ -112,13 +111,15 @@ export function MethodeDialog({ receptId, receptNaam, open, onOpenChange }: Prop
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[650px]">
         <DialogHeader>
-          <DialogTitle>{mt("Methode — ")}{receptNaam}</DialogTitle>
-          <DialogDescription>{mt("\n            Hoe wordt dit gemaakt en wat levert het op? Gaat de output op voorraad (halffabricaat),\n            dan wordt de output-eenheid de basis-eenheid van het artikel.\n          ")}</DialogDescription>
+          <DialogTitle>{tx('Methode — {{v0}}', { v0: receptNaam })}</DialogTitle>
+          <DialogDescription>
+            {tx('Hoe wordt dit gemaakt en wat levert het op? Gaat de output op voorraad (halffabricaat), dan wordt de output-eenheid de basis-eenheid van het artikel.')}
+          </DialogDescription>
         </DialogHeader>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
-            <Label>{mt("Handeling")}</Label>
+            <Label>{tx('Handeling')}</Label>
             <Select value={type} onValueChange={setType}>
               <SelectTrigger className="h-11 mt-1"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -127,26 +128,26 @@ export function MethodeDialog({ receptId, receptNaam, open, onOpenChange }: Prop
             </Select>
           </div>
           <div>
-            <Label>{mt("Output-hoeveelheid")}</Label>
+            <Label>{tx('Output-hoeveelheid')}</Label>
             <Input
               value={outputHoeveelheid}
               onChange={(e) => setOutputHoeveelheid(e.target.value)}
               inputMode="decimal"
-              placeholder={mt("bijv. 3")}
+              placeholder={tx('bijv. 3')}
               className="h-11 mt-1"
             />
           </div>
           <div>
-            <Label>{mt("Output-eenheid")}</Label>
+            <Label>{tx('Output-eenheid')}</Label>
             <Select value={outputEenheid} onValueChange={setOutputEenheid}>
-              <SelectTrigger className="h-11 mt-1"><SelectValue placeholder={mt("Kies")} /></SelectTrigger>
+              <SelectTrigger className="h-11 mt-1"><SelectValue placeholder={tx('Kies')} /></SelectTrigger>
               <SelectContent>
                 {eenheden.map((e) => <SelectItem key={e.id} value={e.code}>{e.code}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
           <div>
-            <Label>{mt("Houdbaarheid (dagen)")}</Label>
+            <Label>{tx('Houdbaarheid (dagen)')}</Label>
             <Input
               value={houdbaarheid}
               onChange={(e) => setHoudbaarheid(e.target.value)}
@@ -155,7 +156,7 @@ export function MethodeDialog({ receptId, receptNaam, open, onOpenChange }: Prop
             />
           </div>
           <div>
-            <Label>{mt("Leadtime (dagen)")}</Label>
+            <Label>{tx('Leadtime (dagen)')}</Label>
             <Input
               value={leadtime}
               onChange={(e) => setLeadtime(e.target.value)}
@@ -165,11 +166,11 @@ export function MethodeDialog({ receptId, receptNaam, open, onOpenChange }: Prop
           </div>
           <div className="sm:col-span-2 flex items-center justify-between gap-3 rounded-polar-lg border border-border/60 px-4 py-3">
             <div>
-              <Label>{mt("Output gaat op voorraad")}</Label>
+              <Label>{tx('Output gaat op voorraad')}</Label>
               <p className="text-xs text-muted-foreground mt-0.5">
                 {naarVoorraad
-                  ? mt("Halffabricaat: de output wordt geteld als voorraad (bv. hummus).")
-                  : mt("Direct verkoop: de output gaat meteen door (bv. croissant afbakken), geen voorraad.")}
+                  ? tx('Halffabricaat: de output wordt geteld als voorraad (bv. hummus).')
+                  : tx('Direct verkoop: de output gaat meteen door (bv. croissant afbakken), geen voorraad.')}
               </p>
             </div>
             <Switch checked={naarVoorraad} onCheckedChange={setNaarVoorraad} />
@@ -179,22 +180,29 @@ export function MethodeDialog({ receptId, receptNaam, open, onOpenChange }: Prop
         {regelCount === 0 && (
           <div className="flex items-start gap-2 rounded-polar-lg bg-warning/10 px-3 py-2 text-xs text-warning">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-px" />
-            <span>{mt("Dit recept heeft nog geen ingrediëntregels — het verbruik kan straks niet geboekt worden.")}</span>
+            <span>{tx('Dit recept heeft nog geen ingrediëntregels — het verbruik kan straks niet geboekt worden.')}</span>
           </div>
         )}
 
         {openFix > 0 && (
           <p className="text-xs text-muted-foreground">
-            {openFix}{mt(" openstaande fixlijst-")}{openFix === 1 ? 'regel' : 'regels'}{mt(" voor dit recept — op te lossen via\n            Instellingen → Voorraadketen → Fixlijst.\n          ")}</p>
+            {tx('{{v0}} openstaande fixlijst-{{v1}} voor dit recept — op te lossen via Instellingen → Voorraadketen → Fixlijst.', { v0: openFix, v1: openFix === 1 ? tx('regel') : tx('regels') })}
+          </p>
         )}
 
         {naarVoorraad && !artikel && (
-          <p className="text-xs text-muted-foreground">{mt("\n            Er hangt nog geen voorraadartikel aan dit recept; de basis-eenheid wordt dan niet automatisch gezet.\n          ")}</p>
+          <p className="text-xs text-muted-foreground">
+            {tx('Er hangt nog geen voorraadartikel aan dit recept; de basis-eenheid wordt dan niet automatisch gezet.')}
+          </p>
         )}
 
         <DialogFooter>
-          <Button variant="outline" className="min-h-[44px]" onClick={() => onOpenChange(false)}>{mt("\n            Annuleren\n          ")}</Button>
-          <Button className="min-h-[44px]" onClick={opslaan} disabled={save.isPending}>{mt("\n            Opslaan\n          ")}</Button>
+          <Button variant="outline" className="min-h-[44px]" onClick={() => onOpenChange(false)}>
+            {tx('Annuleren')}
+          </Button>
+          <Button className="min-h-[44px]" onClick={opslaan} disabled={save.isPending}>
+            {tx('Opslaan')}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

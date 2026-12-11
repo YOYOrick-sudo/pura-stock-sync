@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useRef, useState } from 'react';
 import { Warehouse } from 'lucide-react';
 import { toast } from 'sonner';
@@ -36,8 +36,7 @@ export function InternGroepV2Kaart({
   onVrij: (naam: string, aantal: number, eenheid: string, sleutel: string, gewenste: string | null) => Promise<unknown>;
   onDoorzetten: (regel: LosseInternRegel) => Promise<unknown>;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [aantallen, setAantallen] = useState<Record<string, number>>({});
   const [dagen, setDagen] = useState<Record<string, string>>({});
   const sleutels = useRef(new Map<string, string>());
@@ -64,7 +63,7 @@ export function InternGroepV2Kaart({
       await onBestellen(p, aantal, sleutel, dagen[p.product_id] || null);
       sleutels.current.delete(p.product_id);
       setAantallen((h) => ({ ...h, [p.product_id]: 1 }));
-      toast.success(`${p.naam} is besteld bij Midsland`);
+      toast.success(tx('{{v0}} is besteld bij Midsland', { v0: p.naam }));
     } catch (e) {
       toast.error(foutTekst(e));
     }
@@ -77,7 +76,7 @@ export function InternGroepV2Kaart({
       setVrijNaam('');
       setVrijAantal(1);
       setVrijDag('');
-      toast.success(mt("De naam staat ter controle bij Midsland"));
+      toast.success(tx('De naam staat ter controle bij Midsland'));
     } catch (e) {
       toast.error(foutTekst(e));
     }
@@ -85,7 +84,9 @@ export function InternGroepV2Kaart({
 
   return (
     <LijstKaart kop={<KaartKop icoon={Warehouse} titel={GROEP_TITEL} teller={producten.length + open.length} />}>
-      <p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">{mt("\n        Alles wat je hier bestelt, gaat naar Midsland. Een vrije naam controleren ze eerst.\n      ")}</p>
+      <p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">
+        {tx('Alles wat je hier bestelt, gaat naar Midsland. Een vrije naam controleren ze eerst.')}
+      </p>
       <div>
         {producten.map((p) => {
           const per = inhoudPerEenheid(p.inhoud_per_eenheid, p.inhoud_eenheid, p.eenheid);
@@ -95,7 +96,7 @@ export function InternGroepV2Kaart({
               <div className="min-w-0 flex-1 basis-full sm:basis-0">
                 <div className="flex min-h-6 min-w-0 items-center gap-2">
                   <span className="min-w-0 truncate text-sm font-medium text-foreground">{p.naam}</span>
-                  {p.open_aantal > 0 && <Badge variant="info" className="shrink-0 whitespace-nowrap font-medium">{`${getal(p.open_aantal)} onderweg`}</Badge>}
+                  {p.open_aantal > 0 && <Badge variant="info" className="shrink-0 whitespace-nowrap font-medium">{tx('{{v0}} onderweg', { v0: getal(p.open_aantal) })}</Badge>}
                 </div>
                 <RijMeta altijd>{per || '—'}</RijMeta>
               </div>
@@ -105,7 +106,7 @@ export function InternGroepV2Kaart({
                   min={1}
                   max={max}
                   eenheid={p.eenheid}
-                  label={`Aantal ${p.naam}`}
+                  label={tx('Aantal {{v0}}', { v0: p.naam })}
                   onChange={(n) => setAantallen((h) => ({ ...h, [p.product_id]: n }))}
                 />
                 <Input
@@ -113,32 +114,34 @@ export function InternGroepV2Kaart({
                   value={dagen[p.product_id] ?? ''}
                   min={vandaag}
                   onChange={(e) => setDagen((h) => ({ ...h, [p.product_id]: e.target.value }))}
-                  aria-label={`Gewenste leverdag ${p.naam}`}
+                  aria-label={tx('Gewenste leverdag {{v0}}', { v0: p.naam })}
                   className="h-11 w-[11rem] shrink-0 text-base"
                 />
-                <Button type="button" size="touch" variant="outline" className="shrink-0" aria-label={`Bestellen ${p.naam}`} disabled={bezig} onClick={() => bestellen(p)}>{mt("\n                  Bestellen\n                ")}</Button>
+                <Button type="button" size="touch" variant="outline" className="shrink-0" aria-label={tx('Bestellen {{v0}}', { v0: p.naam })} disabled={bezig} onClick={() => bestellen(p)}>
+                  {tx('Bestellen')}
+                </Button>
               </div>
             </div>
           );
         })}
         <div className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-2 last:border-0 lg:px-6">
           <div className="min-w-0 flex-1 basis-full">
-            <p className="truncate text-sm font-medium text-foreground">{mt("Iets anders")}</p>
-            <RijMeta altijd>{mt("Typ de naam. Midsland koppelt die aan een bestaand artikel voor ze het maken of meegeven.")}</RijMeta>
+            <p className="truncate text-sm font-medium text-foreground">{tx('Iets anders')}</p>
+            <RijMeta altijd>{tx('Typ de naam. Midsland koppelt die aan een bestaand artikel voor ze het maken of meegeven.')}</RijMeta>
           </div>
           <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
-            <Input value={vrijNaam} onChange={(e) => setVrijNaam(e.target.value)} aria-label={mt("Vrije naam")} placeholder={mt("Naam")} className="h-11 min-w-[10rem] flex-1 text-base" />
-            <AantalStapper waarde={vrijAantal} min={1} max={null} eenheid={vrijEenheid} label={mt("Aantal vrije naam")} onChange={setVrijAantal} />
+            <Input value={vrijNaam} onChange={(e) => setVrijNaam(e.target.value)} aria-label={tx('Vrije naam')} placeholder={tx('Naam')} className="h-11 min-w-[10rem] flex-1 text-base" />
+            <AantalStapper waarde={vrijAantal} min={1} max={null} eenheid={vrijEenheid} label={tx('Aantal vrije naam')} onChange={setVrijAantal} />
             <select
               value={vrijEenheid}
               onChange={(e) => setVrijEenheid(e.target.value)}
-              aria-label={mt("Eenheid vrije naam")}
+              aria-label={tx('Eenheid vrije naam')}
               className="h-11 shrink-0 rounded-polar-lg border border-input bg-background px-2 text-base"
             >
               {EENHEDEN.map((e) => <option key={e} value={e}>{e}</option>)}
             </select>
-            <Input type="date" value={vrijDag} min={vandaag} onChange={(e) => setVrijDag(e.target.value)} aria-label={mt("Gewenste leverdag vrije naam")} className="h-11 w-[11rem] shrink-0 text-base" />
-            <Button type="button" size="touch" variant="outline" className="shrink-0" aria-label={mt("Vrije naam bestellen")} disabled={bezig} onClick={vrijBestellen}>{mt("Bestellen")}</Button>
+            <Input type="date" value={vrijDag} min={vandaag} onChange={(e) => setVrijDag(e.target.value)} aria-label={tx('Gewenste leverdag vrije naam')} className="h-11 w-[11rem] shrink-0 text-base" />
+            <Button type="button" size="touch" variant="outline" className="shrink-0" aria-label={tx('Vrije naam bestellen')} disabled={bezig} onClick={vrijBestellen}>{tx('Bestellen')}</Button>
           </div>
         </div>
       </div>
@@ -164,14 +167,16 @@ export function InternGroepV2Kaart({
       )}
       {losse.length > 0 && (
         <div className="border-t border-border">
-          <p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">{mt("Deze regels staan nog los op het bord. Zet ze door, dan gaan ze naar Midsland.")}</p>
+          <p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">{tx('Deze regels staan nog los op het bord. Zet ze door, dan gaan ze naar Midsland.')}</p>
           {losse.map((r) => (
             <div key={r.id} className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-2 last:border-0 lg:px-6">
               <div className="min-w-0 flex-1 basis-full sm:basis-0">
                 <span className="block truncate text-sm font-medium text-foreground">{r.naam}</span>
                 <RijMeta altijd>{getal(r.aantal)} {r.eenheid}</RijMeta>
               </div>
-              <Button type="button" size="touch" variant="outline" className="ml-auto shrink-0" aria-label={`Doorzetten ${r.naam}`} disabled={bezig} onClick={() => onDoorzetten(r).catch((e) => toast.error(foutTekst(e)))}>{mt("\n                Doorzetten\n              ")}</Button>
+              <Button type="button" size="touch" variant="outline" className="ml-auto shrink-0" aria-label={tx('Doorzetten {{v0}}', { v0: r.naam })} disabled={bezig} onClick={() => onDoorzetten(r).catch((e) => toast.error(foutTekst(e)))}>
+                {tx('Doorzetten')}
+              </Button>
             </div>
           ))}
         </div>
@@ -186,6 +191,7 @@ export function InternGroepV2({ vestiging, losse = [], onLosseWeg }: {
   losse?: LosseInternRegel[];
   onLosseWeg?: (id: string) => void;
 }) {
+  useTaalVersie();
   const vlag = useFase2VlagAan(vestiging || null, INTERNE_LEVERING_V2);
   const zichtbaar = v2BordZichtbaar(vestiging, vlag);
   const producten = useInterneV2Producten(zichtbaar ? vestiging : null);
@@ -210,7 +216,7 @@ export function InternGroepV2({ vestiging, losse = [], onLosseWeg }: {
           vestiging, vrijeNaam: regel.naam, aantal: regel.aantal, eenheid: regel.eenheid, sleutel: `bord:${regel.id}`,
         });
         onLosseWeg?.(regel.id);
-        toast.success(`${regel.naam} staat bij Midsland ter controle`);
+        toast.success(tx('{{v0}} staat bij Midsland ter controle', { v0: regel.naam }));
       }}
     />
   );

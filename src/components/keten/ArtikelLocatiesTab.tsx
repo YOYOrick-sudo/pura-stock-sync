@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -35,8 +35,7 @@ function NumCel({ rij, veld }: { rij: ArtikelLocatie; veld: 'min_voorraad' | 'ma
 }
 
 export function ArtikelLocatiesTab() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [vestiging, setVestiging] = useState<string>('West');
   const [zoek, setZoek] = useState('');
   const { data: artikelen = [] } = useArtikelen();
@@ -67,26 +66,26 @@ export function ArtikelLocatiesTab() {
         <Input
           value={zoek}
           onChange={(e) => setZoek(e.target.value)}
-          placeholder="Zoek artikel…"
+          placeholder={tx('Zoek artikel…')}
           className="h-11 max-w-sm"
         />
-        <span className="text-xs text-muted-foreground">{telwoord(rijen.length, 'artikel', 'artikelen')}</span>
+        <span className="text-xs text-muted-foreground">{telwoord(rijen.length, tx('artikel'), tx('artikelen'))}</span>
       </div>
 
       {isLoading ? (
-        <div className="py-8 text-center text-sm text-muted-foreground">{mt("Laden…")}</div>
+        <div className="py-8 text-center text-sm text-muted-foreground">{tx('Laden…')}</div>
       ) : (
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{mt("Artikel")}</TableHead>
-                <TableHead>{mt("Minimum (bestelgrens)")}</TableHead>
-                <TableHead>{mt("Aanvullen tot")}</TableHead>
-                <TableHead>{mt("Aanvul-bron")}</TableHead>
-                <TableHead>{mt("Bron-vestiging")}</TableHead>
-                <TableHead>{mt("Opslag")}</TableHead>
-                <TableHead>{mt("Telvolgorde")}</TableHead>
+                <TableHead>{tx('Artikel')}</TableHead>
+                <TableHead>{tx('Minimum (bestelgrens)')}</TableHead>
+                <TableHead>{tx('Aanvullen tot')}</TableHead>
+                <TableHead>{tx('Aanvul-bron')}</TableHead>
+                <TableHead>{tx('Bron-vestiging')}</TableHead>
+                <TableHead>{tx('Opslag')}</TableHead>
+                <TableHead>{tx('Telvolgorde')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -102,7 +101,7 @@ export function ArtikelLocatiesTab() {
                     >
                       <SelectTrigger className="h-10 w-40"><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value={GEEN}>{mt("Onbekend")}</SelectItem>
+                        <SelectItem value={GEEN}>{tx('Onbekend')}</SelectItem>
                         {AANVUL_BRONNEN.map((b) => <SelectItem key={b} value={b}>{b.replace('_', ' ')}</SelectItem>)}
                       </SelectContent>
                     </Select>

@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { eenheidUitFormaat } from '@/lib/voorraad-formaat';
@@ -17,7 +18,7 @@ export interface VoorraadLade {
   rol?: 'werk' | 'reserve' | 'niet_tellen';
 }
 
-export const KOLOM_LABEL: Record<number, string> = { 1: 'Links', 2: 'Midden', 3: 'Rechts' };
+export const KOLOM_LABEL: Record<number, string> = { get 1() { return tx('Links'); }, get 2() { return tx('Midden'); }, get 3() { return tx('Rechts'); } };
 export const RIJ_LABEL: Record<number, string> = { 1: 'boven', 2: 'midden', 3: 'onder' };
 
 /** Staat deze groep buiten het 3x3-raster (bijvoorbeeld de flessen op het werkblad)? */

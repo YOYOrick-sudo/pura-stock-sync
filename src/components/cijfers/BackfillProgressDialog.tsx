@@ -1,4 +1,5 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { getalOpmaak } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
@@ -27,11 +28,11 @@ export type BackfillState = {
 
 function fmtEuro(n: number | null): string {
   if (n === null) return '—';
-  return new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+  return getalOpmaak({ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
 }
 function fmtInt(n: number | null): string {
   if (n === null) return '—';
-  return new Intl.NumberFormat('nl-NL').format(n);
+  return getalOpmaak().format(n);
 }
 function fmtDate(iso: string): string {
   return iso.slice(5); // MM-DD
@@ -52,8 +53,7 @@ export function BackfillProgressDialog({
   onCancel: () => void;
   onRetryFailed: () => void;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   if (!state) return null;
 
   const total = state.weken.length;
@@ -83,15 +83,15 @@ export function BackfillProgressDialog({
     const text = gefaald.map((w) => `${w.van} → ${w.tot}   ${w.fout ?? ''}`).join('\n');
     try {
       await navigator.clipboard.writeText(text);
-      toast({ title: mt("Gekopieerd"), description: `${gefaald.length} gefaalde weken op klembord` });
+      toast({ title: tx('Gekopieerd'), description: tx('{{v0}} gefaalde weken op klembord', { v0: gefaald.length }) });
     } catch {
-      toast({ title: mt("Kopiëren mislukt"), variant: 'destructive' });
+      toast({ title: tx('Kopiëren mislukt'), variant: 'destructive' });
     }
   };
 
   const handleClose = () => {
     if (!state.klaar && !state.geannuleerd) {
-      if (confirm('Backfill loopt nog. Echt annuleren? De huidige week loopt af, verdere weken worden overgeslagen.')) {
+      if (confirm(tx('Backfill loopt nog. Echt annuleren? De huidige week loopt af, verdere weken worden overgeslagen.'))) {
         onCancel();
       }
       return;
@@ -104,13 +104,13 @@ export function BackfillProgressDialog({
       <DialogContent className="max-w-3xl max-h-[85vh] flex flex-col p-0 gap-0">
         <DialogHeader className="p-5 pb-3 border-b border-border">
           <DialogTitle className="flex items-center gap-3">
-            <span>{mt("Backfill ")}{state.vestiging}</span>
+            <span>{tx('Backfill {{v0}}', { v0: state.vestiging })}</span>
             <span className="text-sm font-normal text-muted-foreground">— {huidigeWeekLabel}</span>
           </DialogTitle>
           <div className="mt-3 space-y-2">
             <Progress value={pct} className="h-2" />
             <div className="text-xs text-muted-foreground flex justify-between">
-              <span>{gedaan} / {total}{mt(" weken")}</span>
+              <span>{gedaan} / {total} {tx('weken')}</span>
               <span>{pct}%</span>
             </div>
           </div>
@@ -120,11 +120,11 @@ export function BackfillProgressDialog({
           <table className="w-full text-xs">
             <thead className="sticky top-0 bg-card z-10">
               <tr className="text-left text-muted-foreground border-b border-border">
-                <th className="py-2 pr-2 font-medium">{mt("week")}</th>
-                <th className="py-2 pr-2 font-medium">{mt("status")}</th>
-                <th className="py-2 pr-2 font-medium text-right">{mt("bonnen")}</th>
-                <th className="py-2 pr-2 font-medium text-right">{mt("omzet")}</th>
-                <th className="py-2 pr-2 font-medium text-right">{mt("duur")}</th>
+                <th className="py-2 pr-2 font-medium">{tx('week')}</th>
+                <th className="py-2 pr-2 font-medium">{tx('status')}</th>
+                <th className="py-2 pr-2 font-medium text-right">{tx('bonnen')}</th>
+                <th className="py-2 pr-2 font-medium text-right">{tx('omzet')}</th>
+                <th className="py-2 pr-2 font-medium text-right">{tx('duur')}</th>
               </tr>
             </thead>
             <tbody>
@@ -136,13 +136,14 @@ export function BackfillProgressDialog({
                   <td className="py-2 pr-2">
                     {w.status === 'bezig' ? (
                       <span className="inline-flex items-center gap-1 text-primary">
-                        <Loader2 className="w-3 h-3 animate-spin" />{mt(" bezig\n                      ")}</span>
+                        <Loader2 className="w-3 h-3 animate-spin" /> {tx('bezig')}
+                      </span>
                     ) : w.status === 'ok' ? (
-                      <StatusBadge tone="success">{mt("ok")}</StatusBadge>
+                      <StatusBadge tone="success">{tx('ok')}</StatusBadge>
                     ) : w.status === 'fout' ? (
-                      <StatusBadge tone="danger">{mt("fout")}</StatusBadge>
+                      <StatusBadge tone="danger">{tx('fout')}</StatusBadge>
                     ) : (
-                      <span className="text-muted-foreground">{mt("wachtend")}</span>
+                      <span className="text-muted-foreground">{tx('wachtend')}</span>
                     )}
                   </td>
                   <td className="py-2 pr-2 text-right font-mono">{fmtInt(w.bonnen)}</td>
@@ -156,7 +157,7 @@ export function BackfillProgressDialog({
           {state.klaar && gefaald.length > 0 && (
             <div className="mt-5 rounded-[14px] border border-destructive/30 bg-destructive/5 p-4">
               <div className="text-sm font-semibold text-destructive mb-2">
-                {gefaald.length} {gefaald.length === 1 ? mt("week faalde") : mt("weken faalden")}
+                {gefaald.length} {gefaald.length === 1 ? tx('week faalde') : tx('weken faalden')}
               </div>
               <div className="space-y-1 text-xs font-mono">
                 {gefaald.map((w) => (
@@ -168,9 +169,11 @@ export function BackfillProgressDialog({
               </div>
               <div className="flex gap-2 mt-3">
                 <Button size="sm" onClick={onRetryFailed}>
-                  <RefreshCw className="w-3.5 h-3.5 mr-2" />{mt(" Opnieuw proberen\n                ")}</Button>
+                  <RefreshCw className="w-3.5 h-3.5 mr-2" /> {tx('Opnieuw proberen')}
+                </Button>
                 <Button size="sm" variant="outline" onClick={copyFailed}>
-                  <Copy className="w-3.5 h-3.5 mr-2" />{mt(" Kopieer als tekst\n                ")}</Button>
+                  <Copy className="w-3.5 h-3.5 mr-2" /> {tx('Kopieer als tekst')}
+                </Button>
               </div>
             </div>
           )}
@@ -178,21 +181,21 @@ export function BackfillProgressDialog({
 
         <div className="border-t border-border p-4 flex items-center gap-4 bg-muted/30">
           <div className="flex-1 text-xs">
-            <span className="font-semibold text-foreground">{mt("Verwerkt:")}</span>{' '}
+            <span className="font-semibold text-foreground">{tx('Verwerkt:')}</span>{' '}
             <span className="text-muted-foreground">
-              {gedaan}{mt(" weken · ")}{fmtInt(totBonnen)}{mt(" bonnen ·")}{' '}
+              {tx('{{v0}} weken · {{v1}} bonnen ·', { v0: gedaan, v1: fmtInt(totBonnen) })}
               <span className="text-foreground font-medium">{fmtEuro(totOmzet)}</span>
               {foutCount > 0 && (
-                <> · <span className="text-destructive font-medium">{foutCount}{mt(" gefaald")}</span></>
+                <> · <span className="text-destructive font-medium">{tx('{{v0}} gefaald', { v0: foutCount })}</span></>
               )}
               {okCount > 0 && foutCount === 0 && gedaan === total && (
-                <> · <span className="text-success font-medium">{mt("alles ok")}</span></>
+                <> · <span className="text-success font-medium">{tx('alles ok')}</span></>
               )}
             </span>
           </div>
           <Button size="sm" variant={state.klaar ? 'default' : 'outline'} onClick={handleClose}>
             <X className="w-3.5 h-3.5 mr-2" />
-            {state.klaar ? mt("Sluiten") : mt("Stop backfill")}
+            {state.klaar ? tx('Sluiten') : tx('Stop backfill')}
           </Button>
         </div>
       </DialogContent>

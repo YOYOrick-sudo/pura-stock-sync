@@ -1,11 +1,13 @@
+import { taalTag } from '@/i18n/datum';
+import { tx } from '@/i18n/tx';
 const STATUS_LABELS: Record<string, string> = {
-  nieuw: 'Nieuw',
-  in_notion: 'In Notion',
-  op_agenda: 'Op de agenda',
-  besproken: 'Besproken',
-  doorgeschoven: 'Doorgeschoven',
-  afgevallen: 'Afgevallen',
-  test: 'Test',
+  get nieuw() { return tx('Nieuw'); },
+  get in_notion() { return tx('In Notion'); },
+  get op_agenda() { return tx('Op de agenda'); },
+  get besproken() { return tx('Besproken'); },
+  get doorgeschoven() { return tx('Doorgeschoven'); },
+  get afgevallen() { return tx('Afgevallen'); },
+  get test() { return tx('Test'); },
 };
 
 export function mtStatusLabel(status: string | null | undefined): string {
@@ -17,7 +19,7 @@ export function mtStatusLabel(status: string | null | undefined): string {
 export const MT_ROUTES = ['/mt-punt'];
 
 export function formatNlDatumTijd(iso: string): string {
-  return new Date(iso).toLocaleString('nl-NL', {
+  return new Date(iso).toLocaleString(taalTag(), {
     timeZone: 'Europe/Amsterdam',
     day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit',
   });

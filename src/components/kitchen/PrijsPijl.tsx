@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -7,8 +7,7 @@ import { pijlRichting, prijsTooltip, type PrijsSignaal } from '@/lib/prijsSignaa
 
 /** Klein, rustig prijsicoon: alleen zichtbaar als de prijs duidelijk afwijkt van normaal. */
 export function PrijsPijl({ signaal, eenheid, alleenDuurder = false }: { signaal: PrijsSignaal | null; eenheid?: string | null; alleenDuurder?: boolean }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [open, setOpen] = useState(false);
   const richting = pijlRichting(signaal);
   if (!signaal || !richting || (alleenDuurder && richting === 'omlaag')) return null;
@@ -16,7 +15,7 @@ export function PrijsPijl({ signaal, eenheid, alleenDuurder = false }: { signaal
   const inhoud = (
     <span className="block text-sm">
       {tekst}
-      <span className="block text-xs text-muted-foreground">{mt("per ")}{eenheid || 'besteleenheid'}{mt(", excl. btw")}</span>
+      <span className="block text-xs text-muted-foreground">{tx('per {{v0}}, excl. btw', { v0: eenheid || 'besteleenheid' })}</span>
     </span>
   );
   const Icoon = richting === 'omlaag' ? ArrowDown : ArrowUp;
@@ -28,7 +27,7 @@ export function PrijsPijl({ signaal, eenheid, alleenDuurder = false }: { signaal
             <button
               type="button"
               onClick={(e) => e.stopPropagation()}
-              aria-label={`Prijs ${richting === 'omlaag' ? 'gedaald' : 'gestegen'}: ${tekst}`}
+              aria-label={tx('Prijs {{v0}}: {{v1}}', { v0: richting === 'omlaag' ? 'gedaald' : 'gestegen', v1: tekst })}
               className="-m-2 inline-flex items-center justify-center p-2"
             >
               <Icoon className={richting === 'omlaag' ? 'h-3.5 w-3.5 text-primary' : (alleenDuurder ? 'h-3.5 w-3.5 text-warning' : 'h-3.5 w-3.5 text-destructive')} />

@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -21,8 +21,7 @@ interface ColorPickerModalProps {
 }
 
 export function ColorPickerModal({ open, initialColor, onClose, onSelect }: ColorPickerModalProps) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const [color, setColor] = useState(initialColor);
   const textColor = getTextColorForBg(color);
@@ -31,7 +30,7 @@ export function ColorPickerModal({ open, initialColor, onClose, onSelect }: Colo
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className={isMobile ? 'max-w-[500px] min-w-0 [&_.grid]:!grid-cols-4 [&_button]:min-h-11 [&_button]:min-w-11 [&_input]:h-11 [&_input]:text-base' : 'max-w-[500px]'}>
         <DialogHeader>
-          <DialogTitle>{mt("Kies een kleur")}</DialogTitle>
+          <DialogTitle>{tx('Kies een kleur')}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div className="grid grid-cols-6 gap-2">
@@ -42,12 +41,12 @@ export function ColorPickerModal({ open, initialColor, onClose, onSelect }: Colo
                 onClick={() => setColor(p)}
                 className={`h-12 rounded-[10px] border-2 transition-all ${color.toLowerCase() === p.toLowerCase() ? "border-foreground scale-105" : "border-transparent hover:scale-105"}`}
                 style={{ backgroundColor: p }}
-                aria-label={`Kleur ${p}`}
+                aria-label={tx('Kleur {{v0}}', { v0: p })}
               />
             ))}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="color-hex">{mt("Hex-code")}</Label>
+            <Label htmlFor="color-hex">{tx('Hex-code')}</Label>
             <Input
               id="color-hex"
               value={color}
@@ -58,11 +57,13 @@ export function ColorPickerModal({ open, initialColor, onClose, onSelect }: Colo
           <div
             className="h-16 rounded-[14px] flex items-center justify-center font-medium"
             style={{ backgroundColor: color, color: textColor }}
-          >{mt("\n            Voorbeeld\n          ")}</div>
+          >
+            {tx('Voorbeeld')}
+          </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>{mt("Annuleren")}</Button>
-          <Button onClick={() => { onSelect(color); onClose(); }}>{mt("Kies kleur")}</Button>
+          <Button variant="outline" onClick={onClose}>{tx('Annuleren')}</Button>
+          <Button onClick={() => { onSelect(color); onClose(); }}>{tx('Kies kleur')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

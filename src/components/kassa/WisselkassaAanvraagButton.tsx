@@ -1,4 +1,5 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { taalTag } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -16,8 +17,7 @@ import { devError } from '@/lib/devLog';
  * Wordt gebruikt op het kassatelblad en in kas-controle.
  */
 export function WisselkassaAanvraagButton() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const { userLocation } = useUserLocation();
   const displayLocation = getLocationDisplayName(userLocation);
   const [open, setOpen] = useState(false);
@@ -31,13 +31,13 @@ export function WisselkassaAanvraagButton() {
 
   const verstuur = async () => {
     if (!userLocation) {
-      toast.error(mt("Geen vestiging bekend. Probeer opnieuw in te loggen."));
+      toast.error(tx('Geen vestiging bekend. Probeer opnieuw in te loggen.'));
       return;
     }
 
     const trimmedNaam = naam.trim();
     if (trimmedNaam.length < 2) {
-      toast.error(mt("Vul je naam in zodat Helga weet wie de aanvraag doet."));
+      toast.error(tx('Vul je naam in zodat Helga weet wie de aanvraag doet.'));
       return;
     }
 
@@ -49,7 +49,7 @@ export function WisselkassaAanvraagButton() {
     try {
       const aanvrager = trimmedNaam;
 
-      const tijdstip = new Date().toLocaleString('nl-NL', {
+      const tijdstip = new Date().toLocaleString(taalTag(), {
         day: 'numeric', month: 'short', year: 'numeric',
         hour: '2-digit', minute: '2-digit',
       });
@@ -67,14 +67,14 @@ export function WisselkassaAanvraagButton() {
 
       await Promise.race([werk, timeout]);
 
-      toast.success(mt("Aanvraag verstuurd."));
+      toast.success(tx('Aanvraag verstuurd.'));
       setOpen(false);
     } catch (e: any) {
       devError(e);
       if (e?.message === 'timeout') {
-        toast.error(mt("Versturen duurde te lang — probeer het opnieuw."));
+        toast.error(tx('Versturen duurde te lang — probeer het opnieuw.'));
       } else {
-        toast.error(mt("Versturen mislukt. Probeer het opnieuw."));
+        toast.error(tx('Versturen mislukt. Probeer het opnieuw.'));
       }
     } finally {
       setSending(false);
@@ -89,16 +89,18 @@ export function WisselkassaAanvraagButton() {
         onClick={openDialog}
         style={{ minHeight: 44 }}
       >
-        <Banknote className="h-4 w-4 mr-2" />{mt("\n        Nieuwe wisselkassa\n      ")}</Button>
+        <Banknote className="h-4 w-4 mr-2" />
+        {tx('Nieuwe wisselkassa')}
+      </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent style={{ maxWidth: 420 }}>
           <DialogHeader>
-            <DialogTitle>{mt("Nieuwe wisselkassa aanvragen")}</DialogTitle>
+            <DialogTitle>{tx('Nieuwe wisselkassa aanvragen')}</DialogTitle>
           </DialogHeader>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 8 }}>
             <div>
-              <label style={{ fontSize: 12, fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase' }}>{mt("Vestiging")}</label>
+              <label style={{ fontSize: 12, fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase' }}>{tx('Vestiging')}</label>
               <div
                 style={{
                   width: '100%', marginTop: 4, padding: '10px 12px', minHeight: 44,
@@ -107,16 +109,16 @@ export function WisselkassaAanvraagButton() {
                   display: 'flex', alignItems: 'center',
                 }}
               >
-                {displayLocation || 'Onbekend'}
+                {displayLocation || tx('Onbekend')}
               </div>
             </div>
 
             <div>
-              <label style={{ fontSize: 12, fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase' }}>{mt("Jouw naam")}</label>
+              <label style={{ fontSize: 12, fontWeight: 600, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase' }}>{tx('Jouw naam')}</label>
               <Input
                 value={naam}
                 onChange={e => setNaam(e.target.value)}
-                placeholder={mt("Bijv. Sanne")}
+                placeholder={tx('Bijv. Sanne')}
                 autoFocus
                 style={{ marginTop: 4, borderRadius: 14, minHeight: 44 }}
               />
@@ -127,7 +129,9 @@ export function WisselkassaAanvraagButton() {
               disabled={sending || naam.trim().length < 2}
               style={{ minHeight: 44 }}
             >
-              {sending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}{mt("\n              Aanvraag versturen\n            ")}</Button>
+              {sending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              {tx('Aanvraag versturen')}
+            </Button>
           </div>
         </DialogContent>
       </Dialog>

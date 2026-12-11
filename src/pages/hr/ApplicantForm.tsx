@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SidebarLayout } from '@/components/SidebarLayout';
@@ -36,8 +36,7 @@ const SOURCES = [
 ];
 
 export default function ApplicantForm() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const createCandidate = useCreateCandidate();
@@ -121,16 +120,18 @@ export default function ApplicantForm() {
           className="mb-4 -ml-2"
           onClick={() => navigate('/hr')}
         >
-          <ArrowLeft className="h-4 w-4 mr-2" />{mt("\n          Terug\n        ")}</Button>
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          {tx('Terug')}
+        </Button>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Personal Info */}
           <Card className="p-4">
-            <h2 className="font-semibold text-foreground mb-4">{mt("Persoonlijke Gegevens")}</h2>
+            <h2 className="font-semibold text-foreground mb-4">{tx('Persoonlijke Gegevens')}</h2>
             
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="first_name">{mt("Voornaam *")}</Label>
+                <Label htmlFor="first_name">{tx('Voornaam *')}</Label>
                 <Input
                   id="first_name"
                   value={formData.first_name}
@@ -139,7 +140,7 @@ export default function ApplicantForm() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="last_name">{mt("Achternaam *")}</Label>
+                <Label htmlFor="last_name">{tx('Achternaam *')}</Label>
                 <Input
                   id="last_name"
                   value={formData.last_name}
@@ -151,7 +152,7 @@ export default function ApplicantForm() {
 
             <div className="grid grid-cols-2 gap-4 mt-4">
               <div className="space-y-2">
-                <Label htmlFor="email">{mt("E-mail")}</Label>
+                <Label htmlFor="email">{tx('E-mail')}</Label>
                 <Input
                   id="email"
                   type="email"
@@ -160,7 +161,7 @@ export default function ApplicantForm() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="phone">{mt("Telefoon")}</Label>
+                <Label htmlFor="phone">{tx('Telefoon')}</Label>
                 <Input
                   id="phone"
                   type="tel"
@@ -171,7 +172,7 @@ export default function ApplicantForm() {
             </div>
 
             <div className="mt-4 space-y-2">
-              <Label htmlFor="nationality">{mt("Nationaliteit")}</Label>
+              <Label htmlFor="nationality">{tx('Nationaliteit')}</Label>
               <Input
                 id="nationality"
                 value={formData.nationality}
@@ -182,27 +183,27 @@ export default function ApplicantForm() {
 
           {/* Application Info */}
           <Card className="p-4">
-            <h2 className="font-semibold text-foreground mb-4">{mt("Sollicitatie")}</h2>
+            <h2 className="font-semibold text-foreground mb-4">{tx('Sollicitatie')}</h2>
             
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="position">{mt("Functie *")}</Label>
+                <Label htmlFor="position">{tx('Functie *')}</Label>
                 <Select value={formData.position} onValueChange={(v) => handleChange('position', v)}>
                   <SelectTrigger>
-                    <SelectValue placeholder={mt("Selecteer functie")} />
+                    <SelectValue placeholder={tx('Selecteer functie')} />
                   </SelectTrigger>
                   <SelectContent>
                     {POSITIONS.map((pos) => (
-                      <SelectItem key={pos} value={pos}>{pos}</SelectItem>
+                      <SelectItem key={pos} value={pos}>{tx(pos)}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="target_location">{mt("Locatie")}</Label>
+                <Label htmlFor="target_location">{tx('Locatie')}</Label>
                 <Select value={formData.target_location} onValueChange={(v) => handleChange('target_location', v)}>
                   <SelectTrigger>
-                    <SelectValue placeholder={mt("Selecteer locatie")} />
+                    <SelectValue placeholder={tx('Selecteer locatie')} />
                   </SelectTrigger>
                   <SelectContent>
                     {LOCATIONS.map((loc) => (
@@ -215,25 +216,25 @@ export default function ApplicantForm() {
 
             <div className="grid grid-cols-2 gap-4 mt-4">
               <div className="space-y-2">
-                <Label htmlFor="source">{mt("Bron")}</Label>
+                <Label htmlFor="source">{tx('Bron')}</Label>
                 <Select value={formData.source} onValueChange={(v) => handleChange('source', v)}>
                   <SelectTrigger>
-                    <SelectValue placeholder={mt("Hoe gevonden?")} />
+                    <SelectValue placeholder={tx('Hoe gevonden?')} />
                   </SelectTrigger>
                   <SelectContent>
                     {SOURCES.map((src) => (
-                      <SelectItem key={src} value={src}>{src}</SelectItem>
+                      <SelectItem key={src} value={src}>{tx(src)}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="season">{mt("Seizoen")}</Label>
+                <Label htmlFor="season">{tx('Seizoen')}</Label>
                 <Input
                   id="season"
                   value={formData.season}
                   onChange={(e) => handleChange('season', e.target.value)}
-                  placeholder={mt("bijv. 2026 of Zomer 2026")}
+                  placeholder={tx('bijv. 2026 of Zomer 2026')}
                 />
               </div>
             </div>
@@ -241,25 +242,25 @@ export default function ApplicantForm() {
 
           {/* Workflow */}
           <Card className="p-4">
-            <h2 className="font-semibold text-foreground mb-4">{mt("Eerste Actie")}</h2>
+            <h2 className="font-semibold text-foreground mb-4">{tx('Eerste Actie')}</h2>
             
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="next_action_type">{mt("Volgende actie")}</Label>
+                <Label htmlFor="next_action_type">{tx('Volgende actie')}</Label>
                 <Select value={formData.next_action_type} onValueChange={(v) => handleChange('next_action_type', v)}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Bellen">{mt("Bellen")}</SelectItem>
-                    <SelectItem value="WhatsApp sturen">{mt("WhatsApp sturen")}</SelectItem>
-                    <SelectItem value="E-mail sturen">{mt("E-mail sturen")}</SelectItem>
-                    <SelectItem value="CV bekijken">{mt("CV bekijken")}</SelectItem>
+                    <SelectItem value="Bellen">{tx('Bellen')}</SelectItem>
+                    <SelectItem value="WhatsApp sturen">{tx('WhatsApp sturen')}</SelectItem>
+                    <SelectItem value="E-mail sturen">{tx('E-mail sturen')}</SelectItem>
+                    <SelectItem value="CV bekijken">{tx('CV bekijken')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="next_action_days">{mt("Binnen (dagen)")}</Label>
+                <Label htmlFor="next_action_days">{tx('Binnen (dagen)')}</Label>
                 <Select 
                   value={formData.next_action_days.toString()} 
                   onValueChange={(v) => handleChange('next_action_days', parseInt(v))}
@@ -268,11 +269,11 @@ export default function ApplicantForm() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="1">{mt("1 dag")}</SelectItem>
-                    <SelectItem value="2">{mt("2 dagen")}</SelectItem>
-                    <SelectItem value="3">{mt("3 dagen")}</SelectItem>
-                    <SelectItem value="5">{mt("5 dagen")}</SelectItem>
-                    <SelectItem value="7">{mt("1 week")}</SelectItem>
+                    <SelectItem value="1">{tx('1 dag')}</SelectItem>
+                    <SelectItem value="2">{tx('2 dagen')}</SelectItem>
+                    <SelectItem value="3">{tx('3 dagen')}</SelectItem>
+                    <SelectItem value="5">{tx('5 dagen')}</SelectItem>
+                    <SelectItem value="7">{tx('1 week')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -281,20 +282,22 @@ export default function ApplicantForm() {
 
           {/* Notes */}
           <Card className="p-4">
-            <h2 className="font-semibold text-foreground mb-4">{mt("Notities")}</h2>
+            <h2 className="font-semibold text-foreground mb-4">{tx('Notities')}</h2>
             <Textarea
               value={formData.notes}
               onChange={(e) => handleChange('notes', e.target.value)}
-              placeholder={mt("Eventuele opmerkingen...")}
+              placeholder={tx('Eventuele opmerkingen...')}
               rows={3}
             />
           </Card>
 
           {/* Submit */}
           <div className="flex justify-end gap-3">
-            <Button type="button" variant="outline" onClick={() => navigate('/hr')}>{mt("\n              Annuleren\n            ")}</Button>
+            <Button type="button" variant="outline" onClick={() => navigate('/hr')}>
+              {tx('Annuleren')}
+            </Button>
             <Button type="submit" disabled={!isValid || isSubmitting}>
-              {isSubmitting ? mt("Bezig...") : mt("Kandidaat Toevoegen")}
+              {isSubmitting ? tx('Bezig...') : tx('Kandidaat Toevoegen')}
             </Button>
           </div>
         </form>

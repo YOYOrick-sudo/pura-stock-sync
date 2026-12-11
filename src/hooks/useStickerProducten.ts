@@ -38,17 +38,16 @@ export function useStickerSuggesties(term: string) {
       let query = supabase
         .from('sticker_producten')
         .select('id, naam, laatst_type, laatst_tht_dagen, keer_geprint')
-        .eq('vestiging', userLocation)
         .order('keer_geprint', { ascending: false })
         .limit(8);
+      if (userLocation !== 'West') query = query.eq('vestiging', userLocation);
       if (q.length >= 1) {
         query = query.ilike('naam', `%${q}%`);
       }
       const { data, error } = await query;
       if (error) throw error;
       const eigen = (data ?? []) as StickerProduct[];
-      if (q.length < 2) return eigen;
-      // Recepten en halffabricaten zijn gedeeld: op elke vestiging printbaar.
+      if (userLocation !== 'Midsland' || q.length < 2) return eigen;
       const { data: recepten, error: rErr } = await supabase
         .from('recipes')
         .select('id, name, tht_dagen')
@@ -72,12 +71,13 @@ export function useTopStickerProducten(limit = 9) {
     queryKey: ['sticker-top', userLocation, limit],
     enabled: !!userLocation,
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from('sticker_producten')
         .select('id, naam, laatst_type, laatst_tht_dagen, keer_geprint')
-        .eq('vestiging', userLocation)
         .order('keer_geprint', { ascending: false })
         .limit(limit);
+      if (userLocation !== 'West') query = query.eq('vestiging', userLocation);
+      const { data, error } = await query;
       if (error) throw error;
       return (data ?? []) as StickerProduct[];
     },
@@ -120,14 +120,12 @@ export function useCreateStickerPrintJob() {
       // De sticker staat al in de wachtrij. Een mislukte telstap mag de
       // mutatie niet laten falen, anders wordt de printopdracht herhaald.
       try {
-        await registreerStickerGebruik(input.type, (type) => metHerstel(() =>
-          supabase.rpc('sticker_producten_bump_vestiging', {
-            _vestiging: userLocation,
-            _naam: input.naam,
-            _type: type,
-            _tht: input.type === 'vrij' ? null : (input.tht_dagen ?? null),
-          }),
-        ));
+        await registreerStickerGebruik(input.type, (type) => {
+          const velden = { _naam: input.naam, _type: type, _tht: input.type === 'vrij' ? null : (input.tht_dagen ?? null) };
+          return metHerstel(() => userLocation === 'West'
+            ? supabase.rpc('sticker_producten_bump', velden)
+            : supabase.rpc('sticker_producten_bump_vestiging', { ...velden, _vestiging: userLocation }));
+        });
       } catch (fout) {
         console.warn('Stickerregistratie mislukt', fout);
       }

@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -12,8 +12,7 @@ interface Props { periode: Periode; vestigingKeuze: VestKeuze; van: string; tot:
 type Row = { isodow: number; gem_periode: number; gem_referentie: number; delta_pct: number | null };
 
 export function CijfersWeekdagVergelijk({ periode, vestigingKeuze, van, tot }: Props) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const vestigingen = vestigingenVan(vestigingKeuze);
   const q = useQuery({
     queryKey: ['cijfers-weekdag', periode, vestigingKeuze, van, tot],
@@ -43,11 +42,11 @@ export function CijfersWeekdagVergelijk({ periode, vestigingKeuze, van, tot }: P
 
   return (
     <div className="bg-card border border-border rounded-[20px] shadow-card cj-card-in h-full flex flex-col" style={{ padding: '22px 24px 16px' }}>
-      <div style={{ fontSize: 15, fontWeight: 600, color: 'hsl(var(--foreground))' }}>{mt("Omzet per weekdag")}</div>
-      <div style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))', marginTop: 3 }}>{mt("Gemiddeld · drukste dag uitgelicht")}</div>
+      <div style={{ fontSize: 15, fontWeight: 600, color: 'hsl(var(--foreground))' }}>{tx('Omzet per weekdag')}</div>
+      <div style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))', marginTop: 3 }}>{tx('Gemiddeld · drukste dag uitgelicht')}</div>
       <div style={{ marginTop: 14 }}>
         {vals.length === 0 || Math.max(...vals) === 0
-          ? <div className="py-10 text-center text-sm text-muted-foreground">{mt("Geen data.")}</div>
+          ? <div className="py-10 text-center text-sm text-muted-foreground">{tx('Geen data.')}</div>
           : <BarChart labels={labels} vals={vals} />}
       </div>
     </div>

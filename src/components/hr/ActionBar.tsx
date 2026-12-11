@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -36,8 +36,7 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
 };
 
 export function ActionBar({ applicationId, currentStatus }: ActionBarProps) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const [showNextActionModal, setShowNextActionModal] = useState(false);
   const [pendingAction, setPendingAction] = useState<{
@@ -87,7 +86,8 @@ export function ActionBar({ applicationId, currentStatus }: ActionBarProps) {
   if (FINAL_STATUSES.includes(currentStatus)) {
     return (
       <Card className="p-4 bg-muted/50">
-        <p className="text-center text-muted-foreground">{mt("\n          Deze sollicitatie is afgerond (status: ")}{currentStatus})
+        <p className="text-center text-muted-foreground">
+          {tx('Deze sollicitatie is afgerond (status: {{v0}})', { v0: currentStatus })}
         </p>
       </Card>
     );
@@ -100,7 +100,7 @@ export function ActionBar({ applicationId, currentStatus }: ActionBarProps) {
   return (
     <>
       <Card className="p-4">
-        <h3 className="font-semibold text-foreground mb-3">{mt("Acties")}</h3>
+        <h3 className="font-semibold text-foreground mb-3">{tx('Acties')}</h3>
         
         {/* Contact Actions */}
         <div className="flex flex-wrap gap-2 mb-3">

@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { Warehouse } from 'lucide-react';
 import { toast } from 'sonner';
@@ -23,8 +23,7 @@ export function InternOnderwegV2Kaart({
   onOntvangen: (a: Aanvraag, aantal: number | null, opmerking: string | null) => Promise<unknown>;
   onAnnuleren: (a: Aanvraag, aantal: number) => Promise<unknown>;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const open = aanvragen.filter((a) => openRestant(a) > 0);
   const [ander, setAnder] = useState<{ id: string; aantal: number; opmerking: string } | null>(null);
   const [annuleren, setAnnuleren] = useState<Aanvraag | null>(null);
@@ -34,7 +33,7 @@ export function InternOnderwegV2Kaart({
       const uit = await onOntvangen(a, aantal, opmerking);
       setAnder(null);
       const reden = voorraadRedenUit(uit);
-      toast.success(reden ? `${a.naam} ontvangen. ${reden}` : `${a.naam} ontvangen`);
+      toast.success(reden ? tx('{{v0}} ontvangen. {{v1}}', { v0: a.naam, v1: reden }) : tx('{{v0}} ontvangen', { v0: a.naam }));
     } catch (e) {
       toast.error(foutTekst(e));
     }
@@ -43,7 +42,7 @@ export function InternOnderwegV2Kaart({
   if (open.length === 0) return null;
 
   return (
-    <LijstKaart kop={<KaartKop icoon={Warehouse} titel={mt("Van Midsland")} teller={open.length} />}>
+    <LijstKaart kop={<KaartKop icoon={Warehouse} titel={tx('Van Midsland')} teller={open.length} />}>
       <div className="divide-y divide-border">
         {open.map((a) => {
           const status = statusWeergave(a, vandaag);
@@ -56,32 +55,40 @@ export function InternOnderwegV2Kaart({
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-medium text-foreground">{a.naam}</p>
                     <StatusBadge tone={status.toon}>{status.label}</StatusBadge>
-                    {status.verstreken && <StatusBadge tone="warning">{mt("Levermoment verstreken")}</StatusBadge>}
+                    {status.verstreken && <StatusBadge tone="warning">{tx('Levermoment verstreken')}</StatusBadge>}
                   </div>
                   <p className="text-sm text-muted-foreground">
                     {[aantalRegel(a), a.verwachte_leverdag ? `leverdag ${leverdagTekst(a.verwachte_leverdag)}` : ''].filter(Boolean).join(' · ')}
                   </p>
                   {status.ontvangstVerschil != null && (
-                    <p className="text-sm text-foreground">{mt("Ontvangstverschil ")}{status.ontvangstVerschil > 0 ? '+' : ''}{status.ontvangstVerschil}{mt(". Het restant blijft open.")}</p>
+                    <p className="text-sm text-foreground">{tx('Ontvangstverschil {{v0}}{{v1}}. Het restant blijft open.', { v0: status.ontvangstVerschil > 0 ? '+' : '', v1: status.ontvangstVerschil })}</p>
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {onderweg > 0 && !openAnder && (
-                    <Button type="button" size="touch" className="min-w-[8rem]" aria-label={`Ontvangen ${a.naam}`} disabled={bezig} onClick={() => ontvangen(a, null, null)}>{mt("\n                      Ontvangen\n                    ")}</Button>
+                    <Button type="button" size="touch" className="min-w-[8rem]" aria-label={tx('Ontvangen {{v0}}', { v0: a.naam })} disabled={bezig} onClick={() => ontvangen(a, null, null)}>
+                      {tx('Ontvangen')}
+                    </Button>
                   )}
                   {onderweg > 0 && (
-                    <Button type="button" size="touch" variant="outline" aria-label={`Ander aantal ontvangen ${a.naam}`} onClick={() => setAnder({ id: a.id, aantal: onderweg, opmerking: '' })}>{mt("\n                      Ander aantal\n                    ")}</Button>
+                    <Button type="button" size="touch" variant="outline" aria-label={tx('Ander aantal ontvangen {{v0}}', { v0: a.naam })} onClick={() => setAnder({ id: a.id, aantal: onderweg, opmerking: '' })}>
+                      {tx('Ander aantal')}
+                    </Button>
                   )}
                   {magAnnuleren(a) && (
-                    <Button type="button" size="touch" variant="ghost" aria-label={`Annuleren ${a.naam}`} onClick={() => setAnnuleren(a)}>{mt("\n                      Annuleren\n                    ")}</Button>
+                    <Button type="button" size="touch" variant="ghost" aria-label={tx('Annuleren {{v0}}', { v0: a.naam })} onClick={() => setAnnuleren(a)}>
+                      {tx('Annuleren')}
+                    </Button>
                   )}
                 </div>
               </div>
               {openAnder && ander && (
                 <div className="space-y-2">
-                  <AantalStapper waarde={ander.aantal} min={0} max={onderweg} eenheid={a.eenheid} label={`Ontvangen aantal ${a.naam}`} onChange={(n) => setAnder((h) => h && h.id === a.id ? { ...h, aantal: n } : h)} />
-                  <Textarea value={ander.opmerking} onChange={(e) => setAnder((h) => h && h.id === a.id ? { ...h, opmerking: e.target.value } : h)} placeholder={mt("Opmerking (optioneel)")} className="text-base" />
-                  <Button type="button" size="touch" aria-label={`Ontvangen ${a.naam} ander aantal`} disabled={bezig} onClick={() => ontvangen(a, ander.aantal, ander.opmerking.trim() || null)}>{mt("\n                    Ontvangen\n                  ")}</Button>
+                  <AantalStapper waarde={ander.aantal} min={0} max={onderweg} eenheid={a.eenheid} label={tx('Ontvangen aantal {{v0}}', { v0: a.naam })} onChange={(n) => setAnder((h) => h && h.id === a.id ? { ...h, aantal: n } : h)} />
+                  <Textarea value={ander.opmerking} onChange={(e) => setAnder((h) => h && h.id === a.id ? { ...h, opmerking: e.target.value } : h)} placeholder={tx('Opmerking (optioneel)')} className="text-base" />
+                  <Button type="button" size="touch" aria-label={tx('Ontvangen {{v0}} ander aantal', { v0: a.naam })} disabled={bezig} onClick={() => ontvangen(a, ander.aantal, ander.opmerking.trim() || null)}>
+                    {tx('Ontvangen')}
+                  </Button>
                 </div>
               )}
             </div>
@@ -91,7 +98,7 @@ export function InternOnderwegV2Kaart({
       <Bevestig
         open={!!annuleren}
         onOpenChange={(openDialog) => !openDialog && setAnnuleren(null)}
-        titel={annuleren ? `${annuleren.naam} annuleren?` : mt("Annuleren")}
+        titel={annuleren ? `${annuleren.naam} annuleren?` : tx('Annuleren')}
         tekst={annuleren ? annuleerTekst(annuleren) : ''}
         actie="Ja, annuleren"
         onBevestig={() => {

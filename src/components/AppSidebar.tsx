@@ -72,7 +72,7 @@ export function AppSidebar({ onNavigate, mobile = false }: AppSidebarProps = {})
         />
       }
       items={navigationItems.map(item => ({
-        title: item.url === '/taken-bediening' && userLocation === 'West' ? t('algemeen.taken')
+        title: userLocation !== 'Midsland' ? (item.url === '/taken-bediening' && userLocation === 'West' ? 'Taken' : item.title)
           : item.url === '/taken-bediening' && userLocation === 'Midsland' ? tf(takenApparaat === 'keuken' ? 'Taken keuken' : 'Taken bediening')
           : t(`nav.${item.url}`, { defaultValue: item.title}),
         icon: item.icon,
@@ -85,7 +85,11 @@ export function AppSidebar({ onNavigate, mobile = false }: AppSidebarProps = {})
       onToggle={() => setCollapsed(!collapsed)}
       allowCollapse={!mobile}
       mobile={mobile}
-      footerSlot={!collapsed ? <div className="flex flex-wrap items-center gap-2"><ThemeToggle /><TaalKeuze /></div> : undefined}
+      footerSlot={userLocation === 'Midsland'
+        ? collapsed
+          ? <TaalKeuze compact />
+          : <div className="flex flex-col items-start gap-1"><ThemeToggle /><TaalKeuze /></div>
+        : !collapsed && <ThemeToggle />}
       logoutSlot={
         <Button
           variant="ghost"

@@ -4,13 +4,13 @@ import { TALEN, VOERTAAL } from '@/lib/taalTerugval';
 import nl from './nl.json';
 import en from './en.json';
 import es from './es.json';
-import midslandNl from './midsland-nl.json';
-import midslandEn from './midsland-en.json';
-import midslandEs from './midsland-es.json';
+import uiEn from './ui.en.json';
+import uiEs from './ui.es.json';
+import { onderhoudEn, onderhoudEs } from './onderhoud';
 
 export const TAAL_SLEUTEL = 'app-taal';
 
-function opgeslagenTaal() {
+export function opgeslagenTaal() {
   try {
     const t = localStorage.getItem(TAAL_SLEUTEL);
     return t && (TALEN as readonly string[]).includes(t) ? t : VOERTAAL;
@@ -20,20 +20,12 @@ function opgeslagenTaal() {
 }
 
 void i18n.use(initReactI18next).init({
-  resources: {
-    nl: { translation: nl, midsland: midslandNl },
-    en: { translation: en, midsland: midslandEn },
-    es: { translation: es, midsland: midslandEs },
-  },
-  lng: typeof window === 'undefined' ? VOERTAAL : opgeslagenTaal(),
+  resources: { nl: { translation: nl, ui: {} }, en: { translation: en, ui: { ...uiEn, ...onderhoudEn } }, es: { translation: es, ui: { ...uiEs, ...onderhoudEs } } },
+  ns: ['translation', 'ui'],
+  defaultNS: 'translation',
+  lng: VOERTAAL,
   fallbackLng: VOERTAAL,
   interpolation: { escapeValue: false },
 });
-
-function zetHtmlTaal(taal: string) {
-  if (typeof document !== 'undefined') document.documentElement.lang = taal;
-}
-zetHtmlTaal(i18n.language);
-i18n.on('languageChanged', zetHtmlTaal);
 
 export default i18n;

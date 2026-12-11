@@ -1,3 +1,4 @@
+import { tx, useTaalVersie } from '@/i18n/tx';
 import React, { useState } from 'react';
 import { Clock, X } from 'lucide-react';
 
@@ -18,7 +19,7 @@ export function PolarTimePicker({
   label,
   value,
   onChange,
-  placeholder = 'Select time',
+  placeholder = tx('Select time'),
   disabled = false,
   error = false,
   helperText,
@@ -26,6 +27,7 @@ export function PolarTimePicker({
   maxTime,
   clearable = false,
 }: PolarTimePickerProps) {
+  useTaalVersie();
   const [isFocused, setIsFocused] = useState(false);
 
   return (

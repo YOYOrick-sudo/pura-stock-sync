@@ -1,3 +1,4 @@
+import { zetSchermVestiging } from '@/i18n/schermVestiging';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { getLocationDisplayName } from '@/lib/utils';
@@ -44,6 +45,7 @@ export function UserLocationProvider({ children }: { children: ReactNode }) {
       stored = null;
     }
     const next = stored && sorted.includes(stored) ? stored : sorted[0] ?? '';
+    zetSchermVestiging(next);
     setActiveLocationState(next);
     setLoading(false);
   }, []);
@@ -71,6 +73,7 @@ export function UserLocationProvider({ children }: { children: ReactNode }) {
       } else if (event === 'SIGNED_OUT') {
         setUserId(null);
         setAvailableLocations([]);
+        zetSchermVestiging('');
         setActiveLocationState('');
         setLoading(false);
       }
@@ -99,8 +102,10 @@ export function UserLocationProvider({ children }: { children: ReactNode }) {
   }, [loadLocations]);
 
   const setActiveLocation = useCallback((loc: string) => {
-    setActiveLocationState(prev => (availableLocations.includes(loc) ? loc : prev));
-    if (userId && availableLocations.includes(loc)) {
+    if (!availableLocations.includes(loc)) return;
+    zetSchermVestiging(loc);
+    setActiveLocationState(loc);
+    if (userId) {
       try {
         localStorage.setItem(storageKey(userId), loc);
       } catch {

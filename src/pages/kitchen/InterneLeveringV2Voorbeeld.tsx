@@ -1,3 +1,4 @@
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { InternGroepV2Kaart } from '@/components/kitchen/bestelbord/InternGroepV2';
 import { InternOnderwegV2Kaart } from '@/components/kitchen/bestelbord/InternOnderwegV2';
@@ -34,6 +35,7 @@ const start: Aanvraag[] = [besteld, vrij, bevestigd, onderweg];
 
 /** Voorbeeldschermen met de schakelaar aan. Geen database, alleen de nieuwe route. */
 export default function InterneLeveringV2Voorbeeld() {
+  useTaalVersie();
   const [aanvragen, setAanvragen] = useState<Aanvraag[]>(start);
   const [taakDoel, setTaakDoel] = useState(0);
   const zet = (volgende: Aanvraag) => setAanvragen((h) => h.map((a) => a.id === volgende.id ? volgende : a));
@@ -41,11 +43,11 @@ export default function InterneLeveringV2Voorbeeld() {
   return (
     <div className="mx-auto min-h-screen max-w-3xl space-y-8 bg-background p-4 text-foreground">
       <header className="space-y-1">
-        <p className="text-sm text-muted-foreground">Schakelaar interne_levering_v2 aan · vestiging Test</p>
-        <h1 className="text-xl font-semibold">Interne levering, Midsland naar West</h1>
+        <p className="text-sm text-muted-foreground">{tx('Schakelaar interne_levering_v2 aan · vestiging Test')}</p>
+        <h1 className="text-xl font-semibold">{tx('Interne levering, Midsland naar West')}</h1>
       </header>
-      <section className="space-y-2" aria-label="Bestelbord West">
-        <h2 className="text-sm font-semibold text-muted-foreground">Bestelbord West</h2>
+      <section className="space-y-2" aria-label={tx('Bestelbord West')}>
+        <h2 className="text-sm font-semibold text-muted-foreground">{tx('Bestelbord West')}</h2>
         <InternGroepV2Kaart
           producten={producten}
           aanvragen={aanvragen}
@@ -68,8 +70,8 @@ export default function InterneLeveringV2Voorbeeld() {
           }}
         />
       </section>
-      <section className="space-y-2" aria-label="MEP Midsland">
-        <h2 className="text-sm font-semibold text-muted-foreground">MEP Midsland · gekozen dag {VANDAAG} · doel op de taak {taakDoel}</h2>
+      <section className="space-y-2" aria-label={tx('MEP Midsland')}>
+        <h2 className="text-sm font-semibold text-muted-foreground">{tx('MEP Midsland · gekozen dag {{v0}} · doel op de taak {{v1}}', { v0: VANDAAG, v1: taakDoel })}</h2>
         <MepVoorWestV2Kaart
           regels={aanvragen}
           producten={producten.map((p) => ({ id: p.product_id, naam: p.naam }))}
@@ -92,8 +94,8 @@ export default function InterneLeveringV2Voorbeeld() {
           onAnnuleren={async (a, aantal) => zet(annuleerRest(a, aantal))}
         />
       </section>
-      <section className="space-y-2" aria-label="Ontvangst West">
-        <h2 className="text-sm font-semibold text-muted-foreground">Ontvangst West</h2>
+      <section className="space-y-2" aria-label={tx('Ontvangst West')}>
+        <h2 className="text-sm font-semibold text-muted-foreground">{tx('Ontvangst West')}</h2>
         <InternOnderwegV2Kaart
           aanvragen={aanvragen}
           vandaag={VANDAAG}
@@ -101,8 +103,8 @@ export default function InterneLeveringV2Voorbeeld() {
           onAnnuleren={async (a, aantal) => zet(annuleerRest(a, aantal))}
         />
       </section>
-      <section className="space-y-2" aria-label="Beheer">
-        <h2 className="text-sm font-semibold text-muted-foreground">Beheer</h2>
+      <section className="space-y-2" aria-label={tx('Beheer')}>
+        <h2 className="text-sm font-semibold text-muted-foreground">{tx('Beheer')}</h2>
         <InterneProductenBeheerKaart
           producten={[
             { product_id: 'p-wortel', artikel_id: 'a-wortel', naam: 'Wortelspread', eenheid: 'bak', inhoud_per_eenheid: 3200, inhoud_eenheid: 'g', max_per_bestelling: 9, v2_beschikbaar: false, huidige_route: true },

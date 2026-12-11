@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { 
@@ -100,11 +101,11 @@ export function useCreateAccommodation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['accommodations'] });
       queryClient.invalidateQueries({ queryKey: ['accommodation-occupancy'] });
-      toast.success('Woonruimte aangemaakt');
+      toast.success(tx('Woonruimte aangemaakt'));
     },
     onError: (error) => {
       devError('Error creating accommodation:', error);
-      toast.error('Fout bij aanmaken woonruimte');
+      toast.error(tx('Fout bij aanmaken woonruimte'));
     },
   });
 }
@@ -128,11 +129,11 @@ export function useUpdateAccommodation() {
       queryClient.invalidateQueries({ queryKey: ['accommodations'] });
       queryClient.invalidateQueries({ queryKey: ['accommodations', id] });
       queryClient.invalidateQueries({ queryKey: ['accommodation-occupancy'] });
-      toast.success('Woonruimte bijgewerkt');
+      toast.success(tx('Woonruimte bijgewerkt'));
     },
     onError: (error) => {
       devError('Error updating accommodation:', error);
-      toast.error('Fout bij bijwerken woonruimte');
+      toast.error(tx('Fout bij bijwerken woonruimte'));
     },
   });
 }
@@ -170,7 +171,7 @@ export function useCreateAssignment() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['accommodation-assignments'] });
       queryClient.invalidateQueries({ queryKey: ['accommodation-occupancy'] });
-      toast.success('Huisvesting toegewezen');
+      toast.success(tx('Huisvesting toegewezen'));
     },
     onError: (error: Error) => {
       devError('Error creating assignment:', error);
@@ -197,11 +198,11 @@ export function useEndAssignment() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['accommodation-assignments'] });
       queryClient.invalidateQueries({ queryKey: ['accommodation-occupancy'] });
-      toast.success('Huisvesting beëindigd');
+      toast.success(tx('Huisvesting beëindigd'));
     },
     onError: (error) => {
       devError('Error ending assignment:', error);
-      toast.error('Fout bij beëindigen huisvesting');
+      toast.error(tx('Fout bij beëindigen huisvesting'));
     },
   });
 }

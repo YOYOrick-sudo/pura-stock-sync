@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { Delete } from 'lucide-react';
 
@@ -23,18 +23,17 @@ interface PincodeNumpadProps {
  */
 export function PincodeNumpad({
   title,
-  subtitle = 'Voer je pincode in',
+  subtitle = tx('Voer je pincode in'),
   onSubmit,
   errorMessage,
   loading = false,
   compact = false,
 }: PincodeNumpadProps) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [pin, setPin] = useState('');
   const [internalError, setInternalError] = useState<string | null>(null);
 
-  const error = errorMessage ?? internalError;
+  const error = errorMessage ?? (internalError ? tx(internalError) : null);
 
   const handleDigit = async (digit: string) => {
     if (loading || pin.length >= 4) return;
@@ -79,7 +78,7 @@ export function PincodeNumpad({
     <div className="flex flex-col items-center w-full">
       <div className="text-center mb-6">
         <h1 className="text-2xl font-semibold text-foreground mb-2">{title}</h1>
-        <p className="text-[15px] text-muted-foreground">{mt(subtitle)}</p>
+        <p className="text-[15px] text-muted-foreground">{subtitle}</p>
       </div>
 
       {/* Pin dots */}
@@ -100,7 +99,7 @@ export function PincodeNumpad({
       </div>
 
       {error && (
-        <p className="text-sm text-destructive mb-4 text-center">{mt(error)}</p>
+        <p className="text-sm text-destructive mb-4 text-center">{error}</p>
       )}
 
       <div
@@ -129,7 +128,9 @@ export function PincodeNumpad({
             color: 'hsl(var(--muted-foreground))',
           }}
           className="hover:bg-muted active:bg-accent active:scale-95 disabled:opacity-50"
-        >{mt("\n          Wis\n        ")}</button>
+        >
+          {tx('Wis')}
+        </button>
         <button
           type="button"
           onClick={() => handleDigit('0')}

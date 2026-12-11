@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -46,15 +46,14 @@ function ketenStappen(item: KoelcelCheckItem, alle: KoelcelCheckItem[]): string[
 
 const SOORTEN: SluitSoort[] = ['pakken', 'snijden', 'maken'];
 const VULNORMEN = [
-  { waarde: 'vol', label: 'Vol' },
-  { waarde: 'half', label: 'Half' },
-  { waarde: 'bodem', label: 'Bodempje' },
+  { waarde: 'vol', get label() { return tx('Vol'); } },
+  { waarde: 'half', get label() { return tx('Half'); } },
+  { waarde: 'bodem', get label() { return tx('Bodempje'); } },
 ];
 
 /** Per product in de lades en toppings: soort, wat genoeg is en de keten. */
 export function KetenPerProduct({ vestiging }: { vestiging: string }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const qc = useQueryClient();
   const { data: items = [] } = useKoelcelCheckItems(vestiging);
   const [zoek, setZoek] = useState('');
@@ -67,7 +66,7 @@ export function KetenPerProduct({ vestiging }: { vestiging: string }) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['koelcel-check-items', vestiging] });
       qc.invalidateQueries({ queryKey: ['plek-items-beheer', vestiging] });
-      toast.success(mt("Opgeslagen"));
+      toast.success(tx('Opgeslagen'));
     },
     onError: (e: any) => toast.error(e?.message ?? 'Opslaan mislukt'),
   });
@@ -83,12 +82,14 @@ export function KetenPerProduct({ vestiging }: { vestiging: string }) {
   return (
     <section className="space-y-3 rounded-[20px] border border-border bg-card p-4">
       <div>
-        <h2 className="text-base font-semibold text-foreground">{mt("Keten per product")}</h2>
-        <p className="text-sm text-muted-foreground">{mt("\n          Bepaalt de knop in de sluitronde: pakken uit de keten geeft \"Bijbestellen\", snijden of maken geeft \"Naar MEP\".\n        ")}</p>
+        <h2 className="text-base font-semibold text-foreground">{tx('Keten per product')}</h2>
+        <p className="text-sm text-muted-foreground">
+          {tx('Bepaalt de knop in de sluitronde: pakken uit de keten geeft "Bijbestellen", snijden of maken geeft "Naar MEP".')}
+        </p>
       </div>
       <div className="relative">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input value={zoek} onChange={(e) => setZoek(e.target.value)} placeholder={mt("Zoek product")} className="h-11 pl-9" />
+        <Input value={zoek} onChange={(e) => setZoek(e.target.value)} placeholder={tx('Zoek product')} className="h-11 pl-9" />
       </div>
 
       <ul className="divide-y divide-border">
@@ -105,7 +106,7 @@ export function KetenPerProduct({ vestiging }: { vestiging: string }) {
               <p className="flex items-center gap-1 text-xs text-muted-foreground">
                 {onvolledig && <AlertTriangle className="h-3.5 w-3.5 text-warning" />}
                 {stappen.join(' → ')}
-                {onvolledig && <span className="text-warning">{mt(" · keten niet compleet")}</span>}
+                {onvolledig && <span className="text-warning"> {tx('· keten niet compleet')}</span>}
               </p>
               <div className="grid grid-cols-3 gap-1.5">
                 {SOORTEN.map((s) => (
@@ -137,7 +138,7 @@ export function KetenPerProduct({ vestiging }: { vestiging: string }) {
                 ))}
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs text-muted-foreground">{mt("Genoeg bij")}</span>
+                <span className="text-xs text-muted-foreground">{tx('Genoeg bij')}</span>
                 {VULNORMEN.map((v) => (
                   <button
                     key={v.waarde}
@@ -152,7 +153,9 @@ export function KetenPerProduct({ vestiging }: { vestiging: string }) {
                   </button>
                 ))}
                 {soort !== 'pakken' && (
-                  <label className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">{mt("\n                    MEP-aantal\n                    ")}<Input
+                  <label className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
+                    {tx('MEP-aantal')}
+                    <Input
                       type="number"
                       min={1}
                       inputMode="numeric"

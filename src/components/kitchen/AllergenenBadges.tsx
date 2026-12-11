@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { AlertTriangle } from 'lucide-react';
 import { ALLERGEEN_LABEL, isAllergeen, type AllergeenCode } from '@/lib/allergenen';
 import { cn } from '@/lib/utils';
@@ -12,15 +12,14 @@ interface Props {
 }
 
 export function AllergenenBadges({ allergenen, sporen = [], onbekend = 0, size = 'md', className }: Props) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const codes = allergenen.filter(isAllergeen) as AllergeenCode[];
   const sporenCodes = (sporen.filter(isAllergeen) as AllergeenCode[]).filter((c) => !codes.includes(c));
 
   return (
     <div className={cn('flex flex-wrap items-center gap-1.5', className)}>
       {codes.length === 0 && onbekend === 0 && (
-        <span className="text-sm text-muted-foreground">{mt("Geen van de 14 allergenen")}</span>
+        <span className="text-sm text-muted-foreground">{tx('Geen van de 14 allergenen')}</span>
       )}
       {codes.map((c) => (
         <span
@@ -40,9 +39,10 @@ export function AllergenenBadges({ allergenen, sporen = [], onbekend = 0, size =
             'inline-flex items-center rounded-full bg-muted text-muted-foreground font-medium',
             size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs',
           )}
-          title={mt("Kan sporen bevatten")}
+          title={tx('Kan sporen bevatten')}
         >
-          {ALLERGEEN_LABEL[c]}{mt(" (sporen)\n        ")}</span>
+          {ALLERGEEN_LABEL[c]} (sporen)
+        </span>
       ))}
       {onbekend > 0 && (
         <span
@@ -52,7 +52,8 @@ export function AllergenenBadges({ allergenen, sporen = [], onbekend = 0, size =
           )}
         >
           <AlertTriangle className="h-3 w-3" />
-          {onbekend}{mt(" ingrediënt")}{onbekend === 1 ? '' : 'en'}{mt(" niet gecontroleerd\n        ")}</span>
+          {tx('{{v0}} ingrediënt{{v1}} niet gecontroleerd', { v0: onbekend, v1: onbekend === 1 ? '' : tx('en') })}
+        </span>
       )}
     </div>
   );

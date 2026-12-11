@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -32,8 +32,7 @@ interface Props {
 }
 
 function PersoonRij({ regel, onAfvinken, onVoortgang }: { regel: MepRegel; onAfvinken: (k: boolean) => void; onVoortgang: (r: 1 | -1) => void }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: regel.id });
   const klaar = !!regel.completed_at;
   const totaal = regel.quantity ?? 1;
@@ -44,13 +43,13 @@ function PersoonRij({ regel, onAfvinken, onVoortgang }: { regel: MepRegel; onAfv
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn('p-2.5 flex items-center gap-2 bg-card shadow-sm', klaar && 'opacity-60', isDragging && 'ring-2 ring-primary/40')}
     >
-      <button {...attributes} {...listeners} className="touch-none text-muted-foreground p-2 -ml-2" aria-label={mt("Verslepen")}>
+      <button {...attributes} {...listeners} className="touch-none text-muted-foreground p-2 -ml-2" aria-label={tx('Verslepen')}>
         <GripVertical className="h-4 w-4" />
       </button>
 
       <button
         onClick={() => onAfvinken(!klaar)}
-        aria-label={klaar ? mt("Terugzetten") : mt("Afvinken")}
+        aria-label={klaar ? tx('Terugzetten') : tx('Afvinken')}
         className={cn(
           'shrink-0 h-11 w-11 rounded-polar border-2 flex items-center justify-center transition-default',
           klaar ? 'bg-primary border-primary text-primary-foreground' : 'border-border',
@@ -71,14 +70,14 @@ function PersoonRij({ regel, onAfvinken, onVoortgang }: { regel: MepRegel; onAfv
         <button
           onClick={() => onVoortgang(-1)}
           className="h-9 w-8 rounded-polar border border-border text-sm text-muted-foreground"
-          aria-label={mt("Voortgang omlaag")}
+          aria-label={tx('Voortgang omlaag')}
         >
           –
         </button>
         <button
           onClick={() => onVoortgang(1)}
           className="h-9 min-w-[54px] rounded-polar border border-border px-2 text-sm font-medium tabular-nums"
-          aria-label={mt("Voortgang omhoog")}
+          aria-label={tx('Voortgang omhoog')}
         >
           {regel.aantal_klaar} / {totaal}
         </button>
@@ -100,8 +99,7 @@ function Kolom({
   onAfvinken: (regel: MepRegel, klaar: boolean) => void;
   onVoortgang: (regel: MepRegel, richting: 1 | -1) => void;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const { setNodeRef, isOver } = useDroppable({ id: `kolom-${id}` });
   const klaar = regels.filter((r) => r.completed_at).length;
 
@@ -117,7 +115,7 @@ function Kolom({
         <div className="flex items-center justify-between gap-2">
           <p className="text-sm font-semibold text-foreground truncate">{titel}</p>
           <span className="text-xs text-muted-foreground tabular-nums">
-            {klaar}{mt(" van ")}{regels.length}
+            {tx('{{v0}} van {{v1}}', { v0: klaar, v1: regels.length })}
           </span>
         </div>
         <Progress value={regels.length ? (klaar / regels.length) * 100 : 0} className="h-1.5" />
@@ -126,7 +124,7 @@ function Kolom({
       <SortableContext items={regels.map((r) => r.id)} strategy={verticalListSortingStrategy}>
         <div className="space-y-2">
           {regels.length === 0 ? (
-            <p className="text-xs text-muted-foreground py-3 text-center">{mt("Sleep hier een regel naartoe")}</p>
+            <p className="text-xs text-muted-foreground py-3 text-center">{tx('Sleep hier een regel naartoe')}</p>
           ) : (
             regels.map((r) => (
               <PersoonRij
@@ -144,8 +142,7 @@ function Kolom({
 }
 
 export function MepPerPersoon({ regels, medewerkers, onAfvinken, onVoortgang, onToewijzen, onHerordenen }: Props) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [extra, setExtra] = useState<string[]>([]);
   const [kiezen, setKiezen] = useState(false);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
@@ -165,7 +162,7 @@ export function MepPerPersoon({ regels, medewerkers, onAfvinken, onVoortgang, on
       ...lijst,
       {
         id: NIET,
-        titel: 'Niet toegewezen',
+        titel: tx('Niet toegewezen'),
         regels: regels
           .filter((r) => !r.employee_id)
           .sort((a, b) => a.sort_order_persoon - b.sort_order_persoon),
@@ -211,7 +208,7 @@ export function MepPerPersoon({ regels, medewerkers, onAfvinken, onVoortgang, on
             }}
           >
             <SelectTrigger className="w-[220px] h-10">
-              <SelectValue placeholder={mt("Kies een collega")} />
+              <SelectValue placeholder={tx('Kies een collega')} />
             </SelectTrigger>
             <SelectContent>
               {beschikbaar.map((m) => (
@@ -221,7 +218,8 @@ export function MepPerPersoon({ regels, medewerkers, onAfvinken, onVoortgang, on
           </Select>
         ) : (
           <Button variant="outline" className="h-10" onClick={() => setKiezen(true)} disabled={beschikbaar.length === 0}>
-            <UserPlus className="h-4 w-4 mr-2" />{mt(" Persoon\n          ")}</Button>
+            <UserPlus className="h-4 w-4 mr-2" /> {tx('Persoon')}
+          </Button>
         )}
       </div>
 

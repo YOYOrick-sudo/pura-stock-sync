@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { SidebarLayout } from '@/components/SidebarLayout';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,8 +15,7 @@ import { MtLedenUitnodigen } from '@/components/MtLedenUitnodigen';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function Settings() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const { displayLocation } = useUserLocation();
@@ -36,11 +35,11 @@ export default function Settings() {
   const handleLogout = async () => {
     try {
       await supabase.auth.signOut();
-      toast.success(mt("Uitgelogd"));
+      toast.success(tx('Uitgelogd'));
       navigate('/');
     } catch (error) {
       devError('Logout error:', error);
-      toast.error(mt("Uitloggen mislukt"));
+      toast.error(tx('Uitloggen mislukt'));
     }
   };
 
@@ -50,28 +49,28 @@ export default function Settings() {
 
         <div className="grid gap-4 max-w-2xl">
           <Card className="p-6">
-            <h3 className="font-semibold text-lg mb-4">{mt("Gebruikersinformatie")}</h3>
+            <h3 className="font-semibold text-lg mb-4">{tx('Gebruikersinformatie')}</h3>
             <div className="space-y-2">
               <div className="flex justify-between">
-                <span className="text-muted-foreground">{mt("Email:")}</span>
+                <span className="text-muted-foreground">{tx('Email:')}</span>
                 <span className="font-medium">{userEmail}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">{mt("Locatie:")}</span>
+                <span className="text-muted-foreground">{tx('Locatie:')}</span>
                 <span className="font-medium">{displayLocation}</span>
               </div>
             </div>
           </Card>
 
           <Card className="p-6">
-            <h3 className="font-semibold text-lg mb-4">{mt("Beheer")}</h3>
+            <h3 className="font-semibold text-lg mb-4">{tx('Beheer')}</h3>
             <Link to="/settings/team">
               <div className="flex items-center justify-between p-3 rounded-polar-md hover:bg-muted/50 cursor-pointer transition-colors">
                 <div className="flex items-center gap-3">
                   <Users className="h-5 w-5 text-primary" />
                   <div>
-                    <div className="font-medium">{mt("Team")}</div>
-                    <div className="text-sm text-muted-foreground">{mt("Teamleden uitnodigen en rollen beheren")}</div>
+                    <div className="font-medium">{tx('Team')}</div>
+                    <div className="text-sm text-muted-foreground">{tx('Teamleden uitnodigen en rollen beheren')}</div>
                   </div>
                 </div>
                 <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -82,8 +81,8 @@ export default function Settings() {
                 <div className="flex items-center gap-3">
                   <Database className="h-5 w-5 text-primary" />
                   <div>
-                    <div className="font-medium">{mt("Bronnen & sync")}</div>
-                    <div className="text-sm text-muted-foreground">{mt("Lightspeed & Eitje koppelingen, sync-status en handmatig triggeren")}</div>
+                    <div className="font-medium">{tx('Bronnen & sync')}</div>
+                    <div className="text-sm text-muted-foreground">{tx('Lightspeed & Eitje koppelingen, sync-status en handmatig triggeren')}</div>
                   </div>
                 </div>
                 <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -94,8 +93,8 @@ export default function Settings() {
                 <div className="flex items-center gap-3">
                   <ChefHat className="h-5 w-5 text-primary" />
                   <div>
-                    <div className="font-medium">{mt("Mise-en-place")}</div>
-                    <div className="text-sm text-muted-foreground">{mt("Templates, handelingen en open dagen per vestiging")}</div>
+                    <div className="font-medium">{tx('Mise-en-place')}</div>
+                    <div className="text-sm text-muted-foreground">{tx('Templates, handelingen en open dagen per vestiging')}</div>
                   </div>
                 </div>
                 <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -106,8 +105,8 @@ export default function Settings() {
                 <div className="flex items-center gap-3">
                   <Package className="h-5 w-5 text-primary" />
                   <div>
-                    <div className="font-medium">{mt("Voorraadketen")}</div>
-                    <div className="text-sm text-muted-foreground">{mt("Artikelen per vestiging, leveranciers, interne leverdagen en methodes")}</div>
+                    <div className="font-medium">{tx('Voorraadketen')}</div>
+                    <div className="text-sm text-muted-foreground">{tx('Artikelen per vestiging, leveranciers, interne leverdagen en methodes')}</div>
                   </div>
                 </div>
                 <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -118,13 +117,15 @@ export default function Settings() {
           {isOwner && <MtLedenUitnodigen />}
 
           <Card className="p-6">
-            <h3 className="font-semibold text-lg mb-4">{mt("Account")}</h3>
+            <h3 className="font-semibold text-lg mb-4">{tx('Account')}</h3>
             <Button 
               onClick={handleLogout} 
               variant="destructive"
               className="w-full"
             >
-              <LogOut className="mr-2 h-4 w-4" />{mt("\n              Uitloggen\n            ")}</Button>
+              <LogOut className="mr-2 h-4 w-4" />
+              {tx('Uitloggen')}
+            </Button>
           </Card>
         </div>
       </div>

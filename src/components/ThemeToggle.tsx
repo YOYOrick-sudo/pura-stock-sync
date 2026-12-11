@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { Sun, Moon, Monitor } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
 import { cn } from '@/lib/utils';
@@ -22,15 +22,14 @@ interface ThemeToggleProps {
 }
 
 export function ThemeToggle({ compact = false }: ThemeToggleProps = {}) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const { mode, setMode } = useTheme();
 
   return (
     <TooltipProvider delayDuration={250}>
       <div
         role="radiogroup"
-        aria-label={mt("Thema")}
+        aria-label={tx('Thema')}
         className="inline-flex items-center gap-0.5 rounded-full border border-border/60 bg-muted/60 p-0.5"
       >
         {SEGMENTS.map(({ mode: m, icon: Icon, label, tooltip }) => {
@@ -41,7 +40,7 @@ export function ThemeToggle({ compact = false }: ThemeToggleProps = {}) {
                 <button
                   role="radio"
                   aria-checked={active}
-                  aria-label={tooltip}
+                  aria-label={tx(tooltip)}
                   onClick={() => setMode(m)}
                   className={cn(
                     'flex items-center justify-center rounded-full transition-all duration-150',

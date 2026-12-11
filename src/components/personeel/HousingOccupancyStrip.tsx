@@ -1,5 +1,5 @@
-import { useMidslandDatumLocale } from '@/hooks/useMidslandVertaling';
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { datumLocale } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo } from "react";
 import { eachDayOfInterval, format, isWithinInterval, parseISO, isAfter, isSameDay, differenceInDays } from "date-fns";
 import { nl } from "date-fns/locale";
@@ -18,10 +18,10 @@ interface HousingOccupancyStripProps {
 type Status = "free" | "almost" | "full" | "overbooked" | "unknown";
 
 const statusConfig: Record<Status, { label: string; cls: string }> = {
-  free:       { label: "Ruimte",     cls: "bg-primary/10 text-primary" },
-  almost:     { label: "Bijna vol",  cls: "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400" },
-  full:       { label: "Vol",        cls: "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400" },
-  overbooked: { label: "Overboekt",  cls: "bg-destructive/10 text-destructive" },
+  free:       { get label() { return tx('Ruimte'); },     cls: "bg-primary/10 text-primary" },
+  almost:     { get label() { return tx('Bijna vol'); },  cls: "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400" },
+  full:       { get label() { return tx('Vol'); },        cls: "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400" },
+  overbooked: { get label() { return tx('Overboekt'); },  cls: "bg-destructive/10 text-destructive" },
   unknown:    { label: "—",          cls: "bg-muted text-muted-foreground" },
 };
 
@@ -50,19 +50,19 @@ function formatRange(start: Date, end: Date): string {
   const days = differenceInDays(end, start) + 1;
   if (days >= 25) {
     // ~full month or more
-    const startMonth = format(start, "LLLL", { locale: nl });
-    const endMonth = format(end, "LLLL", { locale: nl });
+    const startMonth = format(start, "LLLL", { locale: datumLocale() });
+    const endMonth = format(end, "LLLL", { locale: datumLocale() });
     if (startMonth === endMonth) return startMonth;
     return `${startMonth} en ${endMonth}`;
   }
   if (days >= 8) {
-    return `${format(start, "d MMM", { locale: nl })} t/m ${format(end, "d MMM", { locale: nl })}`;
+    return `${format(start, "d MMM", { locale: datumLocale() })} t/m ${format(end, "d MMM", { locale: datumLocale() })}`;
   }
   // short stretch
   if (isSameDay(start, end)) {
-    return format(start, "d MMM", { locale: nl });
+    return format(start, "d MMM", { locale: datumLocale() });
   }
-  return `${format(start, "d")} t/m ${format(end, "d MMM", { locale: nl })}`;
+  return `${format(start, "d")} t/m ${format(end, "d MMM", { locale: datumLocale() })}`;
 }
 
 function joinRanges(parts: string[]): string {
@@ -73,10 +73,7 @@ function joinRanges(parts: string[]): string {
 }
 
 export function HousingOccupancyStrip({ housing, people, windowStart, windowEnd }: HousingOccupancyStripProps) {
-  const midslandLocale = useMidslandDatumLocale();
-
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const today = useMemo(() => new Date(), []);
 
   const tiles = useMemo(() => {
@@ -140,7 +137,7 @@ export function HousingOccupancyStrip({ housing, people, windowStart, windowEnd 
       }
 
       const freeLabel = firstFreeDate
-        ? `vanaf ${format(firstFreeDate, "d MMMM", { locale: midslandLocale })}`
+        ? `vanaf ${format(firstFreeDate, "d MMMM", { locale: datumLocale() })}`
         : null;
 
       return { housing: h, counts, current, cap, status, busyLabel, freeLabel, overbookedIdx };
@@ -182,12 +179,14 @@ export function HousingOccupancyStrip({ housing, people, windowStart, windowEnd 
                       <button
                         type="button"
                         className="text-muted-foreground hover:text-foreground transition-colors"
-                        aria-label={mt("Uitleg")}
+                        aria-label={tx('Uitleg')}
                       >
                         <Info className="h-3.5 w-3.5" />
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent side="top" className="max-w-[260px] text-xs leading-relaxed">{mt("\n                      Bezetting in de periode die je in de tijdlijn ziet. Bewoners lossen elkaar af, dus het kan tijdelijk vol zijn en daarna weer ruimte hebben.\n                    ")}</TooltipContent>
+                    <TooltipContent side="top" className="max-w-[260px] text-xs leading-relaxed">
+                      {tx('Bezetting in de periode die je in de tijdlijn ziet. Bewoners lossen elkaar af, dus het kan tijdelijk vol zijn en daarna weer ruimte hebben.')}
+                    </TooltipContent>
                   </Tooltip>
                 </div>
               </div>
@@ -195,23 +194,23 @@ export function HousingOccupancyStrip({ housing, people, windowStart, windowEnd 
               {/* Info-regels */}
               <div className="space-y-1 text-sm">
                 <div className="flex gap-2">
-                  <span className="text-muted-foreground w-10 flex-shrink-0">{mt("Nu")}</span>
+                  <span className="text-muted-foreground w-10 flex-shrink-0">{tx('Nu')}</span>
                   <span>
                     {cap != null
-                      ? <><span className="font-medium">{current}</span>{mt(" van ")}{cap}{mt(" plekken bezet")}</>
-                      : <><span className="font-medium">{current}</span> {current === 1 ? "bewoner" : "bewoners"}</>
+                      ? <><span className="font-medium">{current}</span> {tx('van {{v0}} plekken bezet', { v0: cap })}</>
+                      : <><span className="font-medium">{current}</span> {current === 1 ? tx('bewoner') : tx('bewoners')}</>
                     }
                   </span>
                 </div>
                 {busyLabel && (
                   <div className="flex gap-2">
-                    <span className="text-muted-foreground w-10 flex-shrink-0">{mt("Druk")}</span>
+                    <span className="text-muted-foreground w-10 flex-shrink-0">{tx('Druk')}</span>
                     <span className={overbookedIdx.length > 0 ? "text-destructive" : ""}>{busyLabel}</span>
                   </div>
                 )}
                 {freeLabel && (
                   <div className="flex gap-2">
-                    <span className="text-muted-foreground w-10 flex-shrink-0">{mt("Vrij")}</span>
+                    <span className="text-muted-foreground w-10 flex-shrink-0">{tx('Vrij')}</span>
                     <span>{freeLabel}</span>
                   </div>
                 )}

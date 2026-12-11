@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -55,8 +56,8 @@ export function useCreatePrintJob() {
     onSuccess: (res) => {
       toast.success(
         res.count > 1
-          ? `${res.count} stickers in de wachtrij — check de statusbalk als er niets uitkomt`
-          : 'Sticker in de wachtrij — check de statusbalk als er niets uitkomt',
+          ? tx('{{v0}} stickers in de wachtrij — check de statusbalk als er niets uitkomt', { v0: res.count })
+          : tx('Sticker in de wachtrij — check de statusbalk als er niets uitkomt'),
       );
     },
     onError: (e: { message?: string }) => {

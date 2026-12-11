@@ -1,3 +1,4 @@
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { Repeat } from 'lucide-react';
 
 const DAY_SHORT = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
@@ -14,6 +15,7 @@ interface RepeatBadgeProps {
  *   • weekly → "di · vr" (samengevoegde dagen)
  */
 export function RepeatBadge({ repeatType, daysOfWeek, size = 'sm' }: RepeatBadgeProps) {
+  useTaalVersie();
   if (!repeatType || repeatType === 'none' || repeatType === 'daily') return null;
 
   let label = '';
@@ -48,7 +50,7 @@ export function RepeatBadge({ repeatType, daysOfWeek, size = 'sm' }: RepeatBadge
         flexShrink: 0,
         whiteSpace: 'nowrap',
       }}
-      title={`Herhaalt elke week (${label})`}
+      title={tx('Herhaalt elke week ({{v0}})', { v0: label })}
     >
       <Repeat size={isXs ? 9 : 10} strokeWidth={2.5} style={{ color: 'hsl(var(--primary))' }} />
       {label}

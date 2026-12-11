@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { AlertTriangle, Check } from 'lucide-react';
 import type { VoorraadLade } from '@/hooks/useVoorraadLades';
 
@@ -15,6 +15,7 @@ export interface KastVak {
 const KOLOM_LABEL = ['Links', 'Midden', 'Rechts'];
 
 function Vak({ vak, onTik }: { vak: KastVak; onTik: (sleutel: string) => void }) {
+  useTaalVersie();
   const kleur =
     vak.status === 'klaar'
       ? 'border-primary/40 bg-primary/10 text-foreground'
@@ -35,8 +36,8 @@ function Vak({ vak, onTik }: { vak: KastVak; onTik: (sleutel: string) => void })
         {vak.status === 'tekort' && <AlertTriangle size={14} className="shrink-0 text-warning" />}
       </span>
       <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
-        {vak.lade?.rol === 'reserve' ? 'reserve · ' : ''}
-        {vak.aantal} {vak.aantal === 1 ? 'product' : 'producten'}
+        {vak.lade?.rol === 'reserve' ? tx('reserve ·') : ''}
+        {vak.aantal} {vak.aantal === 1 ? tx('product') : tx('producten')}
       </span>
     </button>
   );
@@ -55,8 +56,7 @@ export function KastOverzicht({
   losseVakken: KastVak[];
   onTik: (sleutel: string) => void;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   if (vakken.length === 0 && losseVakken.length === 0) return null;
 
   const klaar = [...vakken, ...losseVakken].filter((v) => v.status !== 'open').length;
@@ -92,7 +92,8 @@ export function KastOverzicht({
       )}
 
       <p className="mt-2 text-center text-[12px] font-medium tabular-nums text-muted-foreground">
-        {klaar}{mt(" van ")}{totaal}{mt(" lades geteld\n      ")}</p>
+        {tx('{{v0}} van {{v1}} lades geteld', { v0: klaar, v1: totaal })}
+      </p>
     </div>
   );
 }

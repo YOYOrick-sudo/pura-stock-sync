@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
@@ -20,8 +20,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 type TabKey = "vestigingen" | "teams" | "slaapplekken";
 
 export default function PersoneelSettings() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const { data: locations = [] } = useLocations();
   const { data: teams = [] } = useTeams();
@@ -40,24 +39,24 @@ export default function PersoneelSettings() {
       <Tabs value={tab} onValueChange={(v) => setTab(v as TabKey)}>
         <div className={isMobile ? 'min-w-0 max-w-full overflow-x-auto' : undefined}>
         <TabsList className={isMobile ? 'h-auto w-max min-w-full flex-nowrap [&>button]:shrink-0 [&>button]:whitespace-nowrap' : undefined}>
-          <TabsTrigger value="vestigingen">{mt("Vestigingen (")}{locations.length})</TabsTrigger>
-          <TabsTrigger value="teams">{mt("Teams (")}{teams.length})</TabsTrigger>
-          <TabsTrigger value="slaapplekken">{mt("Slaapplekken (")}{housing.length})</TabsTrigger>
+          <TabsTrigger value="vestigingen">{tx('Vestigingen ({{v0}})', { v0: locations.length })}</TabsTrigger>
+          <TabsTrigger value="teams">{tx('Teams ({{v0}})', { v0: teams.length })}</TabsTrigger>
+          <TabsTrigger value="slaapplekken">{tx('Slaapplekken ({{v0}})', { v0: housing.length })}</TabsTrigger>
         </TabsList>
         </div>
 
         <TabsContent value="vestigingen" className="mt-4 space-y-3">
-          <p className="text-sm text-muted-foreground">{mt("De fysieke locaties waar collega's werken.")}</p>
+          <p className="text-sm text-muted-foreground">{tx('De fysieke locaties waar collega\'s werken.')}</p>
           <LocationsSection />
         </TabsContent>
 
         <TabsContent value="teams" className="mt-4 space-y-3">
-          <p className="text-sm text-muted-foreground">{mt("Functiegroepen per vestiging.")}</p>
+          <p className="text-sm text-muted-foreground">{tx('Functiegroepen per vestiging.')}</p>
           <TeamsSection />
         </TabsContent>
 
         <TabsContent value="slaapplekken" className="mt-4 space-y-3">
-          <p className="text-sm text-muted-foreground">{mt("Waar collega's verblijven tijdens hun werkperiode.")}</p>
+          <p className="text-sm text-muted-foreground">{tx('Waar collega\'s verblijven tijdens hun werkperiode.')}</p>
           <HousingSection />
         </TabsContent>
       </Tabs>
@@ -66,8 +65,7 @@ export default function PersoneelSettings() {
 }
 
 function LocationsSection() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const { data: locations = [] } = useLocations();
   const upsert = useUpsertLocation();
   const remove = useDeleteLocation();
@@ -88,7 +86,7 @@ function LocationsSection() {
           </div>
         ))}
         <div className="flex gap-2 pt-2 border-t">
-          <Input placeholder={mt("Nieuwe vestiging")} value={newName} onChange={(e) => setNewName(e.target.value)} />
+          <Input placeholder={tx('Nieuwe vestiging')} value={newName} onChange={(e) => setNewName(e.target.value)} />
           <Button onClick={() => { if (newName.trim()) { upsert.mutate({ name: newName.trim(), sort_order: locations.length }); setNewName(""); } }}>
             <Plus className="h-4 w-4" />
           </Button>
@@ -99,8 +97,7 @@ function LocationsSection() {
 }
 
 function TeamsSection() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const { data: teams = [] } = useTeams();
   const { data: locations = [] } = useLocations();
@@ -120,7 +117,7 @@ function TeamsSection() {
             <div key={loc.id} className="space-y-2">
               <div className="text-sm font-semibold text-foreground border-b pb-1">{loc.name}</div>
               {locTeams.length === 0 ? (
-                <p className="text-xs text-muted-foreground italic px-1">{mt("Geen teams")}</p>
+                <p className="text-xs text-muted-foreground italic px-1">{tx('Geen teams')}</p>
               ) : (
                 locTeams.map((t, i) => (
                   <div key={t.id} className="flex items-center gap-2">
@@ -139,17 +136,17 @@ function TeamsSection() {
         })}
 
         <div className="pt-3 border-t space-y-2">
-          <div className="text-xs text-muted-foreground">{mt("Nieuw team toevoegen")}</div>
+          <div className="text-xs text-muted-foreground">{tx('Nieuw team toevoegen')}</div>
           <div className={isMobile ? 'flex flex-wrap gap-2 [&>input]:flex-1 [&>input]:basis-0' : 'flex gap-2'}>
             <Select value={newLocationId} onValueChange={setNewLocationId}>
               <SelectTrigger className={isMobile ? 'w-full min-w-0' : 'w-[200px]'}>
-                <SelectValue placeholder={mt("Vestiging")} />
+                <SelectValue placeholder={tx('Vestiging')} />
               </SelectTrigger>
               <SelectContent>
                 {sortedLocs.map(l => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}
               </SelectContent>
             </Select>
-            <Input placeholder={mt("Teamnaam")} value={newName} onChange={(e) => setNewName(e.target.value)} />
+            <Input placeholder={tx('Teamnaam')} value={newName} onChange={(e) => setNewName(e.target.value)} />
             <Button
               disabled={!newName.trim() || !newLocationId}
               onClick={() => {
@@ -168,8 +165,7 @@ function TeamsSection() {
 }
 
 function HousingSection() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const { data: housing = [] } = useHousing();
   const upsert = useUpsertHousing();
@@ -189,7 +185,7 @@ function HousingSection() {
               className={isMobile ? 'w-11 h-11 rounded-md border border-border shrink-0' : 'w-8 h-8 rounded-md border border-border shrink-0'}
               style={{ backgroundColor: h.color }}
               onClick={() => setPickerFor(h.id)}
-              aria-label={mt("Kies kleur")}
+              aria-label={tx('Kies kleur')}
             />
             <Input
               defaultValue={h.name}
@@ -199,14 +195,14 @@ function HousingSection() {
               type="number"
               min={0}
               defaultValue={h.capacity ?? ""}
-              placeholder={mt("cap.")}
+              placeholder="cap."
               className="w-20"
               onBlur={(e) => {
                 const v = e.target.value === "" ? null : parseInt(e.target.value, 10);
                 if (v !== h.capacity) upsert.mutate({ id: h.id, name: h.name, color: h.color, capacity: v, sort_order: h.sort_order ?? i });
               }}
             />
-            <Button variant="ghost" size="icon" onClick={() => setEditing(h)} title={mt("Meer details")}>
+            <Button variant="ghost" size="icon" onClick={() => setEditing(h)} title={tx('Meer details')}>
               <SettingsIcon className="h-4 w-4" />
             </Button>
             <Button variant="ghost" size="icon" onClick={() => remove.mutate(h.id)}>
@@ -229,7 +225,7 @@ function HousingSection() {
             style={{ backgroundColor: newColor }}
             onClick={() => setPickerFor("__new")}
           />
-          <Input placeholder={mt("Nieuwe slaapplek")} value={newName} onChange={(e) => setNewName(e.target.value)} />
+          <Input placeholder={tx('Nieuwe slaapplek')} value={newName} onChange={(e) => setNewName(e.target.value)} />
           <Button onClick={() => {
             if (newName.trim()) {
               upsert.mutate({ name: newName.trim(), color: newColor, capacity: null, sort_order: housing.length });

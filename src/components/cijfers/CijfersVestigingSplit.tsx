@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -14,8 +14,7 @@ type Samenvatting = {
 const ORDER: Vestiging[] = ['Midsland', 'West'];
 
 export function CijfersVestigingSplit({ periode, vestigingKeuze, van, tot, mode }: Props) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const vestigingen = vestigingenVan(vestigingKeuze);
   const effMode = mode ?? vergelijkModeVan(periode);
   const q = useQuery({
@@ -57,8 +56,8 @@ export function CijfersVestigingSplit({ periode, vestigingKeuze, van, tot, mode 
 
   return (
     <div className="bg-card border border-border rounded-[20px] shadow-card cj-card-in h-full flex flex-col" style={{ padding: '22px 24px 20px' }}>
-      <div style={{ fontSize: 15, fontWeight: 600, color: 'hsl(var(--foreground))' }}>{mt("Omzet per vestiging")}</div>
-      <div style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))', marginTop: 3 }}>{mt("Verdeling deze periode")}</div>
+      <div style={{ fontSize: 15, fontWeight: 600, color: 'hsl(var(--foreground))' }}>{tx('Omzet per vestiging')}</div>
+      <div style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))', marginTop: 3 }}>{tx('Verdeling deze periode')}</div>
 
       <div style={{ marginTop: 20, display: 'flex', flexDirection: 'column', gap: 18 }}>
         {rows.map((r) => {
@@ -86,7 +85,7 @@ export function CijfersVestigingSplit({ periode, vestigingKeuze, van, tot, mode 
       </div>
 
       <div style={{ marginTop: 20, paddingTop: 14, borderTop: '1px solid hsl(var(--border))', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <span style={{ fontSize: 12.5, color: 'hsl(var(--muted-foreground))' }}>{mt("Totaal beide vestigingen")}</span>
+        <span style={{ fontSize: 12.5, color: 'hsl(var(--muted-foreground))' }}>{tx('Totaal beide vestigingen')}</span>
         <span style={{ fontSize: 15, fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: 'hsl(var(--foreground))' }}>{EUR.format(totaal)}</span>
       </div>
     </div>

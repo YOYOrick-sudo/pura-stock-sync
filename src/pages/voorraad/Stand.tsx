@@ -1,4 +1,5 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { taalTag } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo, useState } from 'react';
 import { SidebarLayout } from '@/components/SidebarLayout';
 import { Card } from '@/components/ui/card';
@@ -10,8 +11,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { KaartKop, LijstKaart } from '@/components/pura';
 
 export default function VoorraadStand() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const { userLocation } = useUserLocation();
   const { data: regels = [], isLoading } = useLaatstGeteld(userLocation ?? undefined);
@@ -34,7 +34,7 @@ export default function VoorraadStand() {
   if (!userLocation) {
     return (
       <SidebarLayout>
-        <div className="p-6 text-muted-foreground">{mt("Vestiging onbekend.")}</div>
+        <div className="p-6 text-muted-foreground">{tx('Vestiging onbekend.')}</div>
       </SidebarLayout>
     );
   }
@@ -42,18 +42,20 @@ export default function VoorraadStand() {
   return (
     <SidebarLayout>
       <div className={isMobile ? 'page-stack min-w-0 max-w-full !p-0 pb-24' : 'page-stack max-w-5xl pb-24'}>
-        <p className="text-sm text-muted-foreground">{mt("\n          Wat er bij de laatste telling stond. Dit is geen live voorraad — verbruik wordt niet bijgehouden.\n        ")}</p>
+        <p className="text-sm text-muted-foreground">
+          {tx('Wat er bij de laatste telling stond. Dit is geen live voorraad — verbruik wordt niet bijgehouden.')}
+        </p>
 
         <Input
-          placeholder="Zoek artikel…"
+          placeholder={tx('Zoek artikel…')}
           value={zoek}
           onChange={(e) => setZoek(e.target.value)}
           className={isMobile ? 'h-11 min-w-0 text-base' : 'h-12'}
         />
 
-        {isLoading && <Card className="p-4 text-sm">{mt("Laden…")}</Card>}
+        {isLoading && <Card className="p-4 text-sm">{tx('Laden…')}</Card>}
         {!isLoading && zichtbaar.length === 0 && (
-          <Card className="p-4 text-sm text-muted-foreground">{mt("Geen artikelen gevonden.")}</Card>
+          <Card className="p-4 text-sm text-muted-foreground">{tx('Geen artikelen gevonden.')}</Card>
         )}
 
         {gegroepeerd.map(([categorie, items]) => (
@@ -65,7 +67,7 @@ export default function VoorraadStand() {
                     <div className="truncate font-medium">{r.naam}</div>
                     <div className="truncate text-xs text-muted-foreground">
                       {r.route}
-                      {r.datum ? ` · geteld ${new Date(`${r.datum}T12:00:00`).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })}` : ' · nog nooit geteld'}
+                      {r.datum ? tx('· geteld {{v0}}', { v0: new Date(`${r.datum}T12:00:00`).toLocaleDateString(taalTag(), { day: 'numeric', month: 'short' }) }) : tx('· nog nooit geteld')}
                     </div>
                   </div>
                   {r.aantal === null ? <Badge variant="secondary">—</Badge> : (
@@ -86,11 +88,11 @@ export default function VoorraadStand() {
                   <div className="text-xs text-muted-foreground">
                     {r.route}
                     {r.datum
-                      ? ` · geteld ${new Date(`${r.datum}T12:00:00`).toLocaleDateString('nl-NL', {
+                      ? tx('· geteld {{v0}}', { v0: new Date(`${r.datum}T12:00:00`).toLocaleDateString(taalTag(), {
                           day: 'numeric',
                           month: 'short',
-                        })}`
-                      : ' · nog nooit geteld'}
+                        }) })
+                      : tx('· nog nooit geteld')}
                   </div>
                 </div>
                 {r.aantal === null ? (

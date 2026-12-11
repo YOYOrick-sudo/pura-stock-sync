@@ -1,3 +1,4 @@
+import { getalOpmaak } from '@/i18n/datum';
 /** Pure weergave van een verpakkingsvorm: in welke eenheid je telt en wat je krijgt. */
 export interface VormBasis {
   vorm: string;
@@ -28,8 +29,8 @@ export function inhoudTekst(v: VormBasis): string {
   return t.replace(/\s*[×x]\s*/g, ' × ');
 }
 
-const fmt = (n: number) => new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 2 }).format(n);
-const euro = (n: number) => new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(n);
+const fmt = (n: number) => getalOpmaak({ maximumFractionDigits: 2 }).format(n);
+const euro = (n: number) => getalOpmaak({ style: 'currency', currency: 'EUR' }).format(n);
 
 /** Basishoeveelheid naar leesbare eenheid (g→kg, ml→L). */
 export function basisTekst(hoeveel: number, eenheid: 'g' | 'ml' | 'stuk'): { waarde: number; eenheid: string } {

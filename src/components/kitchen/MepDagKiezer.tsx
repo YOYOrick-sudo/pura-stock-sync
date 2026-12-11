@@ -1,3 +1,5 @@
+import { datumLocale } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo, useState } from 'react';
 import { addDays, format, parseISO } from 'date-fns';
 import { nl } from 'date-fns/locale';
@@ -26,8 +28,9 @@ export function MepDagKiezer({
   bekekenDatum,
   onKies,
   disabled,
-  label = 'Wanneer?',
+  label = tx('Wanneer?'),
 }: Props) {
+  useTaalVersie();
   const kalender = useMepKalender(vestiging);
   const [kalenderOpen, setKalenderOpen] = useState(false);
   const [bevestigDag, setBevestigDag] = useState<string | null>(null);
@@ -44,7 +47,7 @@ export function MepDagKiezer({
     let zoek = addDays(kalender.vandaag, 1);
     for (let i = 0; i < 3 && lijst.length < 4; i++) {
       zoek = kalender.volgendeOpenDag(zoek);
-      voegToe(zoek, format(zoek, 'EEE d MMM', { locale: nl }));
+      voegToe(zoek, format(zoek, 'EEE d MMM', { locale: datumLocale() }));
     }
     return lijst.slice(0, 4);
   }, [bekekenDatum, kalender]);
@@ -63,8 +66,8 @@ export function MepDagKiezer({
   const gekozenLabel = (() => {
     const d = parseISO(waarde);
     const kort = kalender.dagLabel(d);
-    if (kort === 'Vandaag' || kort === 'Morgen') return kort.toLowerCase();
-    return format(d, 'EEEE d MMMM', { locale: nl });
+    if (kort === 'Vandaag' || kort === 'Morgen') return tx(kort).toLowerCase();
+    return format(d, 'EEEE d MMMM', { locale: datumLocale() });
   })();
 
   return (
@@ -84,7 +87,7 @@ export function MepDagKiezer({
                 : 'border-border/60 bg-card hover:bg-primary/5 active:bg-primary/10',
             )}
           >
-            {o.label}
+            {tx(o.label)}
           </button>
         ))}
         <button
@@ -98,7 +101,7 @@ export function MepDagKiezer({
               : 'border-border/60 bg-card hover:bg-primary/5 active:bg-primary/10',
           )}
         >
-          Andere dag…
+          {tx('Andere dag…')}
         </button>
       </div>
 
@@ -117,11 +120,9 @@ export function MepDagKiezer({
       {bevestigDag && (
         <div className="rounded-polar-md border border-destructive/30 bg-destructive/5 p-3 space-y-2">
           <p className="text-[14px] text-foreground">
-            {format(parseISO(bevestigDag), 'EEEE d MMMM', { locale: nl })} is een gesloten dag
-            {kalender.sluitReden(parseISO(bevestigDag))
+            {tx('{{v0}} is een gesloten dag{{v1}}. Toch op deze dag plannen?', { v0: format(parseISO(bevestigDag), 'EEEE d MMMM', { locale: datumLocale() }), v1: kalender.sluitReden(parseISO(bevestigDag))
               ? ` (${kalender.sluitReden(parseISO(bevestigDag))})`
-              : ''}
-            . Toch op deze dag plannen?
+              : '' })}
           </p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -132,21 +133,21 @@ export function MepDagKiezer({
               }}
               className="rounded-polar-md border border-primary bg-primary px-4 min-h-[44px] text-[14px] font-medium text-primary-foreground"
             >
-              Ja, toch plannen
+              {tx('Ja, toch plannen')}
             </button>
             <button
               type="button"
               onClick={() => setBevestigDag(null)}
               className="rounded-polar-md border border-border/60 bg-card px-4 min-h-[44px] text-[14px] font-medium"
             >
-              Annuleren
+              {tx('Annuleren')}
             </button>
           </div>
         </div>
       )}
 
       {waarde !== bekekenDatum && !bevestigDag && (
-        <p className="text-[13px] text-muted-foreground">Staat op {gekozenLabel}.</p>
+        <p className="text-[13px] text-muted-foreground">{tx('Staat op')} {gekozenLabel}.</p>
       )}
     </div>
   );

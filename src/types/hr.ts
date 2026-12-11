@@ -1,4 +1,5 @@
 // HR System Types
+import { tx } from '@/i18n/tx';
 
 export type ApplicationStatus = 
   | 'received'
@@ -13,14 +14,14 @@ export type ApplicationStatus =
 export const FINAL_STATUSES: ApplicationStatus[] = ['hired', 'rejected', 'reserve'];
 
 export const STATUS_LABELS: Record<ApplicationStatus, string> = {
-  received: 'Ontvangen',
-  screening: 'Screening',
-  interview_scheduled: 'Interview gepland',
-  trial_scheduled: 'Proefdienst gepland',
-  offer_sent: 'Voorstel verstuurd',
-  hired: 'Aangenomen',
-  rejected: 'Afgewezen',
-  reserve: 'Reserve',
+  get received() { return tx('Ontvangen'); },
+  get screening() { return tx('Screening'); },
+  get interview_scheduled() { return tx('Interview gepland'); },
+  get trial_scheduled() { return tx('Proefdienst gepland'); },
+  get offer_sent() { return tx('Voorstel verstuurd'); },
+  get hired() { return tx('Aangenomen'); },
+  get rejected() { return tx('Afgewezen'); },
+  get reserve() { return tx('Reserve'); },
 };
 
 export type ActionType = 
@@ -38,18 +39,18 @@ export type ActionType =
   | 'document_sent';
 
 export const ACTION_LABELS: Record<ActionType, string> = {
-  call: 'Gebeld',
-  whatsapp: 'WhatsApp verstuurd',
-  email: 'E-mail verstuurd',
-  interview_scheduled: 'Interview ingepland',
-  trial_scheduled: 'Proefdienst ingepland',
-  offer_sent: 'Voorstel verstuurd',
-  hired: 'Aangenomen',
-  rejected: 'Afgewezen',
-  reserve: 'Naar reserve',
-  note: 'Notitie toegevoegd',
-  housing_assigned: 'Huisvesting toegewezen',
-  document_sent: 'Document verstuurd',
+  get call() { return tx('Gebeld'); },
+  get whatsapp() { return tx('WhatsApp verstuurd'); },
+  get email() { return tx('E-mail verstuurd'); },
+  get interview_scheduled() { return tx('Interview ingepland'); },
+  get trial_scheduled() { return tx('Proefdienst ingepland'); },
+  get offer_sent() { return tx('Voorstel verstuurd'); },
+  get hired() { return tx('Aangenomen'); },
+  get rejected() { return tx('Afgewezen'); },
+  get reserve() { return tx('Naar reserve'); },
+  get note() { return tx('Notitie toegevoegd'); },
+  get housing_assigned() { return tx('Huisvesting toegewezen'); },
+  get document_sent() { return tx('Document verstuurd'); },
 };
 
 export interface Candidate {
@@ -216,13 +217,13 @@ export interface ActionConfig {
 }
 
 export const ACTION_CONFIGS: ActionConfig[] = [
-  { type: 'call', label: 'Bel gedaan', icon: 'Phone', nextActionDays: 3 },
-  { type: 'whatsapp', label: 'WhatsApp', icon: 'MessageCircle', nextActionDays: 1 },
-  { type: 'email', label: 'Mail verstuurd', icon: 'Mail', nextActionDays: 3 },
-  { type: 'interview_scheduled', label: 'Gesprek gepland', icon: 'Calendar', statusChange: 'interview_scheduled' },
-  { type: 'trial_scheduled', label: 'Proefdienst gepland', icon: 'CalendarCheck', statusChange: 'trial_scheduled' },
-  { type: 'offer_sent', label: 'Voorstel versturen', icon: 'FileText', statusChange: 'offer_sent', nextActionDays: 5 },
-  { type: 'hired', label: 'Aangenomen', icon: 'CheckCircle', statusChange: 'hired', isFinal: true },
-  { type: 'rejected', label: 'Afgewezen', icon: 'XCircle', statusChange: 'rejected', isFinal: true },
-  { type: 'reserve', label: 'Reserve', icon: 'Clock', statusChange: 'reserve', isFinal: true },
+  { type: 'call', get label() { return tx('Bel gedaan'); }, icon: 'Phone', nextActionDays: 3 },
+  { type: 'whatsapp', get label() { return tx('WhatsApp'); }, icon: 'MessageCircle', nextActionDays: 1 },
+  { type: 'email', get label() { return tx('Mail verstuurd'); }, icon: 'Mail', nextActionDays: 3 },
+  { type: 'interview_scheduled', get label() { return tx('Gesprek gepland'); }, icon: 'Calendar', statusChange: 'interview_scheduled' },
+  { type: 'trial_scheduled', get label() { return tx('Proefdienst gepland'); }, icon: 'CalendarCheck', statusChange: 'trial_scheduled' },
+  { type: 'offer_sent', get label() { return tx('Voorstel versturen'); }, icon: 'FileText', statusChange: 'offer_sent', nextActionDays: 5 },
+  { type: 'hired', get label() { return tx('Aangenomen'); }, icon: 'CheckCircle', statusChange: 'hired', isFinal: true },
+  { type: 'rejected', get label() { return tx('Afgewezen'); }, icon: 'XCircle', statusChange: 'rejected', isFinal: true },
+  { type: 'reserve', get label() { return tx('Reserve'); }, icon: 'Clock', statusChange: 'reserve', isFinal: true },
 ];

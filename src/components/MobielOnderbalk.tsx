@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Menu, type LucideIcon } from 'lucide-react';
@@ -15,8 +15,6 @@ import { Button } from '@/components/ui/button';
 const HOOGTE = '64px';
 
 export function MobielOnderbalk() {
-  const mt = useMidslandVertaling();
-
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const items = useNavigatieItems();
@@ -24,6 +22,7 @@ export function MobielOnderbalk() {
   const { isMtLid } = useIsMtLid();
   const { balk: vakken, meer } = verdeelMobieleNavigatie(items, heeftRol === false && isMtLid);
   const [meerOpen, setMeerOpen] = useState(false);
+  useTaalVersie();
   const navLabel = useMobielNavLabel();
 
   useEffect(() => {
@@ -45,19 +44,19 @@ export function MobielOnderbalk() {
       )}
     >
       <Icon className="h-5 w-5" strokeWidth={actief ? 2.25 : 1.75} />
-      {mt(label)}
+      {label}
     </Button>
   );
 
   return (
     <>
     <nav
-      aria-label={mt("Hoofdmenu")}
+      aria-label={tx('Hoofdmenu')}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[var(--safe-bottom)] pl-[var(--safe-left)] pr-[var(--safe-right)]"
     >
       <div className="flex h-16 items-stretch px-1">
         {vakken.map(v => vak(v.url, navLabel(v), v.icon, isNavActief(pathname, v.url), () => navigate(v.url)))}
-        {vak('meer', 'Meer', Menu, meer.some(item => isNavActief(pathname, item.url)), () => setMeerOpen(true))}
+        {vak('meer', tx('Meer'), Menu, meer.some(item => isNavActief(pathname, item.url)), () => setMeerOpen(true))}
       </div>
     </nav>
     <MobielMeerBlad open={meerOpen} onOpenChange={setMeerOpen} items={meer} />

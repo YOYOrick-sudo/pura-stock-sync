@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo, useState } from 'react';
 import { SidebarLayout } from '@/components/SidebarLayout';
 import { Card } from '@/components/ui/card';
@@ -67,8 +67,7 @@ function InhoudChips({ gerecht }: { gerecht: Gerecht }) {
 }
 
 export default function Gerechten() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const { t } = useTranslation();
   const { isManager } = useRole();
@@ -146,9 +145,10 @@ export default function Gerechten() {
             <span className="font-medium text-foreground">{g.naam}</span>
             {isVegan && (
               <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
-                <Leaf className="h-3 w-3" />{mt("Vegan\n              ")}</span>
+                <Leaf className="h-3 w-3" />{tx('Vegan')}
+              </span>
             )}
-            {!g.gecontroleerd && <span className="inline-flex items-center gap-1 text-xs text-warning"><span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />{mt("Nog te controleren")}</span>}
+            {!g.gecontroleerd && <span className="inline-flex items-center gap-1 text-xs text-warning"><span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />{tx('Nog te controleren')}</span>}
           </div>
           {(g.kaart_omschrijving || g.notitie) && (
             <p className="mt-0.5 truncate text-xs text-muted-foreground" title={g.kaart_omschrijving ?? g.notitie ?? ''}>
@@ -187,10 +187,10 @@ export default function Gerechten() {
         {isManager && (
           <DataTableCell className="text-right">
             {isMobile ? <RijMenu naam={g.naam} acties={[
-              { label: `${g.naam} bewerken`, onClick: () => { setBewerken(g); setDialogOpen(true); } },
+              { label: tx('{{v0}} bewerken', { v0: g.naam }), onClick: () => { setBewerken(g); setDialogOpen(true); } },
               { label: g.is_gearchiveerd ? `${g.naam} terugzetten` : `${g.naam} archiveren`, gevaar: !g.is_gearchiveerd, onClick: () => archiveer.mutate({ id: g.id, archiveren: !g.is_gearchiveerd }) },
             ]} /> : <div className="flex justify-end">
-              <Button variant="ghost" size="icon" className="h-11 w-11" aria-label={`${g.naam} bewerken`}
+              <Button variant="ghost" size="icon" className="h-11 w-11" aria-label={tx('{{v0}} bewerken', { v0: g.naam })}
                 onClick={() => { setBewerken(g); setDialogOpen(true); }}>
                 <Pencil className="h-4 w-4" />
               </Button>
@@ -209,11 +209,11 @@ export default function Gerechten() {
   const GerechtTabel = ({ rijen }: { rijen: Gerecht[] }) => (
     <DataTable className={isMobile ? 'rounded-none border-0 [&_td]:px-2 [&_th]:px-2' : 'rounded-none border-0'}>
       <DataTableHeader>
-        <DataTableHead className={isMobile ? 'w-auto' : 'w-[45%] md:w-[30%]'}>{mt("Gerecht")}</DataTableHead>
-        <DataTableHead className={isMobile ? 'hidden' : 'w-auto md:w-[38%]'}>{mt("Bevat")}</DataTableHead>
-        <DataTableHead className="hidden md:table-cell w-auto">{mt("Kan bevatten")}</DataTableHead>
-        <DataTableHead className={isMobile ? 'w-20 text-right' : 'w-[110px] text-right'}>{mt("Prijs")}</DataTableHead>
-        {isManager && <DataTableHead className={isMobile ? 'w-14' : 'w-[104px]'}><span className="sr-only">{mt("Acties")}</span></DataTableHead>}
+        <DataTableHead className={isMobile ? 'w-auto' : 'w-[45%] md:w-[30%]'}>{tx('Gerecht')}</DataTableHead>
+        <DataTableHead className={isMobile ? 'hidden' : 'w-auto md:w-[38%]'}>{tx('Bevat')}</DataTableHead>
+        <DataTableHead className="hidden md:table-cell w-auto">{tx('Kan bevatten')}</DataTableHead>
+        <DataTableHead className={isMobile ? 'w-20 text-right' : 'w-[110px] text-right'}>{tx('Prijs')}</DataTableHead>
+        {isManager && <DataTableHead className={isMobile ? 'w-14' : 'w-[104px]'}><span className="sr-only">{tx('Acties')}</span></DataTableHead>}
       </DataTableHeader>
       <DataTableBody>{rijen.map(renderRij)}</DataTableBody>
     </DataTable>
@@ -235,7 +235,9 @@ export default function Gerechten() {
             </div>
             {isManager && (
               <Button onClick={openNieuw} className="min-h-[44px]">
-                <Plus className="h-4 w-4 mr-2" />{mt("\n                Nieuw gerecht\n              ")}</Button>
+                <Plus className="h-4 w-4 mr-2" />
+                {tx('Nieuw gerecht')}
+              </Button>
             )}
           </div>
 
@@ -251,7 +253,7 @@ export default function Gerechten() {
                   categorie === c ? 'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground' : 'bg-muted text-foreground hover:bg-muted/80',
                 )}
               >
-                {c}
+                {tx(c)}
               </Button>
             ))}
             {isManager && (
@@ -318,7 +320,9 @@ export default function Gerechten() {
         ) : (
           <>
             {veilig.length === 0 && (
-              <Card className="p-5 bg-card shadow-sm text-sm text-muted-foreground">{mt("\n                Geen gerecht dat we kunnen garanderen ")}{filterOmschrijving}{mt(". Kijk hieronder wat nog nagevraagd moet worden.\n              ")}</Card>
+              <Card className="p-5 bg-card shadow-sm text-sm text-muted-foreground">
+                {tx('Geen gerecht dat we kunnen garanderen {{v0}}. Kijk hieronder wat nog nagevraagd moet worden.', { v0: filterOmschrijving })}
+              </Card>
             )}
 
             {groepen.map((groep) => {
@@ -340,7 +344,8 @@ export default function Gerechten() {
               <Card className="bg-card shadow-sm overflow-hidden border-warning/40">
                 <div className="px-5 py-3 border-b bg-warning/10 flex items-center gap-2">
                   <AlertTriangle className="h-4 w-4 text-warning" />
-                  <h2 className="text-xs font-semibold uppercase tracking-wider text-warning">{mt("\n                    Niet te garanderen — eerst navragen in de keuken · ")}{onzeker.length}
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-warning">
+                    {tx('Niet te garanderen — eerst navragen in de keuken · {{v0}}', { v0: onzeker.length })}
                   </h2>
                 </div>
                 <GerechtTabel rijen={onzeker} />
@@ -349,7 +354,9 @@ export default function Gerechten() {
           </>
         )}
 
-        <p className={cn('text-xs text-muted-foreground', filterActief && 'text-sm font-medium text-foreground')}>{mt("\n          Bij twijfel is het productetiket of de keuken leidend. Meld wijzigingen in recepturen direct hier.\n        ")}</p>
+        <p className={cn('text-xs text-muted-foreground', filterActief && 'text-sm font-medium text-foreground')}>
+          {tx('Bij twijfel is het productetiket of de keuken leidend. Meld wijzigingen in recepturen direct hier.')}
+        </p>
       </div>
 
       <GerechtDialog open={dialogOpen} onOpenChange={setDialogOpen} gerecht={bewerken} categorie={categorie} />

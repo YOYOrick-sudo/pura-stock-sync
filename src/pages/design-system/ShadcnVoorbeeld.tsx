@@ -1,3 +1,4 @@
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState, type ReactNode } from 'react';
 import { ArrowLeftRight, CalendarClock, ClipboardList, Minus, Plus, Refrigerator, Search } from 'lucide-react';
 import { toast } from 'sonner';
@@ -17,20 +18,20 @@ export const PURA_THEME_V3 = 'pura-theme-v3';
 export type VoorbeeldToon = 'beide' | 'nieuw' | 'huidig';
 
 const TOKENS: { naam: string; shadcn: string; huidig: string; voorstel: string }[] = [
-  { naam: 'background', shadcn: '#ffffff', huidig: '45 8% 95% · #F5F4F2', voorstel: '0 0% 100% · #ffffff' },
-  { naam: 'card', shadcn: '#ffffff', huidig: '40 5% 98%', voorstel: '0 0% 100% · #ffffff' },
+  { naam: 'background', shadcn: '#ffffff', huidig: '45 8% 95% · #F5F4F2', get voorstel() { return tx('0 0% 100% · #ffffff'); } },
+  { naam: 'card', shadcn: '#ffffff', huidig: '40 5% 98%', get voorstel() { return tx('0 0% 100% · #ffffff'); } },
   { naam: 'foreground', shadcn: '#0a0a0a', huidig: '220 26% 14% · #1F2937', voorstel: '0 0% 3.9% · #0a0a0a' },
   { naam: 'muted', shadcn: '#f5f5f5', huidig: '40 5% 95%', voorstel: '0 0% 96.1% · #f5f5f5' },
   { naam: 'muted-foreground', shadcn: '#737373', huidig: '220 9% 46% · #6B7280', voorstel: '0 0% 45.1% · #737373' },
-  { naam: 'border', shadcn: '1px #e5e5e5', huidig: '40 6% 88%, vaak 1.5px', voorstel: '0 0% 89.8% · #e5e5e5, 1px' },
-  { naam: 'input', shadcn: '#e5e5e5', huidig: '40 6% 82%', voorstel: '0 0% 89.8% · gelijk aan border' },
+  { naam: 'border', get shadcn() { return tx('1px #e5e5e5'); }, get huidig() { return tx('40 6% 88%, vaak 1.5px'); }, get voorstel() { return tx('0 0% 89.8% · #e5e5e5, 1px'); } },
+  { naam: 'input', shadcn: '#e5e5e5', huidig: '40 6% 82%', get voorstel() { return tx('0 0% 89.8% · gelijk aan border'); } },
   { naam: 'ring', shadcn: '#a1a1a1', huidig: 'primary groen', voorstel: '0 0% 63.1% · #a1a1a1' },
-  { naam: 'secondary / accent', shadcn: '#f5f5f5', huidig: '163 30% 95% · groene tint', voorstel: '0 0% 96.1% · #f5f5f5' },
-  { naam: 'primary', shadcn: '#000000', huidig: '163 65% 26% · #1B7867', voorstel: 'ongewijzigd #1B7867, één knop' },
-  { naam: 'schaduw kaart', shadcn: '0 1px 2px rgb(0 0 0 / 0.05)', huidig: 'shadow-soft, iets dikker', voorstel: '0 1px 2px rgb(0 0 0 / 0.05)' },
-  { naam: 'radius', shadcn: '10px, kaart 14px', huidig: 'kaart 16, dialoog 24', voorstel: 'schaal blijft 8 / 12 / 16 / 24' },
-  { naam: 'badge', shadcn: '20px, 12/500, pill, px 8', huidig: 'pill, semibold, px 10', voorstel: 'pill, 500, px 8' },
-  { naam: 'rij / knop', shadcn: 'rij ~40, knop 32–36', huidig: 'rij 48, knop 44', voorstel: 'rij 48, herhaalde knop h-9, … is 32px' },
+  { naam: 'secondary / accent', shadcn: '#f5f5f5', get huidig() { return tx('163 30% 95% · groene tint'); }, voorstel: '0 0% 96.1% · #f5f5f5' },
+  { naam: 'primary', shadcn: '#000000', huidig: '163 65% 26% · #1B7867', get voorstel() { return tx('ongewijzigd #1B7867, één knop'); } },
+  { naam: 'schaduw kaart', get shadcn() { return tx('0 1px 2px rgb(0 0 0 / 0.05)'); }, get huidig() { return tx('shadow-soft, iets dikker'); }, get voorstel() { return tx('0 1px 2px rgb(0 0 0 / 0.05)'); } },
+  { naam: 'radius', get shadcn() { return tx('10px, kaart 14px'); }, get huidig() { return tx('kaart 16, dialoog 24'); }, voorstel: 'schaal blijft 8 / 12 / 16 / 24' },
+  { naam: 'badge', get shadcn() { return tx('20px, 12/500, pill, px 8'); }, get huidig() { return tx('pill, semibold, px 10'); }, get voorstel() { return tx('pill, 500, px 8'); } },
+  { naam: 'rij / knop', get shadcn() { return tx('rij ~40, knop 32–36'); }, get huidig() { return tx('rij 48, knop 44'); }, get voorstel() { return tx('rij 48, herhaalde knop h-9, … is 32px'); } },
 ];
 
 function Menu({ naam, thema, acties }: { naam: string; thema?: boolean; acties: { label: string; onClick: () => void; gevaar?: boolean }[] }) {
@@ -43,6 +44,7 @@ function Menu({ naam, thema, acties }: { naam: string; thema?: boolean; acties: 
 
 /** Huidige opbouw: kaart op kaart. Blijft staan zodat het verschil zichtbaar is. */
 function HuidigScherm({ id, thema = false }: { id: string; thema?: boolean }) {
+  useTaalVersie();
   const [tab, setTab] = useState('bord');
   const [klaar, setKlaar] = useState(true);
   const [wortel, setWortel] = useState(1);
@@ -55,8 +57,8 @@ function HuidigScherm({ id, thema = false }: { id: string; thema?: boolean }) {
       naam={naam}
       thema={thema}
       acties={[
-        { label: 'Bewerken', onClick: () => toast('Bewerken') },
-        { label: 'Vervallen', onClick: () => toast('Vervallen'), gevaar: true },
+        { label: tx('Bewerken'), onClick: () => toast(tx('Bewerken')) },
+        { label: tx('Vervallen'), onClick: () => toast(tx('Vervallen')), gevaar: true },
       ]}
     />
   );
@@ -66,58 +68,58 @@ function HuidigScherm({ id, thema = false }: { id: string; thema?: boolean }) {
         links={(
           <Tabs value={tab} onValueChange={setTab}>
             <TabsList className={segmentTabsKlasse}>
-              <TabsTrigger value="bord">Bord</TabsTrigger>
-              <TabsTrigger value="onderweg">Onderweg</TabsTrigger>
+              <TabsTrigger value="bord">{tx('Bord')}</TabsTrigger>
+              <TabsTrigger value="onderweg">{tx('Onderweg')}</TabsTrigger>
             </TabsList>
           </Tabs>
         )}
-        actie={<Button type="button" size="touch" onClick={() => toast('Product toevoegen')}><Plus className="h-4 w-4" />Product</Button>}
+        actie={<Button type="button" size="touch" onClick={() => toast(tx('Product toevoegen'))}><Plus className="h-4 w-4" />{tx('Product')}</Button>}
       />
 
-      <Werkkaart icoon={ClipboardList} titel="Bestelbord" teller={2} voet="2 producten">
-        <Sectiekop titel="Op het bord" teller="2" />
+      <Werkkaart icoon={ClipboardList} titel={tx('Bestelbord')} teller={2} voet="2 producten">
+        <Sectiekop titel={tx('Op het bord')} teller="2" />
         <Lijstrij
-          naam="Bloemkool"
-          meta={<span className="inline-flex items-center gap-2"><CalendarClock className="h-4 w-4" aria-hidden />di 4 nov</span>}
-          status={<Statusbadge toon="fout" icoon>2d te laat</Statusbadge>}
+          naam={tx('Bloemkool')}
+          meta={<span className="inline-flex items-center gap-2"><CalendarClock className="h-4 w-4" aria-hidden />{tx('di 4 nov')}</span>}
+          status={<Statusbadge toon="fout" icoon>{tx('2d te laat')}</Statusbadge>}
           actie={menu('Bloemkool')}
         />
-        <Lijstrij naam="Tuinkers" meta="4 bak" actie={menu('Tuinkers')} />
+        <Lijstrij naam={tx('Tuinkers')} meta={tx('4 bak')} actie={menu('Tuinkers')} />
       </Werkkaart>
 
-      <Werkkaart icoon={ArrowLeftRight} titel="Intern uit Midsland" teller={2}>
-        <Telrij naam="Wortelspread" meta="3,2 kg per bak" waarde={wortel} eenheid="bak" onChange={setWortel} actieLabel="Bestellen" onActie={() => toast('Besteld')} />
-        <Telrij naam="Granola" meta="—" waarde={granola} eenheid="emmer" onChange={setGranola} actieLabel="Bestellen" onActie={() => toast('Besteld')} />
+      <Werkkaart icoon={ArrowLeftRight} titel={tx('Intern uit Midsland')} teller={2}>
+        <Telrij naam={tx('Wortelspread')} meta={tx('3,2 kg per bak')} waarde={wortel} eenheid="bak" onChange={setWortel} actieLabel={tx('Bestellen')} onActie={() => toast(tx('Besteld'))} />
+        <Telrij naam={tx('Granola')} meta="—" waarde={granola} eenheid="emmer" onChange={setGranola} actieLabel={tx('Bestellen')} onActie={() => toast(tx('Besteld'))} />
       </Werkkaart>
 
-      <Werkkaart titel="Sluitlijst West" teller={3}>
-        <Sectiekop titel="Sluiten" teller="1/3" />
-        <Afvinkrij naam="Terras klaarzetten" meta="Buiten" klaar={klaar} onKlaar={setKlaar} status={klaar ? <Statusbadge toon="goed" icoon>Klaar</Statusbadge> : undefined} />
+      <Werkkaart titel={tx('Sluitlijst West')} teller={3}>
+        <Sectiekop titel={tx('Sluiten')} teller="1/3" />
+        <Afvinkrij naam={tx('Terras klaarzetten')} meta={tx('Buiten')} klaar={klaar} onKlaar={setKlaar} status={klaar ? <Statusbadge toon="goed" icoon>{tx('Klaar')}</Statusbadge> : undefined} />
         <Afvinkrij
-          naam="Koelcel"
-          meta={<span className="inline-flex items-center gap-2"><Refrigerator className="h-4 w-4" aria-hidden />Temperatuur</span>}
-          status={<Statusbadge toon="let-op" icoon>Te laat</Statusbadge>}
+          naam={tx('Koelcel')}
+          meta={<span className="inline-flex items-center gap-2"><Refrigerator className="h-4 w-4" aria-hidden />{tx('Temperatuur')}</span>}
+          status={<Statusbadge toon="let-op" icoon>{tx('Te laat')}</Statusbadge>}
         />
-        <Afvinkrij naam="Vloer dweilen" meta="Zaal" />
+        <Afvinkrij naam={tx('Vloer dweilen')} meta={tx('Zaal')} />
       </Werkkaart>
 
-      <Werkkaart icoon={Refrigerator} titel="Tellen koelcel" teller={2}>
-        <Sectiekop titel="Open producten" teller="2" />
-        <Telrij naam="Yoghurt Grieks" meta="koelcel" waarde={yoghurt} eenheid="st" onChange={setYoghurt} />
-        <Telrij naam="Hummus" meta="koelcel" waarde={hummus} eenheid="bak" onChange={setHummus} />
+      <Werkkaart icoon={Refrigerator} titel={tx('Tellen koelcel')} teller={2}>
+        <Sectiekop titel={tx('Open producten')} teller="2" />
+        <Telrij naam={tx('Yoghurt Grieks')} meta={tx('koelcel')} waarde={yoghurt} eenheid="st" onChange={setYoghurt} />
+        <Telrij naam={tx('Hummus')} meta={tx('koelcel')} waarde={hummus} eenheid="bak" onChange={setHummus} />
       </Werkkaart>
 
-      <Werkkaart titel="Onderweg">
-        <LegeStaatBlok tekst="Niets onderweg." actie={<Button type="button" size="touch" variant="outline" onClick={() => setTab('bord')}>Filter wissen</Button>} />
+      <Werkkaart titel={tx('Onderweg')}>
+        <LegeStaatBlok tekst={tx('Niets onderweg.')} actie={<Button type="button" size="touch" variant="outline" onClick={() => setTab('bord')}>{tx('Filter wissen')}</Button>} />
       </Werkkaart>
 
-      <Werkkaart titel="Notitie">
+      <Werkkaart titel={tx('Notitie')}>
         <div className="space-y-4 px-4 py-4 lg:px-6">
-          <Formulierveld id={`${id}-notitie`} label="Voor de volgende dienst" hint="Zichtbaar voor West.">
+          <Formulierveld id={`${id}-notitie`} label={tx('Voor de volgende dienst')} hint={tx('Zichtbaar voor West.')}>
             <Input id={`${id}-notitie`} defaultValue="Wortelspread staat klaar in Midsland." />
           </Formulierveld>
           <div className="flex justify-end">
-            <Button type="button" size="touch" variant="outline" onClick={() => setOpen(true)}>Regel archiveren…</Button>
+            <Button type="button" size="touch" variant="outline" onClick={() => setOpen(true)}>{tx('Regel archiveren…')}</Button>
           </div>
         </div>
       </Werkkaart>
@@ -126,27 +128,28 @@ function HuidigScherm({ id, thema = false }: { id: string; thema?: boolean }) {
         className={thema ? PURA_THEME_V3 : undefined}
         open={open}
         onOpenChange={setOpen}
-        titel="Regel archiveren?"
-        tekst="De notitie blijft in de historie van West staan."
+        titel={tx('Regel archiveren?')}
+        tekst={tx('De notitie blijft in de historie van West staan.')}
         bevestigen="Archiveren"
         gevaar
-        onBevestig={() => { setOpen(false); toast('Gearchiveerd'); }}
+        onBevestig={() => { setOpen(false); toast(tx('Gearchiveerd')); }}
       />
     </div>
   );
 }
 
 function CompactStapper({ waarde, eenheid, onChange, label }: { waarde: number; eenheid: string; onChange: (n: number) => void; label: string }) {
+  useTaalVersie();
   return (
     <div className="inline-flex h-9 items-center rounded-polar-md border border-border bg-background">
-      <Button type="button" variant="ghost" size="sm" className="h-9 w-9 px-0" aria-label={`Minder ${label}`} onClick={() => onChange(Math.max(1, waarde - 1))}>
+      <Button type="button" variant="ghost" size="sm" className="h-9 w-9 px-0" aria-label={tx('Minder {{v0}}', { v0: label })} onClick={() => onChange(Math.max(1, waarde - 1))}>
         <Minus className="h-4 w-4" />
       </Button>
       <span className="flex min-w-[4.5rem] items-center justify-center gap-2 leading-none">
         <span className="text-sm font-medium tabular-nums leading-none">{waarde}</span>
         <span className="text-xs leading-none text-muted-foreground">{eenheid}</span>
       </span>
-      <Button type="button" variant="ghost" size="sm" className="h-9 w-9 px-0" aria-label={`Meer ${label}`} onClick={() => onChange(waarde + 1)}>
+      <Button type="button" variant="ghost" size="sm" className="h-9 w-9 px-0" aria-label={tx('Meer {{v0}}', { v0: label })} onClick={() => onChange(waarde + 1)}>
         <Plus className="h-4 w-4" />
       </Button>
     </div>
@@ -166,12 +169,13 @@ function Sectie({ titel, teller, children, lijn = false }: { titel: string; tell
 }
 
 const BORD = [
-  { naam: 'Bloemkool', datum: 'di 4 nov', aantal: '', status: 'laat' as const },
-  { naam: 'Tuinkers', datum: '', aantal: '4 bak', status: '' as const },
+  { get naam() { return tx('Bloemkool'); }, datum: 'di 4 nov', aantal: '', status: 'laat' as const },
+  { get naam() { return tx('Tuinkers'); }, datum: '', get aantal() { return tx('4 bak'); }, status: '' as const },
 ];
 
 /** Voorstel: hiërarchie van tasks. Eén titel, secties zonder extra kaart, tabel vanaf tablet. */
 export function VoorstelScherm({ id }: { id: string }) {
+  useTaalVersie();
   const [zoek, setZoek] = useState('');
   const [klaar, setKlaar] = useState(true);
   const [wortel, setWortel] = useState(1);
@@ -186,9 +190,9 @@ export function VoorstelScherm({ id }: { id: string }) {
       naam={naam}
       thema
       acties={[
-        { label: 'Bewerken', onClick: () => toast('Bewerken') },
-        ...(archief ? [{ label: 'Archiveren…', onClick: () => setOpen(true) }] : []),
-        { label: 'Vervallen', onClick: () => toast('Vervallen'), gevaar: true },
+        { label: tx('Bewerken'), onClick: () => toast(tx('Bewerken')) },
+        ...(archief ? [{ label: tx('Archiveren…'), onClick: () => setOpen(true) }] : []),
+        { label: tx('Vervallen'), onClick: () => toast(tx('Vervallen')), gevaar: true },
       ]}
     />
   );
@@ -196,24 +200,24 @@ export function VoorstelScherm({ id }: { id: string }) {
     <div className="space-y-6">
         <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">West</h1>
-          <p className="text-sm text-muted-foreground">Vandaag op het bord, intern uit Midsland en sluiten.</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">{tx('West')}</h1>
+          <p className="text-sm text-muted-foreground">{tx('Vandaag op het bord, intern uit Midsland en sluiten.')}</p>
         </div>
-        <Button type="button" size="sm" onClick={() => toast('Product toevoegen')}><Plus className="h-4 w-4" />Product</Button>
+        <Button type="button" size="sm" onClick={() => toast(tx('Product toevoegen'))}><Plus className="h-4 w-4" />{tx('Product')}</Button>
       </div>
 
-      <Sectie titel="Bestelbord" teller="2">
+      <Sectie titel={tx('Bestelbord')} teller="2">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-full sm:w-56">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input value={zoek} onChange={(e) => setZoek(e.target.value)} placeholder="Zoeken" aria-label="Zoeken op het bord" className="h-9 pl-9" />
+            <Input value={zoek} onChange={(e) => setZoek(e.target.value)} placeholder={tx('Zoeken')} aria-label={tx('Zoeken op het bord')} className="h-9 pl-9" />
           </div>
-          <Button type="button" variant="outline" size="sm" onClick={() => toast('Filter status')}><Plus className="h-4 w-4" />Status</Button>
-          <Button type="button" variant="outline" size="sm" onClick={() => toast('Filter locatie')}><Plus className="h-4 w-4" />Locatie</Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => toast(tx('Filter status'))}><Plus className="h-4 w-4" />{tx('Status')}</Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => toast(tx('Filter locatie'))}><Plus className="h-4 w-4" />{tx('Locatie')}</Button>
         </div>
         <div className="hidden overflow-hidden rounded-polar-lg border border-border md:block">
           <div className="grid h-10 grid-cols-[minmax(0,1fr)_7.5rem_8.5rem_2rem] items-center gap-3 border-b border-border px-4 text-xs font-medium text-muted-foreground">
-            <span>Product</span><span>Datum</span><span>Status</span><span className="sr-only">Acties</span>
+            <span>{tx('Product')}</span><span>{tx('Datum')}</span><span>{tx('Status')}</span><span className="sr-only">{tx('Acties')}</span>
           </div>
           {bord.map((rij) => (
             <div key={rij.naam} className="grid min-h-12 grid-cols-[minmax(0,1fr)_7.5rem_8.5rem_2rem] items-center gap-3 border-b border-border px-4 last:border-0">
@@ -222,11 +226,11 @@ export function VoorstelScherm({ id }: { id: string }) {
                 {rij.aantal ? <span className="shrink-0 text-xs text-muted-foreground">{rij.aantal}</span> : null}
               </p>
               <p className="truncate text-sm text-muted-foreground">{rij.datum}</p>
-              <div>{rij.status === 'laat' ? <Statusbadge toon="fout" icoon>2d te laat</Statusbadge> : null}</div>
+              <div>{rij.status === 'laat' ? <Statusbadge toon="fout" icoon>{tx('2d te laat')}</Statusbadge> : null}</div>
               {menu(rij.naam, rij.naam === 'Bloemkool')}
             </div>
           ))}
-          {bord.length === 0 ? <p className="px-4 py-4 text-sm text-muted-foreground">Niets gevonden.</p> : null}
+          {bord.length === 0 ? <p className="px-4 py-4 text-sm text-muted-foreground">{tx('Niets gevonden.')}</p> : null}
         </div>
         <div className="md:hidden">
           {bord.map((rij) => (
@@ -234,67 +238,68 @@ export function VoorstelScherm({ id }: { id: string }) {
               <div className="min-w-0 flex-1">
                 <div className="flex min-w-0 items-center gap-2">
                   <span className="truncate text-sm font-medium text-foreground">{rij.naam}</span>
-                  {rij.status === 'laat' ? <Statusbadge toon="fout" icoon>2d te laat</Statusbadge> : null}
+                  {rij.status === 'laat' ? <Statusbadge toon="fout" icoon>{tx('2d te laat')}</Statusbadge> : null}
                 </div>
                 <p className="text-xs text-muted-foreground">{[rij.datum, rij.aantal].filter(Boolean).join(' · ')}</p>
               </div>
               {menu(rij.naam, rij.naam === 'Bloemkool')}
             </div>
           ))}
-          {bord.length === 0 ? <p className="py-4 text-sm text-muted-foreground">Niets gevonden.</p> : null}
+          {bord.length === 0 ? <p className="py-4 text-sm text-muted-foreground">{tx('Niets gevonden.')}</p> : null}
         </div>
       </Sectie>
 
       <div className="border-t border-border" />
 
-      <Sectie titel="Intern uit Midsland" teller="2">
+      <Sectie titel={tx('Intern uit Midsland')} teller="2">
         <div>
-          <TelRegel naam="Wortelspread" meta="3,2 kg per bak" waarde={wortel} eenheid="bak" onChange={setWortel} />
-          <TelRegel naam="Granola" meta="gewicht nog niet ingesteld" waarde={granola} eenheid="emmer" onChange={setGranola} />
+          <TelRegel naam={tx('Wortelspread')} meta={tx('3,2 kg per bak')} waarde={wortel} eenheid="bak" onChange={setWortel} />
+          <TelRegel naam={tx('Granola')} meta={tx('gewicht nog niet ingesteld')} waarde={granola} eenheid="emmer" onChange={setGranola} />
         </div>
       </Sectie>
 
       <div className="border-t border-border" />
 
-      <Sectie titel="Sluitlijst West" teller="1/3">
+      <Sectie titel={tx('Sluitlijst West')} teller="1/3">
         <div>
-          <Vink naam={`${id}-terras`} label="Terras klaarzetten" meta="Buiten" klaar={klaar} onKlaar={setKlaar} status={klaar ? <Statusbadge toon="goed" icoon>Klaar</Statusbadge> : undefined} />
-          <Vink naam={`${id}-koel`} label="Koelcel" meta="Temperatuur" status={<Statusbadge toon="let-op" icoon>Te laat</Statusbadge>} />
-          <Vink naam={`${id}-vloer`} label="Vloer dweilen" meta="Zaal" />
+          <Vink naam={tx('{{v0}}-terras', { v0: id })} label={tx('Terras klaarzetten')} meta={tx('Buiten')} klaar={klaar} onKlaar={setKlaar} status={klaar ? <Statusbadge toon="goed" icoon>{tx('Klaar')}</Statusbadge> : undefined} />
+          <Vink naam={tx('{{v0}}-koel', { v0: id })} label={tx('Koelcel')} meta={tx('Temperatuur')} status={<Statusbadge toon="let-op" icoon>{tx('Te laat')}</Statusbadge>} />
+          <Vink naam={tx('{{v0}}-vloer', { v0: id })} label={tx('Vloer dweilen')} meta={tx('Zaal')} />
         </div>
       </Sectie>
 
       <div className="border-t border-border" />
 
-      <Sectie titel="Tellen koelcel" teller="2">
+      <Sectie titel={tx('Tellen koelcel')} teller="2">
         <div>
-          <TelRegel naam="Yoghurt Grieks" meta="koelcel" waarde={yoghurt} eenheid="st" onChange={setYoghurt} bestellen={false} />
-          <TelRegel naam="Hummus" meta="koelcel" waarde={hummus} eenheid="bak" onChange={setHummus} bestellen={false} />
+          <TelRegel naam={tx('Yoghurt Grieks')} meta={tx('koelcel')} waarde={yoghurt} eenheid="st" onChange={setYoghurt} bestellen={false} />
+          <TelRegel naam={tx('Hummus')} meta={tx('koelcel')} waarde={hummus} eenheid="bak" onChange={setHummus} bestellen={false} />
         </div>
       </Sectie>
 
       <div className="border-t border-border" />
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-polar-lg border border-dashed border-border bg-muted px-4 py-3">
-        <p className="text-sm text-muted-foreground">Niets onderweg.</p>
-        <Button type="button" variant="ghost" size="sm" onClick={() => { setZoek(''); toast('Filter gewist'); }}>Filter wissen</Button>
+        <p className="text-sm text-muted-foreground">{tx('Niets onderweg.')}</p>
+        <Button type="button" variant="ghost" size="sm" onClick={() => { setZoek(''); toast(tx('Filter gewist')); }}>{tx('Filter wissen')}</Button>
       </div>
 
       <Dialoog
         className={PURA_THEME_V3}
         open={open}
         onOpenChange={setOpen}
-        titel="Regel archiveren?"
-        tekst="Bloemkool blijft in de historie van West staan."
+        titel={tx('Regel archiveren?')}
+        tekst={tx('Bloemkool blijft in de historie van West staan.')}
         bevestigen="Archiveren"
         gevaar
-        onBevestig={() => { setOpen(false); toast('Gearchiveerd'); }}
+        onBevestig={() => { setOpen(false); toast(tx('Gearchiveerd')); }}
       />
     </div>
   );
 }
 
 function TelRegel({ naam, meta, waarde, eenheid, onChange, bestellen = true }: { naam: string; meta: string; waarde: number; eenheid: string; onChange: (n: number) => void; bestellen?: boolean }) {
+  useTaalVersie();
   return (
     <div className="flex min-h-12 flex-wrap items-center gap-3 border-b border-border py-2 last:border-0">
       <div className="min-w-0 flex-1 basis-full sm:basis-0">
@@ -303,7 +308,7 @@ function TelRegel({ naam, meta, waarde, eenheid, onChange, bestellen = true }: {
       </div>
       <div className="ml-auto flex items-center gap-2">
         <CompactStapper waarde={waarde} eenheid={eenheid} label={naam} onChange={onChange} />
-        {bestellen ? <Button type="button" variant="outline" size="sm" onClick={() => toast('Besteld')}>Bestellen</Button> : null}
+        {bestellen ? <Button type="button" variant="outline" size="sm" onClick={() => toast(tx('Besteld'))}>{tx('Bestellen')}</Button> : null}
       </div>
     </div>
   );
@@ -336,16 +341,17 @@ function Kolom({ label, thema, id, kader }: { label: string; thema?: boolean; id
 
 /** Zelfde West-scherm in het huidige thema en in .pura-theme-v3. */
 export function ShadcnVergelijking({ toon = 'beide', tokens = false }: { toon?: VoorbeeldToon; tokens?: boolean }) {
+  useTaalVersie();
   return (
     <div className="space-y-4">
       <div className={`grid items-start gap-4 ${toon === 'beide' ? 'xl:grid-cols-2' : ''}`}>
-        {toon !== 'nieuw' && <Kolom label="Huidig" id="huidig" kader={toon === 'beide'} />}
-        {toon !== 'huidig' && <Kolom label="Voorstel" thema id="nieuw" kader={toon === 'beide'} />}
+        {toon !== 'nieuw' && <Kolom label={tx('Huidig')} id="huidig" kader={toon === 'beide'} />}
+        {toon !== 'huidig' && <Kolom label={tx('Voorstel')} thema id="nieuw" kader={toon === 'beide'} />}
       </div>
       {tokens && (
         <div className="space-y-2">
-          <p className="text-sm font-semibold text-foreground">Voorgestelde tokens</p>
-          <p className="text-xs text-muted-foreground">Voor stap 2, app-breed. Nog niet op :root. Gemeten op ui.shadcn.com, 6 nov 2026.</p>
+          <p className="text-sm font-semibold text-foreground">{tx('Voorgestelde tokens')}</p>
+          <p className="text-xs text-muted-foreground">{tx('Voor stap 2, app-breed. Nog niet op :root. Gemeten op ui.shadcn.com, 6 nov 2026.')}</p>
           <div className="overflow-hidden rounded-polar-lg border border-border">
             {TOKENS.map((rij) => (
               <div key={rij.naam} className="space-y-2 border-b border-border px-4 py-3 last:border-0 lg:px-6">
@@ -353,13 +359,13 @@ export function ShadcnVergelijking({ toon = 'beide', tokens = false }: { toon?: 
                   <p className="text-sm font-medium text-foreground">{rij.naam}</p>
                   <p className="text-xs text-foreground">{rij.voorstel}</p>
                 </div>
-                <p className="text-xs text-muted-foreground">Shadcn {rij.shadcn} · Huidig {rij.huidig}</p>
+                <p className="text-xs text-muted-foreground">{tx('Shadcn {{v0}} · Huidig {{v1}}', { v0: rij.shadcn, v1: rij.huidig })}</p>
               </div>
             ))}
           </div>
           <ul className="space-y-2 text-xs text-muted-foreground">
-            <li>Bewust anders dan shadcn: rij 48, knop 44, radius 16 en dialoog 24, groen #1B7867 in plaats van zwart, Inter in plaats van Geist.</li>
-            <li>Overgenomen: wit vlak, haarlijn 1px, neutral-grijs, bijna geen schaduw, groen alleen op Product.</li>
+            <li>{tx('Bewust anders dan shadcn: rij 48, knop 44, radius 16 en dialoog 24, groen #1B7867 in plaats van zwart, Inter in plaats van Geist.')}</li>
+            <li>{tx('Overgenomen: wit vlak, haarlijn 1px, neutral-grijs, bijna geen schaduw, groen alleen op Product.')}</li>
           </ul>
         </div>
       )}

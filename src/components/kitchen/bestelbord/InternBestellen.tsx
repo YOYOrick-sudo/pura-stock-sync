@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useRef, useState, type ReactNode } from 'react';
 import { Warehouse } from 'lucide-react';
 import { toast } from 'sonner';
@@ -31,8 +31,7 @@ export function InternBestelKaart({ producten, onBestellen, bezigId, bestaande }
   bezigId?: string | null;
   bestaande?: ReactNode;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [aantallen, setAantallen] = useState<Record<string, number>>({});
   const gekozen = useRef<Record<string, number>>({});
   const sleutels = useRef(new Map<string, string>());
@@ -57,14 +56,14 @@ export function InternBestelKaart({ producten, onBestellen, bezigId, bestaande }
       gekozen.current[p.product_id] = 1;
       setAantallen((huidig) => ({ ...huidig, [p.product_id]: 1 }));
       const dag = mepDagLang(r?.mep_datum);
-      toast.success(dag ? `${p.naam} staat op de MEP van Midsland voor ${dag}` : `${p.naam} staat op de MEP van Midsland`);
+      toast.success(dag ? tx('{{v0}} staat op de MEP van Midsland voor {{v1}}', { v0: p.naam, v1: dag }) : tx('{{v0}} staat op de MEP van Midsland', { v0: p.naam }));
     } catch (e) {
       toast.error(foutTekst(e));
     }
   };
 
   return (
-    <LijstKaart kop={<KaartKop icoon={Warehouse} titel={mt("Intern uit Midsland")} teller={lijst.length} />}>
+    <LijstKaart kop={<KaartKop icoon={Warehouse} titel={tx('Intern uit Midsland')} teller={lijst.length} />}>
       <p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">{subregel(lijst)}</p>
       <div>
         {lijst.map((p) => {
@@ -76,7 +75,7 @@ export function InternBestelKaart({ producten, onBestellen, bezigId, bestaande }
               <div className="min-w-0 flex-1 basis-full sm:basis-0">
                 <div className="flex min-h-6 min-w-0 items-center gap-2">
                   <span className="min-w-0 truncate text-sm font-medium text-foreground">{p.naam}</span>
-                  {open > 0 && <Badge variant="info" className="shrink-0 whitespace-nowrap">{`${getal(open)} onderweg`}</Badge>}
+                  {open > 0 && <Badge variant="info" className="shrink-0 whitespace-nowrap">{tx('{{v0}} onderweg', { v0: getal(open) })}</Badge>}
                 </div>
                 <RijMeta altijd>{per || '—'}</RijMeta>
               </div>
@@ -86,13 +85,15 @@ export function InternBestelKaart({ producten, onBestellen, bezigId, bestaande }
                   min={1}
                   max={max}
                   eenheid={p.eenheid}
-                  label={`Aantal ${p.naam}`}
+                  label={tx('Aantal {{v0}}', { v0: p.naam })}
                   onChange={(n) => {
                     gekozen.current[p.product_id] = n;
                     setAantallen((huidig) => ({ ...huidig, [p.product_id]: n }));
                   }}
                 />
-                <Button type="button" size="touch" variant="outline" className="shrink-0" aria-label={`Bestellen ${p.naam}`} disabled={bezigId === p.product_id} onClick={() => bestellen(p)}>{mt("\n                  Bestellen\n                ")}</Button>
+                <Button type="button" size="touch" variant="outline" className="shrink-0" aria-label={tx('Bestellen {{v0}}', { v0: p.naam })} disabled={bezigId === p.product_id} onClick={() => bestellen(p)}>
+                  {tx('Bestellen')}
+                </Button>
               </div>
             </div>
           );

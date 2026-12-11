@@ -17,6 +17,8 @@ const ThemeContext = createContext<ThemeContextType>({
 export const useTheme = () => useContext(ThemeContext);
 
 import { apparaatIsDonker, volgApparaatThema } from '@/lib/apparaatThema';
+import { isNachtUur } from '@/lib/nachtmodus';
+import { useUserLocation } from '@/contexts/UserLocationContext';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mode, setModeState] = useState<ThemeMode>(() => {
@@ -24,8 +26,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return (stored as ThemeMode) || 'auto';
   });
 
-  const [apparaatDonker, setApparaatDonker] = useState(() => apparaatIsDonker());
-  const isDark = mode === 'dark' || (mode === 'auto' && apparaatDonker);
+  const { userLocation } = useUserLocation();
+  const isMidsland = userLocation === 'Midsland';
+  const [automatischDonker, setAutomatischDonker] = useState(isNachtUur);
+  const isDark = mode === 'dark' || (mode === 'auto' && automatischDonker);
 
   const setMode = useCallback((m: ThemeMode) => {
     setModeState(m);
@@ -36,11 +40,24 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.classList.toggle('dark', isDark);
   }, [isDark]);
 
-  // Automatisch volgt de licht/donker-instelling van het apparaat zelf
   useEffect(() => {
     if (mode !== 'auto') return;
-    return volgApparaatThema(setApparaatDonker);
-  }, [mode]);
+    if (isMidsland) {
+      setAutomatischDonker(apparaatIsDonker());
+      return volgApparaatThema(setAutomatischDonker);
+    }
+    const controleerNacht = () => setAutomatischDonker(isNachtUur());
+    const bijTerugkeer = () => { if (!document.hidden) controleerNacht(); };
+    controleerNacht();
+    const interval = window.setInterval(controleerNacht, 60_000);
+    document.addEventListener('visibilitychange', bijTerugkeer);
+    window.addEventListener('focus', controleerNacht);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', bijTerugkeer);
+      window.removeEventListener('focus', controleerNacht);
+    };
+  }, [isMidsland, mode]);
 
   return (
     <ThemeContext.Provider value={{ mode, setMode, isDark }}>

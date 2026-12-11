@@ -2,6 +2,7 @@
  * Regels van de afvink-sluitronde (West). Puur, zonder database, zodat ze
  * getest kunnen worden.
  */
+import { tx } from '@/i18n/tx';
 
 export type SluitSoort = 'pakken' | 'snijden' | 'maken';
 
@@ -33,9 +34,9 @@ export function bronVoorSoort(
 }
 
 export const SOORT_LABEL: Record<SluitSoort, string> = {
-  pakken: 'Pakken uit keten',
-  snijden: 'Vers snijwerk',
-  maken: 'Zelf maken',
+  get pakken() { return tx('Pakken uit keten'); },
+  get snijden() { return tx('Vers snijwerk'); },
+  get maken() { return tx('Zelf maken'); },
 };
 
 export function ymdLokaal(d: Date): string {
@@ -74,9 +75,9 @@ export function volgendeOpenDag(datum: string, isOpen: (d: Date) => boolean): st
 
 /** Hoe vol het minstens moet zijn. */
 export function aanvulTekst(vulnorm: string | null | undefined): string {
-  if (vulnorm === 'half') return 'Minstens half vol';
-  if (vulnorm === 'bodem') return 'Bodempje is genoeg';
-  return 'Moet vol zijn';
+  if (vulnorm === 'half') return tx('Minstens half vol');
+  if (vulnorm === 'bodem') return tx('Bodempje is genoeg');
+  return tx('Moet vol zijn');
 }
 
 /** Vulpercentage van het bakje-icoon. */
@@ -86,11 +87,11 @@ export function peilBlokjes(vulnorm: string | null | undefined): number {
 
 /** Wat je doet als het te weinig is. */
 export function herkomstLabel(soort: SluitSoort, ketenKort: string): string {
-  if (soort === 'snijden') return 'Naar MEP (snijden)';
-  if (soort === 'maken') return 'Naar MEP (maken)';
+  if (soort === 'snijden') return tx('Naar MEP (snijden)');
+  if (soort === 'maken') return tx('Naar MEP (maken)');
   const kaal = ketenKort.replace(/^uit (de |het )?/, '').toLowerCase();
-  if (kaal.includes('vries')) return 'Ontdooien uit vriescel';
-  if (kaal.includes('midsland')) return 'Bestellen bij Midsland';
+  if (kaal.includes('vries')) return tx('Ontdooien uit vriescel');
+  if (kaal.includes('midsland')) return tx('Bestellen bij Midsland');
   return `Aanvullen uit ${kaal}`;
 }
 

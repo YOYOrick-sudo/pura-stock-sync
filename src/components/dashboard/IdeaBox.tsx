@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { Lightbulb, Send } from 'lucide-react';
 
@@ -10,8 +10,7 @@ import { toast } from 'sonner';
 import { devError } from "@/lib/devLog";
 
 export function IdeaBox() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [idea, setIdea] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const { userLocation } = useUserLocation();
@@ -31,16 +30,16 @@ export function IdeaBox() {
       const ontvangers = (data as { ontvangers?: number } | null)?.ontvangers ?? 0;
 
       if (mislukt > 0 && mislukt === ontvangers) {
-        toast.error(mt("Idee opgeslagen, maar versturen van mail naar MT is mislukt."));
+        toast.error(tx('Idee opgeslagen, maar versturen van mail naar MT is mislukt.'));
       } else if (mislukt > 0) {
-        toast.warning(`Idee verstuurd, maar ${mislukt} van ${ontvangers} mails faalden.`);
+        toast.warning(tx('Idee verstuurd, maar {{v0}} van {{v1}} mails faalden.', { v0: mislukt, v1: ontvangers }));
       } else {
-        toast.success(mt("Bedankt! Je idee is anoniem verstuurd naar het MT."));
+        toast.success(tx('Bedankt! Je idee is anoniem verstuurd naar het MT.'));
       }
       setIdea('');
     } catch (error) {
       devError('Error submitting idea:', error);
-      toast.error(mt("Er ging iets mis bij het versturen."));
+      toast.error(tx('Er ging iets mis bij het versturen.'));
     } finally {
       setSubmitting(false);
     }
@@ -52,14 +51,14 @@ export function IdeaBox() {
           <div className="p-1.5 rounded-md bg-secondary">
             <Lightbulb size={16} className="text-primary" />
           </div>
-          <h3 className="text-sm font-semibold text-foreground">{mt("Ideeënbus")}</h3>
-          <span className="text-xs text-muted-foreground">{mt("— anoniem")}</span>
+          <h3 className="text-sm font-semibold text-foreground">{tx('Ideeënbus')}</h3>
+          <span className="text-xs text-muted-foreground">{tx('— anoniem')}</span>
         </div>
         
         <Textarea
           value={idea}
           onChange={(e) => setIdea(e.target.value)}
-          placeholder={mt("Deel je idee, suggestie of feedback...")}
+          placeholder={tx('Deel je idee, suggestie of feedback...')}
           maxLength={500}
           className="min-h-[80px] text-sm resize-none mb-2"
           disabled={submitting}
@@ -75,7 +74,7 @@ export function IdeaBox() {
             disabled={!idea.trim() || submitting}
           >
             <Send size={14} />
-            {submitting ? mt("Versturen...") : mt("Verstuur")}
+            {submitting ? tx('Versturen...') : tx('Verstuur')}
           </Button>
         </div>
     </div>

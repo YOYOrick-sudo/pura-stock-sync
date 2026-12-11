@@ -1,3 +1,4 @@
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useCallback, useMemo, useState } from 'react';
 import { SidebarLayout } from '@/components/SidebarLayout';
 import Kassa from './Kassa';
@@ -8,12 +9,11 @@ import { WisselkassaAanvraagButton } from '@/components/kassa/WisselkassaAanvraa
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Button } from '@/components/ui/button';
 import { segmentTabsKlasse } from '@/components/pura';
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 
 type Tab = 'overdag' | 'avond' | 'controle';
 
 export default function Kassatelling() {
-  const mt = useMidslandVertaling();
+  const schermTaal = useTaalVersie();
   const isMobile = useIsMobile();
   const [activeTab, setActiveTab] = useState<Tab>('avond');
   const [pwOpen, setPwOpen] = useState(false);
@@ -36,10 +36,10 @@ export default function Kassatelling() {
   }, []);
 
   const tabs: { key: Tab; label: string }[] = useMemo(() => ([
-    { key: 'overdag', label: 'Open' },
-    { key: 'avond', label: 'Sluit' },
-    { key: 'controle', label: 'Kas-controle' },
-  ]), []);
+    { key: 'overdag', label: tx('Open') },
+    { key: 'avond', label: tx('Sluit') },
+    { key: 'controle', label: tx('Kas-controle') },
+  ]), [schermTaal]);
 
   // Render alle tab-inhoud altijd, en verberg de inactieve. Dit voorkomt
   // dat het openen van de wachtwoord-popup tegelijk een zware re-mount
@@ -54,7 +54,7 @@ export default function Kassatelling() {
                 <div className={`${segmentTabsKlasse} !w-max min-w-full flex-nowrap rounded-polar-lg bg-muted`}>
                   {tabs.map(t => (
                     <Button key={t.key} variant="ghost" size="touch" onClick={() => handleTabClick(t.key)} className={`shrink-0 whitespace-nowrap ${activeTab === t.key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'}`}>
-                      {mt(t.label)}
+                      {t.label}
                     </Button>
                   ))}
                 </div>
@@ -69,7 +69,7 @@ export default function Kassatelling() {
                     : 'bg-card text-foreground border border-border hover:bg-muted'
                   }`}
               >
-                {mt(t.label)}
+                {t.label}
               </button>
             ))}
             <div className="ml-auto">

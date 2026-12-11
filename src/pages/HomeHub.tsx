@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -10,18 +10,17 @@ import logoGreen from "@/assets/pura-vida-logo-official.png";
 import { useUserLocation } from "@/contexts/UserLocationContext";
 import { devError } from "@/lib/devLog";
 const HomeHub = () => {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const navigate = useNavigate();
   const { userLocation } = useUserLocation();
   const handleLogout = async () => {
     try {
       await supabase.auth.signOut();
-      toast.success(mt("Uitgelogd"));
+      toast.success(tx('Uitgelogd'));
       navigate('/');
     } catch (error) {
       devError('Logout error:', error);
-      toast.error(mt("Uitloggen mislukt"));
+      toast.error(tx('Uitloggen mislukt'));
     }
   };
   return <div className="min-h-screen bg-background flex items-center justify-center p-4 relative">
@@ -35,25 +34,33 @@ const HomeHub = () => {
       <Card className="p-5 space-y-4 bg-card/80 backdrop-blur-sm shadow-md max-w-sm md:max-w-md w-full animate-fade-in">
         {/* Logo */}
         <div className="flex justify-center mb-4">
-          <img src={logoGreen} alt={mt("Pura Vida")} className="h-20" />
+          <img src={logoGreen} alt={tx('Pura Vida')} className="h-20" />
         </div>
 
         {/* Title */}
-        <h2 className="text-2xl font-bold text-center text-foreground mb-6">{mt("\n          Dashboard\n        ")}</h2>
+        <h2 className="text-2xl font-bold text-center text-foreground mb-6">
+          {tx('Dashboard')}
+        </h2>
         
         {/* Buttons */}
         <div className="flex flex-col gap-3 w-full">
           {/* FOH Taken tile - EERSTE en voor ALLE users */}
           <Button size="default" className="h-16 text-base font-semibold" onClick={() => navigate('/foh')}>
-            <CheckSquare className="mr-3 h-7 w-7" />{mt("\n            Bediening Taken\n          ")}</Button>
+            <CheckSquare className="mr-3 h-7 w-7" />
+            {tx('Bediening Taken')}
+          </Button>
           
           {/* Kassatelling tile - TWEEDE optie */}
           <Button size="default" variant="secondary" className="h-16 text-base" onClick={() => navigate('/kassa')}>
-            <Calculator className="mr-3 h-7 w-7" />{mt("\n            Kassatelling\n          ")}</Button>
+            <Calculator className="mr-3 h-7 w-7" />
+            {tx('Kassatelling')}
+          </Button>
 
           {/* Voorraad tile - alleen West, DERDE optie */}
           {userLocation === 'West' && <Button size="default" variant="outline" className="h-16 text-base" onClick={() => navigate('/voorraad')}>
-              <Package className="mr-3 h-7 w-7" />{mt("\n              Voorraadregistratie\n            ")}</Button>}
+              <Package className="mr-3 h-7 w-7" />
+              {tx('Voorraadregistratie')}
+            </Button>}
         </div>
       </Card>
     </div>;

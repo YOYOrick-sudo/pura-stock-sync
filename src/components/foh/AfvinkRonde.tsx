@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -88,8 +88,7 @@ function isVrijdag(datum: string) {
  * als de hele keten leeg is gaat het naar het bestelbord of Midsland.
  */
 export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: string }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const { data: items = [], isLoading } = useKoelcelCheckItems(vestiging);
   const { data: lades = [] } = useVoorraadLades(vestiging);
   const { data: checksLijst = [] } = useKoelcelChecks(vestiging, datum);
@@ -219,7 +218,7 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
       });
     } catch (e: unknown) {
       setMislukt((m) => ({ ...m, [id]: opnieuw }));
-      toast.error(e instanceof VervolgFout ? e.message : 'Niet opgeslagen. Controleer de wifi en probeer opnieuw.');
+      toast.error(e instanceof VervolgFout ? e.message : tx('Niet opgeslagen. Controleer de wifi en probeer opnieuw.'));
     } finally {
       setBezig((s) => {
         const n = new Set(s);
@@ -247,7 +246,7 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
   const voerActie = async (item: KoelcelCheckItem, actie: Eindactie) => {
     if (actie === 'mep') {
       const r = await naarMepDirect.mutateAsync({ item, taakDatum });
-      toast.success(r.dubbel ? `${item.naam} stond al op de MEP` : `${item.naam} staat op de MEP`);
+      toast.success(r.dubbel ? tx('{{v0}} stond al op de MEP', { v0: item.naam }) : tx('{{v0}} staat op de MEP', { v0: item.naam }));
       return;
     }
     if (actie === 'intern_midsland') {
@@ -258,12 +257,12 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
       } catch (e) {
         throw new VervolgFout(e instanceof Error && e.message ? e.message : 'Intern bestellen lukte niet.');
       }
-      toast.success(`${item.naam} is intern bij Midsland besteld`);
+      toast.success(tx('{{v0}} is intern bij Midsland besteld', { v0: item.naam }));
       return;
     }
     try {
       const r = await vervolg.bestelbord(item);
-      toast.success(r.dubbel ? `${item.naam} stond al op het bestelbord` : `${item.naam} staat op het bestelbord`);
+      toast.success(r.dubbel ? tx('{{v0}} stond al op het bestelbord', { v0: item.naam }) : tx('{{v0}} staat op het bestelbord', { v0: item.naam }));
     } catch (e) {
       throw new VervolgFout(e instanceof Error && e.message ? e.message : 'Het bestelbord is niet bijgewerkt.');
     }
@@ -280,7 +279,7 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
       item.id,
       async () => {
         const r = await naarMepDirect.mutateAsync({ item, taakDatum });
-        toast.success(r.dubbel ? `${item.naam} stond al op de MEP` : `${item.naam} staat op de MEP`);
+        toast.success(r.dubbel ? tx('{{v0}} stond al op de MEP', { v0: item.naam }) : tx('{{v0}} staat op de MEP', { v0: item.naam }));
       },
       () => mep(item),
     );
@@ -319,10 +318,10 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
           const hoeveel = vriezerNaarKoelcelAantal(item, koelcel);
           try {
             await printSticker.mutateAsync(ontdooiStickerOpdracht(naam, hoeveel.aantal, new Date()));
-            toast.success(`Sticker "Ontdooid · ${naam}" wordt geprint`);
+            toast.success(tx('Sticker "Ontdooid · {{v0}}" wordt geprint', { v0: naam }));
           } catch (e) {
             const bericht = e instanceof Error ? e.message : 'onbekende fout';
-            toast.error(`Stap opgeslagen. Sticker niet geprint: ${bericht}`);
+            toast.error(tx('Stap opgeslagen. Sticker niet geprint: {{v0}}', { v0: bericht }));
           }
         }
         bewaarSessie(item.id, { index, af: true });
@@ -331,7 +330,7 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
     }
     if (!schrijfKeten) {
       bewaarSessie(item.id, { index: openIndex ?? 0, af: false, voorbeeldEind: plan.actie });
-      toast.message('De aanvulketen staat uit. Er wordt niets aangemaakt.');
+      toast.message(tx('De aanvulketen staat uit. Er wordt niets aangemaakt.'));
       return;
     }
     metStatus(
@@ -373,7 +372,7 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
   return (
     <div id="afvinkronde-blok" style={{ marginBottom: '32px' }}>
       <SectieBalk
-        titel={mt("Bijvullen")}
+        titel={tx('Bijvullen')}
         stand={`${klaar}/${alle.length}`}
         afgerond={klaar === alle.length}
       />
@@ -384,13 +383,14 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
           {openFouten.length > 0 && (
             <div className="mb-3 flex items-center gap-3 rounded-[14px] border border-warning/40 bg-warning/10 p-3">
               <WifiOff className="h-4 w-4 shrink-0" />
-              <span className="flex-1 text-sm">{openFouten.length}{mt(" nog niet opgeslagen")}</span>
+              <span className="flex-1 text-sm">{tx('{{v0}} nog niet opgeslagen', { v0: openFouten.length })}</span>
               <Button
                 variant="outline"
                 className="h-11"
                 onClick={() => openFouten.forEach(([, f]) => f())}
               >
-                <RotateCcw className="h-4 w-4" />{mt(" Opnieuw\n              ")}</Button>
+                <RotateCcw className="h-4 w-4" /> {tx('Opnieuw')}
+              </Button>
             </div>
           )}
 
@@ -459,7 +459,7 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
                           laden={laden}
                           fout={fout}
                           knop={knop}
-                          voorbeeld={raw?.voorbeeldEind ? mt("Voorbeeld. Er wordt niets op de MEP, het bestelbord of bij Midsland gezet.") : null}
+                          voorbeeld={raw?.voorbeeldEind ? tx('Voorbeeld. Er wordt niets op de MEP, het bestelbord of bij Midsland gezet.') : null}
                           uitleg={doorgezet ? (UITKOMST[c!.doorgezet_naar ?? ''] ?? 'Gemeld') : (
                             <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                               <span className="inline-flex items-center gap-2">
@@ -499,7 +499,7 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
                       >
                         <button
                           type="button"
-                          aria-label={`${i.naam} afvinken`}
+                          aria-label={tx('{{v0}} afvinken', { v0: i.naam })}
                           aria-pressed={afgevinkt}
                           disabled={laden || !!doorgezet}
                           onClick={() => vink(i)}
@@ -535,7 +535,7 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
                           </p>
                           <div className="mt-0.5 text-[13px] leading-snug text-muted-foreground">
                             {doorgezet
-                              ? (UITKOMST[c!.doorgezet_naar ?? ''] ?? 'Gemeld')
+                              ? (UITKOMST[c!.doorgezet_naar ?? ''] ?? tx('Gemeld'))
                               : uitleg}
                           </div>
                         </div>
@@ -547,10 +547,11 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
                               className="h-11 shrink-0 gap-1.5 rounded-[14px] border border-border bg-muted/60 px-3 text-[13px] font-medium text-foreground hover:bg-muted"
                               disabled={laden}
                               onClick={() => op(i)}
-                              aria-label={`Bijbestellen: ${i.naam}`}
+                              aria-label={tx('Bijbestellen: {{v0}}', { v0: i.naam })}
                               title={bron ? `Gaat naar ${bron.bestemming.label}` : undefined}
                             >
-                              <PackageX className="h-4 w-4" />{mt(" Bijbestellen\n                            ")}</Button>
+                              <PackageX className="h-4 w-4" /> {tx('Bijbestellen')}
+                            </Button>
                           ) : (
                             <Button
                               variant="ghost"
@@ -558,7 +559,8 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
                               disabled={laden}
                               onClick={() => mep(i)}
                             >
-                              <ChefHat className="h-4 w-4" />{mt(" Naar MEP\n                            ")}</Button>
+                              <ChefHat className="h-4 w-4" /> {tx('Naar MEP')}
+                            </Button>
                           )
                         )}
                         {doorgezet && (
@@ -569,7 +571,9 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
                             onClick={() =>
                               metStatus(i.id, () => zetStatus.mutateAsync({ item: i, status: 'aanwezig', uit: true }), () => {})
                             }
-                          >{mt("\n                            Herstel\n                          ")}</Button>
+                          >
+                            {tx('Herstel')}
+                          </Button>
                         )}
                       </li>
                     );
@@ -591,14 +595,16 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
               setKoelcelKeuze(null);
               vink(item);
             }}>
-              <Check className="h-4 w-4" />{mt(" Aanvullen uit koelcel\n            ")}</Button>
+              <Check className="h-4 w-4" /> {tx('Aanvullen uit koelcel')}
+            </Button>
             <Button variant="outline" size="touch" onClick={() => {
               if (!koelcelKeuze) return;
               const item = koelcelKeuze;
               setKoelcelKeuze(null);
               op(item, true);
             }}>
-              <PackageX className="h-4 w-4" />{mt(" Koelcel is leeg — bijbestellen\n            ")}</Button>
+              <PackageX className="h-4 w-4" /> {tx('Koelcel is leeg — bijbestellen')}
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -617,11 +623,11 @@ export function AfvinkRonde({ vestiging, datum }: { vestiging: string; datum: st
             const item = paneelItem;
             const vast = ketenVan(item).midslandVast;
             void vervolg.bewaar.mutateAsync({ taakSleutel: taakSleutelVan(item), invoer, midslandVast: vast }).then(() => {
-              toast.success(`Instelling voor ${item.naam} bewaard`);
+              toast.success(tx('Instelling voor {{v0}} bewaard', { v0: item.naam }));
               setPaneelItem(null);
             }).catch((e: unknown) => {
               const bericht = e instanceof Error && e.message ? e.message : 'Niet opgeslagen';
-              toast.error(bericht.includes('taak_vervolg_config') ? 'De instelling staat nog niet in de database.' : bericht);
+              toast.error(bericht.includes('taak_vervolg_config') ? tx('De instelling staat nog niet in de database.') : bericht);
             });
           }}
         />

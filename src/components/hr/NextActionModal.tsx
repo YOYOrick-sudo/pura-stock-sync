@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -18,13 +18,13 @@ interface NextActionModalProps {
 }
 
 const ACTION_TYPES = [
-  { value: 'call', label: 'Bellen' },
-  { value: 'whatsapp', label: 'WhatsApp sturen' },
-  { value: 'email', label: 'E-mail sturen' },
-  { value: 'interview', label: 'Interview houden' },
-  { value: 'trial', label: 'Proefdienst' },
-  { value: 'follow_up', label: 'Opvolgen' },
-  { value: 'decision', label: 'Beslissing nemen' },
+  { value: 'call', get label() { return tx('Bellen'); } },
+  { value: 'whatsapp', get label() { return tx('WhatsApp sturen'); } },
+  { value: 'email', get label() { return tx('E-mail sturen'); } },
+  { value: 'interview', get label() { return tx('Interview houden'); } },
+  { value: 'trial', get label() { return tx('Proefdienst'); } },
+  { value: 'follow_up', get label() { return tx('Opvolgen'); } },
+  { value: 'decision', get label() { return tx('Beslissing nemen'); } },
 ];
 
 export function NextActionModal({ 
@@ -34,8 +34,7 @@ export function NextActionModal({
   suggestedDays = 3,
   actionLabel,
 }: NextActionModalProps) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const [nextActionType, setNextActionType] = useState('follow_up');
   const [nextActionDate, setNextActionDate] = useState('');
@@ -63,12 +62,12 @@ export function NextActionModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className={isMobile ? 'sm:max-w-md !w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto min-w-0 [&_button]:min-h-11 [&_button]:min-w-11 [&_input]:h-11 [&_input]:min-w-0 [&_input]:text-base [&_textarea]:text-base [&_.grid]:!grid-cols-1' : 'sm:max-w-md'}>
         <DialogHeader>
-          <DialogTitle>{mt("Volgende Actie Plannen")}</DialogTitle>
+          <DialogTitle>{tx('Volgende Actie Plannen')}</DialogTitle>
         </DialogHeader>
         
         <div className="space-y-4 py-4">
           <div className="space-y-2">
-            <Label>{mt("Type actie")}</Label>
+            <Label>{tx('Type actie')}</Label>
             <Select value={nextActionType} onValueChange={setNextActionType}>
               <SelectTrigger>
                 <SelectValue />
@@ -85,7 +84,7 @@ export function NextActionModal({
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>{mt("Datum")}</Label>
+              <Label>{tx('Datum')}</Label>
               <Input
                 type="date"
                 value={nextActionDate}
@@ -93,7 +92,7 @@ export function NextActionModal({
               />
             </div>
             <div className="space-y-2">
-              <Label>{mt("Tijd")}</Label>
+              <Label>{tx('Tijd')}</Label>
               <Input
                 type="time"
                 value={nextActionTime}
@@ -103,19 +102,23 @@ export function NextActionModal({
           </div>
 
           <div className="space-y-2">
-            <Label>{mt("Notities (optioneel)")}</Label>
+            <Label>{tx('Notities (optioneel)')}</Label>
             <Textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder={mt("Voeg eventuele notities toe...")}
+              placeholder={tx('Voeg eventuele notities toe...')}
               rows={3}
             />
           </div>
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>{mt("\n            Annuleren\n          ")}</Button>
-          <Button onClick={handleConfirm} disabled={!nextActionDate}>{mt("\n            Bevestigen\n          ")}</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            {tx('Annuleren')}
+          </Button>
+          <Button onClick={handleConfirm} disabled={!nextActionDate}>
+            {tx('Bevestigen')}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

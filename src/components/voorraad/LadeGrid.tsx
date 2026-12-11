@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo, useState } from 'react';
 
 import {
@@ -63,8 +63,7 @@ function SleepbaarProduct({
   onVulnorm?: (vulnorm: 'vol' | 'half' | 'bodem') => void;
   onFormaat?: (formaat: string | null) => void;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: item.id });
   const reserve = Math.max(Number(item.reserve_doel ?? 0), 0);
   const vulnorm = (item.vulnorm ?? 'vol') as 'vol' | 'half' | 'bodem';
@@ -87,10 +86,10 @@ function SleepbaarProduct({
         </div>
         {onReserve && (
           <div className="flex shrink-0 items-center gap-0.5">
-            <span className="mr-1 text-[11px] text-muted-foreground">{mt("reserve")}</span>
+            <span className="mr-1 text-[11px] text-muted-foreground">{tx('reserve')}</span>
             <button
               type="button"
-              aria-label={mt("Minder reserve")}
+              aria-label={tx('Minder reserve')}
               onClick={() => onReserve(reserve - 1)}
               className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-border text-muted-foreground"
             >
@@ -101,7 +100,7 @@ function SleepbaarProduct({
             </span>
             <button
               type="button"
-              aria-label={mt("Meer reserve")}
+              aria-label={tx('Meer reserve')}
               onClick={() => onReserve(reserve + 1)}
               className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-border text-muted-foreground"
             >
@@ -119,7 +118,7 @@ function SleepbaarProduct({
 
       {onVulnorm && reserve === 0 && (
         <div className="mt-1 flex items-center gap-1.5">
-          <span className="text-[11px] text-muted-foreground">{mt("bakje hoort")}</span>
+          <span className="text-[11px] text-muted-foreground">{tx('bakje hoort')}</span>
           {(['vol', 'half', 'bodem'] as const).map((keuze) => (
             <button
               key={keuze}
@@ -131,7 +130,7 @@ function SleepbaarProduct({
                   : 'border-border bg-card text-muted-foreground'
               }`}
             >
-              {keuze === 'bodem' ? 'bodempje' : keuze}
+              {keuze === 'bodem' ? tx('bodempje') : keuze}
             </button>
           ))}
         </div>
@@ -200,8 +199,7 @@ function ProductInstellingenDialog({
   onVulnorm: (vulnorm: 'vol' | 'half' | 'bodem') => void;
   onFormaat: (formaat: string | null) => void;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   if (!item) return null;
   const reserve = Math.max(Number(item.reserve_doel ?? 0), 0);
@@ -214,11 +212,11 @@ function ProductInstellingenDialog({
         </DialogHeader>
         <div className="space-y-4 pt-1">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-[13px] text-muted-foreground">{mt("Reserve achter de hand")}</span>
+            <span className="text-[13px] text-muted-foreground">{tx('Reserve achter de hand')}</span>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                aria-label={mt("Minder reserve")}
+                aria-label={tx('Minder reserve')}
                 onClick={() => onReserve(reserve - 1)}
                 className="flex h-11 w-11 items-center justify-center rounded-[12px] border border-border text-muted-foreground"
               >
@@ -229,7 +227,7 @@ function ProductInstellingenDialog({
               </span>
               <button
                 type="button"
-                aria-label={mt("Meer reserve")}
+                aria-label={tx('Meer reserve')}
                 onClick={() => onReserve(reserve + 1)}
                 className="flex h-11 w-11 items-center justify-center rounded-[12px] border border-border text-muted-foreground"
               >
@@ -238,7 +236,7 @@ function ProductInstellingenDialog({
             </div>
           </div>
           <div>
-            <p className="mb-1.5 text-[13px] text-muted-foreground">{mt("Bakmaat")}</p>
+            <p className="mb-1.5 text-[13px] text-muted-foreground">{tx('Bakmaat')}</p>
             <div className="flex items-center gap-1.5">
               <BakmaatKiezer formaat={item.formaat ?? item.bak_maat} onWijzig={onFormaat} />
               <BakmaatUitleg variant="link" />
@@ -246,7 +244,7 @@ function ProductInstellingenDialog({
           </div>
           {reserve === 0 && (
             <div>
-              <p className="mb-1.5 text-[13px] text-muted-foreground">{mt("Bakje hoort")}</p>
+              <p className="mb-1.5 text-[13px] text-muted-foreground">{tx('Bakje hoort')}</p>
               <div className="flex gap-2">
                 {(['vol', 'half', 'bodem'] as const).map((keuze) => (
                   <button
@@ -259,7 +257,7 @@ function ProductInstellingenDialog({
                         : 'border-border bg-card text-muted-foreground'
                     }`}
                   >
-                    {keuze === 'bodem' ? 'bodempje' : keuze}
+                    {keuze === 'bodem' ? tx('bodempje') : keuze}
                   </button>
                 ))}
               </div>
@@ -290,13 +288,12 @@ function LadeVak({
   onVulnorm: (itemId: string, vulnorm: 'vol' | 'half' | 'bodem') => void;
   onFormaat: (itemId: string, formaat: string | null) => void;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isReserve = lade.rol === 'reserve';
   const nietTellen = lade.rol === 'niet_tellen';
   // Werklade → reservelade → niet tellen → werklade.
   const volgendeRol = isReserve ? 'niet_tellen' : nietTellen ? 'werk' : 'reserve';
-  const rolLabel = isReserve ? 'Reservelade' : nietTellen ? 'Niet tellen' : 'Werklade';
+  const rolLabel = isReserve ? 'Reservelade' : nietTellen ? tx('Niet tellen') : 'Werklade';
   const { setNodeRef, isOver } = useDroppable({ id: `lade:${lade.id}`, disabled: !lade.actief });
   const [bewerk, setBewerk] = useState(false);
   const [naam, setNaam] = useState(lade.naam);
@@ -340,7 +337,7 @@ function LadeVak({
               <p className="truncate text-[14px] font-bold text-foreground">{lade.naam}</p>
               <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
                 {positieLabel(lade)}
-                {isReserve ? ' · reservelade' : nietTellen ? mt(" · niet tellen") : ''}
+                {isReserve ? tx('· reservelade') : nietTellen ? tx('· niet tellen') : ''}
               </p>
             </>
           )}
@@ -348,7 +345,7 @@ function LadeVak({
         {!bewerk && (
           <button
             type="button"
-            aria-label={mt("Naam wijzigen")}
+            aria-label={tx('Naam wijzigen')}
             onClick={() => {
               setNaam(lade.naam);
               setBewerk(true);
@@ -363,7 +360,7 @@ function LadeVak({
       <div className="flex-1">
         {items.length === 0 ? (
           <p className="pt-3 text-center text-[12px] text-muted-foreground">
-            {lade.actief ? mt("Sleep hier producten naartoe") : mt("Niet in gebruik")}
+            {lade.actief ? tx('Sleep hier producten naartoe') : tx('Niet in gebruik')}
           </p>
         ) : (
           <div className="grid grid-cols-6 gap-1.5">
@@ -404,7 +401,7 @@ function LadeVak({
           onClick={() => onZetActief(!lade.actief)}
           className="text-left text-[11px] font-medium text-muted-foreground underline-offset-2 hover:underline"
         >
-          {lade.actief ? mt("Lade niet in gebruik") : mt("Lade weer in gebruik")}
+          {lade.actief ? tx('Lade niet in gebruik') : tx('Lade weer in gebruik')}
         </button>
       </div>
     </div>
@@ -413,8 +410,7 @@ function LadeVak({
 
 /** Visuele indeling van de koelwerkbank: 3 kolommen x 3 lades, sleep producten erheen. */
 export function LadeGrid({ vestiging }: { vestiging: string }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const ladesQuery = useVoorraadLades(vestiging);
   const itemsQuery = useKoelcelCheckItems(vestiging);
   const { hernoem, zetActief, verplaatsItem, zetRol, zetReserveDoel, zetVulnorm, zetFormaat } =
@@ -460,7 +456,7 @@ export function LadeGrid({ vestiging }: { vestiging: string }) {
   };
 
   if (ladesQuery.isLoading || itemsQuery.isLoading) {
-    return <p className="text-sm text-muted-foreground">{mt("Bezig met laden…")}</p>;
+    return <p className="text-sm text-muted-foreground">{tx('Bezig met laden…')}</p>;
   }
 
   const kolommen = [1, 2, 3];
@@ -502,11 +498,11 @@ export function LadeGrid({ vestiging }: { vestiging: string }) {
           }`}
         >
           <div className="mb-2 flex items-center gap-2">
-            <p className="text-[14px] font-bold text-foreground">{mt("Nog niet ingedeeld")}</p>
+            <p className="text-[14px] font-bold text-foreground">{tx('Nog niet ingedeeld')}</p>
             <Badge variant="secondary" className="text-[11px]">{nietIngedeeld.length}</Badge>
           </div>
           {nietIngedeeld.length === 0 ? (
-            <p className="text-[12px] text-muted-foreground">{mt("Alle producten liggen in een lade.")}</p>
+            <p className="text-[12px] text-muted-foreground">{tx('Alle producten liggen in een lade.')}</p>
           ) : (
             <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
               {nietIngedeeld.map((i) => (

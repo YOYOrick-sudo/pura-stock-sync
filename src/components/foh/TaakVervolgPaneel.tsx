@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -26,9 +26,9 @@ import {
 } from '@/lib/keten';
 
 const STAPPEN: readonly { id: VoorraadStap; label: string; veld: 'stapKoelcel' | 'stapVriezer' | 'stapMagazijn' }[] = [
-  { id: 'koelcel', label: 'Koelcel', veld: 'stapKoelcel' },
-  { id: 'vriezer', label: 'Vriezer', veld: 'stapVriezer' },
-  { id: 'magazijn', label: 'Magazijn', veld: 'stapMagazijn' },
+  { id: 'koelcel', get label() { return tx('Koelcel'); }, veld: 'stapKoelcel' },
+  { id: 'vriezer', get label() { return tx('Vriezer'); }, veld: 'stapVriezer' },
+  { id: 'magazijn', get label() { return tx('Magazijn'); }, veld: 'stapMagazijn' },
 ];
 
 function Chip({
@@ -80,8 +80,7 @@ export function TaakVervolgFormulier({
   onOpslaan: (invoer: KetenInvoer) => void;
   onSluiten: () => void;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [instructie, setInstructie] = useState(waarde.instructie);
   const [stapKoelcel, setStapKoelcel] = useState(waarde.stapKoelcel);
   const [stapVriezer, setStapVriezer] = useState(waarde.stapVriezer);
@@ -139,15 +138,15 @@ export function TaakVervolgFormulier({
   return (
     <div className="flex flex-col gap-4">
       <div className="space-y-2">
-        <Label htmlFor="taak-instructie">{mt("Instructie")}</Label>
+        <Label htmlFor="taak-instructie">{tx('Instructie')}</Label>
         <Textarea
           id="taak-instructie"
           value={instructie}
           onChange={(event) => setInstructie(event.target.value)}
-          placeholder={mt("Korte tekst onder de taak")}
+          placeholder={tx('Korte tekst onder de taak')}
           rows={2}
           className="min-h-11 text-[16px]"
-          aria-label={`Instructie voor ${naam}`}
+          aria-label={tx('Instructie voor {{v0}}', { v0: naam })}
         />
       </div>
 
@@ -174,24 +173,26 @@ export function TaakVervolgFormulier({
           >
             {midsland ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : null}
           </span>
-          <span className="text-[16px] font-medium text-foreground">{mt("Komt uit Midsland")}</span>
+          <span className="text-[16px] font-medium text-foreground">{tx('Komt uit Midsland')}</span>
         </button>
         <p className="pb-1 pl-[38px] text-[13px] leading-snug text-muted-foreground">
           {midslandVast
-            ? mt("Dit product staat bij de interne producten. De eindactie is intern bestellen bij Midsland.")
+            ? tx('Dit product staat bij de interne producten. De eindactie is intern bestellen bij Midsland.')
             : midsland
               ? internLaden
-                ? mt("Even kijken of dit intern besteld kan worden.")
+                ? tx('Even kijken of dit intern besteld kan worden.')
                 : internBeschikbaar
-                  ? mt("De eindactie is intern bestellen bij Midsland.")
-                  : mt("De eindactie is intern bestellen bij Midsland. Bestellen lukt pas als het product bij de interne producten staat.")
-              : mt("Staat dit uit, dan kies je hieronder Naar MEP of bijbestellen.")}
+                  ? tx('De eindactie is intern bestellen bij Midsland.')
+                  : tx('De eindactie is intern bestellen bij Midsland. Bestellen lukt pas als het product bij de interne producten staat.')
+              : tx('Staat dit uit, dan kies je hieronder Naar MEP of bijbestellen.')}
         </p>
       </div>
 
       <fieldset className="space-y-2">
-        <legend className="text-[13px] font-medium text-foreground">{mt("Voorraadstappen")}</legend>
-        <p className="text-[13px] leading-snug text-muted-foreground">{mt("\n          Altijd in deze volgorde. Alleen de stappen die aan staan komen op de lijst.\n        ")}</p>
+        <legend className="text-[13px] font-medium text-foreground">{tx('Voorraadstappen')}</legend>
+        <p className="text-[13px] leading-snug text-muted-foreground">
+          {tx('Altijd in deze volgorde. Alleen de stappen die aan staan komen op de lijst.')}
+        </p>
         <div className="flex flex-wrap gap-2">
           {STAPPEN.map((stap) => (
             <Chip
@@ -207,7 +208,7 @@ export function TaakVervolgFormulier({
 
       {!midsland && (
         <fieldset className="space-y-2">
-          <legend className="text-[13px] font-medium text-foreground">{mt("Eindactie")}</legend>
+          <legend className="text-[13px] font-medium text-foreground">{tx('Eindactie')}</legend>
           <div className="flex flex-wrap gap-2">
             {beschikbareEindacties(false).map((actie) => (
               <Chip key={actie} actief={eindactie === actie} onClick={() => setEindactie(actie)}>
@@ -223,9 +224,11 @@ export function TaakVervolgFormulier({
       </p>
       {fout && <p className="text-[13px] text-destructive">{fout}</p>}
       <DialogFooter className="gap-2 sm:gap-2">
-        <Button type="button" variant="ghost" className={cn('h-11', DRUK)} onClick={onSluiten} disabled={opslaanBezig}>{mt("\n          Sluiten\n        ")}</Button>
+        <Button type="button" variant="ghost" className={cn('h-11', DRUK)} onClick={onSluiten} disabled={opslaanBezig}>
+          {tx('Sluiten')}
+        </Button>
         <Button type="button" className={cn('h-11', DRUK)} onClick={bewaar} disabled={opslaanBezig}>
-          {opslaanBezig ? mt("Bewaren…") : mt("Bewaar")}
+          {opslaanBezig ? tx('Bewaren…') : tx('Bewaar')}
         </Button>
       </DialogFooter>
     </div>
@@ -256,8 +259,7 @@ export function TaakVervolgPaneel({
   onOpenChange: (open: boolean) => void;
   onOpslaan: (invoer: KetenInvoer) => void;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[650px] max-h-[90dvh] overflow-y-auto">
@@ -265,8 +267,8 @@ export function TaakVervolgPaneel({
           <DialogTitle className="text-left text-[16px]">{naam}</DialogTitle>
           <DialogDescription className="text-left text-[13px]">
             {ketenAan
-              ? mt("Welke stappen gelden, en wat er gebeurt als het overal op is.")
-              : mt("Welke stappen gelden, en wat er gebeurt als het overal op is. Bewaren kan nu. Op de lijst wordt er pas iets aangemaakt als de aanvulketen aan staat.")}
+              ? tx('Welke stappen gelden, en wat er gebeurt als het overal op is.')
+              : tx('Welke stappen gelden, en wat er gebeurt als het overal op is. Bewaren kan nu. Op de lijst wordt er pas iets aangemaakt als de aanvulketen aan staat.')}
           </DialogDescription>
         </DialogHeader>
         <TaakVervolgFormulier

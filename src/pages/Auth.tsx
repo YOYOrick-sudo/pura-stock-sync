@@ -1,4 +1,3 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -14,8 +13,6 @@ import { StartScherm } from '@/components/auth/StartScherm';
 import { useAuthStatus } from '@/contexts/AuthContext';
 
 const Auth = () => {
-  const mt = useMidslandVertaling();
-
   const navigate = useNavigate();
   const [cooldown, setCooldown] = useState(0);
   const cooldownTimer = useRef<number | null>(null);
@@ -63,8 +60,8 @@ const Auth = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (cooldown > 0) return;
-    if (!password.trim()) { toast.error(mt("Vul het wachtwoord in")); return; }
-    if (mode === 'personal' && !personalEmail.trim()) { toast.error(mt("Vul je e-mailadres in")); return; }
+    if (!password.trim()) { toast.error('Vul het wachtwoord in'); return; }
+    if (mode === 'personal' && !personalEmail.trim()) { toast.error('Vul je e-mailadres in'); return; }
     setLoading(true);
     try {
       const emailToUse = mode === 'personal' ? personalEmail.trim() : getEmailForLocation(location);
@@ -81,12 +78,12 @@ const Auth = () => {
         const status = (error as any).status;
         const msg = error.message || '';
         if (status === 429 || /rate limit/i.test(msg)) {
-          toast.error(mt("Te veel inlogpogingen"), { description: mt("Wacht 30 seconden en probeer opnieuw.") });
+          toast.error('Te veel inlogpogingen', { description: 'Wacht 30 seconden en probeer opnieuw.' });
           startCooldown(30);
         } else if (msg.includes('Invalid login credentials')) {
-          toast.error(mt("Onjuiste inloggegevens"), { description: mt("Controleer je gebruikersnaam en wachtwoord") });
+          toast.error('Onjuiste inloggegevens', { description: 'Controleer je gebruikersnaam en wachtwoord' });
         } else {
-          toast.error(mt("Inloggen mislukt"), { description: msg });
+          toast.error('Inloggen mislukt', { description: msg });
         }
         return;
       }
@@ -113,13 +110,13 @@ const Auth = () => {
           }
 
           if (controleGelukt && userRole?.location !== location) {
-            toast.error(mt("Verkeerde locatie detecteerd"), { description: `Deze account hoort bij ${getLocationDisplayName(userRole?.location || '')}` });
+            toast.error('Verkeerde locatie detecteerd', { description: `Deze account hoort bij ${getLocationDisplayName(userRole?.location || '')}` });
             await supabase.auth.signOut();
             return;
           }
           toast.success(`Welkom bij ${getLocationDisplayName(location)}!`);
         } else {
-          toast.success(mt("Welkom terug!"));
+          toast.success('Welkom terug!');
         }
         navigate('/dashboard');
       }
@@ -129,9 +126,9 @@ const Auth = () => {
         devError('Login failed:', error instanceof Error ? error.message : 'unknown');
       }
       if (isTimeout) {
-        toast.error(mt("Inloggen duurt te lang"), { description: mt("Ververs de pagina en probeer opnieuw.") });
+        toast.error('Inloggen duurt te lang', { description: 'Ververs de pagina en probeer opnieuw.' });
       } else {
-        toast.error(mt("Er ging iets mis"), { description: mt("Probeer het opnieuw") });
+        toast.error('Er ging iets mis', { description: 'Probeer het opnieuw' });
       }
     } finally {
       setLoading(false);
@@ -154,15 +151,15 @@ const Auth = () => {
           <div className="text-center mb-4">
             <img 
               src={logoOfficial} 
-              alt={mt("Pura Vida Foodbar")} 
+              alt="Pura Vida Foodbar" 
               className="h-16 w-auto mx-auto"
             />
           </div>
           <div className="text-center">
             <div className="text-[12px] text-muted-foreground/80 flex items-center justify-center gap-2">
-              <span>{mt("Operationeel Systeem")}</span>
+              <span>Operationeel Systeem</span>
               <span className="text-border">•</span>
-              <span>{mt("Pura Vida Foodbar")}</span>
+              <span>Pura Vida Foodbar</span>
             </div>
           </div>
         </div>
@@ -171,12 +168,14 @@ const Auth = () => {
         <div className="px-5 md:px-8 pt-6 pb-8">
           <form onSubmit={handleLogin} className="flex flex-col gap-5">
             <div>
-              <label className="text-[11px] font-medium text-foreground/45 block mb-2">{mt("\n                Kies inlogmethode\n              ")}</label>
+              <label className="text-[11px] font-medium text-foreground/45 block mb-2">
+                Kies inlogmethode
+              </label>
               <div className="grid grid-cols-3 gap-2 md:gap-3">
                 {([
-                  { key: 'daily' as const, label: mt("Daily"), icon: Building2 },
-                  { key: 'foodbar' as const, label: mt("Foodbar"), icon: Store },
-                  { key: 'personal' as const, label: mt("Persoonlijk"), icon: UserRound },
+                  { key: 'daily' as const, label: 'Daily', icon: Building2 },
+                  { key: 'foodbar' as const, label: 'Foodbar', icon: Store },
+                  { key: 'personal' as const, label: 'Persoonlijk', icon: UserRound },
                 ]).map(({ key, label, icon: Icon }) => (
                   <button
                     type="button"
@@ -198,7 +197,9 @@ const Auth = () => {
 
             {mode === 'personal' && (
               <div>
-                <label htmlFor="pemail" className="text-[11px] font-medium text-foreground/45 block mb-2">{mt("\n                  E-mail\n                ")}</label>
+                <label htmlFor="pemail" className="text-[11px] font-medium text-foreground/45 block mb-2">
+                  E-mail
+                </label>
                 <input
                   id="pemail"
                   type="email"
@@ -215,13 +216,15 @@ const Auth = () => {
 
 
             <div>
-              <label htmlFor="password" className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground/80 block mb-2">{mt("\n                Wachtwoord\n              ")}</label>
+              <label htmlFor="password" className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground/80 block mb-2">
+                Wachtwoord
+              </label>
               <input
                 id="password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={mt("Vul je wachtwoord in")}
+                placeholder="Vul je wachtwoord in"
                 disabled={loading}
                 autoComplete="current-password"
                 autoFocus
@@ -238,14 +241,14 @@ const Auth = () => {
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>{mt("Bezig met inloggen...")}</span>
+                  <span>Bezig met inloggen...</span>
                 </>
               ) : cooldown > 0 ? (
-                <span>{mt("Wacht ")}{cooldown}s…</span>
+                <span>Wacht {cooldown}s…</span>
               ) : (
                 <>
                   <LogIn className="w-4 h-4" />
-                  <span>{mt("Inloggen")}</span>
+                  <span>Inloggen</span>
                 </>
               )}
             </button>

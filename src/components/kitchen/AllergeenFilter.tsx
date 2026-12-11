@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -19,26 +19,29 @@ interface Props {
 }
 
 export function AllergeenFilter({ zonder, onToggle, alleenVegan, onToggleVegan, onWissen, aantal }: Props) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const actief = zonder.length > 0 || alleenVegan;
 
   return (
     <div className="mt-4 border-t pt-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{mt("\n          Moet vrij zijn van\n        ")}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          {tx('Moet vrij zijn van')}
+        </p>
         {actief && (
           <div className="flex items-center gap-3">
             {aantal !== undefined && (
               <span className="text-xs font-medium text-foreground" aria-live="polite">
-                {aantal} {aantal === 1 ? 'gerecht' : 'gerechten'}
+                {aantal} {aantal === 1 ? tx('gerecht') : tx('gerechten')}
               </span>
             )}
             <button
               onClick={onWissen}
               className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground min-h-[32px] px-2"
             >
-              <X className="h-3.5 w-3.5" />{mt("\n              Wis filter\n            ")}</button>
+              <X className="h-3.5 w-3.5" />
+              {tx('Wis filter')}
+            </button>
           </div>
         )}
       </div>
@@ -60,7 +63,8 @@ export function AllergeenFilter({ zonder, onToggle, alleenVegan, onToggleVegan, 
               )}
             >
               {aan ? (
-                <>{mt("\n                  Zonder ")}{GERECHT_LABEL_NAAM[code].toLowerCase()}
+                <>
+                  {tx('Zonder {{v0}}', { v0: GERECHT_LABEL_NAAM[code].toLowerCase() })}
                   <X className="ml-1.5 h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
                 </>
               ) : (
@@ -81,10 +85,12 @@ export function AllergeenFilter({ zonder, onToggle, alleenVegan, onToggleVegan, 
           )}
         >
           {alleenVegan ? (
-            <>{mt("\n              Moet vegan zijn\n              ")}<X className="ml-1.5 h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
+            <>
+              {tx('Moet vegan zijn')}
+              <X className="ml-1.5 h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
             </>
           ) : (
-            'Vegan'
+            tx('Vegan')
           )}
         </button>
       </div>

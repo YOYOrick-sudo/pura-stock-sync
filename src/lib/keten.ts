@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 /**
  * Vaste aanvulketen op de sluitlijst.
  * De volgorde is altijd dezelfde. Per product staan alleen de stappen aan
@@ -86,9 +87,9 @@ export function leesEindactie(waarde: unknown): Eindactie | null {
 }
 
 export function eindLabel(actie: Eindactie): string {
-  if (actie === 'mep') return 'Naar MEP';
-  if (actie === 'intern_midsland') return 'Intern bestellen';
-  return 'Bijbestellen';
+  if (actie === 'mep') return tx('Naar MEP');
+  if (actie === 'intern_midsland') return tx('Intern bestellen');
+  return tx('Bijbestellen');
 }
 
 /** Tekst onder de productregel, in de stijl van de huidige sluitlijst. */

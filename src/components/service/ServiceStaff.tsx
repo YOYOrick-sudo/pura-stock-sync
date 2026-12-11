@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -28,8 +28,7 @@ interface StaffMember {
 }
 
 export function ServiceStaff() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -55,7 +54,7 @@ export function ServiceStaff() {
       setStaff(data || []);
     } catch (error) {
       devError('Error fetching staff:', error);
-      toast.error(mt("Kon medewerkers niet laden"));
+      toast.error(tx('Kon medewerkers niet laden'));
     } finally {
       setLoading(false);
     }
@@ -88,18 +87,18 @@ export function ServiceStaff() {
 
       if (error) throw error;
 
-      toast.success(mt("Medewerker toegevoegd!"));
+      toast.success(tx('Medewerker toegevoegd!'));
       setDialogOpen(false);
       setNewStaffName('');
       fetchStaff();
     } catch (error) {
       devError('Error adding staff:', error);
-      toast.error(mt("Kon medewerker niet toevoegen"));
+      toast.error(tx('Kon medewerker niet toevoegen'));
     }
   };
 
   const removeStaff = async (staffId: string, staffName: string) => {
-    if (!confirm(`Weet je zeker dat je ${staffName} wilt verwijderen?`)) {
+    if (!confirm(tx('Weet je zeker dat je {{v0}} wilt verwijderen?', { v0: staffName }))) {
       return;
     }
 
@@ -111,16 +110,16 @@ export function ServiceStaff() {
 
       if (error) throw error;
 
-      toast.success(mt("Medewerker verwijderd"));
+      toast.success(tx('Medewerker verwijderd'));
       fetchStaff();
     } catch (error) {
       devError('Error removing staff:', error);
-      toast.error(mt("Kon medewerker niet verwijderen"));
+      toast.error(tx('Kon medewerker niet verwijderen'));
     }
   };
 
   if (loading) {
-    return <div className="text-center py-8">{mt("Laden...")}</div>;
+    return <div className="text-center py-8">{tx('Laden...')}</div>;
   }
 
   return (
@@ -129,26 +128,28 @@ export function ServiceStaff() {
         <div className="flex items-center gap-2">
           <Users className="h-5 w-5 text-primary" />
           <span className="font-semibold text-foreground">
-            {staff.length} {staff.length === 1 ? 'medewerker' : 'medewerkers'}
+            {staff.length} {staff.length === 1 ? tx('medewerker') : tx('medewerkers')}
           </span>
         </div>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
             <Button className="bg-primary hover:bg-primary-hover">
-              <Plus className="h-4 w-4 mr-2" />{mt("\n              Toevoegen\n            ")}</Button>
+              <Plus className="h-4 w-4 mr-2" />
+              {tx('Toevoegen')}
+            </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>{mt("Nieuwe medewerker toevoegen")}</DialogTitle>
+              <DialogTitle>{tx('Nieuwe medewerker toevoegen')}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
               <div>
-                <Label htmlFor="name">{mt("Naam")}</Label>
+                <Label htmlFor="name">{tx('Naam')}</Label>
                 <Input
                   id="name"
                   value={newStaffName}
                   onChange={(e) => setNewStaffName(e.target.value)}
-                  placeholder={mt("Volledige naam")}
+                  placeholder={tx('Volledige naam')}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       addStaff();
@@ -156,7 +157,9 @@ export function ServiceStaff() {
                   }}
                 />
               </div>
-              <Button onClick={addStaff} className="w-full">{mt("\n                Toevoegen\n              ")}</Button>
+              <Button onClick={addStaff} className="w-full">
+                {tx('Toevoegen')}
+              </Button>
             </div>
           </DialogContent>
         </Dialog>
@@ -165,8 +168,8 @@ export function ServiceStaff() {
       {staff.length === 0 ? (
         <EmptyState
           icon={Users}
-          title={mt("Geen medewerkers")}
-          description={mt("Voeg je eerste medewerker toe om te beginnen")}
+          title={tx('Geen medewerkers')}
+          description={tx('Voeg je eerste medewerker toe om te beginnen')}
         />
       ) : (
         <div className="grid gap-3">
@@ -181,7 +184,9 @@ export function ServiceStaff() {
                   </div>
                   <div>
                     <h3 className="font-semibold text-foreground">{member.name}</h3>
-                    <Badge className="bg-green-100 text-green-600 text-xs mt-1">{mt("\n                      Bediening\n                    ")}</Badge>
+                    <Badge className="bg-green-100 text-green-600 text-xs mt-1">
+                      {tx('Bediening')}
+                    </Badge>
                   </div>
                 </div>
                 <Button

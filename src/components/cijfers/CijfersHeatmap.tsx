@@ -1,4 +1,5 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { dagKort } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -18,8 +19,7 @@ type Cel = {
 };
 
 export function CijfersHeatmap({ periode, vestigingKeuze, van: pvan, tot }: Props) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isSingle = periode === 'vandaag';
   const van = isSingle
     ? (() => { const d = new Date(tot); d.setDate(d.getDate() - 56); return d.toISOString().slice(0, 10); })()
@@ -59,9 +59,9 @@ export function CijfersHeatmap({ periode, vestigingKeuze, van: pvan, tot }: Prop
   if (q.error) {
     return (
       <div className="bg-card border border-border rounded-[20px] shadow-card" style={{ padding: '22px 24px' }}>
-        <div style={{ fontSize: 15, fontWeight: 600, color: 'hsl(var(--foreground))' }}>{mt("Uur-heatmap — omzet × bezetting")}</div>
+        <div style={{ fontSize: 15, fontWeight: 600, color: 'hsl(var(--foreground))' }}>{tx('Uur-heatmap — omzet × bezetting')}</div>
         <div style={{ marginTop: 12, padding: '12px 14px', borderRadius: 10, background: 'hsl(var(--destructive) / 0.08)', border: '1px solid hsl(var(--destructive) / 0.3)', fontSize: 12.5, color: 'hsl(var(--destructive))' }}>
-          <b>{mt("RPC-fout:")}</b> {(q.error as any)?.message ?? String(q.error)}
+          <b>{tx('RPC-fout:')}</b> {(q.error as any)?.message ?? String(q.error)}
         </div>
       </div>
     );
@@ -81,31 +81,31 @@ export function CijfersHeatmap({ periode, vestigingKeuze, van: pvan, tot }: Prop
     return v / max > 0.55 ? 'hsl(var(--primary-foreground))' : 'hsl(var(--foreground))';
   };
 
-  let heatSubtitle = 'Gem. omzet (kleur) + bezetting per cel — weekdag × uur';
+  let heatSubtitle = tx('Gem. omzet (kleur) + bezetting per cel — weekdag × uur');
   if (hover) {
     const [ds, hs] = hover.split('|').map(Number);
     const c = grid.get(`${ds + 1}|${UREN[hs]}`);
-    const dn = DAG_NL_LONG[ds];
+    const dn = tx(DAG_NL_LONG[ds]);
     const hc = Number(c?.gem_headcount ?? 0);
     const fte = Number(c?.gem_fte ?? 0);
-    heatSubtitle = `${dn} ${String(UREN[hs]).padStart(2, '0')}:00 — ${EUR0.format(Number(c?.gem_omzet ?? 0))} · ${hc.toFixed(1)} pers · ${fte.toFixed(2)} FTE`;
+    heatSubtitle = `${dn} ${String(UREN[hs]).padStart(2, '0')}:00 — ${EUR0.format(Number(c?.gem_omzet ?? 0))} · ${tx('{{n}} pers · {{fte}} FTE', { n: hc.toFixed(1), fte: fte.toFixed(2) })}`;
   }
 
   return (
     <div className="bg-card border border-border rounded-[20px] shadow-card cj-card-in" style={{ padding: '22px 24px' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
         <div>
-          <div style={{ fontSize: 15, fontWeight: 600, color: 'hsl(var(--foreground))' }}>{mt("Uur-heatmap — omzet × bezetting")}</div>
+          <div style={{ fontSize: 15, fontWeight: 600, color: 'hsl(var(--foreground))' }}>{tx('Uur-heatmap — omzet × bezetting')}</div>
           <div style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))', marginTop: 3 }}>{heatSubtitle}</div>
         </div>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 10.5, color: 'hsl(var(--muted-foreground))' }}>
-          <span>{mt("rustig")}</span>
+          <span>{tx('rustig')}</span>
           <span style={{ display: 'inline-flex', gap: 3 }}>
             {[0.08, 0.24, 0.42, 0.62, 0.82].map((op) => (
               <span key={op} style={{ width: 16, height: 12, borderRadius: 3, background: `hsl(var(--primary) / ${op})` }} />
             ))}
           </span>
-          <span>{mt("druk")}</span>
+          <span>{tx('druk')}</span>
         </div>
       </div>
 
@@ -130,7 +130,7 @@ export function CijfersHeatmap({ periode, vestigingKeuze, van: pvan, tot }: Prop
                     color: weekend ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
                     display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: 6,
                   }}
-                >{day}</div>,
+                >{dagKort(day)}</div>,
                 ...UREN.map((hr, hi) => {
                   const c = grid.get(`${di + 1}|${hr}`);
                   const v = Number(c?.gem_omzet ?? 0);
@@ -157,8 +157,8 @@ export function CijfersHeatmap({ periode, vestigingKeuze, van: pvan, tot }: Prop
                         lineHeight: 1,
                       }}
                       title={hasBez
-                        ? `${DAG_NL_LONG[di]} ${String(hr).padStart(2,'0')}:00 — ${EUR0.format(v)} · ${hc.toFixed(1)} pers · ${fte.toFixed(2)} FTE`
-                        : `${DAG_NL_LONG[di]} ${String(hr).padStart(2,'0')}:00 — ${EUR0.format(v)} · geen bezetting`}
+                        ? `${tx(DAG_NL_LONG[di])} ${String(hr).padStart(2,'0')}:00 — ${EUR0.format(v)} · ${tx('{{n}} pers · {{fte}} FTE', { n: hc.toFixed(1), fte: fte.toFixed(2) })}`
+                        : `${tx(DAG_NL_LONG[di])} ${String(hr).padStart(2,'0')}:00 — ${EUR0.format(v)} · ${tx('geen bezetting')}`}
                     >
                       {hasBez ? (
                         <>
@@ -177,8 +177,8 @@ export function CijfersHeatmap({ periode, vestigingKeuze, van: pvan, tot }: Prop
         </div>
       </div>
       <div style={{ marginTop: 12, fontSize: 10.5, color: 'hsl(var(--muted-foreground))', display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-        <span><b style={{ color: 'hsl(var(--foreground))' }}>{mt("groter cijfer")}</b>{mt(" = gemiddeld aantal medewerkers")}</span>
-        <span><b style={{ color: 'hsl(var(--foreground))' }}>{mt("kleiner cijfer")}</b>{mt(" = FTE-fractie (met pauze-correctie)")}</span>
+        <span><b style={{ color: 'hsl(var(--foreground))' }}>{tx('groter cijfer')}</b> {tx('= gemiddeld aantal medewerkers')}</span>
+        <span><b style={{ color: 'hsl(var(--foreground))' }}>{tx('kleiner cijfer')}</b> {tx('= FTE-fractie (met pauze-correctie)')}</span>
       </div>
     </div>
   );

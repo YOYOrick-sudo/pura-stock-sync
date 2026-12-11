@@ -1,3 +1,4 @@
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useEffect, useRef, useState } from 'react';
 import { nl } from 'date-fns/locale';
 import { Printer, Check, Trash2, Calendar as CalendarIcon, PackageOpen } from 'lucide-react';
@@ -54,7 +55,7 @@ const zakWoord = (p: Product) => (p.heeftVriesZak ? 'zak' : 'bak');
 function statusRegel(bak: BainMarieBak | undefined, vandaagIso: string) {
   const s = bakStatus(bak, vandaagIso);
   if (s.status === 'geen' || !bak) {
-    return <span className="text-[13px] text-muted-foreground/70">Geen bak open</span>;
+    return <span className="text-[13px] text-muted-foreground/70">{tx('Geen bak open')}</span>;
   }
   const max = maxVan(bak);
   const dagNr = Math.max(1, Number(s.dagNr) || 1);
@@ -73,7 +74,7 @@ function statusRegel(bak: BainMarieBak | undefined, vandaagIso: string) {
   return (
     <span className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px]">
       <span className="text-muted-foreground">
-        Geopend <span className="font-semibold text-foreground">{korteDatum(s.startDatum!)}</span>
+        {tx('Geopend')} <span className="font-semibold text-foreground">{korteDatum(s.startDatum!)}</span>
         {' · '}t/m <span className="font-semibold text-foreground">{korteDatum(totIso)}</span>
       </span>
       <span className="relative h-1.5 w-20 overflow-hidden rounded-full bg-muted" aria-hidden>
@@ -167,6 +168,7 @@ function NieuweZakDialog({
   onKlaar?: (p: Product) => void;
   onSluit: () => void;
 }) {
+  useTaalVersie();
   const zetStart = useZetBainMarieStart(vestiging);
   const { print } = useBainSticker();
   const [kalenderOpen, setKalenderOpen] = useState(false);
@@ -207,9 +209,9 @@ function NieuweZakDialog({
         {product && (
           <>
             <DialogHeader>
-              <DialogTitle>Nieuwe {zakWoord(product)} {product.naam}</DialogTitle>
+              <DialogTitle>{tx('Nieuwe {{v0}} {{v1}}', { v0: zakWoord(product), v1: product.naam })}</DialogTitle>
               <DialogDescription>
-                Wanneer is de {zakWoord(product)} geopend? De sticker komt er direct uit.
+                {tx('Wanneer is de {{v0}} geopend? De sticker komt er direct uit.', { v0: zakWoord(product) })}
               </DialogDescription>
             </DialogHeader>
             <div className="flex flex-wrap gap-2">
@@ -229,7 +231,7 @@ function NieuweZakDialog({
                 <PopoverTrigger asChild>
                   <button type="button" disabled={bezig} className={knopNeutraal} style={{ minHeight: 48 }}>
                     <CalendarIcon size={15} />
-                    Andere datum
+                    {tx('Andere datum')}
                   </button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
@@ -249,7 +251,7 @@ function NieuweZakDialog({
                 </PopoverContent>
               </Popover>
             </div>
-            {bezig && <p className="text-[13px] text-muted-foreground">Sticker wordt geprint…</p>}
+            {bezig && <p className="text-[13px] text-muted-foreground">{tx('Sticker wordt geprint…')}</p>}
           </>
         )}
       </DialogContent>
@@ -262,6 +264,7 @@ function NieuweZakDialog({
  * geopend is. Je ziet alleen de stand; open je een nieuwe, tik "Nieuwe zak".
  */
 export function BainMarieOpen({ vestiging, datum }: { vestiging: string; datum: string }) {
+  useTaalVersie();
   const bakken = useBainMarieBakken(vestiging).data ?? [];
   const weggegooid = useBainMarieWeggegooid(vestiging).data ?? new Map<string, BainMarieBak>();
   const [nieuwVoor, setNieuwVoor] = useState<Product | null>(null);
@@ -270,7 +273,7 @@ export function BainMarieOpen({ vestiging, datum }: { vestiging: string; datum: 
 
   return (
     <div style={{ marginBottom: '32px' }}>
-      <SectieBalk titel="Au bain-marie" stand={`${open}/${BAIN_MARIE_PRODUCTEN.length} open`} afgerond={false} />
+      <SectieBalk titel={tx('Au bain-marie')} stand={`${open}/${BAIN_MARIE_PRODUCTEN.length} open`} afgerond={false} />
       <div className="divide-y divide-border">
         {BAIN_MARIE_PRODUCTEN.map((p) => {
           const bak = bakken.find((b) => b.product === p.sleutel);
@@ -282,7 +285,7 @@ export function BainMarieOpen({ vestiging, datum }: { vestiging: string; datum: 
                 <div className="text-[16px] font-medium text-foreground">{p.naam}</div>
                 {afgesloten ? (
                   <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[12px] font-semibold text-muted-foreground">
-                    <Trash2 size={12} /> {afgesloten.reden === 'op' ? 'was op' : 'weggegooid'}
+                    <Trash2 size={12} /> {afgesloten.reden === 'op' ? tx('was op') : tx('weggegooid')}
                   </span>
                 ) : (
                   statusRegel(bak, datum)
@@ -290,7 +293,7 @@ export function BainMarieOpen({ vestiging, datum }: { vestiging: string; datum: 
               </div>
               <button type="button" onClick={() => setNieuwVoor(p)} className={knopNeutraal} style={{ minHeight: 44 }}>
                 <PackageOpen size={15} />
-                Nieuwe {zakWoord(p)}
+                {tx('Nieuwe {{v0}}', { v0: zakWoord(p) })}
               </button>
             </div>
           );
@@ -340,6 +343,7 @@ function useDagVinkjes(sleutel: string) {
 }
 
 function StappenRijen({ stappen, klaar, zet }: { stappen: Stap[]; klaar: string[]; zet: (id: string, aan: boolean) => void }) {
+  useTaalVersie();
   return (
     <>
       {stappen.map((st) => {
@@ -365,7 +369,7 @@ function StappenRijen({ stappen, klaar, zet }: { stappen: Stap[]; klaar: string[
             </span>
             {st.belangrijk && !aan && (
               <span className="ml-auto shrink-0 rounded-full bg-warning/10 px-2 py-0.5 text-[12px] font-semibold text-warning">
-                Belangrijk
+                {tx('Belangrijk')}
               </span>
             )}
           </button>
@@ -377,12 +381,13 @@ function StappenRijen({ stappen, klaar, zet }: { stappen: Stap[]; klaar: string[
 
 /** Eerste blok van de keuken-sluitlijst West. */
 export function OpzetkoelingSluit({ vestiging, datum }: { vestiging: string; datum: string }) {
+  useTaalVersie();
   const [klaar, zet] = useDagVinkjes(`opzetkoeling-sluit-${vestiging}-${datum}`);
   const n = OPZET_STAPPEN.filter((s) => klaar.includes(s.id)).length;
   const af = n === OPZET_STAPPEN.length;
   return (
     <div style={{ marginBottom: '32px' }}>
-      <SectieBalk titel="Opzetkoeling" stand={af ? 'afgerond' : `${n}/${OPZET_STAPPEN.length}`} afgerond={af} />
+      <SectieBalk titel={tx('Opzetkoeling')} stand={af ? 'afgerond' : `${n}/${OPZET_STAPPEN.length}`} afgerond={af} />
       <div className="divide-y divide-border">
         <StappenRijen stappen={OPZET_STAPPEN} klaar={klaar} zet={zet} />
       </div>
@@ -396,6 +401,7 @@ export function OpzetkoelingSluit({ vestiging, datum }: { vestiging: string; dat
  * Laatste dag of over de datum → Weggooien.
  */
 export function BainMarieSluit({ vestiging, datum }: { vestiging: string; datum: string }) {
+  useTaalVersie();
   const bakken = useBainMarieBakken(vestiging).data ?? [];
   const gooiWeg = useGooiBainMarieWeg(vestiging);
   const { print, bezig } = useBainSticker();
@@ -439,13 +445,13 @@ export function BainMarieSluit({ vestiging, datum }: { vestiging: string; datum:
   return (
     <div style={{ marginBottom: '32px' }}>
       <SectieBalk
-        titel="Au bain-marie"
+        titel={tx('Au bain-marie')}
         stand={afgerond ? 'afgerond' : `${totaalGedaan}/${totaal}`}
         afgerond={afgerond}
       />
       <div className="divide-y divide-border">
         <StappenRijen stappen={BAIN_STAPPEN} klaar={stappenKlaar} zet={zetStap} />
-        <div className="pt-3 pb-1 text-[13px] font-semibold text-muted-foreground">Stickers controleren</div>
+        <div className="pt-3 pb-1 text-[13px] font-semibold text-muted-foreground">{tx('Stickers controleren')}</div>
         {BAIN_MARIE_PRODUCTEN.map((p) => {
           const bak = bakken.find((b) => b.product === p.sleutel);
           const s = bakStatus(bak, datum);
@@ -457,7 +463,7 @@ export function BainMarieSluit({ vestiging, datum }: { vestiging: string; datum:
               <button
                 type="button"
                 disabled={!bak}
-                aria-label={`${p.naam} gecontroleerd`}
+                aria-label={tx('{{v0}} gecontroleerd', { v0: p.naam })}
                 onClick={() => zet(p.sleutel, !klaar)}
                 className="-m-2.5 flex items-center justify-center p-2.5"
               >
@@ -499,7 +505,7 @@ export function BainMarieSluit({ vestiging, datum }: { vestiging: string; datum:
                     style={{ minHeight: 44 }}
                   >
                     <Trash2 size={15} />
-                    {bevestigt ? 'Zeker?' : 'Weggooien'}
+                    {bevestigt ? tx('Zeker?') : tx('Weggooien')}
                   </button>
                 ) : null}
                 <button
@@ -509,7 +515,7 @@ export function BainMarieSluit({ vestiging, datum }: { vestiging: string; datum:
                   style={{ minHeight: 44 }}
                 >
                   <PackageOpen size={15} />
-                  Nieuwe {zakWoord(p)}
+                  {tx('Nieuwe {{v0}}', { v0: zakWoord(p) })}
                 </button>
               </div>
             </div>
@@ -532,8 +538,7 @@ export function BainMarieSluit({ vestiging, datum }: { vestiging: string; datum:
               <DialogHeader>
                 <DialogTitle>{menuProduct.naam}</DialogTitle>
                 <DialogDescription>
-                  Geopend {korteDatum(menuBak.start_datum)} · t/m{' '}
-                  {korteDatum(plusDagen(menuBak.start_datum, maxVan(menuBak) - 1))}
+                  {tx('Geopend {{v0}} · t/m {{v1}}', { v0: korteDatum(menuBak.start_datum), v1: korteDatum(plusDagen(menuBak.start_datum, maxVan(menuBak) - 1)) })}
                 </DialogDescription>
               </DialogHeader>
               <div className="flex flex-col gap-2">
@@ -548,7 +553,7 @@ export function BainMarieSluit({ vestiging, datum }: { vestiging: string; datum:
                   style={{ minHeight: 48 }}
                 >
                   <Printer size={15} />
-                  Sticker opnieuw printen
+                  {tx('Sticker opnieuw printen')}
                 </button>
                 <button
                   type="button"
@@ -562,7 +567,7 @@ export function BainMarieSluit({ vestiging, datum }: { vestiging: string; datum:
                   className={`${knopNeutraal} justify-center`}
                   style={{ minHeight: 48 }}
                 >
-                  {menuProduct.heeftVriesZak ? 'Zak' : 'Bak'} is op — niets over
+                  {tx('{{v0}} is op — niets over', { v0: menuProduct.heeftVriesZak ? 'Zak' : 'Bak' })}
                 </button>
               </div>
             </>

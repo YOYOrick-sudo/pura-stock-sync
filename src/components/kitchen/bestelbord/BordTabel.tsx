@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { eenheidVorm } from '@/lib/hoeveelheid';
 import { Fragment } from 'react';
 import { AlertCircle, Check, Hourglass } from 'lucide-react';
@@ -50,9 +50,8 @@ export function BordTabel({ regels, regelInfo, leverancier, deadlineHint, deadli
   /** Geen extra groepskop: de kaarttitel zegt al wat de lijst is. */
   plat?: boolean;
 }) {
-  const mt = useMidslandVertaling();
-
-  return <CompacteTabel zonderKop ruimeActie={!geleverd} vinkKop={geleverd ? undefined : mt("Besteld")} kinderen={<TableBody>{perLeverancier(regels, leverancier).map(([lev, rs]) => {
+  useTaalVersie();
+  return <CompacteTabel zonderKop ruimeActie={!geleverd} vinkKop={geleverd ? undefined : 'Besteld'} kinderen={<TableBody>{perLeverancier(regels, leverancier).map(([lev, rs]) => {
     const prijzen = rs.map(prijsVan).filter((p) => p != null);
     const subtotaal = prijzen.length ? euro(prijzen.reduce((n, p) => n + p.totaal, 0)) : null;
     const gedimd = lev === 'Leverancier onbekend';
@@ -61,12 +60,12 @@ export function BordTabel({ regels, regelInfo, leverancier, deadlineHint, deadli
         <TableCell colSpan={5} className="py-2">
           <div className={cn('flex min-h-11 flex-wrap items-center justify-between gap-2 text-sm', gedimd ? 'text-muted-foreground' : 'text-foreground')}>
             <span className="flex min-w-0 basis-full items-baseline gap-2 sm:basis-auto sm:flex-1">
-              <span className="min-w-0 font-semibold">{geleverd ? lev : <DeadlineNaam naam={lev} hint={rs[0] ? deadlineHint(rs[0]) : null} letOp={!geleverd && !!deadlineVoorbij?.(rs[0])} />}</span>
+              <span className="min-w-0 font-semibold">{geleverd ? (lev === 'Leverancier onbekend' ? tx('Leverancier onbekend') : lev) : <DeadlineNaam naam={lev} hint={rs[0] ? deadlineHint(rs[0]) : null} letOp={!geleverd && !!deadlineVoorbij?.(rs[0])} />}</span>
               <span className="shrink-0 tabular-nums font-normal text-muted-foreground">{rs.length}</span>
               {subtotaal != null && <span className="shrink-0 text-xs font-medium tabular-nums sm:hidden">{subtotaal}</span>}
             </span>
             {subtotaal != null && <span className="hidden font-medium tabular-nums sm:block">{subtotaal}</span>}
-            {!geleverd && !alleenLezen && onGroepBesteld && <Button type="button" variant="outline" size="touch" className="shrink-0" onClick={() => onGroepBesteld(rs)}>{mt("Besteld")}</Button>}
+            {!geleverd && !alleenLezen && onGroepBesteld && <Button type="button" variant="outline" size="touch" className="shrink-0" onClick={() => onGroepBesteld(rs)}>{tx('Besteld')}</Button>}
           </div>
         </TableCell>
       </TableRow>}
@@ -75,19 +74,19 @@ export function BordTabel({ regels, regelInfo, leverancier, deadlineHint, deadli
         const info = geleverd ? detail?.(s) : '';
         const rest = artikelRest?.(s);
         return <TableRow key={s.id} className={geleverd || s.status === 'besteld' ? 'text-muted-foreground' : 'cursor-pointer'} onClick={() => !geleverd && !alleenLezen && onBewerk(s)}>
-          <TableCell className="!px-0" onClick={(e) => e.stopPropagation()}>{geleverd ? <div className="mx-auto flex h-11 w-11 items-center justify-center"><Check className="h-4 w-4 text-primary" aria-label={mt("Geleverd")} /></div> : <label className="mx-auto flex h-11 w-11 cursor-pointer items-center justify-center"><Checkbox disabled={alleenLezen} checked={s.status === 'besteld'} aria-label={`${s.naam} besteld`} onCheckedChange={(b) => onBesteld(s, b === true)} /></label>}</TableCell>
+          <TableCell className="!px-0" onClick={(e) => e.stopPropagation()}>{geleverd ? <div className="mx-auto flex h-11 w-11 items-center justify-center"><Check className="h-4 w-4 text-primary" aria-label={tx('Geleverd')} /></div> : <label className="mx-auto flex h-11 w-11 cursor-pointer items-center justify-center"><Checkbox disabled={alleenLezen} checked={s.status === 'besteld'} aria-label={tx('{{v0}} besteld', { v0: s.naam })} onCheckedChange={(b) => onBesteld(s, b === true)} /></label>}</TableCell>
           <TableCell><div className="flex min-h-11 min-w-0 flex-col justify-center">
             <span className="flex min-w-0 items-center gap-2"><span className="min-w-0 line-clamp-2 break-normal font-medium">{s.naam}</span><RegelInfo info={regelInfo?.(s)} /></span>
-            {restStatus?.(s) === 'nageleverd' && <RijMeta altijd><Hourglass className="h-4 w-4" aria-hidden /><Badge variant="info">{mt("al besteld, wordt nageleverd")}</Badge></RijMeta>}{restStatus?.(s) === 'mist' && <RijMeta altijd><AlertCircle className="h-4 w-4 text-warning" aria-hidden /><Badge variant="warning">{mt("mist")}</Badge></RijMeta>}
-            {rest && <RijMeta altijd><Badge variant="outline" title={restWaarschuwing(rest)}><Hourglass className="mr-1 h-3 w-3" aria-hidden />{rest.soort === 'mist' ? mt("Mist nog") : mt("Komt nog")} {rest.aantal}</Badge></RijMeta>}
+            {restStatus?.(s) === 'nageleverd' && <RijMeta altijd><Hourglass className="h-4 w-4" aria-hidden /><Badge variant="info">{tx('al besteld, wordt nageleverd')}</Badge></RijMeta>}{restStatus?.(s) === 'mist' && <RijMeta altijd><AlertCircle className="h-4 w-4 text-warning" aria-hidden /><Badge variant="warning">{tx('mist')}</Badge></RijMeta>}
+            {rest && <RijMeta altijd><Badge variant="outline" title={restWaarschuwing(rest)}><Hourglass className="mr-1 h-3 w-3" aria-hidden />{rest.soort === 'mist' ? tx('Mist nog') : tx('Komt nog')} {rest.aantal}</Badge></RijMeta>}
             {info ? <RijMeta altijd>{info}</RijMeta> : <RijMeta>{prijs ? euro(prijs.totaal) : '—'}</RijMeta>}
-            {!geleverd && !alleenLezen && onMaakArtikel && toonMaakArtikel?.(s) && <div className="mt-1"><Button type="button" variant="outline" size="touch" onMouseDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onMaakArtikel(s); }}>{mt("Maak artikel")}</Button></div>}
+            {!geleverd && !alleenLezen && onMaakArtikel && toonMaakArtikel?.(s) && <div className="mt-1"><Button type="button" variant="outline" size="touch" onMouseDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onMaakArtikel(s); }}>{tx('Maak artikel')}</Button></div>}
           </div></TableCell>
           <AantalCel aantal={Number(s.aantal)} eenheid={s.eenheid} />
           <TableCell className="!px-0 text-right sm:!px-2" onClick={(e) => e.stopPropagation()}><div className="hidden sm:block">{prijs ? <Tooltip><TooltipTrigger asChild><span className="inline-flex h-11 items-center justify-end gap-2 tabular-nums" tabIndex={0}><PrijsPijl signaal={prijsSignaal(s)} eenheid={s.eenheid} alleenDuurder />{euro(prijs.totaal)}</span></TooltipTrigger><TooltipContent>{prijsTip(prijs.vorm)}</TooltipContent></Tooltip> : <span className="text-muted-foreground">—</span>}</div></TableCell>
           <TableCell className="!px-0" onClick={(e) => e.stopPropagation()}>{!alleenLezen && (geleverd
-            ? <RijMenu naam={s.naam} acties={[{ label: mt("Terug naar onderweg"), onClick: () => onTerug?.(s) }]} />
-            : <Button type="button" variant="outline" size="touch" aria-label={`${s.naam} weg`} onClick={() => onVervallen(s)}>{mt("Weg")}</Button>)}</TableCell>
+            ? <RijMenu naam={s.naam} acties={[{ label: tx('Terug naar onderweg'), onClick: () => onTerug?.(s) }]} />
+            : <Button type="button" variant="outline" size="touch" aria-label={tx('{{v0}} weg', { v0: s.naam })} onClick={() => onVervallen(s)}>{tx('Weg')}</Button>)}</TableCell>
         </TableRow>;
       })}
     </Fragment>;

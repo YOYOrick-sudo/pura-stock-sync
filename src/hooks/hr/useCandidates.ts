@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Candidate, CandidateFormData } from '@/types/hr';
@@ -54,11 +55,11 @@ export function useCreateCandidate() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['candidates'] });
-      toast.success('Kandidaat aangemaakt');
+      toast.success(tx('Kandidaat aangemaakt'));
     },
     onError: (error) => {
       devError('Error creating candidate:', error);
-      toast.error('Fout bij aanmaken kandidaat');
+      toast.error(tx('Fout bij aanmaken kandidaat'));
     },
   });
 }
@@ -81,11 +82,11 @@ export function useUpdateCandidate() {
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: ['candidates'] });
       queryClient.invalidateQueries({ queryKey: ['candidates', id] });
-      toast.success('Kandidaat bijgewerkt');
+      toast.success(tx('Kandidaat bijgewerkt'));
     },
     onError: (error) => {
       devError('Error updating candidate:', error);
-      toast.error('Fout bij bijwerken kandidaat');
+      toast.error(tx('Fout bij bijwerken kandidaat'));
     },
   });
 }
@@ -104,11 +105,11 @@ export function useDeleteCandidate() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['candidates'] });
-      toast.success('Kandidaat verwijderd');
+      toast.success(tx('Kandidaat verwijderd'));
     },
     onError: (error) => {
       devError('Error deleting candidate:', error);
-      toast.error('Fout bij verwijderen kandidaat');
+      toast.error(tx('Fout bij verwijderen kandidaat'));
     },
   });
 }

@@ -1,3 +1,4 @@
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
 import {
@@ -54,6 +55,7 @@ import {
   GripVertical,
 } from 'lucide-react';
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns';
+import { nl } from 'date-fns/locale';
 import { datumLocale } from '@/i18n/datum';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -79,7 +81,7 @@ import { useInterneV2MepKlaar } from '@/hooks/useInterneLeveringV2';
 import { INTERNE_LEVERING_V2, v2MepZichtbaar } from '@/lib/interneLeveringV2';
 import { foutTekst } from '@/hooks/useInterneLevering';
 
-const PRIO_LABEL: Record<number, string> = { 1: 'Belangrijk' };
+const PRIO_LABEL: Record<number, string> = { get 1() { return tx('Belangrijk'); } };
 const PRIO_CLASS: Record<number, string> = {
   1: 'bg-destructive/10 text-destructive border-destructive/20',
 };
@@ -90,7 +92,10 @@ export default function MepDag() {
 }
 
 function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
-  const { t: vt } = useTranslation();
+  useTaalVersie();
+  const isWest = vestiging === 'West';
+  const { t: vt } = useTranslation(undefined, { lng: isWest ? 'nl' : undefined });
+  const locale = isWest ? nl : datumLocale();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const datumParam = params.get('datum');
@@ -114,6 +119,9 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
   const { data: medewerkers = [] } = useKeukenMedewerkers(vestiging);
   const internV2 = useFase2VlagAan(vestiging || null, INTERNE_LEVERING_V2);
   const toonV2Mep = v2MepZichtbaar(vestiging, internV2);
+  const aanvragenKaart = toonV2Mep
+    ? <MepVoorWestV2 vestiging={vestiging} gekozenDag={datum} />
+    : <MepVoorWest vestiging={vestiging} />;
   const v2Klaar = useInterneV2MepKlaar();
   const { toevoegen, bijwerken, verwijderen, afronden, heropenen, herordenen } =
     useMepTaakMutaties(vestiging, datum);
@@ -159,7 +167,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
       ? 'vandaag'
       : doorschuifDatum === ymd(addDays(new Date(), 1))
         ? 'morgen'
-        : format(parseISO(doorschuifDatum), 'EEE', { locale: datumLocale() });
+        : format(parseISO(doorschuifDatum), 'EEE', { locale });
 
   const alleTaken = useMemo(() => [...dagTaken, ...laterTaken], [dagTaken, laterTaken]);
 
@@ -175,7 +183,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
       if (teLaatRijen.length) blokken.push({ key: 'telaat', naam: 'Te laat', rijen: teLaatRijen, doelDatum: null, rood: true });
       blokken.push({
         key: datum,
-        naam: datum === ymd(new Date()) ? vt('mep.vandaag') : format(parseISO(datum), 'EEEE d MMM', { locale: datumLocale() }),
+        naam: datum === ymd(new Date()) ? vt('mep.vandaag') : format(parseISO(datum), 'EEEE d MMM', { locale }),
         rijen: dezeDag,
         doelDatum: datum,
       });
@@ -185,7 +193,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
         perDag.get(t.taak_datum)!.push(t);
       }
       for (const [d, rijen] of [...perDag.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
-        const naam = d === ymd(addDays(new Date(), 1)) ? vt('mep.morgen') : format(parseISO(d), 'EEEE d MMM', { locale: datumLocale() });
+        const naam = d === ymd(addDays(new Date(), 1)) ? vt('mep.morgen') : format(parseISO(d), 'EEEE d MMM', { locale });
         blokken.push({ key: d, naam, rijen, doelDatum: d });
       }
       return blokken;
@@ -211,19 +219,19 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
     return [...map.entries()]
       .sort((a, b) => a[0].localeCompare(b[0], 'nl'))
       .map(([naam, rijen]) => ({ key: naam, naam, rijen, doelDatum: null }));
-  }, [alleTaken, laterTaken, weergave, medewerkers, datum]);
+  }, [alleTaken, laterTaken, weergave, medewerkers, datum, locale, vt]);
 
   const dagLabel =
     dagOffset === 0
       ? vt('mep.vandaag')
       : dagOffset === 1
         ? vt('mep.morgen')
-        : format(addDays(new Date(), dagOffset), 'EEEE d MMMM', { locale: datumLocale() });
+        : format(addDays(new Date(), dagOffset), 'EEEE d MMMM', { locale });
 
   const verwijder = async (t: MepTaak) => {
     try {
       await verwijderen.mutateAsync(t.id);
-      toast.success('Taak verwijderd');
+      toast.success(tx('Taak verwijderd'));
     } catch (e: any) {
       toast.error('Verwijderen mislukt: ' + (e?.message ?? 'onbekende fout'));
     }
@@ -232,7 +240,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
   const heropen = async (t: MepTaak) => {
     try {
       await heropenen.mutateAsync(t.id);
-      toast.success('Taak weer open gezet');
+      toast.success(tx('Taak weer open gezet'));
     } catch (e: any) {
       toast.error('Heropenen mislukt: ' + (e?.message ?? 'onbekende fout'));
     }
@@ -249,8 +257,8 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
         ),
       );
       toast.success(
-        actie === 'vandaag' ? `${telwoord(rijen.length, 'taak staat', 'taken staan')} nu op ${doorschuifLabel}` : `${telwoord(rijen.length, 'taak vervalt', 'taken vervallen')}`,
-        { action: { label: 'Ongedaan maken', onClick: () => { oud.forEach((o) => bijwerken.mutate(o)); } } },
+        actie === 'vandaag' ? tx('{{v0}} nu op {{v1}}', { v0: telwoord(rijen.length, 'taak staat', 'taken staan'), v1: doorschuifLabel }) : `${telwoord(rijen.length, 'taak vervalt', 'taken vervallen')}`,
+        { action: { label: tx('Ongedaan maken'), onClick: () => { oud.forEach((o) => bijwerken.mutate(o)); } } },
       );
     } catch (e: any) {
       toast.error('Opruimen mislukt: ' + (e?.message ?? 'onbekende fout'));
@@ -289,8 +297,8 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
       const oudPersoon = taak.toegewezen_aan;
       try {
         await bijwerken.mutateAsync({ id: taakId, toegewezen_aan: doel.persoon ?? null });
-        toast.success(`${taak.titel} staat nu bij ${doel.naam}`, {
-          action: { label: 'Ongedaan maken', onClick: () => { bijwerken.mutate({ id: taakId, toegewezen_aan: oudPersoon }); } },
+        toast.success(tx('{{v0}} staat nu bij {{v1}}', { v0: taak.titel, v1: doel.naam }), {
+          action: { label: tx('Ongedaan maken'), onClick: () => { bijwerken.mutate({ id: taakId, toegewezen_aan: oudPersoon }); } },
         });
       } catch (e: any) {
         toast.error('Verplaatsen mislukt: ' + (e?.message ?? 'onbekende fout'));
@@ -305,9 +313,9 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
     try {
       await bijwerken.mutateAsync({ id: taakId, taak_datum: doel.doelDatum });
       await herordenen.mutateAsync(ids);
-      toast.success(`${taak.titel} staat nu op ${doel.naam.toLowerCase()}`, {
+      toast.success(tx('{{v0}} staat nu op {{v1}}', { v0: taak.titel, v1: doel.naam.toLowerCase() }), {
         action: {
-          label: 'Ongedaan maken',
+          label: tx('Ongedaan maken'),
           onClick: () => {
             bijwerken.mutate({ id: taakId, ...oud });
           },
@@ -325,7 +333,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
     try {
       await bijwerken.mutateAsync({ id: t.id, toegewezen_aan: persoonId });
       toast.success(`${t.titel} → ${naam}`, {
-        action: { label: 'Ongedaan maken', onClick: () => { bijwerken.mutate({ id: t.id, toegewezen_aan: oud }); } },
+        action: { label: tx('Ongedaan maken'), onClick: () => { bijwerken.mutate({ id: t.id, toegewezen_aan: oud }); } },
       });
     } catch (e: any) {
       toast.error('Toewijzen mislukt: ' + (e?.message ?? 'onbekende fout'));
@@ -357,14 +365,14 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[15px] font-medium capitalize">
-              {format(addDays(new Date(), dagOffset), 'EEEE d MMMM', { locale: datumLocale() })}
+              {format(addDays(new Date(), dagOffset), 'EEEE d MMMM', { locale })}
             </p>
             <p className="text-sm text-muted-foreground">
               {vestiging} · {klaar.length}/{dagTaken.length} {vt('mep.klaar')}
-              {laterTaken.length > 0 && ` · ${laterTaken.length} voor later`}
+              {laterTaken.length > 0 && tx('· {{v0}} voor later', { v0: laterTaken.length })}
               {teLaat.length > 0 && (
                 <span className="text-destructive font-medium">
-                  {' '}· {teLaat.length} te laat
+                  {tx('· {{v0}} te laat', { v0: teLaat.length })}
                 </span>
               )}
             </p>
@@ -375,7 +383,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
               variant="outline"
               className="h-11 w-11"
               onClick={() => setDagOffset((d) => d - 1)}
-              aria-label="Vorige dag"
+              aria-label={tx('Vorige dag')}
             >
               <ChevronLeft className="w-5 h-5" />
             </Button>
@@ -385,7 +393,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
               variant="outline"
               className="h-11 w-11"
               onClick={() => setDagOffset((d) => d + 1)}
-              aria-label="Volgende dag"
+              aria-label={tx('Volgende dag')}
             >
               <ChevronRight className="w-5 h-5" />
             </Button>
@@ -394,7 +402,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
               variant="outline"
               className="h-11 w-11"
               onClick={() => navigate('/kitchen/mep/week')}
-              aria-label="Weekweergave"
+              aria-label={tx('Weekweergave')}
             >
               <CalendarDays className="w-5 h-5" />
             </Button>
@@ -403,7 +411,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
               variant="outline"
               className="h-11 w-11"
               onClick={() => navigate('/settings/mep')}
-              aria-label="Instellingen"
+              aria-label={tx('Instellingen')}
             >
               <Settings className="w-5 h-5" />
             </Button>
@@ -423,6 +431,8 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
         />
         {/* Telefoon: weergave-tabs op één veegbare regel onder het invoerveld. */}
         {isMobile && <div className="-mx-1 overflow-x-auto px-1 [scrollbar-width:none]">{weergaveTabs}</div>}
+
+        {isWest && aanvragenKaart}
 
         {isLoading ? (
           <p className="py-10 text-center text-sm text-muted-foreground">{vt('mep.laden')}</p>
@@ -473,10 +483,10 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
                         <>
                           <Button size="sm" variant="outline" className="h-11" onClick={() => opruimen(openRijen, 'vandaag')}>
                             <ArrowRight className="w-4 h-4" />
-                            Alles naar {doorschuifLabel}
+                            {tx('Alles naar')} {doorschuifLabel}
                           </Button>
                           <Button size="sm" variant="ghost" className="h-11 text-muted-foreground" onClick={() => opruimen(openRijen, 'wissen')}>
-                            Wissen
+                            {tx('Wissen')}
                           </Button>
                         </>
                       ) : undefined
@@ -489,13 +499,13 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
                       <ul className="divide-y divide-border/60">{openRijen.map(rij)}</ul>
                     </SortableContext>
                     {openRijen.length === 0 && klaarRijen.length === 0 && (
-                      <p className="px-5 py-4 text-sm text-muted-foreground">Sleep hier een taak naartoe</p>
+                      <p className="px-5 py-4 text-sm text-muted-foreground">{tx('Sleep hier een taak naartoe')}</p>
                     )}
                     {klaarRijen.length > 0 && (
                       <>
                         <div className="px-4 sm:px-5 pt-3 pb-1 flex items-center gap-2">
                           <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                            Afgerond
+                            {tx('Afgerond')}
                           </span>
                           <span className="h-px flex-1 bg-border/60" />
                         </div>
@@ -514,8 +524,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
           </DndContext>
         )}
 
-        {/* Aanvragen van de andere vestiging: altijd onder de eigen MEP */}
-        {toonV2Mep ? <MepVoorWestV2 vestiging={vestiging} gekozenDag={datum} /> : <MepVoorWest vestiging={vestiging} />}
+        {!isWest && aanvragenKaart}
 
         {/* Batches van vandaag */}
         {batches.length > 0 && (
@@ -526,7 +535,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
               className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
               <ChevronDown className={cn('w-4 h-4 transition-transform', !batchesOpen && '-rotate-90')} />
-              Geproduceerd vandaag ({batches.length})
+              {tx('Geproduceerd vandaag ({{v0}})', { v0: batches.length })}
             </button>
             {batchesOpen && (
             <ul className="mt-1 divide-y divide-border/60">
@@ -540,7 +549,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
                     {b.hoeveelheid ? `${Number(b.hoeveelheid)} ${b.eenheid ?? ''} · ` : ''}
                     {b.batch_nummer}
                     {b.houdbaar_tot
-                      ? ` · t/m ${format(new Date(b.houdbaar_tot), 'd MMM', { locale: datumLocale() })}`
+                      ? ` · t/m ${format(new Date(b.houdbaar_tot), 'd MMM', { locale })}`
                       : ''}
                   </span>
                 </li>
@@ -559,7 +568,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
           try {
             await v2Klaar.mutateAsync({ vestiging, taakId: args.taakId, aantal: args.aantal });
           } catch (e: unknown) {
-            toast.warning(`De taak is afgerond. Het klaar-aantal voor West is niet bijgewerkt: ${foutTekst(e)}`);
+            toast.warning(tx('De taak is afgerond. Het klaar-aantal voor West is niet bijgewerkt: {{v0}}', { v0: foutTekst(e) }));
           }
           return res;
         } : (args) => afronden.mutateAsync(args)}
@@ -659,11 +668,16 @@ function TaakRij({
   onNaarVandaag,
   doorschuifLabel,
 }: TaakRijProps) {
+  useTaalVersie();
+  const locale = t.vestiging === 'West' ? nl : datumLocale();
   const isKlaar = t.status === 'afgerond';
   // Taak staat gepland op een latere dag: zichtbaar, maar duidelijk anders.
+  const hoeveelheid = t.vestiging === 'West' && t.doel_aantal != null
+    ? `${Number(t.doel_aantal)} ${t.doel_eenheid ?? ''}`.trim()
+    : formatMepHoeveelheid(t.doel_aantal, t.doel_eenheid);
   const isLater = t.taak_datum > datum;
   const laterLabel = isLater
-    ? format(parseISO(t.taak_datum), 'EEEE d MMM', { locale: datumLocale() })
+    ? format(parseISO(t.taak_datum), 'EEEE d MMM', { locale })
     : '';
   // Taak is van een eerdere dag meegekomen en nog niet af: overtijd = meteen prio.
   // Alleen op "vandaag" relevant (bij terugbladeren was het toen gewoon een dagtaak).
@@ -699,7 +713,7 @@ function TaakRij({
           type="button"
           {...attributes}
           {...listeners}
-          aria-label={`Verplaats ${t.titel}`}
+          aria-label={tx('Verplaats {{v0}}', { v0: t.titel })}
           className="-ml-2 w-8 shrink-0 flex items-center justify-center text-muted-foreground/50 hover:text-muted-foreground touch-none cursor-grab active:cursor-grabbing"
         >
           <GripVertical className="w-4 h-4" />
@@ -748,7 +762,7 @@ function TaakRij({
               className="font-medium bg-destructive/10 text-destructive border-destructive/25 inline-flex items-center gap-1"
             >
               <AlertTriangle className="w-3.5 h-3.5" />
-              {dagenTeLaat > 1 ? `${dagenTeLaat} dagen` : 'Gisteren'}
+              {dagenTeLaat > 1 ? tx('{{v0}} dagen', { v0: dagenTeLaat }) : tx('Gisteren')}
             </Badge>
           )}
           {t.prioriteit === 1 && (
@@ -762,12 +776,12 @@ function TaakRij({
               className="font-normal bg-destructive/10 text-destructive border-destructive/30 inline-flex items-center gap-1"
             >
               <AlertTriangle className="w-3.5 h-3.5" />
-              7+ dagen — nog nodig?
+              {tx('7+ dagen — nog nodig?')}
             </Badge>
           )}
         </div>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-          {[t.handeling, formatMepHoeveelheid(t.doel_aantal, t.doel_eenheid)]
+          {[t.handeling, hoeveelheid]
             .filter(Boolean)
             .join(' · ')}
           {t.deadline && (
@@ -786,7 +800,7 @@ function TaakRij({
           variant="ghost"
           className="h-11 w-11"
           onClick={() => onHeropen(t)}
-          aria-label="Heropenen"
+          aria-label={tx('Heropenen')}
         >
           <Undo2 className="w-5 h-5" />
         </Button>
@@ -796,7 +810,7 @@ function TaakRij({
             <div className="flex shrink-0 items-center">
               <RijMenu naam={t.titel} acties={[
                 ...(isOvertijd ? [{ label: doorschuifLabel.charAt(0).toUpperCase() + doorschuifLabel.slice(1), onClick: () => onNaarVandaag(t) }] : []),
-                { label: 'Verwijderen', onClick: () => onVerwijder(t), gevaar: true },
+                { label: tx('Verwijderen'), onClick: () => onVerwijder(t), gevaar: true },
               ]} />
             </div>
           ) : null}
@@ -821,7 +835,7 @@ function TaakRij({
             variant="ghost"
             className="h-11 w-11 text-muted-foreground/60 hover:text-destructive"
             onClick={() => onVerwijder(t)}
-            aria-label="Verwijderen"
+            aria-label={tx('Verwijderen')}
           >
             <Trash2 className="w-4 h-4" />
           </Button>}
@@ -856,6 +870,7 @@ function PersoonKiezer({
   medewerkers: { id: string; name: string }[];
   onKies: (id: string | null) => void;
 }) {
+  useTaalVersie();
   const [open, setOpen] = useState(false);
   const kies = (id: string | null) => {
     setOpen(false);
@@ -866,7 +881,7 @@ function PersoonKiezer({
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={persoon ? `Toegewezen aan ${persoon.name}, wijzigen` : 'Toewijzen'}
+          aria-label={persoon ? `Toegewezen aan ${persoon.name}, wijzigen` : tx('Toewijzen')}
           className={cn(
             'h-11 shrink-0 inline-flex items-center gap-2 rounded-full border text-[14px] font-medium transition-colors',
             persoon
@@ -895,7 +910,7 @@ function PersoonKiezer({
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-muted-foreground/50">
                 <User className="w-4 h-4" />
               </span>
-              Niemand
+              {tx('Niemand')}
             </button>
           )}
           {medewerkers.map((m) => (
@@ -913,7 +928,7 @@ function PersoonKiezer({
             </button>
           ))}
           {medewerkers.length === 0 && (
-            <p className="px-2 py-3 text-sm text-muted-foreground">Nog geen keukenmedewerkers.</p>
+            <p className="px-2 py-3 text-sm text-muted-foreground">{tx('Nog geen keukenmedewerkers.')}</p>
           )}
         </div>
       </PopoverContent>

@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 // Lijst beheren — ChatGPT-achtig gepolijst beheerscherm voor takenlijsten.
 // Vervangt de oude "Admin Panel" templates-tab + losse Template Editor.
 //
@@ -286,7 +287,7 @@ function SortableRow({ task, onUpdate, onDelete, categoryOptions, mobileLayout =
             if (next !== (task.title_en || '')) onUpdate(task.id, { title_en: next || null });
           }}
           placeholder={tf('Engelse taaknaam (optioneel)')}
-          aria-label={`Engelse taaknaam voor ${task.title}`}
+          aria-label={tx("Engelse taaknaam voor {{v0}}", { v0: task.title })}
           style={{
             flex: 1,
             border: 'none',
@@ -320,7 +321,7 @@ function SortableRow({ task, onUpdate, onDelete, categoryOptions, mobileLayout =
                 transition: 'opacity 120ms ease',
               }}
             >
-              {isWeekly && task.day_of_week !== null ? DAY_LABELS[task.day_of_week] : 'dagelijks'}
+              {isWeekly && task.day_of_week !== null ? DAY_LABELS[task.day_of_week] : tx("dagelijks")}
             </button>
           </PopoverTrigger>
           <PopoverContent
@@ -1189,7 +1190,7 @@ export function ListManager({
                 <SelectContent>
                   {templateNames.map((t) => (
                     <SelectItem key={t.name} value={t.name}>
-                      {t.name} {t.isActive ? '· actief' : ''}
+                      {t.name} {t.isActive ? tx("· actief") : ''}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -1207,7 +1208,7 @@ export function ListManager({
                     fontFamily: 'Inter, sans-serif',
                   }}
                 >
-                  <Check size={14} style={{ marginRight: 4 }} /> Activeren
+                  <Check size={14} style={{ marginRight: 4 }} /> {tx("Activeren")}
                 </Button>
               )}
               <Button
@@ -1228,7 +1229,7 @@ export function ListManager({
                 aria-label={tf('Ontbrekende vertalingen aanvullen')}
                 title={tf('Ontbrekende Engelse vertalingen aanvullen')}
               >
-                {vertalenBezig ? <Loader2 size={14} className="animate-spin" /> : 'EN'}
+                {vertalenBezig ? <Loader2 size={14} className="animate-spin" /> : tx("EN")}
               </Button>
             </div>
           )}

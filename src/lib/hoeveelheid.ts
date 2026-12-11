@@ -1,5 +1,6 @@
+import { getalOpmaak } from '@/i18n/datum';
 /** Shared quantity notation for Fase 2 screens: number plus correct Dutch singular/plural, no '×'. */
-export const getal = (waarde: number | null) => waarde == null ? '—' : new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 2 }).format(waarde);
+export const getal = (waarde: number | null) => waarde == null ? '—' : getalOpmaak({ maximumFractionDigits: 2 }).format(waarde);
 
 export const meervouden: Record<string, string> = {
   doos: 'dozen', krat: 'kratten', zak: 'zakken', fles: 'flessen', blik: 'blikken', pak: 'pakken',
@@ -33,7 +34,7 @@ export function eenheidVorm(aantal: number | null, eenheid: string | null) {
 export const telwoord = (n: number, enkel: string, meer: string, opties?: { breukenEnkelvoud: boolean }) => {
   const enkelvoud = n === 1 || (opties?.breukenEnkelvoud && !Number.isInteger(n));
   const aantal = opties?.breukenEnkelvoud
-    ? new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 }).format(n)
+    ? getalOpmaak({ maximumFractionDigits: 1 }).format(n)
     : String(n);
   return `${aantal} ${enkelvoud ? enkel : meer}`;
 };

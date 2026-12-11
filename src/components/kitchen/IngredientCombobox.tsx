@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { Check, ChevronsUpDown, Plus, Loader2 } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -27,8 +27,7 @@ interface Props {
  * - Vrij typen zonder kiezen mag: alleen naam, geen ingredient_id.
  */
 export function IngredientCombobox({ value, ingredientId, onChange, onCreated, placeholder, className }: Props) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [creating, setCreating] = useState(false);
@@ -75,21 +74,23 @@ export function IngredientCombobox({ value, ingredientId, onChange, onCreated, p
             className,
           )}
         >
-          <span className="truncate">{value || placeholder || 'Ingrediënt'}</span>
+          <span className="truncate">{value || placeholder || tx('Ingrediënt')}</span>
           <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50 ml-2" />
         </button>
       </PopoverTrigger>
       <PopoverContent className="p-0 w-[var(--radix-popover-trigger-width)] min-w-[240px]" align="start">
         <Command shouldFilter={false}>
           <CommandInput
-            placeholder="Zoek of typ nieuwe naam…"
+            placeholder={tx('Zoek of typ nieuwe naam…')}
             value={query}
             onValueChange={setQuery}
             autoFocus
           />
           <CommandList>
             {term.length < 2 && (
-              <div className="py-6 px-4 text-xs text-muted-foreground text-center">{mt("\n                Typ minstens 2 letters om te zoeken.\n              ")}</div>
+              <div className="py-6 px-4 text-xs text-muted-foreground text-center">
+                {tx('Typ minstens 2 letters om te zoeken.')}
+              </div>
             )}
             {term.length >= 2 && isFetching && suggestions.length === 0 && (
               <div className="py-4 flex items-center justify-center text-muted-foreground">
@@ -125,11 +126,12 @@ export function IngredientCombobox({ value, ingredientId, onChange, onCreated, p
                   className="min-h-[44px] cursor-pointer text-primary"
                 >
                   <Plus className="mr-2 h-4 w-4" />
-                  "{term}{mt("\" toevoegen als nieuw ingrediënt\n                ")}</CommandItem>
+                  {tx('"{{v0}}" toevoegen als nieuw ingrediënt', { v0: term })}
+                </CommandItem>
               </CommandGroup>
             )}
             {term.length >= 2 && !isFetching && suggestions.length === 0 && !showCreate && (
-              <CommandEmpty>{mt("Geen resultaten.")}</CommandEmpty>
+              <CommandEmpty>{tx('Geen resultaten.')}</CommandEmpty>
             )}
           </CommandList>
         </Command>

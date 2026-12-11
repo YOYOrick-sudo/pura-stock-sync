@@ -1,4 +1,5 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
+import { onderhoudPlek, onderhoudTekst } from './tekst';
 import { useRef, useState } from 'react';
 import { ArrowLeft, Camera, X, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -20,9 +21,9 @@ interface NewTicketFormProps {
 }
 
 const prioriteitOptions: { value: Prioriteit; label: string; hint: string; tone: StatusTone }[] = [
-  { value: 'laag', label: 'Laag', hint: 'Kan wachten', tone: 'success' },
-  { value: 'midden', label: 'Normaal', hint: 'Deze week', tone: 'warning' },
-  { value: 'hoog', label: 'Hoog', hint: 'Nu regelen', tone: 'danger' },
+  { value: 'laag', get label() { return tx('Laag'); }, get hint() { return tx('Kan wachten'); }, tone: 'success' },
+  { value: 'midden', get label() { return tx('Normaal'); }, get hint() { return tx('Deze week'); }, tone: 'warning' },
+  { value: 'hoog', get label() { return tx('Hoog'); }, get hint() { return onderhoudTekst('Nu regelen'); }, tone: 'danger' },
 ];
 
 function FormLabel({ children }: { children: React.ReactNode }) {
@@ -34,8 +35,7 @@ function FormLabel({ children }: { children: React.ReactNode }) {
 }
 
 export function NewTicketForm({ actor, onBack, onSuccess }: NewTicketFormProps) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const [titel, setTitel] = useState('');
   const [prioriteit, setPrioriteit] = useState<Prioriteit | null>(null);
@@ -82,11 +82,11 @@ export function NewTicketForm({ actor, onBack, onSuccess }: NewTicketFormProps) 
         melder_user_id: actor.id,
         melder_naam: actor.naam,
       });
-      toast.success(mt("Melding verstuurd!"));
+      toast.success(onderhoudTekst('Melding verstuurd!'));
       onSuccess();
     } catch (err) {
       devError('[NewTicketForm]', err);
-      toast.error(mt("Er ging iets mis. Probeer opnieuw."));
+      toast.error(tx('Er ging iets mis. Probeer opnieuw.'));
     } finally {
       setUploading(false);
     }
@@ -97,16 +97,18 @@ export function NewTicketForm({ actor, onBack, onSuccess }: NewTicketFormProps) 
       {/* Terug-navigatie */}
       <div>
         <Button variant="ghost" size={isMobile ? 'touch' : 'sm'} onClick={onBack} className={isMobile ? '' : '-ml-3'}>
-          <ArrowLeft className="h-4 w-4" />{mt("\n          Terug\n        ")}</Button>
+          <ArrowLeft className="h-4 w-4" />
+          {tx('Terug')}
+        </Button>
       </div>
 
       {/* Titel */}
       <div className="space-y-2">
-        <FormLabel>{mt("Wat is er aan de hand? *")}</FormLabel>
+        <FormLabel>{tx('Wat is er aan de hand? *')}</FormLabel>
         <Input
           value={titel}
           onChange={(e) => setTitel(e.target.value)}
-          placeholder={mt("bijv. Kraan lekt, deur klemt, lamp kapot")}
+          placeholder={tx('bijv. Kraan lekt, deur klemt, lamp kapot')}
           autoFocus
           maxLength={120}
           className="h-12 rounded-polar-md"
@@ -115,7 +117,7 @@ export function NewTicketForm({ actor, onBack, onSuccess }: NewTicketFormProps) 
 
       {/* Urgentie */}
       <div className="space-y-2">
-        <FormLabel>{mt("Hoe urgent? *")}</FormLabel>
+        <FormLabel>{tx('Hoe urgent? *')}</FormLabel>
         <div className={isMobile ? 'grid min-w-0 grid-cols-3 gap-2 [&>button]:min-w-0 [&>button]:!px-1 [&_span]:break-words' : 'grid grid-cols-3 gap-3'}>
           {prioriteitOptions.map((opt) => {
             const active = prioriteit === opt.value;
@@ -149,8 +151,9 @@ export function NewTicketForm({ actor, onBack, onSuccess }: NewTicketFormProps) 
 
       {/* Plek */}
       <div className="space-y-2">
-        <FormLabel>{mt("\n          Waar in de zaak?")}{' '}
-          <span className="font-normal text-muted-foreground normal-case">{mt("(optioneel)")}</span>
+        <FormLabel>
+          {tx('Waar in de zaak?')}
+          {' '}<span className="font-normal text-muted-foreground normal-case">{onderhoudTekst('(optioneel)')}</span>
         </FormLabel>
         <div className="flex flex-wrap gap-2">
           {PLEK_OPTIONS.map((p) => {
@@ -167,7 +170,7 @@ export function NewTicketForm({ actor, onBack, onSuccess }: NewTicketFormProps) 
                     : 'bg-card text-foreground border-border hover:border-primary/30',
                 )}
               >
-                {p}
+                {onderhoudPlek(p)}
               </button>
             );
           })}
@@ -176,8 +179,9 @@ export function NewTicketForm({ actor, onBack, onSuccess }: NewTicketFormProps) 
 
       {/* Foto */}
       <div className="space-y-2">
-        <FormLabel>{mt("\n          Foto")}{' '}
-          <span className="font-normal text-muted-foreground normal-case">{mt("(optioneel)")}</span>
+        <FormLabel>
+          {tx('Foto')}
+          {' '}<span className="font-normal text-muted-foreground normal-case">{onderhoudTekst('(optioneel)')}</span>
         </FormLabel>
         <input
           ref={fileRef}
@@ -191,7 +195,7 @@ export function NewTicketForm({ actor, onBack, onSuccess }: NewTicketFormProps) 
           <div className="relative overflow-hidden rounded-polar-xl border border-border bg-muted">
             <img
               src={photoPreview}
-              alt={mt("Voorbeeld")}
+              alt={tx('Voorbeeld')}
               className={isMobile ? 'block max-h-80 w-full object-contain' : 'w-full max-h-[320px] object-cover block'}
             />
             {isMobile ? <Button
@@ -199,12 +203,12 @@ export function NewTicketForm({ actor, onBack, onSuccess }: NewTicketFormProps) 
               variant="secondary"
               size="touch-icon"
               onClick={clearPhoto}
-              aria-label={mt("Foto verwijderen")}
+              aria-label={tx('Foto verwijderen')}
               className="absolute right-3 top-3"
             ><X className="h-4 w-4" /></Button> : <button
               type="button"
               onClick={clearPhoto}
-              aria-label={mt("Foto verwijderen")}
+              aria-label={tx('Foto verwijderen')}
               className="absolute top-3 right-3 w-9 h-9 rounded-polar-md bg-black/55 text-white flex items-center justify-center hover:bg-black/70"
             >
               <X className="h-4 w-4" />
@@ -217,20 +221,21 @@ export function NewTicketForm({ actor, onBack, onSuccess }: NewTicketFormProps) 
             className="w-full min-h-[96px] rounded-polar-xl border border-dashed border-border bg-card text-muted-foreground flex flex-col items-center justify-center gap-1.5 hover:bg-muted transition-all duration-150"
           >
             <Camera className="h-6 w-6" />
-            <span className="text-sm font-medium">{mt("Foto maken of kiezen")}</span>
+            <span className="text-sm font-medium">{tx('Foto maken of kiezen')}</span>
           </button>
         )}
       </div>
 
       {/* Toelichting */}
       <div className="space-y-2">
-        <FormLabel>{mt("\n          Toelichting")}{' '}
-          <span className="font-normal text-muted-foreground normal-case">{mt("(optioneel)")}</span>
+        <FormLabel>
+          {tx('Toelichting')}
+          {' '}<span className="font-normal text-muted-foreground normal-case">{onderhoudTekst('(optioneel)')}</span>
         </FormLabel>
         <Textarea
           value={toelichting}
           onChange={(e) => setToelichting(e.target.value)}
-          placeholder={mt("Extra details die je kwijt wilt...")}
+          placeholder={tx('Extra details die je kwijt wilt...')}
           rows={3}
           maxLength={1000}
           className="rounded-polar-md resize-none p-3"
@@ -238,7 +243,9 @@ export function NewTicketForm({ actor, onBack, onSuccess }: NewTicketFormProps) 
       </div>
 
       {/* Meta */}
-      <div className="rounded-polar-md bg-muted px-4 py-3 text-xs text-muted-foreground">{mt("\n        Vestiging: ")}<strong className="text-foreground capitalize">{actor.vestiging}</strong>{' '}{mt("\n        &middot; Melder: ")}<strong className="text-foreground">{actor.naam}</strong>
+      <div className="rounded-polar-md bg-muted px-4 py-3 text-xs text-muted-foreground">
+        {tx('Vestiging:')} <strong className="text-foreground capitalize">{actor.vestiging}</strong>{' '}
+        &middot; {tx('Melder:')} <strong className="text-foreground">{actor.naam}</strong>
       </div>
 
       {/* Submit */}
@@ -250,9 +257,10 @@ export function NewTicketForm({ actor, onBack, onSuccess }: NewTicketFormProps) 
       >
         {uploading || createTicket.isPending ? (
           <>
-            <Loader2 className="h-5 w-5 animate-spin" />{mt(" Versturen...\n          ")}</>
+            <Loader2 className="h-5 w-5 animate-spin" /> {tx('Versturen...')}
+          </>
         ) : (
-          'Verstuur melding'
+          onderhoudTekst('Verstuur melding')
         )}
       </Button>
     </div>

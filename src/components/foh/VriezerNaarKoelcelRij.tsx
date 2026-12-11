@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { Check, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -30,8 +30,7 @@ export function VriezerNaarKoelcelRij({
   onNietBijTeVullen,
   nietBijTeVullenUitleg,
 }: Props) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   return (
     <li
       data-aanvulketen="vriezer-koelcel"
@@ -43,7 +42,7 @@ export function VriezerNaarKoelcelRij({
     >
       <button
         type="button"
-        aria-label={`${titel} afvinken`}
+        aria-label={tx('{{v0}} afvinken', { v0: titel })}
         aria-pressed={afgevinkt}
         disabled={laden}
         onClick={onVink}
@@ -85,12 +84,14 @@ export function VriezerNaarKoelcelRij({
           disabled={laden}
           title={nietBijTeVullenUitleg ?? undefined}
           onClick={onNietBijTeVullen}
-        >{mt("\n          Niet bij te vullen\n        ")}</Button>
+        >
+          {tx('Niet bij te vullen')}
+        </Button>
       )}
       {nietBijTeVullenUitleg && !afgevinkt && (
         <p className="w-full text-[13px] text-muted-foreground">{nietBijTeVullenUitleg}</p>
       )}
-      {fout && !afgevinkt && <p className="w-full text-[13px] text-destructive">{mt("Niet opgeslagen. Tik opnieuw.")}</p>}
+      {fout && !afgevinkt && <p className="w-full text-[13px] text-destructive">{tx('Niet opgeslagen. Tik opnieuw.')}</p>}
     </li>
   );
 }

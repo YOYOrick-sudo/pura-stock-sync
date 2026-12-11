@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 export const ALLERGEEN_CODES = [
   'gluten',
   'schaaldieren',
@@ -18,28 +19,28 @@ export const ALLERGEEN_CODES = [
 export type AllergeenCode = (typeof ALLERGEEN_CODES)[number];
 
 export const ALLERGEEN_LABEL: Record<AllergeenCode, string> = {
-  gluten: 'Gluten',
-  schaaldieren: 'Schaaldieren',
-  ei: 'Ei',
-  vis: 'Vis',
-  pinda: 'Pinda',
-  soja: 'Soja',
-  melk: 'Melk',
-  noten: 'Noten',
-  selderij: 'Selderij',
-  mosterd: 'Mosterd',
-  sesam: 'Sesam',
-  sulfiet: 'Sulfiet',
-  lupine: 'Lupine',
-  weekdieren: 'Weekdieren',
+  get gluten() { return tx('Gluten'); },
+  get schaaldieren() { return tx('Schaaldieren'); },
+  get ei() { return tx('Ei'); },
+  get vis() { return tx('Vis'); },
+  get pinda() { return tx('Pinda'); },
+  get soja() { return tx('Soja'); },
+  get melk() { return tx('Melk'); },
+  get noten() { return tx('Noten'); },
+  get selderij() { return tx('Selderij'); },
+  get mosterd() { return tx('Mosterd'); },
+  get sesam() { return tx('Sesam'); },
+  get sulfiet() { return tx('Sulfiet'); },
+  get lupine() { return tx('Lupine'); },
+  get weekdieren() { return tx('Weekdieren'); },
 };
 
 export type AllergeenStatus = 'onbekend' | 'ai_voorstel' | 'bevestigd';
 
 export const STATUS_LABEL: Record<AllergeenStatus, string> = {
-  onbekend: 'Niet gecontroleerd',
-  ai_voorstel: 'Voorstel',
-  bevestigd: 'Gecontroleerd',
+  get onbekend() { return tx('Niet gecontroleerd'); },
+  get ai_voorstel() { return tx('Voorstel'); },
+  get bevestigd() { return tx('Gecontroleerd'); },
 };
 
 export function isAllergeen(v: string): v is AllergeenCode {

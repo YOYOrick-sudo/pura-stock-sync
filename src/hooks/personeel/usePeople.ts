@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 import { useEffect } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -123,8 +124,8 @@ export function useCreatePerson() {
       await syncAssignments(person.id, input.assignments);
       return normalize({ ...person, assignments: input.assignments });
     },
-    onError: () => toast.error("Opslaan mislukt — probeer opnieuw"),
-    onSuccess: () => toast.success("Collega opgeslagen"),
+    onError: () => toast.error(tx('Opslaan mislukt — probeer opnieuw')),
+    onSuccess: () => toast.success(tx('Collega opgeslagen')),
     onSettled: () => qc.invalidateQueries({ queryKey: KEY }),
   });
 }
@@ -156,8 +157,8 @@ export function useUpdatePerson() {
 
       return normalize({ ...(data as Person), assignments: assignments ?? (data as Person).assignments });
     },
-    onError: () => toast.error("Wijziging niet opgeslagen — probeer opnieuw"),
-    onSuccess: () => toast.success("Wijziging opgeslagen"),
+    onError: () => toast.error(tx('Wijziging niet opgeslagen — probeer opnieuw')),
+    onSuccess: () => toast.success(tx('Wijziging opgeslagen')),
     onSettled: () => qc.invalidateQueries({ queryKey: KEY }),
   });
 }
@@ -180,9 +181,9 @@ export function useSoftDeletePerson() {
     },
     onError: (_e, _i, ctx) => {
       if (ctx?.previous) qc.setQueryData(KEY, ctx.previous);
-      toast.error("Verwijderen mislukt — collega is teruggezet");
+      toast.error(tx('Verwijderen mislukt — collega is teruggezet'));
     },
-    onSuccess: () => toast.success("Collega gearchiveerd"),
+    onSuccess: () => toast.success(tx('Collega gearchiveerd')),
     onSettled: () => qc.invalidateQueries({ queryKey: KEY }),
   });
 }

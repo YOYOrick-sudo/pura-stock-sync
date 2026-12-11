@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { Navigate, useLocation } from 'react-router-dom';
 import { Loader2, LogOut } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -21,14 +21,15 @@ const Laden = () => (
 );
 
 const GeenToegang = () => {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const queryClient = useQueryClient();
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-[420px] bg-card border border-border/60 rounded-[20px] p-8 shadow-sm text-center space-y-4">
-        <h1 className="text-lg font-semibold">{mt("Geen toegang")}</h1>
-        <p className="text-sm text-muted-foreground">{mt("\n          Dit account heeft nog geen toegang tot de app. Vraag een leidinggevende om je toe te voegen.\n        ")}</p>
+        <h1 className="text-lg font-semibold">{tx('Geen toegang')}</h1>
+        <p className="text-sm text-muted-foreground">
+          {tx('Dit account heeft nog geen toegang tot de app. Vraag een leidinggevende om je toe te voegen.')}
+        </p>
         <Button
           variant="outline"
           className="min-h-[44px]"
@@ -38,7 +39,9 @@ const GeenToegang = () => {
             window.location.href = '/';
           }}
         >
-          <LogOut className="h-4 w-4" />{mt("\n          Uitloggen\n        ")}</Button>
+          <LogOut className="h-4 w-4" />
+          {tx('Uitloggen')}
+        </Button>
       </div>
     </div>
   );

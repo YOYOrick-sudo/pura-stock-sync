@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { eenheidVorm } from '@/lib/hoeveelheid';
 import { Fragment } from 'react';
 import { AlertCircle, Hourglass } from 'lucide-react';
@@ -33,8 +33,7 @@ export function OnderwegTabel({ groepen, regelInfo, dagenTeLaatVan, onAllesGelev
   restStatus?: (s: BestelSignaal) => 'nageleverd' | 'mist' | null;
   zonderDeels?: boolean; alleenLezen?: boolean;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   return <CompacteTabel zonderKop onderweg vinkKop="Binnen" kinderen={<TableBody>{groepen.map(({ key, titel, referentie, besteldag, leverdatum, laatLabel, totaal, regels }) => {
     const meta = [leverdatum ? leverDatumLabel(leverdatum) : null, !referentie && besteldag ? `besteld ${leverDatumLabel(besteldag)}` : null].filter(Boolean).join(' · ');
     const gedimd = titel === 'Leverancier onbekend';
@@ -53,7 +52,7 @@ export function OnderwegTabel({ groepen, regelInfo, dagenTeLaatVan, onAllesGelev
               {meta && <span className="text-xs text-muted-foreground">{meta}</span>}
               {totaal != null && <span className="text-xs font-medium tabular-nums sm:hidden">{totaal}</span>}
             </span>
-            {!alleenLezen && <Button type="button" variant="outline" size="touch" className="shrink-0" onClick={() => onAllesGeleverd(regels.map((s) => s.id))}>{mt("Alles ontvangen")}</Button>}
+            {!alleenLezen && <Button type="button" variant="outline" size="touch" className="shrink-0" onClick={() => onAllesGeleverd(regels.map((s) => s.id))}>{tx('Alles ontvangen')}</Button>}
           </div>
         </TableCell>
         <TableCell className="py-0" />
@@ -63,16 +62,16 @@ export function OnderwegTabel({ groepen, regelInfo, dagenTeLaatVan, onAllesGelev
       {regels.map((s) => {
         const laat = dagenTeLaatVan(s);
         return <TableRow key={s.id} className={alleenLezen ? undefined : 'cursor-pointer'} onClick={() => !alleenLezen && onBewerk(s)}>
-          <TableCell className="!px-0" onClick={(e) => e.stopPropagation()}><label className="mx-auto flex h-11 w-11 cursor-pointer items-center justify-center"><Checkbox disabled={alleenLezen} aria-label={`${s.naam} geleverd`} checked={false} onCheckedChange={() => onGeleverd(s)} /></label></TableCell>
+          <TableCell className="!px-0" onClick={(e) => e.stopPropagation()}><label className="mx-auto flex h-11 w-11 cursor-pointer items-center justify-center"><Checkbox disabled={alleenLezen} aria-label={tx('{{v0}} geleverd', { v0: s.naam })} checked={false} onCheckedChange={() => onGeleverd(s)} /></label></TableCell>
           <TableCell><div className="flex min-h-11 min-w-0 flex-col justify-center">
             <span className="min-w-0 line-clamp-2 break-words font-medium">{s.naam}</span>
-            {restStatus?.(s) === 'nageleverd' && <RijMeta altijd><Hourglass className="h-4 w-4" aria-hidden /><Badge variant="info">{mt("al besteld, wordt nageleverd")}</Badge></RijMeta>}{restStatus?.(s) === 'mist' && <RijMeta altijd><AlertCircle className="h-4 w-4 text-warning" aria-hidden /><Badge variant="warning">{mt("mist")}</Badge></RijMeta>}
+            {restStatus?.(s) === 'nageleverd' && <RijMeta altijd><Hourglass className="h-4 w-4" aria-hidden /><Badge variant="info">{tx('al besteld, wordt nageleverd')}</Badge></RijMeta>}{restStatus?.(s) === 'mist' && <RijMeta altijd><AlertCircle className="h-4 w-4 text-warning" aria-hidden /><Badge variant="warning">{tx('mist')}</Badge></RijMeta>}
             <RegelInfo info={regelInfo?.(s)} />
-            {(laat > 0 || s.verwachte_levering) && <RijMeta altijd={laat > 0}>{laat > 0 && <StatusLabel toon="fout">{laat}{mt("d te laat")}</StatusLabel>}{s.verwachte_levering && <span className="sm:hidden">{leverDatumLabel(s.verwachte_levering)}</span>}</RijMeta>}
+            {(laat > 0 || s.verwachte_levering) && <RijMeta altijd={laat > 0}>{laat > 0 && <StatusLabel toon="fout">{tx('{{v0}}d te laat', { v0: laat })}</StatusLabel>}{s.verwachte_levering && <span className="sm:hidden">{leverDatumLabel(s.verwachte_levering)}</span>}</RijMeta>}
           </div></TableCell>
           <TableCell className="whitespace-nowrap text-right tabular-nums"><span className="inline-flex min-h-6 items-center justify-end gap-1.5"><span className="inline-flex items-center rounded-full bg-muted px-2 text-sm font-semibold">{Number(s.aantal)}</span>{s.eenheid && <span className="text-xs text-muted-foreground">{eenheidVorm(Number(s.aantal), s.eenheid)}</span>}</span></TableCell>
           <TableCell className="!px-0 text-right text-muted-foreground sm:!px-2"><span className="hidden sm:inline">{s.verwachte_levering ? leverDatumLabel(s.verwachte_levering) : ''}</span></TableCell>
-          <TableCell className="!px-0" onClick={(e) => e.stopPropagation()}>{!alleenLezen && <RijMenu naam={s.naam} acties={[{ label: mt("Bewerken"), onClick: () => onBewerk(s) }, { label: mt("Leverdatum aanpassen"), onClick: () => onDatum(s) }, { label: mt("Terug op het bord"), onClick: () => onTerugBord(s) }, ...(zonderDeels ? [] : [{ label: mt("Deels geleverd"), onClick: () => onDeelsGeleverd(s) }]), { label: mt("Niet geleverd"), onClick: () => onNietGeleverd(s), gevaar: true }]} />}</TableCell>
+          <TableCell className="!px-0" onClick={(e) => e.stopPropagation()}>{!alleenLezen && <RijMenu naam={s.naam} acties={[{ label: tx('Bewerken'), onClick: () => onBewerk(s) }, { label: tx('Leverdatum aanpassen'), onClick: () => onDatum(s) }, { label: tx('Terug op het bord'), onClick: () => onTerugBord(s) }, ...(zonderDeels ? [] : [{ label: tx('Deels geleverd'), onClick: () => onDeelsGeleverd(s) }]), { label: tx('Niet geleverd'), onClick: () => onNietGeleverd(s), gevaar: true }]} />}</TableCell>
         </TableRow>;
       })}
     </Fragment>;

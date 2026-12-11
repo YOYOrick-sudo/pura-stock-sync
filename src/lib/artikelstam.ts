@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 /**
  * Artikelstam fase 1: zoeken en een concept na de eerste bestelling.
  *
@@ -52,7 +53,7 @@ export function isStamVestiging(vestiging: string | null | undefined): vestiging
 
 /** Label bij een concept in de stam. Een actief artikel krijgt geen extra label. */
 export function artikelstamLabel(status: string | null | undefined): string {
-  return status === 'concept' ? 'Nieuw, nog bevestigen' : '';
+  return status === 'concept' ? tx('Nieuw, nog bevestigen') : '';
 }
 
 /**

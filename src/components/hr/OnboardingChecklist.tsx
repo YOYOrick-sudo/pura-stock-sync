@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,8 +15,7 @@ interface OnboardingChecklistProps {
 }
 
 export function OnboardingChecklist({ application }: OnboardingChecklistProps) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const updateApplication = useUpdateApplication();
   const [startDate, setStartDate] = useState(application.start_date || '');
 
@@ -38,33 +37,33 @@ export function OnboardingChecklist({ application }: OnboardingChecklistProps) {
   const items = [
     {
       id: 'housing_required',
-      label: mt("Huisvesting nodig"),
+      label: tx('Huisvesting nodig'),
       checked: application.housing_required,
       icon: Home,
     },
     {
       id: 'housing_arranged',
-      label: mt("Woonruimte toegewezen"),
+      label: tx('Woonruimte toegewezen'),
       checked: application.housing_arranged,
       icon: Home,
       disabled: !application.housing_required,
     },
     {
       id: 'onboarding_docs_sent',
-      label: mt("Onboarding documenten verstuurd"),
+      label: tx('Onboarding documenten verstuurd'),
       checked: application.onboarding_docs_sent,
       icon: FileText,
     },
     {
       id: 'house_rules_sent',
-      label: mt("Huisregels verstuurd"),
+      label: tx('Huisregels verstuurd'),
       checked: application.house_rules_sent,
       icon: ScrollText,
       disabled: !application.housing_required,
     },
     {
       id: 'contract_signed',
-      label: mt("Contract getekend"),
+      label: tx('Contract getekend'),
       checked: application.contract_signed,
       icon: PenLine,
     },
@@ -76,9 +75,10 @@ export function OnboardingChecklist({ application }: OnboardingChecklistProps) {
   return (
     <Card className="p-4">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="font-semibold text-foreground">{mt("Onboarding Checklist")}</h3>
+        <h3 className="font-semibold text-foreground">{tx('Onboarding Checklist')}</h3>
         <span className="text-sm text-muted-foreground">
-          {completedCount}/{totalCount}{mt(" voltooid\n        ")}</span>
+          {completedCount}/{totalCount} {tx('voltooid')}
+        </span>
       </div>
 
       <div className="space-y-3">
@@ -108,7 +108,9 @@ export function OnboardingChecklist({ application }: OnboardingChecklistProps) {
 
         <div className="pt-3 border-t border-border">
           <Label className="flex items-center gap-2 mb-2">
-            <Calendar className="h-4 w-4 text-muted-foreground" />{mt("\n            Startdatum\n          ")}</Label>
+            <Calendar className="h-4 w-4 text-muted-foreground" />
+            {tx('Startdatum')}
+          </Label>
           <Input
             type="date"
             value={startDate}
@@ -116,13 +118,16 @@ export function OnboardingChecklist({ application }: OnboardingChecklistProps) {
             className="w-full"
           />
           {startDate && (
-            <p className="text-sm text-muted-foreground mt-1">{mt("\n              Start op ")}{format(new Date(startDate), 'd MMMM yyyy')}
+            <p className="text-sm text-muted-foreground mt-1">
+              {tx('Start op {{v0}}', { v0: format(new Date(startDate), 'd MMMM yyyy') })}
             </p>
           )}
         </div>
 
         {application.housing_required && !application.housing_arranged && (
-          <Button variant="outline" size="sm" className="w-full mt-2">{mt("\n            Woonruimte Toewijzen\n          ")}</Button>
+          <Button variant="outline" size="sm" className="w-full mt-2">
+            {tx('Woonruimte Toewijzen')}
+          </Button>
         )}
       </div>
     </Card>

@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SidebarLayout } from '@/components/SidebarLayout';
@@ -16,8 +16,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 const LOCATIONS = ['West', 'Midsland'];
 
 export default function HousingForm() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const createAccommodation = useCreateAccommodation();
@@ -63,40 +62,42 @@ export default function HousingForm() {
           className="mb-4 -ml-2"
           onClick={() => navigate('/hr/housing')}
         >
-          <ArrowLeft className="h-4 w-4 mr-2" />{mt("\n          Terug\n        ")}</Button>
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          {tx('Terug')}
+        </Button>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <Card className="p-4">
-            <h2 className="font-semibold text-foreground mb-4">{mt("Details")}</h2>
+            <h2 className="font-semibold text-foreground mb-4">{tx('Details')}</h2>
             
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="name">{mt("Naam *")}</Label>
+                <Label htmlFor="name">{tx('Naam *')}</Label>
                 <Input
                   id="name"
                   value={formData.name}
                   onChange={(e) => handleChange('name', e.target.value)}
-                  placeholder={mt("bijv. Appartement 1 of Kamer 2B")}
+                  placeholder={tx('bijv. Appartement 1 of Kamer 2B')}
                   required
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="address">{mt("Adres")}</Label>
+                <Label htmlFor="address">{tx('Adres')}</Label>
                 <Input
                   id="address"
                   value={formData.address}
                   onChange={(e) => handleChange('address', e.target.value)}
-                  placeholder={mt("Straatnaam en huisnummer")}
+                  placeholder={tx('Straatnaam en huisnummer')}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="location">{mt("Locatie")}</Label>
+                  <Label htmlFor="location">{tx('Locatie')}</Label>
                   <Select value={formData.location} onValueChange={(v) => handleChange('location', v)}>
                     <SelectTrigger>
-                      <SelectValue placeholder={mt("Selecteer")} />
+                      <SelectValue placeholder={tx('Selecteer')} />
                     </SelectTrigger>
                     <SelectContent>
                       {LOCATIONS.map((loc) => (
@@ -107,7 +108,7 @@ export default function HousingForm() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="capacity">{mt("Capaciteit (slaapplaatsen) *")}</Label>
+                  <Label htmlFor="capacity">{tx('Capaciteit (slaapplaatsen) *')}</Label>
                   <Input
                     id="capacity"
                     type="number"
@@ -120,12 +121,12 @@ export default function HousingForm() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="description">{mt("Omschrijving")}</Label>
+                <Label htmlFor="description">{tx('Omschrijving')}</Label>
                 <Textarea
                   id="description"
                   value={formData.description}
                   onChange={(e) => handleChange('description', e.target.value)}
-                  placeholder={mt("Extra informatie over de woonruimte...")}
+                  placeholder={tx('Extra informatie over de woonruimte...')}
                   rows={3}
                 />
               </div>
@@ -133,9 +134,11 @@ export default function HousingForm() {
           </Card>
 
           <div className="flex justify-end gap-3">
-            <Button type="button" variant="outline" onClick={() => navigate('/hr/housing')}>{mt("\n              Annuleren\n            ")}</Button>
+            <Button type="button" variant="outline" onClick={() => navigate('/hr/housing')}>
+              {tx('Annuleren')}
+            </Button>
             <Button type="submit" disabled={!isValid || createAccommodation.isPending}>
-              {createAccommodation.isPending ? mt("Bezig...") : mt("Woonruimte Toevoegen")}
+              {createAccommodation.isPending ? tx('Bezig...') : tx('Woonruimte Toevoegen')}
             </Button>
           </div>
         </form>

@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -173,7 +174,7 @@ export function PolarSidebar({
                 variant="ghost"
                 size="icon"
                 onClick={onToggle}
-                aria-label="Sidebar inklappen"
+                aria-label={tx('Sidebar inklappen')}
                 className="h-11 w-11 shrink-0 rounded-[14px] hover:bg-muted"
               >
                 <PanelLeftClose className="h-5 w-5 text-foreground/50" strokeWidth={1.75} />
@@ -220,12 +221,13 @@ export function PolarSidebar({
       <div className="border-t border-border/50 px-2.5 py-2.5">
         {collapsed ? (
           <div className="flex flex-col items-center gap-2">
+            {footerSlot}
             {logoutSlot}
             {allowCollapse && <Button
               variant="ghost"
               size="icon"
               onClick={onToggle}
-              aria-label="Sidebar uitklappen"
+              aria-label={tx('Sidebar uitklappen')}
               className="h-11 w-11 rounded-[14px] hover:bg-muted"
             >
               <PanelLeft className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />

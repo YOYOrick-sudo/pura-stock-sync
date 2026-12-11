@@ -1,5 +1,5 @@
-import { useMidslandDatumLocale } from '@/hooks/useMidslandVertaling';
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { datumLocale } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { addDays, startOfWeek } from "date-fns";
@@ -17,10 +17,7 @@ interface HousingCardProps {
 }
 
 export function HousingCard({ housing, people }: HousingCardProps) {
-  const midslandLocale = useMidslandDatumLocale();
-
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const today = new Date();
   const weekStart = startOfWeek(today, { weekStartsOn: 1 });
@@ -55,20 +52,20 @@ export function HousingCard({ housing, people }: HousingCardProps) {
             </Badge>
           </div>
           {isOverbooked && (
-            <div className="text-xs text-destructive font-medium mt-1">{mt("\n              Overboekt op ")}{format(overbooked[0], "d MMMM", { locale: midslandLocale })}
-              {overbooked.length > 1 && ` (+${overbooked.length - 1} dag${overbooked.length > 2 ? "en" : ""})`}
+            <div className="text-xs text-destructive font-medium mt-1">
+              {tx('Overboekt op {{v0}}{{v1}}', { v0: format(overbooked[0], "d MMMM", { locale: datumLocale() }), v1: overbooked.length > 1 && ` (+${overbooked.length - 1} dag${overbooked.length > 2 ? "en" : ""})` })}
             </div>
           )}
         </CardHeader>
         <CardContent>
           {currentResidents.length === 0 ? (
-            <div className="text-sm text-muted-foreground italic">{mt("Niemand op dit moment")}</div>
+            <div className="text-sm text-muted-foreground italic">{tx('Niemand op dit moment')}</div>
           ) : (
             <ul className="space-y-1">
               {currentResidents.map(r => (
                 <li key={r.id} className="text-sm flex items-center justify-between">
                   <span>{r.name}</span>
-                  <span className="text-xs text-muted-foreground">{mt("tot ")}{format(new Date(r.end_date), "d MMM", { locale: midslandLocale })}</span>
+                  <span className="text-xs text-muted-foreground">{tx('tot {{v0}}', { v0: format(new Date(r.end_date), "d MMM", { locale: datumLocale() }) })}</span>
                 </li>
               ))}
             </ul>

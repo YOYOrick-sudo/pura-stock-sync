@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useRef, useState } from 'react';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import {
@@ -24,12 +24,11 @@ export function StickerProductCombobox({
   onPickSuggestion,
   placeholder,
 }: Props) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [open, setOpen] = useState(false);
   const term = value.trim();
   const { data: suggestions = [], isFetching } = useStickerSuggesties(term);
-  const headingLabel = term.length === 0 ? 'Meest gebruikt' : 'Voorstellen';
+  const headingLabel = term.length === 0 ? tx('Meest gebruikt') : 'Voorstellen';
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -99,13 +98,15 @@ export function StickerProductCombobox({
                       <Sparkles className="h-4 w-4 text-primary/70" />
                       <span className="font-medium">{s.naam}</span>
                     </span>
-                    <span className="text-xs text-muted-foreground">{s.id.startsWith('recept:') ? mt("Recept") : `${s.keer_geprint}×`}</span>
+                    <span className="text-xs text-muted-foreground">{s.id.startsWith('recept:') ? tx('Recept') : `${s.keer_geprint}×`}</span>
                   </CommandItem>
                 ))}
               </CommandGroup>
             )}
             {!isFetching && suggestions.length === 0 && term.length >= 1 && (
-              <div className="py-4 px-3 text-xs text-muted-foreground text-center">{mt("\n                Nieuw product — wordt onthouden bij printen.\n              ")}</div>
+              <div className="py-4 px-3 text-xs text-muted-foreground text-center">
+                {tx('Nieuw product — wordt onthouden bij printen.')}
+              </div>
             )}
           </CommandList>
         </Command>

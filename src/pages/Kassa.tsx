@@ -1,4 +1,5 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { taalTag } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -45,8 +46,7 @@ const BEGINSALDO_VERDELING = {
 };
 
 const Kassa = () => {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const navigate = useNavigate();
   const weekNumber = getWeekNumber(new Date());
   const DOELSALDO = 157;
@@ -136,11 +136,11 @@ const Kassa = () => {
   const handleLogout = async () => {
     try {
       await supabase.auth.signOut();
-      toast.success(mt("Uitgelogd"));
+      toast.success(tx('Uitgelogd'));
       navigate('/');
     } catch (error) {
       devError('Logout error:', error);
-      toast.error(mt("Uitloggen mislukt"));
+      toast.error(tx('Uitloggen mislukt'));
     }
   };
 
@@ -168,7 +168,7 @@ const Kassa = () => {
   const handleSubmit = async () => {
     if (isSubmitting) return;
     if (!validateForm()) {
-      toast.error(mt("Vul alle verplichte velden in"));
+      toast.error(tx('Vul alle verplichte velden in'));
       return;
     }
 
@@ -176,11 +176,11 @@ const Kassa = () => {
     if (!canSubmit) {
       const mins = Math.floor(timeRemaining / 60);
       const secs = timeRemaining % 60;
-      toast.error(`Je kunt pas over ${mins}m ${secs}s opnieuw indienen`);
+      toast.error(tx('Je kunt pas over {{v0}}m {{v1}}s opnieuw indienen', { v0: mins, v1: secs }));
       return;
     }
     if (!userLocation) {
-      toast.error(mt("Vestiging nog niet geladen — wacht even en probeer opnieuw"));
+      toast.error(tx('Vestiging nog niet geladen — wacht even en probeer opnieuw'));
       return;
     }
     setIsSubmitting(true);
@@ -188,7 +188,7 @@ const Kassa = () => {
       await zorgVoorSessie();
       const userId = await getUserIdMetTimeout(supabase);
       if (!userId) {
-        toast.error(mt("Niet ingelogd — log opnieuw in"));
+        toast.error(tx('Niet ingelogd — log opnieuw in'));
         return;
       }
 
@@ -233,7 +233,7 @@ const Kassa = () => {
           JSON.stringify({ counts, cashOmzet, naam, opmerkingen, ts: Date.now() })
         );
       } catch {}
-      toast.error(mt("Je telling is niet verstuurd — hij is op deze iPad bewaard. Probeer het zo nog eens."));
+      toast.error(tx('Je telling is niet verstuurd — hij is op deze iPad bewaard. Probeer het zo nog eens.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -253,14 +253,16 @@ const Kassa = () => {
             boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06)',
           }}>
             <div style={{ backgroundColor: 'hsl(var(--card))', padding: '12px 16px', borderBottom: '1px solid hsl(var(--border))' }}>
-              <h2 style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', fontWeight: 600, color: 'hsl(var(--foreground))', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{mt("\n                Kassa Lade\n              ")}</h2>
+              <h2 style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', fontWeight: 600, color: 'hsl(var(--foreground))', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                {tx('Kassa Lade')}
+              </h2>
             </div>
             <div style={{ overflowX: 'auto', backgroundColor: 'hsl(var(--card))', padding: '16px' }}>
               <table style={{ width: '100%', fontFamily: 'Inter, sans-serif' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid hsl(var(--border))' }}>
-                    <th style={{ padding: '8px 12px', textAlign: 'left', fontWeight: 600, color: 'hsl(var(--muted-foreground))', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{mt("Bedrag")}</th>
-                    <th style={{ padding: '8px 12px', textAlign: 'center', fontWeight: 600, color: 'hsl(var(--muted-foreground))', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{mt("Aantal")}</th>
+                    <th style={{ padding: '8px 12px', textAlign: 'left', fontWeight: 600, color: 'hsl(var(--muted-foreground))', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tx('Bedrag')}</th>
+                    <th style={{ padding: '8px 12px', textAlign: 'center', fontWeight: 600, color: 'hsl(var(--muted-foreground))', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tx('Aantal')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -297,7 +299,7 @@ const Kassa = () => {
             </div>
             <div style={{ backgroundColor: 'hsl(var(--card))', padding: '12px 16px', borderTop: '1px solid hsl(var(--border))' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontFamily: 'Inter, sans-serif', fontWeight: 600, color: 'hsl(var(--foreground))', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{mt("Totaal")}</span>
+                <span style={{ fontFamily: 'Inter, sans-serif', fontWeight: 600, color: 'hsl(var(--foreground))', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tx('Totaal')}</span>
                 <span style={{ fontSize: '24px', fontFamily: 'Inter, sans-serif', fontWeight: 700, color: 'hsl(var(--primary))' }}>€{calculateTotal().toFixed(2).replace('.', ',')}</span>
               </div>
             </div>
@@ -323,7 +325,9 @@ const Kassa = () => {
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <Wallet style={{ width: '16px', height: '16px', color: 'hsl(var(--primary))' }} />
-                      <span style={{ fontSize: '12px', fontFamily: 'Inter, sans-serif', fontWeight: 600, color: 'hsl(var(--foreground))', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{mt("\n                        Beginsaldo (blijft in kassa)\n                      ")}</span>
+                      <span style={{ fontSize: '12px', fontFamily: 'Inter, sans-serif', fontWeight: 600, color: 'hsl(var(--foreground))', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                        {tx('Beginsaldo (blijft in kassa)')}
+                      </span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <span style={{ fontSize: '18px', fontFamily: 'Inter, sans-serif', fontWeight: 700, color: 'hsl(var(--primary))' }}>
@@ -350,7 +354,7 @@ const Kassa = () => {
                       </div>
                     ))}
                     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', marginTop: '8px', borderTop: '1px solid hsl(var(--border))' }}>
-                      <span style={{ fontSize: '12px', fontFamily: 'Inter, sans-serif', fontWeight: 600, color: 'hsl(var(--foreground))', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{mt("Totaal")}</span>
+                      <span style={{ fontSize: '12px', fontFamily: 'Inter, sans-serif', fontWeight: 600, color: 'hsl(var(--foreground))', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tx('Totaal')}</span>
                       <span style={{ fontSize: '18px', fontFamily: 'Inter, sans-serif', fontWeight: 700, color: 'hsl(var(--primary))' }}>
                         €{Object.entries(BEGINSALDO_VERDELING).reduce((sum, [denom, count]) => sum + (parseFloat(denom) * count), 0).toFixed(2).replace('.', ',')}
                       </span>
@@ -370,7 +374,9 @@ const Kassa = () => {
             }}>
               {/* Totaal - meest prominent */}
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 0' }}>
-                <span style={{ fontSize: '14px', fontFamily: 'Inter, sans-serif', fontWeight: 500, color: 'hsl(var(--muted-foreground))' }}>{mt("\n                  Totaal\n                ")}</span>
+                <span style={{ fontSize: '14px', fontFamily: 'Inter, sans-serif', fontWeight: 500, color: 'hsl(var(--muted-foreground))' }}>
+                  {tx('Totaal')}
+                </span>
                 <span style={{ fontSize: '30px', fontFamily: 'Inter, sans-serif', fontWeight: 700, color: 'hsl(var(--primary))' }}>
                   €{total.toFixed(2).replace('.', ',')}
                 </span>
@@ -381,7 +387,9 @@ const Kassa = () => {
               {/* Cash omzet - compacter */}
               <div style={{ padding: '4px 0' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
-                  <span style={{ fontSize: '14px', fontFamily: 'Inter, sans-serif', fontWeight: 500, color: 'hsl(var(--muted-foreground))' }}>{mt("\n                    Cash omzet (Lightspeed)\n                  ")}</span>
+                  <span style={{ fontSize: '14px', fontFamily: 'Inter, sans-serif', fontWeight: 500, color: 'hsl(var(--muted-foreground))' }}>
+                    {tx('Cash omzet (Lightspeed)')}
+                  </span>
                   <input 
                     type="number" 
                     value={cashOmzet} 
@@ -418,7 +426,9 @@ const Kassa = () => {
               {/* Naam medewerker */}
               <div style={{ padding: '4px 0' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
-                  <span style={{ fontSize: '14px', fontFamily: 'Inter, sans-serif', fontWeight: 500, color: 'hsl(var(--muted-foreground))' }}>{mt("\n                    Naam medewerker\n                  ")}</span>
+                  <span style={{ fontSize: '14px', fontFamily: 'Inter, sans-serif', fontWeight: 500, color: 'hsl(var(--muted-foreground))' }}>
+                    {tx('Naam medewerker')}
+                  </span>
                   <input 
                     type="text" 
                     value={naam} 
@@ -426,7 +436,7 @@ const Kassa = () => {
                       setNaam(e.target.value);
                       if (errors.naam) setErrors(prev => ({ ...prev, naam: '' }));
                     }}
-                    placeholder={mt("Vul je naam in")}
+                    placeholder={tx('Vul je naam in')}
                     style={{
                       width: '192px',
                       padding: '6px 8px',
@@ -454,7 +464,9 @@ const Kassa = () => {
               {/* Afdracht - compacter met kleinere uitleg */}
               <div style={{ padding: '4px 0' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: '14px', fontFamily: 'Inter, sans-serif', fontWeight: 500, color: 'hsl(var(--muted-foreground))' }}>{mt("\n                    Afdracht / Envelop\n                  ")}</span>
+                  <span style={{ fontSize: '14px', fontFamily: 'Inter, sans-serif', fontWeight: 500, color: 'hsl(var(--muted-foreground))' }}>
+                    {tx('Afdracht / Envelop')}
+                  </span>
                   <span style={{
                     fontSize: '24px',
                     fontFamily: 'Inter, sans-serif',
@@ -466,8 +478,8 @@ const Kassa = () => {
                 </div>
                 <p style={{ fontSize: '12px', color: 'hsl(var(--muted-foreground))', marginTop: '4px', fontFamily: 'Inter, sans-serif' }}>
                   {total >= DOELSALDO 
-                    ? `Leg €${afdracht.toFixed(2).replace('.', ',')} in de envelop, laat €${DOELSALDO.toFixed(2).replace('.', ',')} in de lade.`
-                    : `Aanvullen uit wisselkassa: €${(DOELSALDO - total).toFixed(2).replace('.', ',')} om de lade op €${DOELSALDO.toFixed(2).replace('.', ',')} te brengen.`
+                    ? tx('Leg €{{v0}} in de envelop, laat €{{v1}} in de lade.', { v0: afdracht.toFixed(2).replace('.', ','), v1: DOELSALDO.toFixed(2).replace('.', ',') })
+                    : tx('Aanvullen uit wisselkassa: €{{v0}} om de lade op €{{v1}} te brengen.', { v0: (DOELSALDO - total).toFixed(2).replace('.', ','), v1: DOELSALDO.toFixed(2).replace('.', ',') })
                   }
                 </p>
               </div>
@@ -476,7 +488,9 @@ const Kassa = () => {
 
               {/* Kasverschil - prominente kleurcodering */}
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 0' }}>
-                <span style={{ fontSize: '14px', fontFamily: 'Inter, sans-serif', fontWeight: 500, color: 'hsl(var(--muted-foreground))' }}>{mt("\n                  Kasverschil\n                ")}</span>
+                <span style={{ fontSize: '14px', fontFamily: 'Inter, sans-serif', fontWeight: 500, color: 'hsl(var(--muted-foreground))' }}>
+                  {tx('Kasverschil')}
+                </span>
                 <span style={{
                   fontSize: '24px',
                   fontFamily: 'Inter, sans-serif',
@@ -491,7 +505,10 @@ const Kassa = () => {
 
               {/* Opmerkingen - compacter label */}
               <div style={{ padding: '4px 0' }}>
-                <label htmlFor="opmerkingen" style={{ display: 'block', fontSize: '14px', fontFamily: 'Inter, sans-serif', fontWeight: 500, color: 'hsl(var(--muted-foreground))', marginBottom: '6px' }}>{mt("\n                  Opmerkingen (optioneel)\n\n                ")}</label>
+                <label htmlFor="opmerkingen" style={{ display: 'block', fontSize: '14px', fontFamily: 'Inter, sans-serif', fontWeight: 500, color: 'hsl(var(--muted-foreground))', marginBottom: '6px' }}>
+                  {tx('Opmerkingen (optioneel)')}
+
+                </label>
                 <textarea
                   id="opmerkingen"
                   value={opmerkingen}
@@ -499,7 +516,7 @@ const Kassa = () => {
                     setOpmerkingen(e.target.value);
                     if (errors.opmerkingen) setErrors(prev => ({ ...prev, opmerkingen: '' }));
                   }}
-                  placeholder={mt("Voeg hier eventuele opmerkingen toe...")}
+                  placeholder={tx('Voeg hier eventuele opmerkingen toe...')}
                   style={{
                     width: '100%',
                     minHeight: '80px',
@@ -526,7 +543,9 @@ const Kassa = () => {
               {/* Verzenden button */}
               <div style={{ marginTop: '16px' }}>
                 {!canSubmit && timeRemaining > 0 && (
-                  <p style={{ fontSize: '12px', color: 'hsl(var(--muted-foreground))', marginBottom: '8px', textAlign: 'center', fontFamily: 'Inter, sans-serif' }}>{mt("\n                    Je kunt over ")}{Math.floor(timeRemaining / 60)}m {timeRemaining % 60}{mt("s opnieuw indienen\n                  ")}</p>
+                  <p style={{ fontSize: '12px', color: 'hsl(var(--muted-foreground))', marginBottom: '8px', textAlign: 'center', fontFamily: 'Inter, sans-serif' }}>
+                    {tx('Je kunt over {{v0}}m {{v1}}s opnieuw indienen', { v0: Math.floor(timeRemaining / 60), v1: timeRemaining % 60 })}
+                  </p>
                 )}
                 <button 
                   onClick={handleSubmit}
@@ -560,7 +579,7 @@ const Kassa = () => {
                     }
                   }}
                 >
-                  {isSubmitting ? mt("Bezig met versturen…") : !canSubmit ? mt("Wacht alsjeblieft...") : mt("Verzenden")}
+                  {isSubmitting ? tx('Bezig met versturen…') : !canSubmit ? tx('Wacht alsjeblieft...') : tx('Verzenden')}
                 </button>
                 
                 <button
@@ -592,7 +611,9 @@ const Kassa = () => {
                     e.currentTarget.style.borderColor = 'hsl(var(--border))';
                   }}
                 >
-                  <Info style={{ width: '16px', height: '16px' }} />{mt("\n                  Instructies\n                ")}</button>
+                  <Info style={{ width: '16px', height: '16px' }} />
+                  {tx('Instructies')}
+                </button>
               </div>
             </div>
         </div>
@@ -605,10 +626,13 @@ const Kassa = () => {
           <div className="text-center">
             <CheckCircle2 className="w-16 h-16 text-primary mx-auto mb-4" />
             
-            <AlertDialogTitle className="text-2xl font-bold text-foreground">{mt("\n              Kassatelling Verzonden!\n            ")}</AlertDialogTitle>
+            <AlertDialogTitle className="text-2xl font-bold text-foreground">
+              {tx('Kassatelling Verzonden!')}
+            </AlertDialogTitle>
             
-            <AlertDialogDescription className="text-foreground/70 mt-4">{mt("\n              Verzonden door ")}{naam}<br/>
-              {new Date().toLocaleString('nl-NL')}
+            <AlertDialogDescription className="text-foreground/70 mt-4">
+              {tx('Verzonden door {{v0}}', { v0: naam })}<br/>
+              {new Date().toLocaleString(taalTag())}
             </AlertDialogDescription>
             
             <AlertDialogAction
@@ -617,7 +641,9 @@ const Kassa = () => {
                 setShowBeoordeling(true);
               }}
               className="mt-6 bg-primary hover:bg-primary/90"
-            >{mt("\n              Verder\n            ")}</AlertDialogAction>
+            >
+              {tx('Verder')}
+            </AlertDialogAction>
           </div>
         </AlertDialogContent>
       </AlertDialog>
@@ -637,7 +663,9 @@ const Kassa = () => {
       <Dialog open={showInstructionsDialog} onOpenChange={setShowInstructionsDialog}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-foreground">{mt("\n              Instructies Kassatelling Avond\n            ")}</DialogTitle>
+            <DialogTitle className="text-xl font-bold text-foreground">
+              {tx('Instructies Kassatelling Avond')}
+            </DialogTitle>
           </DialogHeader>
           
           <div className="mt-4">
@@ -645,66 +673,66 @@ const Kassa = () => {
               <li className="flex gap-3">
                 <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center">1</span>
                 <div>
-                  <span className="font-medium text-foreground">{mt("Print dagomzet")}</span>
-                  <p className="text-sm text-foreground/70 mt-1">{mt("Print omzet uit in Lightspeed. Check open en niet-gefinancierde tafels → verplaats naar tafel 100 of 101.")}</p>
+                  <span className="font-medium text-foreground">{tx('Print dagomzet')}</span>
+                  <p className="text-sm text-foreground/70 mt-1">{tx('Print omzet uit in Lightspeed. Check open en niet-gefinancierde tafels → verplaats naar tafel 100 of 101.')}</p>
                 </div>
               </li>
 
               <li className="flex gap-3">
                 <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center">2</span>
                 <div>
-                  <span className="font-medium text-foreground">{mt("Finaliseer betalingen")}</span>
-                  <p className="text-sm text-foreground/70 mt-1">{mt("Betaalde maar niet-gefinaliseerde tafels handmatig afronden.")}</p>
+                  <span className="font-medium text-foreground">{tx('Finaliseer betalingen')}</span>
+                  <p className="text-sm text-foreground/70 mt-1">{tx('Betaalde maar niet-gefinaliseerde tafels handmatig afronden.')}</p>
                 </div>
               </li>
 
               <li className="flex gap-3">
                 <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center">3</span>
                 <div>
-                  <span className="font-medium text-foreground">{mt("Vul naam in")}</span>
-                  <p className="text-sm text-foreground/70 mt-1">{mt("Vul je naam in bij \"Naam medewerker\".")}</p>
+                  <span className="font-medium text-foreground">{tx('Vul naam in')}</span>
+                  <p className="text-sm text-foreground/70 mt-1">{tx('Vul je naam in bij "Naam medewerker".')}</p>
                 </div>
               </li>
 
               <li className="flex gap-3">
                 <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center">4</span>
                 <div>
-                  <span className="font-medium text-foreground">{mt("Noteer cash omzet")}</span>
-                  <p className="text-sm text-foreground/70 mt-1">{mt("Voer het cash bedrag uit Lightspeed in.")}</p>
+                  <span className="font-medium text-foreground">{tx('Noteer cash omzet')}</span>
+                  <p className="text-sm text-foreground/70 mt-1">{tx('Voer het cash bedrag uit Lightspeed in.')}</p>
                 </div>
               </li>
 
               <li className="flex gap-3">
                 <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center">5</span>
                 <div>
-                  <span className="font-medium text-foreground">{mt("Tel de kassa")}</span>
-                  <p className="text-sm text-foreground/70 mt-1">{mt("Vul alle denominaties in de velden in.")}</p>
+                  <span className="font-medium text-foreground">{tx('Tel de kassa')}</span>
+                  <p className="text-sm text-foreground/70 mt-1">{tx('Vul alle denominaties in de velden in.')}</p>
                 </div>
               </li>
 
               <li className="flex gap-3">
                 <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center">6</span>
                 <div>
-                  <span className="font-medium text-foreground">{mt("Controleer kassalade")}</span>
-                  <p className="text-sm text-foreground/70 mt-1">{mt("De kassalade moet altijd €157 bevatten. Vul indien nodig aan vanuit de wisselkassa.")}</p>
-                  <p className="text-xs text-amber-600/80 mt-1 font-medium">{mt("💡 Belangrijk voor zowel Foodbar als Daily")}</p>
+                  <span className="font-medium text-foreground">{tx('Controleer kassalade')}</span>
+                  <p className="text-sm text-foreground/70 mt-1">{tx('De kassalade moet altijd €157 bevatten. Vul indien nodig aan vanuit de wisselkassa.')}</p>
+                  <p className="text-xs text-amber-600/80 mt-1 font-medium">{tx('💡 Belangrijk voor zowel Foodbar als Daily')}</p>
                 </div>
               </li>
 
               <li className="flex gap-3">
                 <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center">7</span>
                 <div>
-                  <span className="font-medium text-foreground">{mt("Noteer bijzonderheden")}</span>
-                  <p className="text-sm text-foreground/70 mt-1">{mt("Vermeld tekorten, plussen of andere afwijkingen.")}</p>
-                  <p className="text-xs text-red-600/80 mt-1 font-medium">{mt("⚠️ Altijd melden bij verschillen!")}</p>
+                  <span className="font-medium text-foreground">{tx('Noteer bijzonderheden')}</span>
+                  <p className="text-sm text-foreground/70 mt-1">{tx('Vermeld tekorten, plussen of andere afwijkingen.')}</p>
+                  <p className="text-xs text-red-600/80 mt-1 font-medium">{tx('⚠️ Altijd melden bij verschillen!')}</p>
                 </div>
               </li>
 
               <li className="flex gap-3">
                 <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center">8</span>
                 <div>
-                  <span className="font-medium text-foreground">{mt("Verzend")}</span>
-                  <p className="text-sm text-foreground/70 mt-1">{mt("Klik op \"Verzenden\" om de kassatelling te versturen.")}</p>
+                  <span className="font-medium text-foreground">{tx('Verzend')}</span>
+                  <p className="text-sm text-foreground/70 mt-1">{tx('Klik op "Verzenden" om de kassatelling te versturen.')}</p>
                 </div>
               </li>
             </ol>

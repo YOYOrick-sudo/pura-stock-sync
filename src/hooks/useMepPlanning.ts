@@ -1,3 +1,4 @@
+import { datumLocale } from '@/i18n/datum';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -116,7 +117,7 @@ export function useMepKalender(location: string) {
     (d: Date) => {
       if (ymd(d) === ymd(vandaag)) return 'Vandaag';
       if (ymd(d) === ymd(addDays(vandaag, 1))) return 'Morgen';
-      return format(d, 'EEEE', { locale: nl }).replace(/^./, (c) => c.toUpperCase());
+      return format(d, 'EEEE', { locale: datumLocale() }).replace(/^./, (c) => c.toUpperCase());
     },
     [vandaag],
   );

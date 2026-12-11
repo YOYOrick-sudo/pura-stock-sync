@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SidebarLayout } from '@/components/SidebarLayout';
@@ -14,8 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function HrInbox() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<InboxTab>('new');
@@ -32,7 +31,9 @@ export default function HrInbox() {
         {/* Header */}
         <div className="flex items-center justify-end">
           <Button onClick={() => navigate('/hr/applicants/new')}>
-            <Plus className="h-4 w-4 mr-2" />{mt("\n            Nieuwe Kandidaat\n          ")}</Button>
+            <Plus className="h-4 w-4 mr-2" />
+            {tx('Nieuwe Kandidaat')}
+          </Button>
         </div>
 
         {/* Quick Stats */}
@@ -42,7 +43,7 @@ export default function HrInbox() {
               <Users className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">{mt("Openstaand")}</p>
+              <p className="text-sm text-muted-foreground">{tx('Openstaand')}</p>
               <p className="text-xl font-semibold">
                 {countsLoading ? <Skeleton className="h-6 w-8" /> : (counts?.new ?? 0) + (counts?.today ?? 0) + (counts?.overdue ?? 0)}
               </p>
@@ -54,7 +55,7 @@ export default function HrInbox() {
               <Home className="h-5 w-5 text-secondary" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">{mt("Vrije Slaapplaatsen")}</p>
+              <p className="text-sm text-muted-foreground">{tx('Vrije Slaapplaatsen')}</p>
               <p className="text-xl font-semibold">{totalAvailable}</p>
             </div>
           </Card>
@@ -64,8 +65,8 @@ export default function HrInbox() {
               <FileText className="h-5 w-5 text-accent-foreground" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">{mt("Templates")}</p>
-              <p className="text-xl font-semibold">{mt("Beheer")}</p>
+              <p className="text-sm text-muted-foreground">{tx('Templates')}</p>
+              <p className="text-xl font-semibold">{tx('Beheer')}</p>
             </div>
           </Card>
         </div>
@@ -74,19 +75,25 @@ export default function HrInbox() {
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as InboxTab)}>
           <div className={isMobile ? 'min-w-0 max-w-full overflow-x-auto' : undefined}>
           <TabsList className={isMobile ? 'inline-flex w-max min-w-full h-auto flex-nowrap [&>button]:shrink-0 [&>button]:whitespace-nowrap' : 'grid w-full grid-cols-3'}>
-            <TabsTrigger value="new" className="relative">{mt("\n              Nieuw\n              ")}{counts && counts.new > 0 && (
+            <TabsTrigger value="new" className="relative">
+              {tx('Nieuw')}
+              {counts && counts.new > 0 && (
                 <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-primary text-primary-foreground">
                   {counts.new}
                 </span>
               )}
             </TabsTrigger>
-            <TabsTrigger value="today" className="relative">{mt("\n              Vandaag\n              ")}{counts && counts.today > 0 && (
+            <TabsTrigger value="today" className="relative">
+              {tx('Vandaag')}
+              {counts && counts.today > 0 && (
                 <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-secondary text-secondary-foreground">
                   {counts.today}
                 </span>
               )}
             </TabsTrigger>
-            <TabsTrigger value="overdue" className="relative">{mt("\n              Achterstallig\n              ")}{counts && counts.overdue > 0 && (
+            <TabsTrigger value="overdue" className="relative">
+              {tx('Achterstallig')}
+              {counts && counts.overdue > 0 && (
                 <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-destructive text-destructive-foreground">
                   {counts.overdue}
                 </span>
@@ -115,9 +122,9 @@ export default function HrInbox() {
             ) : (
               <Card className="p-8 text-center">
                 <p className="text-muted-foreground">
-                  {activeTab === 'new' && 'Geen nieuwe sollicitaties zonder eigenaar'}
-                  {activeTab === 'today' && 'Geen acties gepland voor vandaag'}
-                  {activeTab === 'overdue' && 'Geen achterstallige acties'}
+                  {activeTab === 'new' && tx('Geen nieuwe sollicitaties zonder eigenaar')}
+                  {activeTab === 'today' && tx('Geen acties gepland voor vandaag')}
+                  {activeTab === 'overdue' && tx('Geen achterstallige acties')}
                 </p>
               </Card>
             )}

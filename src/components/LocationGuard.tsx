@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { Navigate } from 'react-router-dom';
 import { useUserLocation } from '@/contexts/UserLocationContext';
 
@@ -8,13 +8,12 @@ interface LocationGuardProps {
 }
 
 export const LocationGuard = ({ allowedLocations, children }: LocationGuardProps) => {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const { userLocation, availableLocations, loading } = useUserLocation();
 
   if (loading) {
     return <div className="flex items-center justify-center min-h-screen">
-      <div className="text-muted-foreground">{mt("Laden...")}</div>
+      <div className="text-muted-foreground">{tx('Laden...')}</div>
     </div>;
   }
 

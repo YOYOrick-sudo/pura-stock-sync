@@ -1,4 +1,5 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { dagKort } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -8,7 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/pura/EmptyState';
 import { TrendingUp } from 'lucide-react';
-import { vestigingenVan, type Periode, type VestKeuze } from './types';
+import { intervalLabel, vestigingenVan, type Periode, type VestKeuze } from './types';
 import { EUR0, EUR2, axisEUR } from './chartHelpers';
 
 interface Props { periode: Periode; vestigingKeuze: VestKeuze; van: string; tot: string }
@@ -31,7 +32,7 @@ function label(iso: string, gran: 'dag' | 'week' | 'maand'): string {
   const d = new Date(iso);
   if (gran === 'maand') return `${MND_NL[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
   if (gran === 'week') return `w${weeknr(d)}`;
-  return `${DAG_NL[d.getDay()]} ${d.getDate()}`;
+  return `${dagKort(DAG_NL[d.getDay()])} ${d.getDate()}`;
 }
 function weeknr(d: Date): number {
   const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
@@ -42,8 +43,7 @@ function weeknr(d: Date): number {
 }
 
 export function CijfersLoonkostenGrafiek({ vestigingKeuze, van, tot }: Props) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const vestigingen = vestigingenVan(vestigingKeuze);
   const gran = granVoor(van, tot);
 
@@ -83,7 +83,7 @@ export function CijfersLoonkostenGrafiek({ vestigingKeuze, van, tot }: Props) {
     if (waardes.length <= 1) {
       // Zelfde doel (of maar 1 vestiging): één gedeelde lijn
       const w = waardes[0] ?? 30;
-      return [{ waarde: w, label: `Doel ${w}%` }];
+      return [{ waarde: w, label: tx('Doel {{v0}}%', { v0: w }) }];
     }
     // Verschillende doelen: aparte lijnen per vestiging
     return Array.from(perVest.entries()).map(([vest, w]) => ({
@@ -122,11 +122,11 @@ export function CijfersLoonkostenGrafiek({ vestigingKeuze, van, tot }: Props) {
   }, [q.data, gran]);
 
   return (
-    <Card title={mt("Omzet vs loonkosten")} subtitle={granLabel(gran)}>
+    <Card title={tx('Omzet vs loonkosten')} subtitle={intervalLabel(gran)}>
       {q.isLoading ? (
         <Skeleton className="h-[280px] w-full" />
       ) : data.length === 0 ? (
-        <EmptyState icon={TrendingUp} title={mt("Geen data")} description={mt("Nog geen uren- of omzetdata voor deze periode.")} />
+        <EmptyState icon={TrendingUp} title={tx('Geen data')} description={tx('Nog geen uren- of omzetdata voor deze periode.')} />
       ) : (
         <div style={{ width: '100%', height: 300 }}>
           <ResponsiveContainer width="100%" height="100%">
@@ -175,16 +175,13 @@ export function CijfersLoonkostenGrafiek({ vestigingKeuze, van, tot }: Props) {
   );
 }
 
-function granLabel(g: 'dag' | 'week' | 'maand'): string {
-  return g === 'dag' ? 'per dag' : g === 'week' ? 'per week' : 'per maand';
-}
-
 function TT({ active, payload, label: lb }: { active?: boolean; payload?: Array<{ name: string; value: number; color: string; payload?: { bron?: string } }>; label?: string }) {
+  useTaalVersie();
   if (!active || !payload?.length) return null;
   const bron = payload[0]?.payload?.bron as string | undefined;
-  const bronLabel = bron === 'eitje' ? 'Omzet uit Eitje'
-    : bron === 'gemengd' ? 'Omzet: Lightspeed + Eitje'
-    : bron === 'lightspeed' ? 'Omzet uit Lightspeed'
+  const bronLabel = bron === 'eitje' ? tx('Omzet uit Eitje')
+    : bron === 'gemengd' ? tx('Omzet: Lightspeed + Eitje')
+    : bron === 'lightspeed' ? tx('Omzet uit Lightspeed')
     : null;
   return (
     <div style={{

@@ -1,3 +1,4 @@
+import { dagKort, maandNaam } from '@/i18n/datum';
 // Standaard leverdag voor een bestelling op het bord.
 // Spiegelt public.bestel_leverdatum_leverancier en de terugval van
 // public.bestel_verwachte_levering (migratie 0062): weekdag 0 = zondag,
@@ -113,7 +114,7 @@ const MAANDEN = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 
 export function leverdagLabel(dag: string): string {
   const [y, m, d] = dag.split('-').map(Number);
   const weekdag = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-  return `${WEEKDAGEN[weekdag]} ${d} ${MAANDEN[m - 1]}`;
+  return `${dagKort(WEEKDAGEN[weekdag])} ${d} ${maandNaam(m - 1, MAANDEN)}`;
 }
 
 /**

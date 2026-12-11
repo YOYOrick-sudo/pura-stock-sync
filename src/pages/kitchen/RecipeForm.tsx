@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { SidebarLayout } from '@/components/SidebarLayout';
@@ -45,8 +45,7 @@ const EENHEDEN = ['g', 'kg', 'ml', 'l', 'stuks', 'el', 'tl', 'teentje', 'plak', 
 const NO_UNIT = '__none__';
 
 export default function RecipeForm() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -197,7 +196,7 @@ export default function RecipeForm() {
 
   const onSave = async () => {
     if (!name.trim()) {
-      toast.error(mt("Naam is verplicht"));
+      toast.error(tx('Naam is verplicht'));
       return;
     }
 
@@ -208,7 +207,7 @@ export default function RecipeForm() {
         ((i.hoeveelheid ?? '').trim().length > 0 || (i.eenheid ?? '').toString().trim().length > 0),
     );
     if (incomplete) {
-      toast.error(mt("Er staat een rij zonder naam. Vul een naam in of verwijder de rij."));
+      toast.error(tx('Er staat een rij zonder naam. Vul een naam in of verwijder de rij.'));
       return;
     }
 
@@ -235,11 +234,11 @@ export default function RecipeForm() {
     try {
       if (isEdit && id) {
         await updateMut.mutateAsync({ id, ...payload });
-        toast.success(mt("Recept opgeslagen"));
+        toast.success(tx('Recept opgeslagen'));
         navigate(`/kitchen/recipes/${id}`);
       } else {
         const newId = await createMut.mutateAsync(payload);
-        toast.success(mt("Recept toegevoegd"));
+        toast.success(tx('Recept toegevoegd'));
         navigate(`/kitchen/recipes/${newId}`);
       }
     } catch (e: any) {
@@ -254,54 +253,54 @@ export default function RecipeForm() {
       <div className={isMobile ? 'min-w-0 max-w-full space-y-4 [&>div]:!p-4 [&_input]:min-w-0 [&_input]:text-base [&_textarea]:text-base [&_button]:min-h-11 [&_button]:min-w-11 [&_button]:shrink-0' : 'space-y-4 max-w-4xl'}>
         <Card className="p-5 sm:p-6 bg-card shadow-sm space-y-5">
           <div>
-            <Label className="text-sm font-medium">{mt("Naam *")}</Label>
+            <Label className="text-sm font-medium">{tx('Naam *')}</Label>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder={mt("Bijv. Bananenbrood")}
+              placeholder={tx('Bijv. Bananenbrood')}
               className="mt-2 h-11"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
-              <Label className="text-sm font-medium">{mt("Categorie")}</Label>
+              <Label className="text-sm font-medium">{tx('Categorie')}</Label>
               <Input
                 value={category}
                 onChange={(e) => {
                   setCategoryTouched(true);
                   setCategory(e.target.value);
                 }}
-                placeholder={mt("Bijv. Groente, Sauzen, Hoofdgerecht")}
+                placeholder={tx('Bijv. Groente, Sauzen, Hoofdgerecht')}
                 className="mt-2 h-11"
               />
             </div>
             <div>
-              <Label className="text-sm font-medium">{mt("Porties")}</Label>
+              <Label className="text-sm font-medium">{tx('Porties')}</Label>
               <Input
                 type="number"
                 inputMode="numeric"
                 min={1}
                 value={porties}
                 onChange={(e) => setPorties(e.target.value)}
-                placeholder={mt("Bijv. 4")}
+                placeholder={tx('Bijv. 4')}
                 className="mt-2 h-11"
               />
             </div>
             <div>
-              <Label className="text-sm font-medium">{mt("Arbeidstijd (min)")}</Label>
+              <Label className="text-sm font-medium">{tx('Arbeidstijd (min)')}</Label>
               <Input
                 type="number"
                 inputMode="numeric"
                 min={0}
                 value={arbeidMinuten}
                 onChange={(e) => setArbeidMinuten(e.target.value)}
-                placeholder={mt("Bijv. 30")}
+                placeholder={tx('Bijv. 30')}
                 className="mt-2 h-11"
               />
             </div>
             <div>
-              <Label className="text-sm font-medium">{mt("Houdbaarheid (dagen)")}</Label>
+              <Label className="text-sm font-medium">{tx('Houdbaarheid (dagen)')}</Label>
               <Input
                 type="number"
                 inputMode="numeric"
@@ -317,7 +316,7 @@ export default function RecipeForm() {
 
 
           <div>
-            <Label className="text-sm font-medium mb-2 block">{mt("Type")}</Label>
+            <Label className="text-sm font-medium mb-2 block">{tx('Type')}</Label>
             <div className={isMobile ? 'flex min-w-0 overflow-x-auto rounded-polar-lg bg-muted p-1 [&>button]:flex-1 [&>button]:!px-3' : 'inline-flex rounded-polar-lg bg-muted p-1'}>
               {(['gerecht', 'halffabricaat'] as RecipeType[]).map((t) => (
                 <button
@@ -328,7 +327,7 @@ export default function RecipeForm() {
                     type === t ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground'
                   }`}
                 >
-                  {t === 'gerecht' ? mt("Gerecht") : mt("Halffabricaat")}
+                  {t === 'gerecht' ? tx('Gerecht') : tx('Halffabricaat')}
                 </button>
               ))}
             </div>
@@ -338,9 +337,12 @@ export default function RecipeForm() {
         {/* Ingredienten */}
         <Card className="p-5 sm:p-6 bg-card shadow-sm">
           <div className={isMobile ? 'mb-4 flex min-w-0 flex-wrap items-center justify-between gap-2' : 'flex items-center justify-between mb-4'}>
-            <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">{mt("\n              Ingrediënten\n            ")}</h2>
+            <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+              {tx('Ingrediënten')}
+            </h2>
             <Button onClick={addRow} variant="outline" size={isMobile ? 'touch' : 'sm'} className={isMobile ? 'min-h-11' : 'min-h-[40px]'}>
-              <Plus className="h-4 w-4 mr-1" />{mt(" Rij toevoegen\n            ")}</Button>
+              <Plus className="h-4 w-4 mr-1" /> {tx('Rij toevoegen')}
+            </Button>
           </div>
 
           <div className="space-y-3">
@@ -362,47 +364,57 @@ export default function RecipeForm() {
                     ingredientId={row.ingredient_id ?? null}
                     onChange={(naam, id) => setNaamAndMaster(idx, naam, id)}
                     onCreated={(newId, naam) => suggestVoor([{ id: newId, naam }])}
-                    placeholder={mt("Ingrediënt")}
+                    placeholder={tx('Ingrediënt')}
                   />
                   {status && (
                     <div className="flex flex-wrap items-center gap-1.5 pl-0.5">
                       {suggestMut.isPending && status === 'onbekend' && (
                         <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-                          <Loader2 className="h-3 w-3 animate-spin" />{mt(" allergenen opzoeken…\n                        ")}</span>
+                          <Loader2 className="h-3 w-3 animate-spin" /> {tx('allergenen opzoeken…')}
+                        </span>
                       )}
                       {status === 'bevestigd' && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
                           <Check className="h-3 w-3" />
-                          {info?.allergenen?.length ? info.allergenen.join(', ') : mt("geen allergenen")}
+                          {info?.allergenen?.length ? info.allergenen.join(', ') : tx('geen allergenen')}
                         </span>
                       )}
                       {status === 'ai_voorstel' && (
                         <>
                           <span className="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-medium text-warning">
                             <Sparkles className="h-3 w-3" />
-                            {info?.allergenen?.length ? info.allergenen.join(', ') : mt("geen allergenen")}{mt(" · voorstel\n                          ")}</span>
+                            {tx('{{v0}} · voorstel', { v0: info?.allergenen?.length ? info.allergenen.join(', ') : 'geen allergenen' })}
+                          </span>
                           <button
                             type="button"
                             onClick={() => info && confirmMut.mutate(info.id)}
                             className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary hover:bg-primary/20"
-                          >{mt("\n                            Klopt\n                          ")}</button>
+                          >
+                            {tx('Klopt')}
+                          </button>
                           <button
                             type="button"
                             onClick={() => info && setEditAllergenenId(info.id)}
                             className="text-[11px] text-muted-foreground underline underline-offset-2"
-                          >{mt("\n                            aanpassen\n                          ")}</button>
+                          >
+                            {tx('aanpassen')}
+                          </button>
                         </>
                       )}
                       {(status === 'onbekend' || status === 'niet_gekoppeld') && !suggestMut.isPending && (
                         <>
                           <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-[11px] font-medium text-destructive">
-                            <AlertTriangle className="h-3 w-3" />{mt("\n                            allergenen onbekend\n                          ")}</span>
+                            <AlertTriangle className="h-3 w-3" />
+                            {tx('allergenen onbekend')}
+                          </span>
                           {row.ingredient_id && (
                             <button
                               type="button"
                               onClick={() => setEditAllergenenId(row.ingredient_id as string)}
                               className="text-[11px] text-muted-foreground underline underline-offset-2"
-                            >{mt("\n                              instellen\n                            ")}</button>
+                            >
+                              {tx('instellen')}
+                            </button>
                           )}
                         </>
                       )}
@@ -413,7 +425,7 @@ export default function RecipeForm() {
                 <Input
                   value={row.hoeveelheid}
                   onChange={(e) => updateRow(idx, 'hoeveelheid', e.target.value)}
-                  placeholder={mt("Hoeveelheid")}
+                  placeholder={tx('Hoeveelheid')}
                   className={isMobile ? 'h-11 w-full min-w-0 text-base' : 'h-11 w-24'}
                 />
                 <Select
@@ -421,7 +433,7 @@ export default function RecipeForm() {
                   onValueChange={(v) => updateRow(idx, 'eenheid', v === NO_UNIT ? null : v)}
                 >
                   <SelectTrigger className={isMobile ? 'col-span-2 h-11 w-full min-w-0 [&>span]:truncate' : 'h-11 w-32'}>
-                    <SelectValue placeholder={mt("Eenheid")} />
+                    <SelectValue placeholder={tx('Eenheid')} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value={NO_UNIT}>—</SelectItem>
@@ -438,7 +450,7 @@ export default function RecipeForm() {
                     onClick={() => move(idx, -1)}
                     className={isMobile ? 'flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted disabled:opacity-30' : 'h-6 w-8 rounded-md hover:bg-muted flex items-center justify-center text-muted-foreground disabled:opacity-30'}
                     disabled={idx === 0}
-                    aria-label={mt("Omhoog")}
+                    aria-label={tx('Omhoog')}
                   >
                     <ArrowUp className="h-4 w-4" />
                   </button>
@@ -447,7 +459,7 @@ export default function RecipeForm() {
                     onClick={() => move(idx, 1)}
                     className={isMobile ? 'flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted disabled:opacity-30' : 'h-6 w-8 rounded-md hover:bg-muted flex items-center justify-center text-muted-foreground disabled:opacity-30'}
                     disabled={idx === ingredients.length - 1}
-                    aria-label={mt("Omlaag")}
+                    aria-label={tx('Omlaag')}
                   >
                     <ArrowDown className="h-4 w-4" />
                   </button>
@@ -456,7 +468,7 @@ export default function RecipeForm() {
                   type="button"
                   onClick={() => removeRow(idx)}
                   className="h-11 w-11 rounded-md hover:bg-destructive/10 flex items-center justify-center text-destructive"
-                  aria-label={mt("Verwijderen")}
+                  aria-label={tx('Verwijderen')}
                 >
                   <Trash2 className="h-5 w-5" />
                 </button>
@@ -468,7 +480,9 @@ export default function RecipeForm() {
           {/* Allergenen — live afgeleid */}
           <div className="mt-5 pt-4 border-t border-border/60">
             <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
-              <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{mt("\n                Allergenen\n              ")}</h3>
+              <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                {tx('Allergenen')}
+              </h3>
               <Button
                 variant="outline"
                 size="sm"
@@ -486,7 +500,9 @@ export default function RecipeForm() {
                   <Loader2 className="h-4 w-4 mr-1 animate-spin" />
                 ) : (
                   <Sparkles className="h-4 w-4 mr-1" />
-                )}{mt("\n                Ontbrekende aanvullen\n              ")}</Button>
+                )}
+                {tx('Ontbrekende aanvullen')}
+              </Button>
             </div>
             <AllergenenBadges
               allergenen={afgeleid.bevat}
@@ -499,11 +515,13 @@ export default function RecipeForm() {
 
         {/* Bereiding */}
         <Card className="p-5 sm:p-6 bg-card shadow-sm">
-          <Label className="text-sm font-medium uppercase tracking-wide text-muted-foreground mb-3 block">{mt("\n            Bereiding\n          ")}</Label>
+          <Label className="text-sm font-medium uppercase tracking-wide text-muted-foreground mb-3 block">
+            {tx('Bereiding')}
+          </Label>
           <Textarea
             value={bereiding}
             onChange={(e) => setBereiding(e.target.value)}
-            placeholder={'Beschrijf de bereidingsstappen…\n\nBijv.\n1. Verwarm oven op 180°C\n2. Meng droge ingrediënten\n3. …'}
+            placeholder={tx('Beschrijf de bereidingsstappen…\n\nBijv.\n1. Verwarm oven op 180°C\n2. Meng droge ingrediënten\n3. …')}
             rows={12}
             className="text-[15px] leading-relaxed"
           />
@@ -516,10 +534,12 @@ export default function RecipeForm() {
             onClick={() => navigate(isEdit && id ? `/kitchen/recipes/${id}` : '/kitchen/recipes')}
             disabled={busy}
             className="min-h-[44px]"
-          >{mt("\n            Annuleren\n          ")}</Button>
+          >
+            {tx('Annuleren')}
+          </Button>
           <Button size="lg" onClick={onSave} disabled={busy} className="min-h-[44px]">
             <Save className="h-4 w-4 mr-2" />
-            {busy ? mt("Opslaan…") : mt("Opslaan")}
+            {busy ? tx('Opslaan…') : tx('Opslaan')}
           </Button>
         </div>
       </div>

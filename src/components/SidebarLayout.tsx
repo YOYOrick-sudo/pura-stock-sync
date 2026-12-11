@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 import { AppSidebar } from '@/components/AppSidebar';
 import { PolarHeader } from '@/components/polar';
 import { useLocation } from 'react-router-dom';
@@ -7,7 +8,6 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { useFoodbarTekst } from '@/hooks/useFoodbarTekst';
 import { useTakenApparaat } from '@/hooks/useTakenApparaat';
 import { MobielOnderbalk } from '@/components/MobielOnderbalk';
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 
 interface SidebarLayoutProps {
   children: React.ReactNode;
@@ -23,7 +23,6 @@ export function SidebarLayout({
   const isMobile = useIsMobile();
   const { tf } = useFoodbarTekst(userLocation);
   const takenApparaat = useTakenApparaat();
-  const mt = useMidslandVertaling();
   
   const getPageTitle = (pathname: string) => {
     if (isMobile && pathname === '/kitchen/mep/beheer') return 'Mise-en-place beheren';
@@ -99,7 +98,7 @@ export function SidebarLayout({
       <div className="flex flex-col flex-1 min-w-0 overflow-x-hidden">
         {!hideHeader && (
           <PolarHeader
-            title={mt(getPageTitle(location.pathname))}
+            title={tx(getPageTitle(location.pathname))}
             showStatusIndicator={false} 
             location={displayLocation}
             locationOptions={isMobile ? undefined : availableLocations.map(loc => ({ value: loc, label: getLocationDisplayName(loc) }))}

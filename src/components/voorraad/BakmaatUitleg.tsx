@@ -1,4 +1,5 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { taalTag } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { Ruler } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -29,8 +30,7 @@ const GN_BOVENAAN: { code: string; woord: string; b: number; d: number }[] = [
 
 /** Eén GN-bak in zijaanzicht: smaller aan de bodem, met overstaande rand. */
 function BakjeZijaanzicht({ hoogte }: { hoogte: (typeof HOOGTE_VOLGORDE)[number] }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const mm = HOOGTE_MM[hoogte];
   // 150mm → 96px hoog getekend; bodem 12% smaller dan de rand.
   const h = Math.round((mm / 150) * 96);
@@ -46,7 +46,7 @@ function BakjeZijaanzicht({ hoogte }: { hoogte: (typeof HOOGTE_VOLGORDE)[number]
         viewBox={`0 0 ${breedte + 20} ${totaal + 8}`}
         className="block"
         role="img"
-        aria-label={`GN bakje, ${hoogte}`}
+        aria-label={tx('GN bakje, {{v0}}', { v0: hoogte })}
       >
         {/* wand van de bak: taps toelopend profiel */}
         <path
@@ -69,7 +69,7 @@ function BakjeZijaanzicht({ hoogte }: { hoogte: (typeof HOOGTE_VOLGORDE)[number]
       </svg>
       <div className="text-center">
         <p className="text-[15px] font-bold text-foreground">{hoogte}</p>
-        <p className="text-[13px] tabular-nums text-muted-foreground">{(mm / 10).toLocaleString('nl-NL')}{mt(" cm diep")}</p>
+        <p className="text-[13px] tabular-nums text-muted-foreground">{tx('{{v0}} cm diep', { v0: (mm / 10).toLocaleString(taalTag()) })}</p>
         <p className="text-[12px] text-muted-foreground">{HOOGTE_UITLEG[hoogte]}</p>
       </div>
     </div>
@@ -77,8 +77,7 @@ function BakjeZijaanzicht({ hoogte }: { hoogte: (typeof HOOGTE_VOLGORDE)[number]
 }
 
 export function BakmaatUitleg({ variant = 'knop' }: { variant?: 'knop' | 'link' }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [open, setOpen] = useState(false);
 
   return (
@@ -89,12 +88,14 @@ export function BakmaatUitleg({ variant = 'knop' }: { variant?: 'knop' | 'link' 
           onClick={() => setOpen(true)}
           className="inline-flex h-11 items-center gap-2 rounded-[14px] border border-border bg-card px-4 text-[14px] font-medium text-muted-foreground transition-colors hover:bg-muted"
         >
-          <Ruler size={18} className="text-primary" />{mt("\n          Bakmaten bekijken\n        ")}</button>
+          <Ruler size={18} className="text-primary" />
+          {tx('Bakmaten bekijken')}
+        </button>
       ) : (
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label={mt("Bakmaten bekijken")}
+          aria-label={tx('Bakmaten bekijken')}
           className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-border text-muted-foreground"
         >
           <Ruler size={16} className="text-primary" />
@@ -104,12 +105,12 @@ export function BakmaatUitleg({ variant = 'knop' }: { variant?: 'knop' | 'link' 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-[650px] rounded-[24px]">
           <DialogHeader>
-            <DialogTitle className="text-[17px]">{mt("Zo groot zijn de bakjes")}</DialogTitle>
+            <DialogTitle className="text-[17px]">{tx('Zo groot zijn de bakjes')}</DialogTitle>
           </DialogHeader>
 
           {/* Zijaanzicht: hoe diep? */}
           <div>
-            <p className="mb-3 text-[13px] font-medium text-muted-foreground">{mt("Hoe diep? (zijaanzicht)")}</p>
+            <p className="mb-3 text-[13px] font-medium text-muted-foreground">{tx('Hoe diep? (zijaanzicht)')}</p>
             <div className="flex items-end justify-center gap-8 rounded-[16px] border border-border bg-muted/40 px-4 pb-4 pt-5">
               {HOOGTE_VOLGORDE.map((h) => (
                 <BakjeZijaanzicht key={h} hoogte={h} />
@@ -119,11 +120,11 @@ export function BakmaatUitleg({ variant = 'knop' }: { variant?: 'knop' | 'link' 
 
           {/* Bovenaanzicht: hoe groot? */}
           <div>
-            <p className="mb-3 mt-5 text-[13px] font-medium text-muted-foreground">{mt("Hoe groot? (van boven)")}</p>
+            <p className="mb-3 mt-5 text-[13px] font-medium text-muted-foreground">{tx('Hoe groot? (van boven)')}</p>
             <div className="grid grid-cols-3 gap-3">
               {GN_BOVENAAN.map((gn) => (
                 <div key={gn.code} className="flex flex-col items-center gap-1.5 rounded-[14px] border border-border bg-card px-2 py-3">
-                  <svg width={96} height={64} viewBox="0 0 96 64" role="img" aria-label={`GN ${gn.code}`}>
+                  <svg width={96} height={64} viewBox="0 0 96 64" role="img" aria-label={tx('GN {{v0}}', { v0: gn.code })}>
                     <rect
                       x={48 - (gn.b / 530) * 44}
                       y={32 - (gn.d / 325) * 28}
@@ -135,18 +136,22 @@ export function BakmaatUitleg({ variant = 'knop' }: { variant?: 'knop' | 'link' 
                       strokeWidth="1.5"
                     />
                   </svg>
-                  <p className="text-[13px] font-semibold text-foreground">{mt("GN ")}{gn.code} · {gn.woord}</p>
+                  <p className="text-[13px] font-semibold text-foreground">{tx('GN {{v0}} · {{v1}}', { v0: gn.code, v1: gn.woord })}</p>
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-[12px] text-muted-foreground">{mt("\n              Maat en hoogte zijn twee losse keuzes: een standaard bakje (GN 1/6) kan laag, midden of hoog zijn.\n            ")}</p>
+            <p className="mt-3 text-[12px] text-muted-foreground">
+              {tx('Maat en hoogte zijn twee losse keuzes: een standaard bakje (GN 1/6) kan laag, midden of hoog zijn.')}
+            </p>
           </div>
 
           <button
             type="button"
             onClick={() => setOpen(false)}
             className="mt-2 h-12 w-full rounded-[14px] bg-primary text-[15px] font-semibold text-primary-foreground"
-          >{mt("\n            Sluiten\n          ")}</button>
+          >
+            {tx('Sluiten')}
+          </button>
         </DialogContent>
       </Dialog>
     </>

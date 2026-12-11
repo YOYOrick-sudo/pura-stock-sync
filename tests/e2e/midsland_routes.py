@@ -15,7 +15,9 @@ async def main():
    else:await route.fallback()
   await c.route(re.compile(r'.*/functions/v1/.*'),block_external)
   for lang in ['nl','en','es']:
-   await page.goto('http://localhost:8080/dashboard');await page.wait_for_timeout(800);await page.get_by_role('radio',name=lang,exact=True).first.click()
+   await page.goto('http://localhost:8080/dashboard');await page.wait_for_timeout(800);
+   if await page.get_by_role('button',name='Sidebar uitklappen',exact=True).count():await page.get_by_role('button',name='Sidebar uitklappen',exact=True).click()
+   await page.get_by_role('radio',name={'nl':'Nederlands','en':'English','es':'Español'}[lang],exact=True).first.click()
    for route in ROUTES:
     await page.goto('http://localhost:8080'+route);await page.wait_for_timeout(850)
     text=await page.locator('body').inner_text();inputs=await page.locator('input,textarea').evaluate_all('(els)=>els.map(x=>x.placeholder).filter(Boolean)')

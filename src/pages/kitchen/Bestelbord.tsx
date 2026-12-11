@@ -1,4 +1,5 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { taalTag, getalOpmaak } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { hoeveelheid } from '@/lib/hoeveelheid';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatInTimeZone } from 'date-fns-tz';
@@ -58,23 +59,22 @@ const foutmelding = (e: unknown) => {
 };
 
 function Stepper({ waarde, onChange, eenheid, uit }: { waarde: number | null; onChange: (n: number | null) => void; eenheid?: string; uit?: boolean }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   return (
     <div className={cn('flex items-center gap-2', eenheid !== undefined && 'gap-0 rounded-polar-lg border border-input bg-background')}>
-      <Button type="button" variant="ghost" size="touch-icon" aria-label={mt("Minder")} disabled={uit} onClick={() => onChange(Math.max(1, (waarde ?? 1) - 1))}>
+      <Button type="button" variant="ghost" size="touch-icon" aria-label={tx('Minder')} disabled={uit} onClick={() => onChange(Math.max(1, (waarde ?? 1) - 1))}>
         <Minus className="h-4 w-4" />
       </Button>
       {eenheid !== undefined ? (
         <label className={cn('flex h-11 min-w-[6.5rem] cursor-text items-baseline justify-center gap-2 px-2', uit && 'opacity-50')}>
-          {uit ? <span className="self-center text-sm text-muted-foreground">{mt("kies verpakking")}</span> : <>
+          {uit ? <span className="self-center text-sm text-muted-foreground">{tx('kies verpakking')}</span> : <>
             <input
               value={waarde == null ? '' : String(waarde)}
               onChange={(e) => { const d = e.target.value.replace(/[^0-9]/g, ''); onChange(d ? Math.max(1, Number(d) || 1) : null); }}
               inputMode="numeric"
               style={{ width: `${Math.max(1, String(waarde ?? '').length)}ch` }}
               className="self-center bg-transparent p-0 text-center text-lg font-semibold tabular-nums text-foreground outline-none"
-              aria-label={mt("Aantal")}
+              aria-label={tx('Aantal')}
             />
             <span className="self-center text-sm text-muted-foreground">{eenheid}</span>
           </>}
@@ -85,10 +85,10 @@ function Stepper({ waarde, onChange, eenheid, uit }: { waarde: number | null; on
           onChange={(e) => { const d = e.target.value.replace(/[^0-9]/g, ''); onChange(d ? Math.max(1, Number(d) || 1) : null); }}
           inputMode="numeric"
           className="h-11 w-14 text-center text-base font-semibold"
-          aria-label={mt("Aantal")}
+          aria-label={tx('Aantal')}
         />
       )}
-      <Button type="button" variant="ghost" size="touch-icon" aria-label={mt("Meer")} disabled={uit} onClick={() => onChange((waarde ?? 0) + 1)}>
+      <Button type="button" variant="ghost" size="touch-icon" aria-label={tx('Meer')} disabled={uit} onClick={() => onChange((waarde ?? 0) + 1)}>
         <Plus className="h-4 w-4" />
       </Button>
     </div>
@@ -124,13 +124,13 @@ function SoortKeuze({ waarde, onChange }: { waarde: string | null; onChange: (s:
   );
 }
 
-const euroFmt = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' });
+const euroFmt = getalOpmaak({ style: 'currency', currency: 'EUR' });
 const euro = (n: number) => euroFmt.format(n);
 
 function prijsTip(v: ArtikelVorm): string {
   if (v.prijs == null) return '';
   if (v.prijs_bron === 'horeko') return `Horeko-prijs · ${euro(Number(v.prijs))}`;
-  const d = v.prijs_datum ? parseYmd(v.prijs_datum).toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric' }) : null;
+  const d = v.prijs_datum ? parseYmd(v.prijs_datum).toLocaleDateString(taalTag(), { day: '2-digit', month: '2-digit', year: 'numeric' }) : null;
   return `laatst ${euro(Number(v.prijs))}${d ? ` · ${d}` : ''}`;
 }
 
@@ -143,12 +143,11 @@ function VormKeuze({
   leveranciers?: Map<string, string>;
   onKies: (v: ArtikelVorm) => void;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   return (
     <div className="w-full space-y-2">
-      <p className="text-sm font-medium text-foreground">{mt("Bestellen per")}</p>
-      <div className="grid w-full grid-cols-2 gap-2" role="radiogroup" aria-label={mt("Verpakkingsvorm")}>
+      <p className="text-sm font-medium text-foreground">{tx('Bestellen per')}</p>
+      <div className="grid w-full grid-cols-2 gap-2" role="radiogroup" aria-label={tx('Verpakkingsvorm')}>
         {vormen.map((v) => {
           const lev = v.leverancier_naam ?? (v.leverancier_id ? leveranciers?.get(v.leverancier_id) : null);
           const geblokkeerd = !!v.geblokkeerd;
@@ -177,7 +176,7 @@ function VormKeuze({
                 {[w.inhoud, w.totaal && w.inhoud !== w.totaal ? `= ${w.totaal}` : null].filter(Boolean).join(' ') || '—'}
               </span>
               <span className="text-xs text-muted-foreground tabular-nums">
-                {geblokkeerd ? 'controleren' : [w.prijs, w.perBasis, lev].filter(Boolean).join(' · ') || '–'}
+                {geblokkeerd ? tx('controleren') : [w.prijs, w.perBasis, lev].filter(Boolean).join(' · ') || '–'}
               </span>
             </button>
           );
@@ -189,12 +188,11 @@ function VormKeuze({
 
 function leverDatumLabel(datum: string | null): string {
   if (!datum) return 'geen datum';
-  return parseYmd(datum).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
+  return parseYmd(datum).toLocaleDateString(taalTag(), { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
 export default function Bestelbord() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const { userLocation } = useUserLocation();
   const vestiging = userLocation ?? '';
   const deadlines = useBesteldeadlines(vestiging);
@@ -341,9 +339,9 @@ export default function Bestelbord() {
       : null;
     const bestaand = open.find((s) => norm(s.naam) === norm(n) && (s.artikel_vorm_id ?? null) === (koppeling?.artikel_vorm_id ?? null));
     if (bestaand) {
-      toast(`Staat er al (${Number(bestaand.aantal)} ${bestaand.eenheid})`, {
+      toast(tx('Staat er al ({{v0}} {{v1}})', { v0: Number(bestaand.aantal), v1: bestaand.eenheid }), {
         action: {
-          label: `+${aantal} erbij`,
+          label: tx('+{{v0}} erbij', { v0: aantal }),
           onClick: () =>
             wijzig.mutate({ id: bestaand.id, aantal: Number(bestaand.aantal) + aantal, eenheid: bestaand.eenheid }),
         },
@@ -353,14 +351,14 @@ export default function Bestelbord() {
     }
     const onderwegMatch = besteld.find((s) => norm(s.naam) === norm(n));
     if (onderwegMatch) {
-      toast(`Let op: al onderweg, verwacht ${leverDatumLabel(onderwegMatch.verwachte_levering)}`);
+      toast(tx('Let op: al onderweg, verwacht {{v0}}', { v0: leverDatumLabel(onderwegMatch.verwachte_levering) }));
     }
     const rest = v2 ? openRestVoorArtikel(restanten, { artikel_id: koppeling?.artikel_id ?? null, naam: n }) : null;
     if (rest) toast.warning(restWaarschuwing(rest));
     toevoegen.mutate(
       { naam: n, aantal, eenheid, koppeling },
       {
-        onSuccess: () => toast.success(`${n} — ${aantal} ${eenheid} staat erop`),
+        onSuccess: () => toast.success(tx('{{v0}} — {{v1}} {{v2}} staat erop', { v0: n, v1: aantal, v2: eenheid })),
         onError: (e: any) => toast.error('Niet opgeslagen: ' + (e?.message ?? 'onbekende fout')),
       },
     );
@@ -414,8 +412,8 @@ export default function Bestelbord() {
   const naBesteld = (okIds: string[], regels: BestelSignaal[]) => {
     if (!okIds.length) return;
     const label = okIds.length === 1 ? (regels.find((s) => s.id === okIds[0])?.naam ?? '1 regel') : `${okIds.length} regels`;
-    toast.success(`${label} besteld`, {
-      action: { label: mt("Ongedaan maken"), onClick: () => okIds.forEach((id) => zetBesteld.mutate({ id, besteld: false })) },
+    toast.success(tx('{{v0}} besteld', { v0: label }), {
+      action: { label: tx('Ongedaan maken'), onClick: () => okIds.forEach((id) => zetBesteld.mutate({ id, besteld: false })) },
     });
     if (okIds.length !== 1) return;
     const s = regels.find((r) => r.id === okIds[0]);
@@ -430,22 +428,22 @@ export default function Bestelbord() {
           ).then((uit) => {
             if (uit.soort === 'voorstel') {
               const label = artikelstamLabel(uit.status);
-              toast(`${s.naam} lijkt op ${uit.naam}`, {
+              toast(tx('{{v0}} lijkt op {{v1}}', { v0: s.naam, v1: uit.naam }), {
                 description: label || undefined,
                 duration: 15000,
                 action: {
-                  label: mt("Koppelen"),
+                  label: tx('Koppelen'),
                   onClick: () => koppelAlleenArtikel.mutate(
                     { id: s.id, artikelId: uit.artikel_id },
                     {
-                      onSuccess: () => toast.success(`${s.naam} gekoppeld aan ${uit.naam}`),
+                      onSuccess: () => toast.success(tx('{{v0}} gekoppeld aan {{v1}}', { v0: s.naam, v1: uit.naam })),
                       onError: (e: unknown) => toast.error('Koppelen mislukt: ' + foutmelding(e)),
                     },
                   ),
                 },
               });
             } else if (uit.soort === 'aangemaakt') {
-              toast.success(`${s.naam} staat in de artikelstam`, { description: mt("Nieuw, nog bevestigen") });
+              toast.success(tx('{{v0}} staat in de artikelstam', { v0: s.naam }), { description: tx('Nieuw, nog bevestigen') });
             } else if (uit.soort === 'fout') {
               toast.error('Stam bijwerken mislukt: ' + uit.bericht);
             }
@@ -481,14 +479,14 @@ export default function Bestelbord() {
   const vervallen = (s: BestelSignaal) =>
     !test && verwijderen.mutate(s.id, {
       onSuccess: () =>
-        toast(`${s.naam} weg`, { action: { label: mt("Ongedaan maken"), onClick: () => herstel.mutate(s.id) } }),
+        toast(tx('{{v0}} weg', { v0: s.naam }), { action: { label: 'Ongedaan maken', onClick: () => herstel.mutate(s.id) } }),
     });
 
   const vinkGeleverd = (ids: string[], label: string) =>
     !test && markeerGeleverd.mutate(ids, {
       onSuccess: () =>
-        toast.success(`${label} binnen`, {
-          action: { label: mt("Ongedaan maken"), onClick: () => ids.forEach((id) => terugNaarBesteld.mutate(id)) },
+        toast.success(tx('{{v0}} binnen', { v0: label }), {
+          action: { label: 'Ongedaan maken', onClick: () => ids.forEach((id) => terugNaarBesteld.mutate(id)) },
         }),
       onError: (e: any) => toast.error('Niet opgeslagen: ' + (e?.message ?? 'onbekende fout')),
     });
@@ -510,7 +508,7 @@ export default function Bestelbord() {
         test, koppelen: (v) => koppelen.mutateAsync(v), wijzig: (v) => wijzig.mutateAsync(v),
         signaalId: bewerk.id, aantal: bewerkAantal, artikelId: keuze.artikelId, artikelVormId: keuze.artikelVormId,
       });
-      toast.success(`${bewerk.naam} gekoppeld aan ${keuze.leverancierNaam}`);
+      toast.success(tx('{{v0}} gekoppeld aan {{v1}}', { v0: bewerk.naam, v1: keuze.leverancierNaam }));
       setBewerk(null);
     } catch (e: unknown) {
       toast.error('Niet opgeslagen: ' + foutmelding(e));
@@ -525,7 +523,7 @@ export default function Bestelbord() {
         signaalId: bewerk.id, aantal: bewerkAantal, velden,
       });
       const lev = leverancierKeuze.find((l) => l.id === velden.leverancierId);
-      toast.success(`${velden.naam} gekoppeld aan ${lev ? leverancierKeuzeLabel(lev) : 'leverancier'}`);
+      toast.success(tx('{{v0}} gekoppeld aan {{v1}}', { v0: velden.naam, v1: lev ? leverancierKeuzeLabel(lev) : 'leverancier' }));
       setBewerk(null);
     } catch (e: unknown) {
       toast.error('Niet opgeslagen: ' + foutmelding(e));
@@ -550,24 +548,24 @@ export default function Bestelbord() {
   const openZicht = filter(open).filter((s) => leverancier(s) !== 'Leverancier onbekend' && !isWinkel(s) && !isIntern(s));
   const internRegels = !toonV2Bord && koppelVlag && !isLoading && internZicht.length > 0 ? (
     <>
-      <p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">{mt("Komt op de MEP van Midsland.")}</p>
-      <ZelfHalenTabel soort="intern" regels={internZicht} leverancier={leverancier} onGehaald={(s) => vinkGeleverd([s.id], s.naam)} onAllesGehaald={(ids) => vinkGeleverd(ids, `${ids.length} ${ids.length === 1 ? 'regel' : 'regels'}`)} onBewerk={openBewerk} onVervallen={vervallen} alleenLezen={test} />
+      <p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">{tx('Komt op de MEP van Midsland.')}</p>
+      <ZelfHalenTabel soort="intern" regels={internZicht} leverancier={leverancier} onGehaald={(s) => vinkGeleverd([s.id], s.naam)} onAllesGehaald={(ids) => vinkGeleverd(ids, `${ids.length} ${ids.length === 1 ? tx('regel') : tx('regels')}`)} onBewerk={openBewerk} onVervallen={vervallen} alleenLezen={test} />
     </>
   ) : null;
   const internKaart = internRegels
-    ? <LijstKaart kop={<KaartKop icoon={Warehouse} titel={mt("Intern uit Midsland")} teller={internZicht.length} />}>{internRegels}</LijstKaart>
+    ? <LijstKaart kop={<KaartKop icoon={Warehouse} titel={tx('Intern uit Midsland')} teller={internZicht.length} />}>{internRegels}</LijstKaart>
     : null;
   const filterAan = !!q || alleenZonderPrijs;
   const openPrijzen = (koppelVlag ? openZicht : open).map(prijsVan).filter((p) => p != null);
   const openTotaal = openPrijzen.length ? euro(openPrijzen.reduce((n, p) => n + p.totaal, 0)) : '—';
   const koppelModus = koppelVlag && !!bewerk && !bewerk.artikel_id && bewerk.status === 'open';
-    const leegKaart = (titel: string) => <EmptyState icon={filterAan ? Search : ClipboardList} title={filterAan ? mt("Niets gevonden") : titel} description={filterAan ? mt("Pas je zoekopdracht of filter aan.") : ''} className="border-0 shadow-none" action={filterAan ? <Button variant="outline" size="touch" onClick={() => { setAlleenZonderPrijs(false); }}>{mt("Filter wissen")}</Button> : undefined} />;
+    const leegKaart = (titel: string) => <EmptyState icon={filterAan ? Search : ClipboardList} title={filterAan ? tx('Niets gevonden') : titel} description={filterAan ? tx('Pas je zoekopdracht of filter aan.') : ''} className="border-0 shadow-none" action={filterAan ? <Button variant="outline" size="touch" onClick={() => { setAlleenZonderPrijs(false); }}>{tx('Filter wissen')}</Button> : undefined} />;
 
   return (
     <SidebarLayout>
       <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
-            {test && <Badge variant="secondary">{mt("Test")}</Badge>}
+            {test && <Badge variant="secondary">{tx('Test')}</Badge>}
             {zonderPrijsFilter('hidden lg:inline-flex')}
           </div>
             <div className="min-w-0 space-y-4">
@@ -601,8 +599,8 @@ export default function Bestelbord() {
                     else voegToe();
                   }
                 }}
-                placeholder={mt("Product toevoegen…")}
-                aria-label={mt("Product toevoegen")}
+                placeholder={tx('Product toevoegen…')}
+                aria-label={tx('Product toevoegen')}
                 className="h-11 w-full pl-9 text-base"
                 role="combobox"
                 aria-expanded={lijstOpen && suggesties.length > 0}
@@ -638,14 +636,14 @@ export default function Bestelbord() {
             ) : <>
               <Stepper waarde={aantal} onChange={setAantal} />
               <Select value={soort ?? 'stuks'} onValueChange={setSoort}>
-                <SelectTrigger className="h-11 w-[110px] border-0 shadow-none" aria-label={mt("Verpakking")}><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-11 w-[110px] border-0 shadow-none" aria-label={tx('Verpakking')}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {SOORTEN.map((x) => <SelectItem key={x} value={x}>{x}</SelectItem>)}
                 </SelectContent>
               </Select>
             </>}
-            {naam.trim().length >= 2 && !vormNodig && <Button size="touch" className="ml-auto gap-2" aria-label={mt("Erbij zetten")} onClick={voegToe} disabled={!vestiging || isLoading || aantal == null || !!gekozenVorm?.geblokkeerd || !!(gekozenVorm && vormById.get(gekozenVorm.id)?.geblokkeerd)}>
-              <Check className="h-4 w-4" /><span>{mt("Toevoegen")}</span>
+            {naam.trim().length >= 2 && !vormNodig && <Button size="touch" className="ml-auto gap-2" aria-label={tx('Erbij zetten')} onClick={voegToe} disabled={!vestiging || isLoading || aantal == null || !!gekozenVorm?.geblokkeerd || !!(gekozenVorm && vormById.get(gekozenVorm.id)?.geblokkeerd)}>
+              <Check className="h-4 w-4" /><span>{tx('Toevoegen')}</span>
             </Button>}
             </>}
           </Invoerbalk>
@@ -670,14 +668,14 @@ export default function Bestelbord() {
           {gekozenVorm && <VerpakkingRegel vorm={gekozenVorm} aantal={aantal} />}
         </div>
 
-                {isLoading ? <LaadRijen /> : openZicht.length ? <BordTabel regels={openZicht} {...bordProps} /> : (onbekendZicht.length || winkelZicht.length || internZicht.length) ? null : leegKaart('Niets te bestellen')}
-                {!isLoading && openZicht.length > 0 && <TabelVoet links={`${openZicht.length} ${openZicht.length === 1 ? 'product' : 'producten'}`} rechts={openTotaal} />}
+                {isLoading ? <LaadRijen /> : openZicht.length ? <BordTabel regels={openZicht} {...bordProps} /> : (onbekendZicht.length || winkelZicht.length || internZicht.length) ? null : leegKaart(tx('Niets te bestellen'))}
+                {!isLoading && openZicht.length > 0 && <TabelVoet links={`${openZicht.length} ${openZicht.length === 1 ? tx('product') : tx('producten')}`} rechts={openTotaal} />}
                 </LijstKaart>
-                {!isLoading && onbekendZicht.length > 0 && <LijstKaart kop={<KaartKop icoon={koppelVlag ? Link2 : Truck} titel={koppelVlag ? mt("Nog koppelen") : mt("Leverancier kiezen")} teller={onbekendZicht.length} />}>{koppelVlag && <p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">{mt("Koppel aan een artikel, of maak een nieuw.")}</p>}<BordTabel regels={onbekendZicht} {...bordProps} plat={koppelVlag} /></LijstKaart>}
-                {koppelVlag && !isLoading && winkelZicht.length > 0 && <LijstKaart kop={<KaartKop icoon={ShoppingBag} titel={mt("Zelf halen")} teller={winkelZicht.length} />}><p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">{mt("Haal je zelf. Tik op Gehaald als het binnen is.")}</p><ZelfHalenTabel soort="winkel" regels={winkelZicht} leverancier={leverancier} onGehaald={(s) => vinkGeleverd([s.id], s.naam)} onAllesGehaald={(ids) => vinkGeleverd(ids, `${ids.length} ${ids.length === 1 ? 'regel' : 'regels'}`)} onBewerk={openBewerk} onVervallen={vervallen} alleenLezen={test} /></LijstKaart>}
+                {!isLoading && onbekendZicht.length > 0 && <LijstKaart kop={<KaartKop icoon={koppelVlag ? Link2 : Truck} titel={koppelVlag ? tx('Nog koppelen') : tx('Leverancier kiezen')} teller={onbekendZicht.length} />}>{koppelVlag && <p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">{tx('Koppel aan een artikel, of maak een nieuw.')}</p>}<BordTabel regels={onbekendZicht} {...bordProps} plat={koppelVlag} /></LijstKaart>}
+                {koppelVlag && !isLoading && winkelZicht.length > 0 && <LijstKaart kop={<KaartKop icoon={ShoppingBag} titel={tx('Zelf halen')} teller={winkelZicht.length} />}><p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">{tx('Haal je zelf. Tik op Gehaald als het binnen is.')}</p><ZelfHalenTabel soort="winkel" regels={winkelZicht} leverancier={leverancier} onGehaald={(s) => vinkGeleverd([s.id], s.naam)} onAllesGehaald={(ids) => vinkGeleverd(ids, `${ids.length} ${ids.length === 1 ? tx('regel') : tx('regels')}`)} onBewerk={openBewerk} onVervallen={vervallen} alleenLezen={test} /></LijstKaart>}
                 {!isLoading && toonV2Bord && <InternGroepV2 vestiging={vestiging} losse={internZicht.map((s) => ({ id: s.id, naam: s.naam, aantal: Number(s.aantal), eenheid: s.eenheid }))} onLosseWeg={(id) => verwijderen.mutate(id)} />}
                 {!isLoading && <InternBestellen vestiging={vestiging} aan={internAan} bestaande={internRegels} losseKaart={internKaart} />}
-                {open.length > 0 && <LijstKaart kop={<KaartKop icoon={ClipboardList} titel={mt("Per leverancier")} />}>{leveranciersTabel}</LijstKaart>}
+                {open.length > 0 && <LijstKaart kop={<KaartKop icoon={ClipboardList} titel={tx('Per leverancier')} />}>{leveranciersTabel}</LijstKaart>}
             </div>
       </div>
 
@@ -740,7 +738,9 @@ export default function Bestelbord() {
                 });
                 setBewerk(null);
               }}
-            >{mt("\n              Opslaan\n            ")}</Button>}
+            >
+              {tx('Opslaan')}
+            </Button>}
           </div>
       </DetailLade>
       <BesteldDialoog

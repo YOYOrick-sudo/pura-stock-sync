@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from "react";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
@@ -9,8 +9,7 @@ interface DateStepProps {
 }
 
 const DateStep = ({ selectedDate, onSelectDate }: DateStepProps) => {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [date, setDate] = useState<Date | undefined>(selectedDate || undefined);
 
   const handleDateSelect = (newDate: Date | undefined) => {
@@ -28,8 +27,12 @@ const DateStep = ({ selectedDate, onSelectDate }: DateStepProps) => {
 
   return (
     <div className="animate-slide-up">
-      <h2 className="text-2xl font-bold text-center mb-2">{mt("\n        Choose a Date\n      ")}</h2>
-      <p className="text-center text-muted-foreground mb-8">{mt("\n        We're closed on Mondays\n      ")}</p>
+      <h2 className="text-2xl font-bold text-center mb-2">
+        {tx('Choose a Date')}
+      </h2>
+      <p className="text-center text-muted-foreground mb-8">
+        {tx('We\'re closed on Mondays')}
+      </p>
 
       <div className="flex justify-center">
         <Calendar

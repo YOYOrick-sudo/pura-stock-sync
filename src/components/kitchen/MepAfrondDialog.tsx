@@ -1,3 +1,5 @@
+import { nl as nlLocale } from 'date-fns/locale';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useEffect, useState } from 'react';
 import {
   Dialog,
@@ -40,10 +42,12 @@ const TYPES: { key: StickerType; label: string; icon: typeof Snowflake }[] = [
 const DEFAULT_THT: Record<StickerType, number> = { ontdooid: 2, bereid: 3, vrij: 0, bain: 5 };
 
 function fmtDatum(d: Date) {
-  return format(d, 'EEE dd-MM', { locale: nl });
+  // Stickerdatum: altijd Nederlands, los van de schermtaal.
+  return format(d, 'EEE dd-MM', { locale: nlLocale });
 }
 
 export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true }: Props) {
+  useTaalVersie();
   const [aantal, setAantal] = useState(1);
   const [temperatuur, setTemperatuur] = useState('');
   const [sticker, setSticker] = useState(true);
@@ -53,7 +57,8 @@ export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true
   const [stickerAantal, setStickerAantal] = useState(1);
   const [bezig, setBezig] = useState(false);
   const printSticker = useCreateStickerPrintJob();
-  const aantalStap = mepAantalStap(taak?.doel_eenheid);
+  const isWest = taak?.vestiging === 'West';
+  const aantalStap = isWest ? 1 : mepAantalStap(taak?.doel_eenheid);
 
   useEffect(() => {
     if (taak) {
@@ -75,7 +80,7 @@ export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true
   const bevestig = async () => {
     if (!taak) return;
     if (aantal <= 0) {
-      toast.error('Aantal moet groter dan 0 zijn');
+      toast.error(tx('Aantal moet groter dan 0 zijn'));
       return;
     }
     setBezig(true);
@@ -110,16 +115,16 @@ export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true
           });
           toast.success(
             stickerAantal > 1
-              ? `${stickerAantal} stickers in de wachtrij`
-              : 'Sticker in de wachtrij — komt er niets uit, kijk dan bij de statusbalk',
+              ? tx('{{v0}} stickers in de wachtrij', { v0: stickerAantal })
+              : tx('Sticker in de wachtrij — komt er niets uit, kijk dan bij de statusbalk'),
           );
         } catch (e: any) {
           toast.warning(
-            `Taak afgerond, maar sticker kon niet worden geprint: ${e?.message ?? 'onbekende fout'}`,
+            tx('Taak afgerond, maar sticker kon niet worden geprint: {{v0}}', { v0: e?.message ?? 'onbekende fout' }),
           );
         }
       } else {
-        toast.warning('Taak afgerond. Vul een productnaam in om een sticker te printen.');
+        toast.warning(tx('Taak afgerond. Vul een productnaam in om een sticker te printen.'));
       }
     }
 
@@ -131,29 +136,29 @@ export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true
     <Dialog open={!!taak} onOpenChange={(v) => !v && onOpenChange(false)}>
       <DialogContent className="max-w-[560px] p-4 max-h-[90vh] overflow-y-auto">
         <DialogHeader className="pb-1">
-          <DialogTitle className="text-lg">{taak?.titel} afronden</DialogTitle>
+          <DialogTitle className="text-lg">{tx('{{v0}} afronden', { v0: taak?.titel })}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-3">
           {/* Aantal + temperatuur */}
           <div className="grid grid-cols-[1fr_auto] gap-3">
             <div className="space-y-1.5">
-              <Label className="text-sm">Hoeveel {taak?.doel_eenheid ?? 'stuks'}?</Label>
+              <Label className="text-sm">{tx('Hoeveel {{v0}}?', { v0: taak?.doel_eenheid ?? 'stuks' })}</Label>
               <div className="flex items-center gap-2">
                 <Button
                   type="button"
                   variant="outline"
                   className="h-12 w-12 text-lg"
-                  disabled={aantal <= MEP_MIN_AANTAL}
-                  onClick={() => setAantal((a) => rondMepAantal(a - aantalStap))}
+                  disabled={!isWest && aantal <= MEP_MIN_AANTAL}
+                  onClick={() => setAantal((a) => isWest ? Math.max(1, a - 1) : rondMepAantal(a - aantalStap))}
                 >
                   −
                 </Button>
                 <Input
                   className="h-12 text-center text-lg tabular-nums"
                   type="number"
-                  step="any"
-                  min={MEP_MIN_AANTAL}
+                  step={isWest ? undefined : "any"}
+                  min={isWest ? undefined : MEP_MIN_AANTAL}
                   inputMode="decimal"
                   value={aantal}
                   onChange={(e) => setAantal(Number(e.target.value))}
@@ -162,23 +167,23 @@ export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true
                   type="button"
                   variant="outline"
                   className="h-12 w-12 text-lg"
-                  onClick={() => setAantal((a) => rondMepAantal(a + aantalStap))}
+                  onClick={() => setAantal((a) => isWest ? a + 1 : rondMepAantal(a + aantalStap))}
                 >
                   +
                 </Button>
-                <Button
+                {!isWest && <Button
                   type="button"
                   variant={Math.abs(aantal - 0.5) < 0.001 ? 'default' : 'outline'}
                   className="h-12 min-w-[48px] text-base"
                   onClick={() => setAantal(0.5)}
                 >
                   ½
-                </Button>
+                </Button>}
               </div>
             </div>
 
             <div className="space-y-1.5 w-[110px]">
-              <Label className="text-sm">Kerntemp.</Label>
+              <Label className="text-sm">{tx('Kerntemp.')}</Label>
               <Input
                 className="h-12 text-center"
                 type="number"
@@ -195,7 +200,7 @@ export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true
             <div className="flex items-center justify-between px-3 py-2.5">
               <div className="flex items-center gap-2">
                 <Printer className="w-4 h-4 text-muted-foreground" />
-                <span className="text-[15px] font-medium">Sticker printen</span>
+                <span className="text-[15px] font-medium">{tx('Sticker printen')}</span>
               </div>
               <Switch checked={sticker} onCheckedChange={setSticker} />
             </div>
@@ -222,19 +227,19 @@ export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-sm">Naam op sticker</Label>
+                  <Label className="text-sm">{tx('Naam op sticker')}</Label>
                   <Input
                     className="h-11"
                     value={stickerNaam}
                     onChange={(e) => setStickerNaam(e.target.value)}
-                    placeholder="Productnaam"
+                    placeholder={tx('Productnaam')}
                   />
                 </div>
 
                 <div className="flex flex-wrap items-end gap-4">
                   {stickerType !== 'vrij' && (
                     <div className="space-y-1.5">
-                      <Label className="text-sm">Houdbaar (dagen)</Label>
+                      <Label className="text-sm">{tx('Houdbaar (dagen)')}</Label>
                       <div className="flex items-center gap-2">
                         <Button
                           type="button"
@@ -260,7 +265,7 @@ export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true
                   )}
 
                   <div className="space-y-1.5">
-                    <Label className="text-sm">Aantal stickers</Label>
+                    <Label className="text-sm">{tx('Aantal stickers')}</Label>
                     <div className="flex items-center gap-2">
                       <Button
                         type="button"
@@ -297,10 +302,10 @@ export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true
 
         <DialogFooter className="gap-2 pt-2">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={bezig}>
-            Annuleren
+            {tx('Annuleren')}
           </Button>
           <Button onClick={bevestig} disabled={bezig} className="min-h-[44px]">
-            {bezig ? 'Afronden…' : 'Klaar'}
+            {bezig ? tx('Afronden…') : tx('Klaar')}
           </Button>
         </DialogFooter>
       </DialogContent>

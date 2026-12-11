@@ -1,3 +1,4 @@
+import { datumLocale } from '@/i18n/datum';
 import { differenceInCalendarDays, eachDayOfInterval, format, isAfter, isBefore, isWithinInterval, parseISO } from "date-fns";
 import { nl } from "date-fns/locale";
 import type { Person, PersoneelHousing } from "@/types/personeel";
@@ -10,11 +11,11 @@ export function formatPeriod(startISO: string, endISO: string): string {
   const sameMonth = start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear();
   const sameYear = start.getFullYear() === end.getFullYear();
   const startStr = sameMonth
-    ? format(start, "d", { locale: nl })
+    ? format(start, "d", { locale: datumLocale() })
     : sameYear
-      ? format(start, "d MMM", { locale: nl })
-      : format(start, "d MMM yyyy", { locale: nl });
-  const endStr = format(end, "d MMM yyyy", { locale: nl });
+      ? format(start, "d MMM", { locale: datumLocale() })
+      : format(start, "d MMM yyyy", { locale: datumLocale() });
+  const endStr = format(end, "d MMM yyyy", { locale: datumLocale() });
   return `${startStr} t/m ${endStr} · ${days} ${days === 1 ? "dag" : "dagen"}`;
 }
 
@@ -115,5 +116,5 @@ export function categorizeByDate(people: Person[], today: Date = new Date()) {
 }
 
 export function formatShortDate(iso: string): string {
-  return format(parseISO(iso), "d MMM yyyy", { locale: nl });
+  return format(parseISO(iso), "d MMM yyyy", { locale: datumLocale() });
 }

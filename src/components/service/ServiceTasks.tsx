@@ -1,4 +1,5 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { taalTag } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -41,8 +42,7 @@ interface Task {
 }
 
 export function ServiceTasks() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -74,7 +74,7 @@ export function ServiceTasks() {
       setTasks(data || []);
     } catch (error) {
       devError('Error fetching tasks:', error);
-      toast.error(mt("Kon taken niet laden"));
+      toast.error(tx('Kon taken niet laden'));
     } finally {
       setLoading(false);
     }
@@ -96,11 +96,11 @@ export function ServiceTasks() {
 
       if (error) throw error;
       
-      toast.success(!currentStatus ? 'Taak voltooid!' : 'Taak heropend');
+      toast.success(!currentStatus ? tx('Taak voltooid!') : tx('Taak heropend'));
       fetchTasks();
     } catch (error) {
       devError('Error toggling task:', error);
-      toast.error(mt("Kon taak niet updaten"));
+      toast.error(tx('Kon taak niet updaten'));
     }
   };
 
@@ -136,7 +136,7 @@ export function ServiceTasks() {
 
       if (error) throw error;
 
-      toast.success(mt("Taak aangemaakt!"));
+      toast.success(tx('Taak aangemaakt!'));
       setDialogOpen(false);
       setNewTask({
         title: '',
@@ -148,7 +148,7 @@ export function ServiceTasks() {
       fetchTasks();
     } catch (error) {
       devError('Error creating task:', error);
-      toast.error(mt("Kon taak niet aanmaken"));
+      toast.error(tx('Kon taak niet aanmaken'));
     }
   };
 
@@ -157,7 +157,7 @@ export function ServiceTasks() {
   };
 
   if (loading) {
-    return <div className="text-center py-8">{mt("Laden...")}</div>;
+    return <div className="text-center py-8">{tx('Laden...')}</div>;
   }
 
   const todayTasks = tasks.filter(
@@ -172,37 +172,39 @@ export function ServiceTasks() {
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
             <Button className="bg-primary hover:bg-primary-hover">
-              <Plus className="h-4 w-4 mr-2" />{mt("\n              Nieuwe taak\n            ")}</Button>
+              <Plus className="h-4 w-4 mr-2" />
+              {tx('Nieuwe taak')}
+            </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>{mt("Nieuwe taak aanmaken")}</DialogTitle>
+              <DialogTitle>{tx('Nieuwe taak aanmaken')}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
               <div>
-                <Label htmlFor="title">{mt("Titel")}</Label>
+                <Label htmlFor="title">{tx('Titel')}</Label>
                 <Input
                   id="title"
                   value={newTask.title}
                   onChange={(e) =>
                     setNewTask({ ...newTask, title: e.target.value })
                   }
-                  placeholder={mt("Bijv. Tafels dekken")}
+                  placeholder={tx('Bijv. Tafels dekken')}
                 />
               </div>
               <div>
-                <Label htmlFor="description">{mt("Beschrijving")}</Label>
+                <Label htmlFor="description">{tx('Beschrijving')}</Label>
                 <Textarea
                   id="description"
                   value={newTask.description}
                   onChange={(e) =>
                     setNewTask({ ...newTask, description: e.target.value })
                   }
-                  placeholder={mt("Extra details...")}
+                  placeholder={tx('Extra details...')}
                 />
               </div>
               <div>
-                <Label htmlFor="frequency">{mt("Frequentie")}</Label>
+                <Label htmlFor="frequency">{tx('Frequentie')}</Label>
                 <Select
                   value={newTask.frequency}
                   onValueChange={(value) =>
@@ -213,15 +215,15 @@ export function ServiceTasks() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="daily">{mt("Dagelijks")}</SelectItem>
-                    <SelectItem value="weekly">{mt("Wekelijks")}</SelectItem>
-                    <SelectItem value="monthly">{mt("Maandelijks")}</SelectItem>
-                    <SelectItem value="once">{mt("Eenmalig")}</SelectItem>
+                    <SelectItem value="daily">{tx('Dagelijks')}</SelectItem>
+                    <SelectItem value="weekly">{tx('Wekelijks')}</SelectItem>
+                    <SelectItem value="monthly">{tx('Maandelijks')}</SelectItem>
+                    <SelectItem value="once">{tx('Eenmalig')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <Label htmlFor="due_date">{mt("Datum")}</Label>
+                <Label htmlFor="due_date">{tx('Datum')}</Label>
                 <Input
                   id="due_date"
                   type="date"
@@ -231,7 +233,9 @@ export function ServiceTasks() {
                   }
                 />
               </div>
-              <Button onClick={createTask} className="w-full">{mt("\n                Taak aanmaken\n              ")}</Button>
+              <Button onClick={createTask} className="w-full">
+                {tx('Taak aanmaken')}
+              </Button>
             </div>
           </DialogContent>
         </Dialog>
@@ -239,16 +243,16 @@ export function ServiceTasks() {
 
       <Tabs defaultValue="today" className="space-y-6">
         <TabsList className="grid w-full grid-cols-2 bg-card">
-          <TabsTrigger value="today">{mt("Vandaag")}</TabsTrigger>
-          <TabsTrigger value="all">{mt("Alle taken")}</TabsTrigger>
+          <TabsTrigger value="today">{tx('Vandaag')}</TabsTrigger>
+          <TabsTrigger value="all">{tx('Alle taken')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="today">
           {todayTasks.length === 0 ? (
             <EmptyState
               icon={CheckSquare}
-              title={mt("Geen taken vandaag")}
-              description={mt("Alle taken zijn voltooid of er zijn geen taken voor vandaag")}
+              title={tx('Geen taken vandaag')}
+              description={tx('Alle taken zijn voltooid of er zijn geen taken voor vandaag')}
             />
           ) : (
             <div className="space-y-3">
@@ -274,7 +278,9 @@ export function ServiceTasks() {
                         >
                           {task.title}
                         </h3>
-                        <Badge className={getCategoryColor(task.category)}>{mt("\n                          Bediening\n                        ")}</Badge>
+                        <Badge className={getCategoryColor(task.category)}>
+                          {tx('Bediening')}
+                        </Badge>
                       </div>
                       {task.description && (
                         <p className="text-sm text-muted-foreground mb-2">
@@ -296,8 +302,8 @@ export function ServiceTasks() {
           {allTasks.length === 0 ? (
             <EmptyState
               icon={CheckSquare}
-              title={mt("Geen taken")}
-              description={mt("Er zijn nog geen taken toegevoegd")}
+              title={tx('Geen taken')}
+              description={tx('Er zijn nog geen taken toegevoegd')}
             />
           ) : (
             <div className="space-y-3">
@@ -323,7 +329,9 @@ export function ServiceTasks() {
                         >
                           {task.title}
                         </h3>
-                        <Badge className={getCategoryColor(task.category)}>{mt("\n                          Bediening\n                        ")}</Badge>
+                        <Badge className={getCategoryColor(task.category)}>
+                          {tx('Bediening')}
+                        </Badge>
                       </div>
                       {task.description && (
                         <p className="text-sm text-muted-foreground mb-2">
@@ -333,7 +341,7 @@ export function ServiceTasks() {
                       <div className="flex items-center gap-4 text-xs text-muted-foreground">
                         {task.due_date && (
                           <span>
-                            📅 {new Date(task.due_date).toLocaleDateString('nl-NL')}
+                            📅 {new Date(task.due_date).toLocaleDateString(taalTag())}
                           </span>
                         )}
                         <span className="capitalize">{task.frequency}</span>

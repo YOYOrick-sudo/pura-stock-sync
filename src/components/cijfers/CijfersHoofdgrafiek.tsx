@@ -1,4 +1,5 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { dagKort } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -23,13 +24,12 @@ type Row = { bucket: string; vestiging: string; omzet: number; bonnen: number | 
 function labelVoor(bucket: string, gran: 'uur' | 'dag' | 'maand'): string {
   const d = new Date(bucket);
   if (gran === 'uur')  return `${d.getHours().toString().padStart(2, '0')}`;
-  if (gran === 'dag')  return `${DAG_NL[d.getDay()]}`;
+  if (gran === 'dag')  return dagKort(DAG_NL[d.getDay()]);
   return MND_NL[d.getMonth()];
 }
 
 export function CijfersHoofdgrafiek({ periode, vestigingKeuze, van, tot }: Props) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const vestigingen = vestigingenVan(vestigingKeuze);
   const gran = granulariteitVoor(periode, van, tot);
   const prevVan = zelfdeWeekdagVorigJaar(van);
@@ -59,11 +59,11 @@ export function CijfersHoofdgrafiek({ periode, vestigingKeuze, van, tot }: Props
   });
 
   const perfSub =
-    periode === 'vandaag' ? 'Vandaag · per uur' :
-    periode === 'week'    ? 'Deze week · per dag (ma–zo)' :
-    periode === 'maand'   ? 'Deze maand · per dag' :
-    periode === 'jaar'    ? 'Dit jaar · per maand' :
-                            'Aangepaste periode';
+    periode === 'vandaag' ? tx('Vandaag · per uur') :
+    periode === 'week'    ? tx('Deze week · per dag (ma–zo)') :
+    periode === 'maand'   ? tx('Deze maand · per dag') :
+    periode === 'jaar'    ? tx('Dit jaar · per maand') :
+                            tx('Aangepaste periode');
 
   const series = useMemo(() => {
     const cur = curQ.data ?? [];
@@ -105,7 +105,7 @@ export function CijfersHoofdgrafiek({ periode, vestigingKeuze, van, tot }: Props
   if (curQ.error) {
     return (
       <div className="bg-card border border-border rounded-[20px] shadow-card p-6 cj-card-in">
-        <EmptyState icon={BarChart3} title={mt("Kan grafiek niet laden")} description={(curQ.error as Error).message} />
+        <EmptyState icon={BarChart3} title={tx('Kan grafiek niet laden')} description={(curQ.error as Error).message} />
       </div>
     );
   }
@@ -113,7 +113,7 @@ export function CijfersHoofdgrafiek({ periode, vestigingKeuze, van, tot }: Props
     return (
       <div className="bg-card border border-border rounded-[20px] shadow-card p-[22px_24px_16px] cj-card-in">
         <Header sub={perfSub} />
-        <EmptyState icon={BarChart3} title={mt("Geen data in deze periode")} description={mt("Zodra er omzet is, verschijnt hij hier.")} />
+        <EmptyState icon={BarChart3} title={tx('Geen data in deze periode')} description={tx('Zodra er omzet is, verschijnt hij hier.')} />
       </div>
     );
   }
@@ -129,9 +129,13 @@ export function CijfersHoofdgrafiek({ periode, vestigingKeuze, van, tot }: Props
         <Header sub={perfSub} />
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 14, fontSize: 12, color: 'hsl(var(--muted-foreground))' }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ width: 16, height: 3, borderRadius: 2, background: 'hsl(var(--primary))' }} />{mt("\n            Deze periode\n          ")}</span>
+            <span style={{ width: 16, height: 3, borderRadius: 2, background: 'hsl(var(--primary))' }} />
+            {tx('Deze periode')}
+          </span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ width: 16, height: 3, borderRadius: 2, background: 'repeating-linear-gradient(90deg, hsl(var(--chart-prev-line)) 0 4px, transparent 4px 7px)' }} />{mt("\n            Vorige periode\n          ")}</span>
+            <span style={{ width: 16, height: 3, borderRadius: 2, background: 'repeating-linear-gradient(90deg, hsl(var(--chart-prev-line)) 0 4px, transparent 4px 7px)' }} />
+            {tx('Vorige periode')}
+          </span>
         </div>
       </div>
       <div style={{ marginTop: 10 }}>
@@ -145,7 +149,8 @@ export function CijfersHoofdgrafiek({ periode, vestigingKeuze, van, tot }: Props
         }}>
           <span style={{ color: 'hsl(38 92% 45%)' }}>⚠</span>
           <span>
-            {nEitje} {nEitje === 1 ? 'punt' : 'punten'}{mt(" met omzet uit Eitje (Lightspeed leeg of niet-representatief).\n          ")}</span>
+            {tx('{{v0}} {{v1}} met omzet uit Eitje (Lightspeed leeg of niet-representatief).', { v0: nEitje, v1: nEitje === 1 ? tx('punt') : tx('punten') })}
+          </span>
         </div>
       )}
     </div>
@@ -155,11 +160,10 @@ export function CijfersHoofdgrafiek({ periode, vestigingKeuze, van, tot }: Props
 /* ------------------------------------------------------------------ */
 
 function Header({ sub }: { sub: string }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   return (
     <div>
-      <div style={{ fontSize: 15, fontWeight: 600, color: 'hsl(var(--foreground))' }}>{mt("Omzet")}</div>
+      <div style={{ fontSize: 15, fontWeight: 600, color: 'hsl(var(--foreground))' }}>{tx('Omzet')}</div>
       <div style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))', marginTop: 3 }}>{sub}</div>
     </div>
   );
@@ -173,8 +177,7 @@ type SeriesData = {
 function LineChart({
   series, periode,
 }: { series: SeriesData; periode: Periode }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [hv, setHv] = useState<number | null>(null);
   const showCmp = series.prev.some((v) => v > 0);
 
@@ -245,12 +248,12 @@ function LineChart({
             }}>{(dp >= 0 ? '▲ +' : '▼ ') + dp.toFixed(1) + '%'}</span>
           )}
         </div>
-        <TipRow color="hsl(var(--primary))" label={mt("Deze periode")} value={EUR0.format(c)} />
-        {showCmp && <TipRow color="hsl(var(--chart-prev-line))" label={mt("Vorige periode")} value={EUR0.format(p)} />}
+        <TipRow color="hsl(var(--primary))" label={tx('Deze periode')} value={EUR0.format(c)} />
+        {showCmp && <TipRow color="hsl(var(--chart-prev-line))" label={tx('Vorige periode')} value={EUR0.format(p)} />}
         <div style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid hsl(var(--border))', fontSize: 10.5, color: 'hsl(var(--muted-foreground))' }}>
           {series.bonnen[hv] != null
-            ? `≈ ${NUM.format(series.bonnen[hv] as number)} bonnen`
-            : 'omzet uit Eitje — bonnen n.v.t.'}
+            ? tx('≈ {{v0}} bonnen', { v0: NUM.format(series.bonnen[hv] as number) })
+            : tx('omzet uit Eitje — bonnen n.v.t.')}
         </div>
       </TipCard>
     );

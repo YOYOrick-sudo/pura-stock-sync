@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,8 +21,7 @@ const contactSchema = z.object({
 });
 
 const ContactStep = ({ data, onSubmit, onBack }: ContactStepProps) => {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [formData, setFormData] = useState({
     name: data.name,
     email: data.email,
@@ -53,17 +52,21 @@ const ContactStep = ({ data, onSubmit, onBack }: ContactStepProps) => {
 
   return (
     <div className="animate-slide-up max-w-md mx-auto">
-      <h2 className="text-2xl font-bold text-center mb-2">{mt("\n        Your Details\n      ")}</h2>
-      <p className="text-center text-muted-foreground mb-8">{mt("\n        We'll send you a confirmation\n      ")}</p>
+      <h2 className="text-2xl font-bold text-center mb-2">
+        {tx('Your Details')}
+      </h2>
+      <p className="text-center text-muted-foreground mb-8">
+        {tx('We\'ll send you a confirmation')}
+      </p>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="space-y-2">
-          <Label htmlFor="name">{mt("Name *")}</Label>
+          <Label htmlFor="name">{tx('Name *')}</Label>
           <Input
             id="name"
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            placeholder={mt("John Doe")}
+            placeholder={tx('John Doe')}
             className={errors.name ? "border-destructive" : ""}
           />
           {errors.name && (
@@ -72,13 +75,13 @@ const ContactStep = ({ data, onSubmit, onBack }: ContactStepProps) => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="email">{mt("Email *")}</Label>
+          <Label htmlFor="email">{tx('Email *')}</Label>
           <Input
             id="email"
             type="email"
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            placeholder="john@example.com"
+            placeholder={tx('john@example.com')}
             className={errors.email ? "border-destructive" : ""}
           />
           {errors.email && (
@@ -87,7 +90,7 @@ const ContactStep = ({ data, onSubmit, onBack }: ContactStepProps) => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="phone">{mt("Phone *")}</Label>
+          <Label htmlFor="phone">{tx('Phone *')}</Label>
           <Input
             id="phone"
             type="tel"
@@ -102,19 +105,23 @@ const ContactStep = ({ data, onSubmit, onBack }: ContactStepProps) => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="notes">{mt("Special Requests (Optional)")}</Label>
+          <Label htmlFor="notes">{tx('Special Requests (Optional)')}</Label>
           <Textarea
             id="notes"
             value={formData.notes}
             onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-            placeholder={mt("Allergies, dietary preferences, or special occasions...")}
+            placeholder={tx('Allergies, dietary preferences, or special occasions...')}
             rows={4}
           />
         </div>
 
         <div className="flex gap-3">
-          <Button type="button" variant="outline" onClick={onBack} className="flex-1">{mt("\n            Back\n          ")}</Button>
-          <Button type="submit" className="flex-1">{mt("\n            Complete Reservation\n          ")}</Button>
+          <Button type="button" variant="outline" onClick={onBack} className="flex-1">
+            {tx('Back')}
+          </Button>
+          <Button type="submit" className="flex-1">
+            {tx('Complete Reservation')}
+          </Button>
         </div>
       </form>
     </div>

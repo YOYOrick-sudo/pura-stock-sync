@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -18,8 +18,7 @@ interface RoomEditModalProps {
 }
 
 export function RoomEditModal({ open, onClose, housingId, room, defaultSortOrder = 0 }: RoomEditModalProps) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const upsert = useUpsertRoom();
 
@@ -74,23 +73,23 @@ export function RoomEditModal({ open, onClose, housingId, room, defaultSortOrder
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className={isMobile ? 'max-w-[650px] min-w-0 [&_button]:min-h-11 [&_button]:min-w-11 [&_input]:h-11 [&_input]:min-w-0 [&_input]:text-base [&_textarea]:text-base [&_.grid]:!grid-cols-1' : 'max-w-[650px]'}>
         <DialogHeader>
-          <DialogTitle>{room ? mt("Kamer bewerken") : mt("Nieuwe kamer")}</DialogTitle>
+          <DialogTitle>{room ? tx('Kamer bewerken') : tx('Nieuwe kamer')}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="r-name">{mt("Naam")}</Label>
+            <Label htmlFor="r-name">{tx('Naam')}</Label>
             <Input
               id="r-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder={mt("bv. Kamer 1, Zolder, Achterkamer")}
+              placeholder={tx('bv. Kamer 1, Zolder, Achterkamer')}
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label htmlFor="r-size">{mt("Oppervlakte (m²)")}</Label>
+              <Label htmlFor="r-size">{tx('Oppervlakte (m²)')}</Label>
               <Input
                 id="r-size"
                 type="number"
@@ -102,7 +101,7 @@ export function RoomEditModal({ open, onClose, housingId, room, defaultSortOrder
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="r-cap">{mt("Aantal bedden")}</Label>
+              <Label htmlFor="r-cap">{tx('Aantal bedden')}</Label>
               <Input
                 id="r-cap"
                 type="number"
@@ -116,7 +115,7 @@ export function RoomEditModal({ open, onClose, housingId, room, defaultSortOrder
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label htmlFor="r-cpp">{mt("Prijs per persoon / maand (€)")}</Label>
+              <Label htmlFor="r-cpp">{tx('Prijs per persoon / maand (€)')}</Label>
               <Input
                 id="r-cpp"
                 type="number"
@@ -128,7 +127,7 @@ export function RoomEditModal({ open, onClose, housingId, room, defaultSortOrder
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="r-cpr">{mt("Prijs bij privégebruik / maand (€)")}</Label>
+              <Label htmlFor="r-cpr">{tx('Prijs bij privégebruik / maand (€)')}</Label>
               <Input
                 id="r-cpr"
                 type="number"
@@ -138,26 +137,28 @@ export function RoomEditModal({ open, onClose, housingId, room, defaultSortOrder
                 onChange={(e) => setCostPrivate(e.target.value)}
                 placeholder="—"
               />
-              <p className="text-xs text-muted-foreground">{mt("\n                Alleen voor 2-persoonskamers die ook solo verhuurd kunnen worden\n              ")}</p>
+              <p className="text-xs text-muted-foreground">
+                {tx('Alleen voor 2-persoonskamers die ook solo verhuurd kunnen worden')}
+              </p>
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="r-notes">{mt("Notities")}</Label>
+            <Label htmlFor="r-notes">{tx('Notities')}</Label>
             <Textarea
               id="r-notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
-              placeholder={mt("Optioneel")}
+              placeholder={tx('Optioneel')}
             />
           </div>
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>{mt("Annuleren")}</Button>
+          <Button variant="outline" onClick={onClose}>{tx('Annuleren')}</Button>
           <Button disabled={!canSubmit || upsert.isPending} onClick={handleSubmit}>
-            {room ? mt("Opslaan") : mt("Toevoegen")}
+            {room ? tx('Opslaan') : tx('Toevoegen')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 export type LeverancierSoort = 'extern' | 'winkel' | 'intern';
 
 const KANALEN = ['mail', 'telefoon', 'portal', 'api'] as const;
@@ -8,9 +9,9 @@ export function alsSoort(waarde: unknown): LeverancierSoort {
 
 export function soortLabel(soort: unknown): string {
   const s = alsSoort(soort);
-  if (s === 'winkel') return 'Zelf halen';
-  if (s === 'intern') return 'Intern';
-  return 'Extern';
+  if (s === 'winkel') return tx('Zelf halen');
+  if (s === 'intern') return tx('Intern');
+  return tx('Extern');
 }
 
 /** Alleen een echt bestelkanaal van een externe leverancier mag worden weggeschreven. */

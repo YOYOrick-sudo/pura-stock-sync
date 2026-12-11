@@ -1,3 +1,4 @@
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useEffect, useRef, useState } from 'react';
 import { Info } from 'lucide-react';
 
@@ -5,7 +6,8 @@ import { Info } from 'lucide-react';
  * Standaard info-knop: uitleg hoort niet in beeld te staan maar achter een
  * klein icoon naast de kop. Zelfde vorm en kleur als de info-knop bij taken.
  */
-export function InfoKnop({ tekst, label = 'Uitleg' }: { tekst: string; label?: string }) {
+export function InfoKnop({ tekst, label = tx('Uitleg') }: { tekst: string; label?: string }) {
+  useTaalVersie();
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLSpanElement>(null);
 

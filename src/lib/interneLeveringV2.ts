@@ -1,3 +1,4 @@
+import { taalTag } from '@/i18n/datum';
 import { getal } from '@/lib/hoeveelheid';
 
 /** Schakelaar in fase2_vlag. Uit voor West en Midsland, aan voor Test, tot iemand hem omzet. */
@@ -214,7 +215,7 @@ export function leverdagTekst(iso: string | null | undefined) {
   if (!iso) return '';
   const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
   if (!y || !m || !d) return '';
-  return new Date(y, m - 1, d).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
+  return new Date(y, m - 1, d).toLocaleDateString(taalTag(), { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
 }
 
 function basis(deel: Partial<Aanvraag> & Pick<Aanvraag, 'id' | 'naam' | 'eenheid' | 'besteld_aantal'>): Aanvraag {

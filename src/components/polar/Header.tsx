@@ -1,4 +1,5 @@
-import { useMidslandTaal, useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { datumOpmaak } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import React from 'react';
 import { Menu, MapPin, ChevronDown, Check } from 'lucide-react';
 import {
@@ -25,11 +26,13 @@ export interface PolarHeaderProps {
 }
 
 
-function formatToday(taal: string) {
-  const dateFormatter = new Intl.DateTimeFormat(taal === 'nl' ? 'nl-NL' : taal === 'en' ? 'en-GB' : 'es-ES', {
-    weekday: 'long', day: 'numeric', month: 'long',
-    ...(taal !== 'nl' ? { timeZone: 'Europe/Amsterdam' } : {}),
-  });
+const dateFormatter = datumOpmaak({
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
+
+function formatToday() {
   const parts = dateFormatter.formatToParts(new Date());
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
   const weekday = get('weekday');
@@ -39,16 +42,15 @@ function formatToday(taal: string) {
 }
 
 export function PolarHeader({
-  title = 'Dashboard',
+  title = tx('Dashboard'),
   location,
   onMenuClick,
   locationOptions,
   activeLocationValue,
   onLocationChange,
 }: PolarHeaderProps) {
-  const mt = useMidslandVertaling();
-  const taal = useMidslandTaal();
-  const today = formatToday(taal);
+  useTaalVersie();
+  const today = formatToday();
   const canSwitch = !!locationOptions && locationOptions.length > 1 && !!onLocationChange;
 
   return (
@@ -58,7 +60,7 @@ export function PolarHeader({
           <button
             onClick={onMenuClick}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border border-border transition-colors hover:bg-muted"
-            aria-label={mt("Open menu")}
+            aria-label={tx('Open menu')}
           >
             <Menu size={20} className="text-foreground" />
           </button>
@@ -86,7 +88,7 @@ export function PolarHeader({
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                aria-label={mt("Vestiging wisselen")}
+                aria-label={tx('Vestiging wisselen')}
                 className="flex items-center gap-2 min-h-[44px] px-4 rounded-polar bg-primary/10 border border-primary/20 text-primary font-semibold text-base transition-colors hover:bg-primary/15"
               >
                 <MapPin size={20} strokeWidth={2.25} className="shrink-0" />

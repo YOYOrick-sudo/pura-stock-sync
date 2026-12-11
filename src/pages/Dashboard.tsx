@@ -1,4 +1,3 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { SidebarLayout } from '@/components/SidebarLayout';
 import { useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
@@ -50,8 +49,6 @@ const DashboardCard = ({ title, count, onClick, isLoading, icon, mobile }: Dashb
 };
 
 export default function Dashboard() {
-  const mt = useMidslandVertaling();
-
   const isMobile = useIsMobile();
   const { userLocation } = useUserLocation();
   const navigate = useNavigate();
@@ -149,7 +146,7 @@ export default function Dashboard() {
 
         <div className={isMobile ? 'grid min-w-0 grid-cols-1 gap-4 [&>div]:min-w-0' : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'}>
           <DashboardCard
-            title={userLocation === 'Midsland' ? tf(takenApparaat === 'keuken' ? 'Openstaande taken keuken' : 'Openstaande taken bediening') : mt('Openstaande Taken')}
+            title={userLocation === 'Midsland' ? tf(takenApparaat === 'keuken' ? 'Openstaande taken keuken' : 'Openstaande taken bediening') : 'Openstaande Taken'}
             count={pendingTasks || 0}
             onClick={() => navigate('/taken-bediening')}
             isLoading={loadingTasks}

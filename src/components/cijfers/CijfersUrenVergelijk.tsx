@@ -1,4 +1,5 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { dagKort } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -36,12 +37,11 @@ function label(iso: string, gran: 'dag' | 'week' | 'maand'): string {
   const d = new Date(iso);
   if (gran === 'maand') return `${MND_NL[d.getMonth()]}`;
   if (gran === 'week') return `w${weeknr(d)}`;
-  return `${DAG_NL[d.getDay()]} ${d.getDate()}`;
+  return `${dagKort(DAG_NL[d.getDay()])} ${d.getDate()}`;
 }
 
 export function CijfersUrenVergelijk({ vestigingKeuze, van, tot }: Props) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const vestigingen = vestigingenVan(vestigingKeuze);
   const gran = granVoor(van, tot);
 
@@ -79,16 +79,17 @@ export function CijfersUrenVergelijk({ vestigingKeuze, van, tot }: Props) {
     <div className="rounded-[20px] border border-border bg-card shadow-card cj-card-in p-5">
       <div className="flex items-baseline justify-between mb-3">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">{mt("Uren gewerkt vs gepland")}</h3>
+          <h3 className="text-sm font-semibold text-foreground">{tx('Uren gewerkt vs gepland')}</h3>
           <div className="text-xs text-muted-foreground mt-1">
             {gemAfw == null
-              ? mt("Geen planningsdata")
+              ? tx('Geen planningsdata')
               : (
-                <span>{mt("\n                  Gem. afwijking:")}{' '}
+                <span>
+                  {tx('Gem. afwijking:')}
                   <span style={{ fontWeight: 600, color: Math.abs(gemAfw) < 3 ? 'hsl(var(--muted-foreground))' : (gemAfw > 0 ? 'rgb(190 18 60)' : 'rgb(4 120 87)') }}>
                     {gemAfw >= 0 ? '+' : ''}{gemAfw.toFixed(1).replace('.', ',')}%
                   </span>
-                  {' '}({gemAfw > 0 ? mt("meer gewerkt dan gepland") : mt("minder gewerkt dan gepland")})
+                  {' '}({gemAfw > 0 ? tx('meer gewerkt dan gepland') : tx('minder gewerkt dan gepland')})
                 </span>
               )}
           </div>
@@ -97,7 +98,7 @@ export function CijfersUrenVergelijk({ vestigingKeuze, van, tot }: Props) {
       {q.isLoading ? (
         <Skeleton className="h-[240px] w-full" />
       ) : data.length === 0 ? (
-        <EmptyState icon={Clock} title={mt("Geen data")} description={mt("Nog geen uren gesynct voor deze periode.")} />
+        <EmptyState icon={Clock} title={tx('Geen data')} description={tx('Nog geen uren gesynct voor deze periode.')} />
       ) : (
         <div style={{ width: '100%', height: 260 }}>
           <ResponsiveContainer width="100%" height="100%">

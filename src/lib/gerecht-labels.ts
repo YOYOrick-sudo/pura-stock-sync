@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 export const GERECHT_LABEL_CODES = [
   'gluten',
   'zuivel',
@@ -18,20 +19,20 @@ export const GERECHT_LABEL_CODES = [
 export type GerechtLabel = (typeof GERECHT_LABEL_CODES)[number];
 
 export const GERECHT_LABEL_NAAM: Record<GerechtLabel, string> = {
-  gluten: 'Gluten',
-  zuivel: 'Zuivel',
-  ei: 'Ei',
-  haver: 'Haver',
-  pinda: "Pinda's",
-  sesam: 'Sesam',
-  soja: 'Soja',
-  walnoot: 'Walnoot',
-  amandel: 'Amandel',
-  hazelnoot: 'Hazelnoot',
-  kokos: 'Kokos',
-  pistache: 'Pistache',
-  suiker: 'Suiker',
-  vegan: 'Vegan',
+  get gluten() { return tx('Gluten'); },
+  get zuivel() { return tx('Zuivel'); },
+  get ei() { return tx('Ei'); },
+  get haver() { return tx('Haver'); },
+  get pinda() { return tx('Pinda\'s'); },
+  get sesam() { return tx('Sesam'); },
+  get soja() { return tx('Soja'); },
+  get walnoot() { return tx('Walnoot'); },
+  get amandel() { return tx('Amandel'); },
+  get hazelnoot() { return tx('Hazelnoot'); },
+  get kokos() { return tx('Kokos'); },
+  get pistache() { return tx('Pistache'); },
+  get suiker() { return tx('Suiker'); },
+  get vegan() { return tx('Vegan'); },
 };
 
 /** allergeen = rood, dieet = groen, info = neutraal */

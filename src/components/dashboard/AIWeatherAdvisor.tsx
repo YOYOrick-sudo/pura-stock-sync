@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState, useEffect } from 'react';
 import { ThumbsUp, ThumbsDown, RefreshCw, Lightbulb, Utensils, ClipboardCheck, CheckCircle2 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -21,8 +21,7 @@ interface AIWeatherAdvisorProps {
 }
 
 export function AIWeatherAdvisor({ onRefresh, canRefresh = true }: AIWeatherAdvisorProps) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const { userLocation } = useUserLocation();
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,7 +47,7 @@ export function AIWeatherAdvisor({ onRefresh, canRefresh = true }: AIWeatherAdvi
       setFeedbackStates({});
     } catch (error) {
       devError('Error fetching advice:', error);
-      toast.error(mt("Kon advies niet ophalen"));
+      toast.error(tx('Kon advies niet ophalen'));
     } finally {
       setLoading(false);
     }
@@ -58,7 +57,7 @@ export function AIWeatherAdvisor({ onRefresh, canRefresh = true }: AIWeatherAdvi
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
-        toast.error(mt("Je moet ingelogd zijn"));
+        toast.error(tx('Je moet ingelogd zijn'));
         return;
       }
 
@@ -75,10 +74,10 @@ export function AIWeatherAdvisor({ onRefresh, canRefresh = true }: AIWeatherAdvi
 
       if (taskError) throw taskError;
 
-      toast.success(mt("Taak aangemaakt"));
+      toast.success(tx('Taak aangemaakt'));
     } catch (error) {
       devError('Error creating task:', error);
-      toast.error(mt("Fout bij aanmaken taak"));
+      toast.error(tx('Fout bij aanmaken taak'));
     }
   };
 
@@ -89,11 +88,11 @@ export function AIWeatherAdvisor({ onRefresh, canRefresh = true }: AIWeatherAdvi
         .update({ user_feedback: 'accepted' })
         .eq('id', suggestionId);
       
-      toast.success(mt("Feedback opgeslagen"));
+      toast.success(tx('Feedback opgeslagen'));
       setSuggestions(prev => prev.filter(s => s.id !== suggestionId));
     } catch (error) {
       devError('Error accepting suggestion:', error);
-      toast.error(mt("Fout bij opslaan feedback"));
+      toast.error(tx('Fout bij opslaan feedback'));
     }
   };
 
@@ -109,11 +108,11 @@ export function AIWeatherAdvisor({ onRefresh, canRefresh = true }: AIWeatherAdvi
         })
         .eq('id', suggestionId);
       
-      toast.success(mt("Feedback opgeslagen"));
+      toast.success(tx('Feedback opgeslagen'));
       setSuggestions(prev => prev.filter(s => s.id !== suggestionId));
     } catch (error) {
       devError('Error rejecting suggestion:', error);
-      toast.error(mt("Fout bij opslaan feedback"));
+      toast.error(tx('Fout bij opslaan feedback'));
     }
   };
 
@@ -131,18 +130,22 @@ export function AIWeatherAdvisor({ onRefresh, canRefresh = true }: AIWeatherAdvi
               fontSize: '18px',
               fontWeight: 600,
               color: 'hsl(var(--foreground))'
-            }}>{mt("\n              AI Dagadvies\n            ")}</CardTitle>
+            }}>
+              {tx('AI Dagadvies')}
+            </CardTitle>
             <Button
               size="sm"
               variant="outline"
               onClick={onRefresh}
               disabled={loading || !canRefresh}
             >
-              <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />{mt("\n              Ververs\n            ")}</Button>
+              <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+              {tx('Ververs')}
+            </Button>
           </div>
         </CardHeader>
         <CardContent className="pt-0">
-          <p className="text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>{mt("Advies wordt gegenereerd...")}</p>
+          <p className="text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>{tx('Advies wordt gegenereerd...')}</p>
         </CardContent>
       </Card>
     );
@@ -161,14 +164,18 @@ export function AIWeatherAdvisor({ onRefresh, canRefresh = true }: AIWeatherAdvi
             fontSize: '18px',
             fontWeight: 600,
             color: 'hsl(var(--foreground))'
-          }}>{mt("\n            AI Dagadvies\n          ")}</CardTitle>
+          }}>
+            {tx('AI Dagadvies')}
+          </CardTitle>
           <Button
             size="sm"
             variant="outline"
             onClick={onRefresh}
             disabled={loading}
           >
-            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />{mt("\n            Ververs\n          ")}</Button>
+            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+            {tx('Ververs')}
+          </Button>
         </div>
       </CardHeader>
       <CardContent className="pt-0">
@@ -192,7 +199,7 @@ export function AIWeatherAdvisor({ onRefresh, canRefresh = true }: AIWeatherAdvi
               
               {feedbackStates[suggestion.id]?.showNote && (
                 <Textarea
-                  placeholder={mt("Waarom niet relevant? (optioneel)")}
+                  placeholder={tx('Waarom niet relevant? (optioneel)')}
                   value={feedbackStates[suggestion.id]?.note || ''}
                   onChange={(e) => setFeedbackStates(prev => ({
                     ...prev,
@@ -209,7 +216,9 @@ export function AIWeatherAdvisor({ onRefresh, canRefresh = true }: AIWeatherAdvi
                   style={{ backgroundColor: 'hsl(var(--primary))', color: '#FFFFFF' }}
                   className="rounded-polar-md"
                 >
-                  <CheckCircle2 className="h-4 w-4 mr-1" />{mt("\n                  Maak Taak\n                ")}</Button>
+                  <CheckCircle2 className="h-4 w-4 mr-1" />
+                  {tx('Maak Taak')}
+                </Button>
                 
                 <Button
                   size="sm"
@@ -217,7 +226,9 @@ export function AIWeatherAdvisor({ onRefresh, canRefresh = true }: AIWeatherAdvi
                   onClick={() => handleAcceptSuggestion(suggestion.id)}
                   className="rounded-polar-md"
                 >
-                  <ThumbsUp className="h-4 w-4 mr-1" />{mt("\n                  Nuttig\n                ")}</Button>
+                  <ThumbsUp className="h-4 w-4 mr-1" />
+                  {tx('Nuttig')}
+                </Button>
                 
                 <Button
                   size="sm"
@@ -235,7 +246,7 @@ export function AIWeatherAdvisor({ onRefresh, canRefresh = true }: AIWeatherAdvi
                   className="rounded-polar-md"
                 >
                   <ThumbsDown className="h-4 w-4 mr-1" />
-                  {feedbackStates[suggestion.id]?.showNote ? mt("Verstuur") : mt("Niet relevant")}
+                  {feedbackStates[suggestion.id]?.showNote ? tx('Verstuur') : tx('Niet relevant')}
                 </Button>
               </div>
             </div>

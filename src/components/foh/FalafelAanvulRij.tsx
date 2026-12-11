@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState, type ReactNode } from 'react';
 import { Check, Loader2, PackagePlus, ShoppingCart, Snowflake, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -113,12 +113,11 @@ export function FalafelAanvulRij({
   instructie,
   onBewerk,
 }: Props) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [stap, setStap] = useState<AanvulStap>(beginStap);
   const klaar = afgevinkt || doorgezet;
   const hint = koelcelGepakt
-    ? 'Lade aangevuld uit de koelcel.'
+    ? tx('Lade aangevuld uit de koelcel.')
     : stap === 'vriezer'
       ? ontdooiInstructie({ eenheid, doel_aantal: doelAantal, batch_aantal: batchAantal })
       : stapTitel(naam, stap);
@@ -133,7 +132,7 @@ export function FalafelAanvulRij({
     >
       <button
         type="button"
-        aria-label={`${naam} afvinken`}
+        aria-label={tx('{{v0}} afvinken', { v0: naam })}
         aria-pressed={afgevinkt}
         disabled={laden || doorgezet || koelcelGepakt}
         onClick={onVink}
@@ -170,7 +169,7 @@ export function FalafelAanvulRij({
             </span>
             <span className="text-muted-foreground/60" aria-hidden>·</span>
             <span key={klaar ? 'klaar' : koelcelGepakt ? 'koelcel-gepakt' : stap} className={cn('text-[13px] text-muted-foreground', !klaar && STAP_MOTION)}>
-              {afgevinkt ? mt("Op peil") : doorgezet ? aanvulUitkomst(doorgezetNaar) : hint}
+              {afgevinkt ? tx('Op peil') : doorgezet ? aanvulUitkomst(doorgezetNaar) : hint}
             </span>
           </span>
           {(instructie ?? '').trim() && (
@@ -180,36 +179,40 @@ export function FalafelAanvulRij({
       </div>
       {onBewerk && <TaakBewerkKnop naam={naam} onClick={onBewerk} />}
       {!klaar && koelcelGepakt && onTerugVanKoelcel && (
-        <Button type="button" variant="ghost" className={cn('h-11 shrink-0 px-2 text-[13px] text-muted-foreground', DRUK)} disabled={laden} onClick={onTerugVanKoelcel}>{mt("\n          Terug\n        ")}</Button>
+        <Button type="button" variant="ghost" className={cn('h-11 shrink-0 px-2 text-[13px] text-muted-foreground', DRUK)} disabled={laden} onClick={onTerugVanKoelcel}>
+          {tx('Terug')}
+        </Button>
       )}
       {!klaar && !koelcelGepakt && (
         <div key={stap} className={cn('flex shrink-0 flex-wrap items-center justify-end gap-1.5', STAP_MOTION)}>
           {stap === 'lade' && (
             <>
-              <Keuze tint="succes" icon={<Check className="h-4 w-4" aria-hidden />} disabled={laden} onClick={onOpPeil}>{mt("Op peil")}</Keuze>
-              <Keuze tint="letop" icon={<PackagePlus className="h-4 w-4" aria-hidden />} disabled={laden} onClick={() => setStap('koelcel')}>{mt("Aanvullen")}</Keuze>
+              <Keuze tint="succes" icon={<Check className="h-4 w-4" aria-hidden />} disabled={laden} onClick={onOpPeil}>{tx('Op peil')}</Keuze>
+              <Keuze tint="letop" icon={<PackagePlus className="h-4 w-4" aria-hidden />} disabled={laden} onClick={() => setStap('koelcel')}>{tx('Aanvullen')}</Keuze>
             </>
           )}
           {stap === 'koelcel' && (
             <>
-              <Keuze tint="succes" icon={<Check className="h-4 w-4" aria-hidden />} disabled={laden} onClick={onAangevuld}>{mt("Aangevuld uit koelcel")}</Keuze>
-              <Keuze tint="fout" icon={<TriangleAlert className="h-4 w-4" aria-hidden />} disabled={laden} onClick={() => setStap('vriezer')}>{mt("Koelcel onvoldoende")}</Keuze>
-              <Button type="button" variant="ghost" className={cn('h-11 shrink-0 px-2 text-[13px] text-muted-foreground', DRUK)} disabled={laden} onClick={() => setStap('lade')}>{mt("Terug")}</Button>
+              <Keuze tint="succes" icon={<Check className="h-4 w-4" aria-hidden />} disabled={laden} onClick={onAangevuld}>{tx('Aangevuld uit koelcel')}</Keuze>
+              <Keuze tint="fout" icon={<TriangleAlert className="h-4 w-4" aria-hidden />} disabled={laden} onClick={() => setStap('vriezer')}>{tx('Koelcel onvoldoende')}</Keuze>
+              <Button type="button" variant="ghost" className={cn('h-11 shrink-0 px-2 text-[13px] text-muted-foreground', DRUK)} disabled={laden} onClick={() => setStap('lade')}>{tx('Terug')}</Button>
             </>
           )}
           {stap === 'vriezer' && (
             <>
-              <Keuze tint="info" icon={<Snowflake className="h-4 w-4" aria-hidden />} disabled={laden} onClick={onOntdooien}>{mt("Ontdooien gestart")}</Keuze>
-              <Keuze tint="fout" icon={<ShoppingCart className="h-4 w-4" aria-hidden />} title={mt("Bestelsignaal")} disabled={laden} onClick={onBestellen}>{mt("Vriezer onvoldoende")}</Keuze>
-              <Button type="button" variant="ghost" className={cn('h-11 shrink-0 px-2 text-[13px] text-muted-foreground', DRUK)} disabled={laden} onClick={() => setStap('koelcel')}>{mt("Terug")}</Button>
+              <Keuze tint="info" icon={<Snowflake className="h-4 w-4" aria-hidden />} disabled={laden} onClick={onOntdooien}>{tx('Ontdooien gestart')}</Keuze>
+              <Keuze tint="fout" icon={<ShoppingCart className="h-4 w-4" aria-hidden />} title={tx('Bestelsignaal')} disabled={laden} onClick={onBestellen}>{tx('Vriezer onvoldoende')}</Keuze>
+              <Button type="button" variant="ghost" className={cn('h-11 shrink-0 px-2 text-[13px] text-muted-foreground', DRUK)} disabled={laden} onClick={() => setStap('koelcel')}>{tx('Terug')}</Button>
             </>
           )}
         </div>
       )}
       {doorgezet && (
-        <Button type="button" variant="ghost" className="h-11 shrink-0 px-2 text-[13px] text-muted-foreground" disabled={laden} onClick={onHerstel}>{mt("\n          Herstel\n        ")}</Button>
+        <Button type="button" variant="ghost" className="h-11 shrink-0 px-2 text-[13px] text-muted-foreground" disabled={laden} onClick={onHerstel}>
+          {tx('Herstel')}
+        </Button>
       )}
-      {fout && !klaar && <p className="w-full text-[13px] text-destructive">{mt("Niet opgeslagen. Tik opnieuw.")}</p>}
+      {fout && !klaar && <p className="w-full text-[13px] text-destructive">{tx('Niet opgeslagen. Tik opnieuw.')}</p>}
     </li>
   );
 }

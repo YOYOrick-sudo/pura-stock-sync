@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 import { useEffect, useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -11,20 +12,20 @@ export type VoorraadBron = 'vriezer' | 'koelcel_inkoop' | 'magazijn' | 'zelf_wes
 export type VoorraadPlek = 'vriezer' | 'koelcel' | 'werkbank' | 'werkblad' | 'magazijn';
 
 export const BRON_LABEL: Record<VoorraadBron, string> = {
-  vriezer: 'Uit de vriezer',
-  koelcel_inkoop: 'Ingekocht',
-  magazijn: 'Magazijn (roosteren)',
-  zelf_west: 'Zelf maken in West',
-  midsland: 'Uit Midsland',
-  snijden: 'Snijden (verse kruiden)',
+  get vriezer() { return tx('Uit de vriezer'); },
+  get koelcel_inkoop() { return tx('Ingekocht'); },
+  get magazijn() { return tx('Magazijn (roosteren)'); },
+  get zelf_west() { return tx('Zelf maken in West'); },
+  get midsland() { return tx('Uit Midsland'); },
+  get snijden() { return tx('Snijden (verse kruiden)'); },
 };
 
 export const PLEK_LABEL: Record<VoorraadPlek, string> = {
-  vriezer: 'Uit de vriezer (ontdooien)',
-  koelcel: 'Koelcel op peil',
-  werkbank: 'Koelwerkbank bijvullen',
-  werkblad: 'Toppings bijvullen',
-  magazijn: 'Magazijn op peil (maandag)',
+  get vriezer() { return tx('Uit de vriezer (ontdooien)'); },
+  get koelcel() { return tx('Koelcel op peil'); },
+  get werkbank() { return tx('Koelwerkbank bijvullen'); },
+  get werkblad() { return tx('Toppings bijvullen'); },
+  get magazijn() { return tx('Magazijn op peil (maandag)'); },
 };
 
 export interface KoelcelCheckItem {

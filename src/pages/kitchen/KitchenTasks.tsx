@@ -1,4 +1,5 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { taalTag } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { KitchenLayout } from '@/components/kitchen/KitchenLayout';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -11,8 +12,7 @@ import { EmptyState } from '@/components/kitchen/EmptyState';
 import { devLog } from "@/lib/devLog";
 
 export default function KitchenTasks() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   // TODO: Replace with actual data from useKitchenTasks hook
   const todayTasks: any[] = [];
   const weekTasks: any[] = [];
@@ -37,8 +37,8 @@ export default function KitchenTasks() {
       return (
         <EmptyState
           icon={CheckSquare}
-          title={mt("Geen taken")}
-          description={mt("Alle taken zijn voltooid of er zijn nog geen taken toegevoegd")}
+          title={tx('Geen taken')}
+          description={tx('Alle taken zijn voltooid of er zijn nog geen taken toegevoegd')}
         />
       );
     }
@@ -66,9 +66,9 @@ export default function KitchenTasks() {
                     {task.title}
                   </h3>
                   <Badge className={getCategoryColor(task.category)}>
-                    {task.category === 'cleaning' && 'Schoonmaak'}
-                    {task.category === 'maintenance' && 'Onderhoud'}
-                    {task.category === 'prep' && 'Voorbereiden'}
+                    {task.category === 'cleaning' && tx('Schoonmaak')}
+                    {task.category === 'maintenance' && tx('Onderhoud')}
+                    {task.category === 'prep' && tx('Voorbereiden')}
                   </Badge>
                 </div>
                 {task.description && (
@@ -77,7 +77,7 @@ export default function KitchenTasks() {
                 <div className="flex items-center gap-4 text-xs text-muted-foreground">
                   {task.due_date && (
                     <span>
-                      📅 {new Date(task.due_date).toLocaleDateString('nl-NL')}
+                      📅 {new Date(task.due_date).toLocaleDateString(taalTag())}
                     </span>
                   )}
                   {task.assigned_to && <span>👤 {task.assigned_to.email}</span>}
@@ -92,19 +92,21 @@ export default function KitchenTasks() {
   };
 
   return (
-    <KitchenLayout title={mt("Taken")} subtitle={mt("Schoonmaak & onderhoud")}>
+    <KitchenLayout title={tx('Taken')} subtitle={tx('Schoonmaak & onderhoud')}>
       <div className="space-y-6">
         <div className="flex justify-end">
           <Button className="bg-primary hover:bg-primary-hover">
-            <Plus className="h-4 w-4 mr-2" />{mt("\n            Nieuwe taak\n          ")}</Button>
+            <Plus className="h-4 w-4 mr-2" />
+            {tx('Nieuwe taak')}
+          </Button>
         </div>
 
         <Tabs defaultValue="today" className="space-y-6">
           <TabsList className="grid w-full grid-cols-4 bg-card">
-            <TabsTrigger value="today">{mt("Vandaag")}</TabsTrigger>
-            <TabsTrigger value="week">{mt("Deze week")}</TabsTrigger>
-            <TabsTrigger value="cleaning">{mt("Schoonmaak")}</TabsTrigger>
-            <TabsTrigger value="maintenance">{mt("Onderhoud")}</TabsTrigger>
+            <TabsTrigger value="today">{tx('Vandaag')}</TabsTrigger>
+            <TabsTrigger value="week">{tx('Deze week')}</TabsTrigger>
+            <TabsTrigger value="cleaning">{tx('Schoonmaak')}</TabsTrigger>
+            <TabsTrigger value="maintenance">{tx('Onderhoud')}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="today">{renderTaskList(todayTasks)}</TabsContent>

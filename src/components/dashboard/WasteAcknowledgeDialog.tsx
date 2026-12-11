@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -15,8 +15,7 @@ interface Props {
 }
 
 export function WasteAcknowledgeDialog({ pickupId, open, onOpenChange, onDone }: Props) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [reason, setReason] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -34,7 +33,7 @@ export function WasteAcknowledgeDialog({ pickupId, open, onOpenChange, onDone }:
       .eq('id', pickupId);
     setSaving(false);
     if (error) {
-      toast.error(mt("Kon niet opslaan"));
+      toast.error(tx('Kon niet opslaan'));
       return;
     }
     setReason('');
@@ -46,22 +45,26 @@ export function WasteAcknowledgeDialog({ pickupId, open, onOpenChange, onDone }:
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[650px]">
         <DialogHeader>
-          <DialogTitle>{mt("Melding wegklikken")}</DialogTitle>
-          <DialogDescription>{mt("\n            Geef een korte reden waarom de container niet aan de weg is gezet. Dit wordt gelogd voor audit.\n          ")}</DialogDescription>
+          <DialogTitle>{tx('Melding wegklikken')}</DialogTitle>
+          <DialogDescription>
+            {tx('Geef een korte reden waarom de container niet aan de weg is gezet. Dit wordt gelogd voor audit.')}
+          </DialogDescription>
         </DialogHeader>
         <div className="space-y-3 py-2">
-          <Label htmlFor="reason">{mt("Reden")}</Label>
+          <Label htmlFor="reason">{tx('Reden')}</Label>
           <Textarea
             id="reason"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            placeholder="bv. container was nog leeg, vergeten maar niet meer nodig…"
+            placeholder={tx('bv. container was nog leeg, vergeten maar niet meer nodig…')}
             rows={4}
           />
         </div>
         <div className="flex justify-end gap-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>{mt("Annuleren")}</Button>
-          <Button onClick={handleSubmit} disabled={saving || reason.trim().length < 3}>{mt("\n            Opslaan\n          ")}</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>{tx('Annuleren')}</Button>
+          <Button onClick={handleSubmit} disabled={saving || reason.trim().length < 3}>
+            {tx('Opslaan')}
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

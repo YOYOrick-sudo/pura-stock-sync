@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -15,9 +15,9 @@ import {
 type Lid = { email: string; naam: string | null; heeft_user: boolean; bevestigd: boolean };
 
 function statusLabel(l: Lid) {
-  if (l.bevestigd) return { tekst: 'heeft account', variant: 'default' as const };
-  if (l.heeft_user) return { tekst: 'uitgenodigd', variant: 'secondary' as const };
-  return { tekst: 'nog geen account', variant: 'outline' as const };
+  if (l.bevestigd) return { tekst: tx('heeft account'), variant: 'default' as const };
+  if (l.heeft_user) return { tekst: tx('uitgenodigd'), variant: 'secondary' as const };
+  return { tekst: tx('nog geen account'), variant: 'outline' as const };
 }
 
 async function foutUitRespons(error: unknown): Promise<{ status?: number; code?: string }> {
@@ -30,8 +30,7 @@ async function foutUitRespons(error: unknown): Promise<{ status?: number; code?:
 }
 
 export function MtLedenUitnodigen() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const queryClient = useQueryClient();
   const [bevestig, setBevestig] = useState<Lid | null>(null);
 
@@ -52,24 +51,24 @@ export function MtLedenUitnodigen() {
       if (error) throw error;
     },
     onSuccess: (_d, email) => {
-      toast.success(`Uitnodiging verstuurd naar ${email}`);
+      toast.success(tx('Uitnodiging verstuurd naar {{v0}}', { v0: email }));
       queryClient.invalidateQueries({ queryKey: ['mt-leden-status'] });
     },
     onError: async (error) => {
       const { status, code } = await foutUitRespons(error);
-      if (status === 409) toast.error(mt("Heeft al een account"));
-      else toast.error(mt("Uitnodigen is niet gelukt"), { description: code });
+      if (status === 409) toast.error(tx('Heeft al een account'));
+      else toast.error(tx('Uitnodigen is niet gelukt'), { description: code });
       queryClient.invalidateQueries({ queryKey: ['mt-leden-status'] });
     },
   });
 
   return (
     <Card className="p-4 md:p-6 space-y-3">
-      <h2 className="text-base font-semibold">{mt("MT-leden uitnodigen")}</h2>
+      <h2 className="text-base font-semibold">{tx('MT-leden uitnodigen')}</h2>
       {isLoading ? (
         <div className="flex justify-center py-4"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
       ) : isError ? (
-        <p className="text-sm text-muted-foreground">{mt("Status kon niet worden opgehaald.")}</p>
+        <p className="text-sm text-muted-foreground">{tx('Status kon niet worden opgehaald.')}</p>
       ) : (
         <ul className="divide-y">
           {leden.map((l) => {
@@ -89,7 +88,9 @@ export function MtLedenUitnodigen() {
                 >
                   {uitnodigen.isPending && uitnodigen.variables === l.email
                     ? <Loader2 className="h-4 w-4 animate-spin" />
-                    : <Mail className="h-4 w-4" />}{mt("\n                  Nodig uit\n                ")}</Button>
+                    : <Mail className="h-4 w-4" />}
+                  {tx('Nodig uit')}
+                </Button>
               </li>
             );
           })}
@@ -99,15 +100,19 @@ export function MtLedenUitnodigen() {
       <AlertDialog open={!!bevestig} onOpenChange={(o) => !o && setBevestig(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{mt("Uitnodiging versturen")}</AlertDialogTitle>
-            <AlertDialogDescription>{mt("\n              Er gaat een mail naar ")}{bevestig?.email}{mt(" met een link om een wachtwoord te kiezen. Versturen?\n            ")}</AlertDialogDescription>
+            <AlertDialogTitle>{tx('Uitnodiging versturen')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {tx('Er gaat een mail naar {{v0}} met een link om een wachtwoord te kiezen. Versturen?', { v0: bevestig?.email })}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="min-h-[44px]">{mt("Annuleren")}</AlertDialogCancel>
+            <AlertDialogCancel className="min-h-[44px]">{tx('Annuleren')}</AlertDialogCancel>
             <AlertDialogAction
               className="min-h-[44px]"
               onClick={() => { if (bevestig) uitnodigen.mutate(bevestig.email); setBevestig(null); }}
-            >{mt("\n              Versturen\n            ")}</AlertDialogAction>
+            >
+              {tx('Versturen')}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -1,4 +1,5 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { dagKort } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -14,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { useMagLoonkostenZien } from '@/hooks/useMagLoonkostenZien';
-import { vestigingenVan, type Periode, type Vestiging, type VestKeuze, EUR2 } from './types';
+import { intervalLabel, vestigingenVan, type Periode, type Vestiging, type VestKeuze, EUR2 } from './types';
 
 interface Props { periode: Periode; vestigingKeuze: VestKeuze; van: string; tot: string }
 
@@ -45,7 +46,7 @@ function bucketLabel(iso: string, gran: 'dag' | 'week' | 'maand'): string {
   if (isNaN(d.getTime()) || d.getFullYear() < 2000) return '—';
   if (gran === 'maand') return `${MND_NL[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
   if (gran === 'week') return `w${weeknr(d)}`;
-  return `${DAG_NL[d.getDay()]} ${d.getDate()}`;
+  return `${dagKort(DAG_NL[d.getDay()])} ${d.getDate()}`;
 }
 
 
@@ -61,8 +62,7 @@ type DataPunt = {
 };
 
 export function CijfersLoonkostenDoelGrafiek({ vestigingKeuze, van, tot }: Props) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const magLoon = useMagLoonkostenZien();
   const vestigingen = vestigingenVan(vestigingKeuze);
   const gran = granVoor(van, tot);
@@ -180,28 +180,28 @@ export function CijfersLoonkostenDoelGrafiek({ vestigingKeuze, van, tot }: Props
 
   const subtitle =
     doelen.length === 1
-      ? `${gran === 'dag' ? 'per dag' : gran === 'week' ? 'per week' : 'per maand'} · doel ${doelen[0].waarde}%`
-      : `${gran === 'dag' ? 'per dag' : gran === 'week' ? 'per week' : 'per maand'} · doelen per vestiging`;
+      ? tx('{{interval}} · doel {{doel}}%', { interval: intervalLabel(gran), doel: doelen[0].waarde })
+      : tx('{{interval}} · doelen per vestiging', { interval: intervalLabel(gran) });
 
   return (
     <div className="rounded-[20px] border border-border bg-card shadow-card cj-card-in p-5">
       <div className="flex items-baseline justify-between mb-3 gap-2">
         <div className="flex items-center gap-2">
           <Target className="w-4 h-4 text-muted-foreground" />
-          <h3 className="text-sm font-semibold text-foreground">{mt("Loonkosten-% vs doel")}</h3>
+          <h3 className="text-sm font-semibold text-foreground">{tx('Loonkosten-% vs doel')}</h3>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground">{subtitle}</span>
           {isOwner && (
             <Popover open={popOpen} onOpenChange={setPopOpen}>
               <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={mt("Doel aanpassen")}>
+                <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={tx('Doel aanpassen')}>
                   <Pencil className="w-3.5 h-3.5" />
                 </Button>
               </PopoverTrigger>
               <PopoverContent align="end" className="w-72">
                 <div className="space-y-3">
-                  <div className="text-sm font-medium">{mt("Loonkosten-doel (%)")}</div>
+                  <div className="text-sm font-medium">{tx('Loonkosten-doel (%)')}</div>
                   {(['Midsland', 'West'] as Vestiging[]).map((v) => (
                     <DoelInput
                       key={v}
@@ -209,12 +209,14 @@ export function CijfersLoonkostenDoelGrafiek({ vestigingKeuze, van, tot }: Props
                       huidig={doelPerVest[v]}
                       onSaved={async () => {
                         await qc.invalidateQueries({ queryKey: ['cijfers-instellingen-doel'] });
-                        toast({ title: mt("Doel opgeslagen") });
+                        toast({ title: tx('Doel opgeslagen') });
                       }}
-                      onError={(m) => toast({ title: mt("Opslaan mislukt"), description: m, variant: 'destructive' })}
+                      onError={(m) => toast({ title: tx('Opslaan mislukt'), description: m, variant: 'destructive' })}
                     />
                   ))}
-                  <p className="text-[11px] text-muted-foreground">{mt("\n                    Zelfde waarde wordt later gebruikt voor loonkosten-alerts.\n                  ")}</p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {tx('Zelfde waarde wordt later gebruikt voor loonkosten-alerts.')}
+                  </p>
                 </div>
               </PopoverContent>
             </Popover>
@@ -225,7 +227,7 @@ export function CijfersLoonkostenDoelGrafiek({ vestigingKeuze, van, tot }: Props
       {q.isLoading ? (
         <Skeleton className="h-[280px] w-full" />
       ) : data.length === 0 ? (
-        <EmptyState icon={Target} title={mt("Geen data")} description={mt("Geen dagen met omzet in deze periode.")} />
+        <EmptyState icon={Target} title={tx('Geen data')} description={tx('Geen dagen met omzet in deze periode.')} />
       ) : (
         <div style={{ width: '100%', height: 300 }}>
           <ResponsiveContainer width="100%" height="100%">
@@ -299,8 +301,7 @@ function DoelInput({
   vestiging: Vestiging; huidig: number;
   onSaved: () => void; onError: (m: string) => void;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [waarde, setWaarde] = useState<string>(String(huidig));
   const [saving, setSaving] = useState(false);
   const gewijzigd = Number(waarde) !== huidig && waarde !== '';
@@ -340,7 +341,7 @@ function DoelInput({
         }}
         className="h-8"
       >
-        {saving ? '…' : mt("Opslaan")}
+        {saving ? '…' : tx('Opslaan')}
       </Button>
     </div>
   );
@@ -350,8 +351,7 @@ function TT({ active, payload }: {
   active?: boolean;
   payload?: Array<{ payload?: DataPunt }>;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   if (!active || !payload?.length) return null;
   const d = payload[0]?.payload;
   if (!d) return null;
@@ -363,7 +363,7 @@ function TT({ active, payload }: {
     }}>
       <div style={{ fontSize: 11.5, color: 'hsl(var(--muted-foreground))', marginBottom: 6 }}>{d.label}</div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
-        <span style={{ fontSize: 11.5, color: 'hsl(var(--muted-foreground))' }}>{mt("Loonkosten-%")}</span>
+        <span style={{ fontSize: 11.5, color: 'hsl(var(--muted-foreground))' }}>{tx('Loonkosten-%')}</span>
         <span style={{
           fontSize: 14, fontWeight: 700, fontVariantNumeric: 'tabular-nums',
           color: d.status === 'slecht' ? KLEUR_SLECHT : KLEUR_GOED,
@@ -383,7 +383,8 @@ function TT({ active, payload }: {
             <span style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
               {v.pct === null ? '—' : `${v.pct.toFixed(1).replace('.', ',')}%`}
             </span>
-            <span style={{ color: 'hsl(var(--muted-foreground))', fontSize: 10 }}>{mt("\n              (doel ")}{v.doel}%)
+            <span style={{ color: 'hsl(var(--muted-foreground))', fontSize: 10 }}>
+              {tx('(doel {{v0}}%)', { v0: v.doel })}
             </span>
           </div>
         ))}
@@ -391,11 +392,11 @@ function TT({ active, payload }: {
           display: 'flex', justifyContent: 'space-between', paddingTop: 6, marginTop: 4,
           borderTop: '1px dashed hsl(var(--border))', fontSize: 11,
         }}>
-          <span style={{ color: 'hsl(var(--muted-foreground))' }}>{mt("Omzet")}</span>
+          <span style={{ color: 'hsl(var(--muted-foreground))' }}>{tx('Omzet')}</span>
           <span style={{ fontVariantNumeric: 'tabular-nums' }}>{EUR2.format(d.totOmzet)}</span>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11 }}>
-          <span style={{ color: 'hsl(var(--muted-foreground))' }}>{mt("Loonkosten")}</span>
+          <span style={{ color: 'hsl(var(--muted-foreground))' }}>{tx('Loonkosten')}</span>
           <span style={{ fontVariantNumeric: 'tabular-nums' }}>{EUR2.format(d.totLoonkosten)}</span>
         </div>
       </div>

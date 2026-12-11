@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 import { Component, type ReactNode } from 'react';
 import { devError } from '@/lib/devLog';
 
@@ -21,15 +22,15 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     if (this.state.fout) {
       return (
         <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background p-6 text-center">
-          <p className="text-lg font-semibold">Er ging iets mis</p>
+          <p className="text-lg font-semibold">{tx('Er ging iets mis')}</p>
           <p className="text-sm text-muted-foreground">
-            Het scherm liep vast. Ververs de app en probeer het opnieuw.
+            {tx('Het scherm liep vast. Ververs de app en probeer het opnieuw.')}
           </p>
           <button
             onClick={() => window.location.reload()}
             className="min-h-[44px] rounded-polar-lg bg-primary px-6 text-sm font-medium text-primary-foreground"
           >
-            Ververs de app
+            {tx('Ververs de app')}
           </button>
         </div>
       );

@@ -1,4 +1,5 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { taalTag } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SidebarLayout } from '@/components/SidebarLayout';
 import { Card } from '@/components/ui/card';
@@ -49,8 +50,7 @@ const STATUS_KLEUR: Record<string, string> = {
 };
 
 export default function VoorraadBestellen() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const { userLocation } = useUserLocation();
   const navigate = useNavigate();
@@ -76,7 +76,7 @@ export default function VoorraadBestellen() {
   if (!userLocation) {
     return (
       <SidebarLayout>
-        <div className="p-6 text-muted-foreground">{mt("Vestiging onbekend.")}</div>
+        <div className="p-6 text-muted-foreground">{tx('Vestiging onbekend.')}</div>
       </SidebarLayout>
     );
   }
@@ -86,7 +86,7 @@ export default function VoorraadBestellen() {
       <div className={isMobile ? 'page-stack min-w-0 max-w-full !p-0 pb-24' : 'page-stack max-w-5xl pb-24'}>
         <div className={isMobile ? 'flex min-w-0 items-center gap-2' : 'flex items-center gap-3'}>
           {route && (
-            <Button variant="ghost" size={isMobile ? 'touch-icon' : 'icon'} onClick={() => setRouteKey(null)} aria-label={mt("Terug")}>
+            <Button variant="ghost" size={isMobile ? 'touch-icon' : 'icon'} onClick={() => setRouteKey(null)} aria-label={tx('Terug')}>
               <ArrowLeft className="h-5 w-5" />
             </Button>
           )}
@@ -94,7 +94,7 @@ export default function VoorraadBestellen() {
             {route && <h2 className={isMobile ? 'truncate font-semibold text-foreground' : 'text-lg font-semibold text-foreground'}>{route.naam}</h2>}
             <p className="text-sm text-muted-foreground">
               {userLocation} ·{' '}
-              {new Date(`${datum}T12:00:00`).toLocaleDateString('nl-NL', {
+              {new Date(`${datum}T12:00:00`).toLocaleDateString(taalTag(), {
                 weekday: 'long',
                 day: 'numeric',
                 month: 'long',
@@ -103,19 +103,23 @@ export default function VoorraadBestellen() {
           </div>
           {!route && (
             <Button variant="outline" className="h-11" onClick={() => setExtraOpen(true)}>
-              <Plus className="h-4 w-4 mr-2" />{mt("\n              Extra\n            ")}</Button>
+              <Plus className="h-4 w-4 mr-2" />
+              {tx('Extra')}
+            </Button>
           )}
         </div>
 
         {!route && (
           <>
-            {isLoading && <Card className="p-4 text-sm">{mt("Laden…")}</Card>}
+            {isLoading && <Card className="p-4 text-sm">{tx('Laden…')}</Card>}
             {!isLoading && routes.length === 0 && (
-              <Card className="p-4 text-sm text-muted-foreground">{mt("\n                Nog geen routes ingesteld. Voeg leveranciers en besteldagen toe via Instellingen → Voorraadketen.\n              ")}</Card>
+              <Card className="p-4 text-sm text-muted-foreground">
+                {tx('Nog geen routes ingesteld. Voeg leveranciers en besteldagen toe via Instellingen → Voorraadketen.')}
+              </Card>
             )}
 
             {routes.some((r) => r.vandaag) && (
-              <h2 className="text-sm font-medium text-muted-foreground pt-2">{mt("Vandaag aan de beurt")}</h2>
+              <h2 className="text-sm font-medium text-muted-foreground pt-2">{tx('Vandaag aan de beurt')}</h2>
             )}
             <div className="space-y-2">
               {routes
@@ -126,7 +130,7 @@ export default function VoorraadBestellen() {
             </div>
 
             {routes.some((r) => !r.vandaag) && (
-              <h2 className="text-sm font-medium text-muted-foreground pt-4">{mt("Overige routes")}</h2>
+              <h2 className="text-sm font-medium text-muted-foreground pt-4">{tx('Overige routes')}</h2>
             )}
             <div className="space-y-2">
               {routes
@@ -160,6 +164,7 @@ export default function VoorraadBestellen() {
 }
 
 function RouteKaart({ route, onClick }: { route: DashboardRoute; onClick: () => void }) {
+  useTaalVersie();
   const isMobile = useIsMobile();
   return (
     <button onClick={onClick} className="w-full text-left">
@@ -173,9 +178,9 @@ function RouteKaart({ route, onClick }: { route: DashboardRoute; onClick: () => 
           <div className="font-medium truncate">{route.naam}</div>
           <div className={isMobile ? 'truncate text-xs text-muted-foreground' : 'text-xs text-muted-foreground'}>
             {telwoord(route.artikelen, 'artikel', 'artikelen')}
-            {route.deadline ? ` · deadline ${route.deadline.slice(0, 5)}` : ''}
-            {route.conceptRegels > 0 ? ` · ${route.conceptRegels} op het voorstel` : ''}
-            {route.onderweg > 0 ? ` · ${route.onderweg} onderweg` : ''}
+            {route.deadline ? tx('· deadline {{v0}}', { v0: route.deadline.slice(0, 5) }) : ''}
+            {route.conceptRegels > 0 ? tx('· {{v0}} op het voorstel', { v0: route.conceptRegels }) : ''}
+            {route.onderweg > 0 ? tx('· {{v0}} onderweg', { v0: route.onderweg }) : ''}
           </div>
         </div>
         <Badge className={`${STATUS_KLEUR[route.status]} border-0${isMobile ? ' shrink-0 whitespace-nowrap' : ''}`}>{ROUTE_STATUS_LABEL[route.status]}</Badge>
@@ -197,8 +202,7 @@ function RouteDetail({
   onVernieuw: () => void;
   onNaarOnderweg: () => void;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const { data: telronde } = useTelronde(vestiging, route as any, datum);
   const { data: artikelen = [], isLoading } = useRouteArtikelen(vestiging, route as any);
@@ -235,7 +239,7 @@ function RouteDetail({
         const nieuw = await startRonde.mutateAsync({ vestiging, route: route as any, datum });
         rondeId = nieuw.id;
       } catch (e: any) {
-        toast.error(mt("Tellen starten mislukt"), { description: e.message });
+        toast.error(tx('Tellen starten mislukt'), { description: e.message });
         return;
       }
     }
@@ -246,21 +250,21 @@ function RouteDetail({
       await saveRegel.mutateAsync({ telrondeId: rondeId!, artikel, aantal });
       onVernieuw();
     } catch (e: any) {
-      toast.error(mt("Opslaan mislukt"), { description: e.message });
+      toast.error(tx('Opslaan mislukt'), { description: e.message });
     }
   };
 
   const klaarMetTellen = async () => {
     if (!telronde?.id) {
-      toast.error(mt("Er is nog niets geteld"));
+      toast.error(tx('Er is nog niets geteld'));
       return;
     }
     try {
       await afronden.mutateAsync({ telrondeId: telronde.id, vestiging, datum });
-      toast.success(mt("Telling afgerond — bekijk het voorstel"));
+      toast.success(tx('Telling afgerond — bekijk het voorstel'));
       onVernieuw();
     } catch (e: any) {
-      toast.error(mt("Afronden mislukt"), { description: e.message });
+      toast.error(tx('Afronden mislukt'), { description: e.message });
     }
   };
 
@@ -269,16 +273,17 @@ function RouteDetail({
       <Card className="p-4 space-y-2">
         <div className={isMobile ? 'flex min-w-0 flex-wrap items-center justify-between gap-2 text-sm' : 'flex items-center justify-between text-sm'}>
           <span>
-            {geteld}{mt(" van ")}{artikelen.length}{mt(" geteld\n          ")}</span>
+            {tx('{{v0}} van {{v1}} geteld', { v0: geteld, v1: artikelen.length })}
+          </span>
           <Badge className={`${STATUS_KLEUR[route.status]} border-0`}>{ROUTE_STATUS_LABEL[route.status]}</Badge>
         </div>
         <Progress value={voortgang} />
         <p className="text-xs text-muted-foreground">
           {afgerond
             ? dicht
-              ? mt("Deze ronde is besteld en daarmee klaar. Nieuw tellen start een nieuwe ronde.")
-              : mt("Telling afgerond. Hieronder staat het voorstel.")
-            : mt("Vul in wat er nog staat. Klaar? Rond de telling onderaan af.")}
+              ? tx('Deze ronde is besteld en daarmee klaar. Nieuw tellen start een nieuwe ronde.')
+              : tx('Telling afgerond. Hieronder staat het voorstel.')
+            : tx('Vul in wat er nog staat. Klaar? Rond de telling onderaan af.')}
         </p>
         {afgerond && !dicht && (
           <Button
@@ -289,16 +294,20 @@ function RouteDetail({
               heropenen
                 .mutateAsync(telronde.id)
                 .then(() => onVernieuw())
-                .catch((e) => toast.error(mt("Verder tellen mislukt"), { description: e.message }))
+                .catch((e) => toast.error(tx('Verder tellen mislukt'), { description: e.message }))
             }
-          >{mt("\n            Verder tellen\n          ")}</Button>
+          >
+            {tx('Verder tellen')}
+          </Button>
         )}
       </Card>
 
 
-      {isLoading && <Card className="p-4 text-sm">{mt("Laden…")}</Card>}
+      {isLoading && <Card className="p-4 text-sm">{tx('Laden…')}</Card>}
       {!isLoading && artikelen.length === 0 && (
-        <Card className="p-4 text-sm text-muted-foreground">{mt("\n          Geen artikelen op deze route. Koppel ze via Instellingen → Voorraadketen.\n        ")}</Card>
+        <Card className="p-4 text-sm text-muted-foreground">
+          {tx('Geen artikelen op deze route. Koppel ze via Instellingen → Voorraadketen.')}
+        </Card>
       )}
 
       <div className="space-y-2">
@@ -308,11 +317,14 @@ function RouteDetail({
             <Card key={a.artikel_id} className={isMobile ? 'flex min-h-12 min-w-0 items-center gap-2 p-3' : 'p-3 flex items-center gap-3'}>
               <div className="flex-1 min-w-0">
                 <div className="font-medium truncate">{a.naam}</div>
-                <div className="text-xs text-muted-foreground">{mt("\n                  Bestelgrens ")}{a.min_voorraad}{mt(" · aanvullen tot ")}{a.max_voorraad} {a.basis_eenheid_code}
+                <div className="text-xs text-muted-foreground">
+                  {tx('Bestelgrens {{v0}} · aanvullen tot {{v1}} {{v2}}', { v0: a.min_voorraad, v1: a.max_voorraad, v2: a.basis_eenheid_code })}
                 </div>
                 {a.conversie_ontbreekt && (
                   <div className={isMobile ? 'mt-1 flex items-center gap-1 break-words text-xs text-amber-600' : 'flex items-center gap-1 text-xs text-amber-600 mt-1'}>
-                    <AlertTriangle className={isMobile ? 'h-4 w-4 shrink-0' : 'h-4 w-4'} />{mt("\n                    Omrekening ontbreekt — staat op de fixlijst\n                  ")}</div>
+                    <AlertTriangle className={isMobile ? 'h-4 w-4 shrink-0' : 'h-4 w-4'} />
+                    {tx('Omrekening ontbreekt — staat op de fixlijst')}
+                  </div>
                 )}
               </div>
               <div className={isMobile ? 'flex shrink-0 items-center gap-1' : 'flex items-center gap-2'}>
@@ -339,30 +351,36 @@ function RouteDetail({
           className="w-full h-14"
           disabled={afronden.isPending || geteld === 0}
           onClick={klaarMetTellen}
-        >{mt("\n          Klaar met tellen\n        ")}</Button>
+        >
+          {tx('Klaar met tellen')}
+        </Button>
       )}
       {!afgerond && geteld > 0 && nietGeteld.length > 0 && (
         <p className="text-xs text-muted-foreground text-center">
-          {telwoord(nietGeteld.length, 'artikel', 'artikelen')}{mt(" nog niet geteld — die blijven straks als \"niet geteld\" staan.\n        ")}</p>
+          {tx('{{v0}} nog niet geteld — die blijven straks als "niet geteld" staan.', { v0: telwoord(nietGeteld.length, 'artikel', 'artikelen') })}
+        </p>
       )}
 
       {afgerond && (
       <Card className="p-4 space-y-3">
 
         <div className={isMobile ? 'flex flex-wrap items-center justify-between gap-2' : 'flex items-center justify-between'}>
-          <h2 className="font-semibold">{mt("Wat wordt besteld")}</h2>
+          <h2 className="font-semibold">{tx('Wat wordt besteld')}</h2>
           {concept?.leverdatum && (
-            <span className="text-sm text-muted-foreground">{mt("\n              levering ")}{new Date(`${concept.leverdatum}T12:00:00`).toLocaleDateString('nl-NL', {
+            <span className="text-sm text-muted-foreground">
+              {tx('levering {{v0}}', { v0: new Date(`${concept.leverdatum}T12:00:00`).toLocaleDateString(taalTag(), {
                 weekday: 'short',
                 day: 'numeric',
                 month: 'short',
-              })}
+              }) })}
             </span>
           )}
         </div>
 
         {!concept && (
-          <p className="text-sm text-muted-foreground">{mt("\n            Nog niets nodig op deze route — alles zit boven de bestelgrens.\n          ")}</p>
+          <p className="text-sm text-muted-foreground">
+            {tx('Nog niets nodig op deze route — alles zit boven de bestelgrens.')}
+          </p>
         )}
 
         {concept?.regels.map((r) => (
@@ -370,8 +388,8 @@ function RouteDetail({
             <div className="flex-1 min-w-0">
               <div className="truncate">{r.omschrijving}</div>
               <div className="text-xs text-muted-foreground">
-                {r.bron === 'handmatig' ? mt("Handmatig toegevoegd") : mt("Voorstel")}
-                {r.handmatig_aangepast && r.bron !== 'handmatig' ? mt(" · aangepast") : ''}
+                {r.bron === 'handmatig' ? tx('Handmatig toegevoegd') : tx('Voorstel')}
+                {r.handmatig_aangepast && r.bron !== 'handmatig' ? tx('· aangepast') : ''}
               </div>
             </div>
             <Input
@@ -384,7 +402,7 @@ function RouteDetail({
                 if (!Number.isFinite(waarde) || waarde === r.aantal) return;
                 wijzigAantal
                   .mutateAsync({ type: concept.type, regelId: r.id, aantal: waarde })
-                  .catch((err) => toast.error(mt("Aanpassen mislukt"), { description: err.message }));
+                  .catch((err) => toast.error(tx('Aanpassen mislukt'), { description: err.message }));
               }}
             />
             <span className={isMobile ? 'w-8 shrink-0 break-words text-xs text-muted-foreground' : 'w-12 text-sm text-muted-foreground'}>{r.eenheid}</span>
@@ -396,16 +414,18 @@ function RouteDetail({
                 onClick={() =>
                   verwijderRegel
                     .mutateAsync({ type: concept.type, regelId: r.id })
-                    .catch((err) => toast.error(mt("Verwijderen mislukt"), { description: err.message }))
+                    .catch((err) => toast.error(tx('Verwijderen mislukt'), { description: err.message }))
                 }
-              >{mt("\n                Weg\n              ")}</Button>
+              >
+                {tx('Weg')}
+              </Button>
             )}
           </div>
         ))}
 
         {concept && nietGeteld.length > 0 && (
           <div className="rounded-polar bg-amber-50 dark:bg-amber-950/30 p-3 text-xs">
-            <span className="font-medium">{mt("Nog niet geteld (")}{nietGeteld.length}): </span>
+            <span className="font-medium">{tx('Nog niet geteld ({{v0}}):', { v0: nietGeteld.length })} </span>
             {nietGeteld.join(', ')}
           </div>
         )}
@@ -423,9 +443,10 @@ function RouteDetail({
                   onVernieuw();
                   onNaarOnderweg();
                 })
-                .catch((e) => toast.error(mt("Versturen mislukt"), { description: e.message }))
+                .catch((e) => toast.error(tx('Versturen mislukt'), { description: e.message }))
             }
-          >{mt("\n            Stuur naar ")}{concept.titel}
+          >
+            {tx('Stuur naar {{v0}}', { v0: concept.titel })}
           </Button>
         )}
 
@@ -440,12 +461,14 @@ function RouteDetail({
                   try {
                     await navigator.clipboard.writeText(bestellijstTekst(concept, vestiging));
                     setGekopieerd(true);
-                    toast.success(mt("Bestellijst gekopieerd — plak hem in de portal of de mail"));
+                    toast.success(tx('Bestellijst gekopieerd — plak hem in de portal of de mail'));
                   } catch {
-                    toast.error(mt("Kopiëren mislukt — selecteer de lijst handmatig"));
+                    toast.error(tx('Kopiëren mislukt — selecteer de lijst handmatig'));
                   }
                 }}
-              >{mt("\n                Kopieer bestellijst\n              ")}</Button>
+              >
+                {tx('Kopieer bestellijst')}
+              </Button>
             ) : (
               <Button
                 size="lg"
@@ -455,13 +478,15 @@ function RouteDetail({
                   besteldMarkeren
                     .mutateAsync(concept.id)
                     .then(() => {
-                      toast.success(mt("Genoteerd als besteld"));
+                      toast.success(tx('Genoteerd als besteld'));
                       onVernieuw();
                       onNaarOnderweg();
                     })
-                    .catch((e) => toast.error(mt("Markeren mislukt"), { description: e.message }))
+                    .catch((e) => toast.error(tx('Markeren mislukt'), { description: e.message }))
                 }
-              >{mt("\n                Gemarkeerd als besteld\n              ")}</Button>
+              >
+                {tx('Gemarkeerd als besteld')}
+              </Button>
             )}
           </div>
         )}
@@ -480,18 +505,21 @@ function RouteDetail({
                     onVernieuw();
                     onNaarOnderweg();
                   })
-                  .catch((e) => toast.error(mt("Versturen mislukt"), { description: e.message }))
+                  .catch((e) => toast.error(tx('Versturen mislukt'), { description: e.message }))
               }
-            >{mt("\n              Verstuur naar ")}{concept.titel}
+            >
+              {tx('Verstuur naar {{v0}}', { v0: concept.titel })}
             </Button>
             {!isBeheerder && (
-              <p className="text-xs text-muted-foreground text-center">{mt("Een manager verstuurt deze bestelling.")}</p>
+              <p className="text-xs text-muted-foreground text-center">{tx('Een manager verstuurt deze bestelling.')}</p>
             )}
           </div>
         )}
 
         {concept && concept.type === 'inkoop' && !['portal', 'mail', 'api'].includes(route.kanaal ?? '') && (
-          <div className="text-sm text-muted-foreground">{mt("\n            Er staat nog geen bestelkanaal bij deze leverancier. Stel dat in via Instellingen → Voorraadketen.\n          ")}</div>
+          <div className="text-sm text-muted-foreground">
+            {tx('Er staat nog geen bestelkanaal bij deze leverancier. Stel dat in via Instellingen → Voorraadketen.')}
+          </div>
         )}
       </Card>
       )}

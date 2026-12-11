@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { differenceInCalendarDays, parseISO } from "date-fns";
 import type { Person, PersoneelHousing } from "@/types/personeel";
 import { getTextColorForBg } from "@/lib/personeel-utils";
@@ -20,8 +20,7 @@ interface PlanningBlockProps {
 }
 
 export function PlanningBlock({ person, housing, windowStart, cellWidth, rowHeight, locationName, locationColor, onEdit }: PlanningBlockProps) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const start = parseISO(person.start_date);
   const end = parseISO(person.end_date);
   const offsetDays = Math.max(0, differenceInCalendarDays(start, windowStart));
@@ -57,11 +56,11 @@ export function PlanningBlock({ person, housing, windowStart, cellWidth, rowHeig
           <div className="text-sm text-muted-foreground">{formatPeriod(person.start_date, person.end_date)}</div>
           <div className="flex items-center gap-2 text-sm">
             <span className="inline-block w-3 h-3 rounded-full" style={{ backgroundColor: housing?.color ?? "#9CA3AF" }} />
-            <span>{housing?.name ?? "Geen slaapplek"}</span>
+            <span>{housing?.name ?? tx('Geen slaapplek')}</span>
           </div>
           {locationName && <div className="text-sm">{locationName}</div>}
           {person.days_per_week && (
-            <div className="text-sm">{telwoord(person.days_per_week, 'dag', 'dagen')}{mt(" per week")}</div>
+            <div className="text-sm">{tx('{{v0}} per week', { v0: telwoord(person.days_per_week, 'dag', 'dagen') })}</div>
           )}
           {person.notes && (
             <div className="text-sm text-muted-foreground border-t pt-2 mt-2">{person.notes}</div>
@@ -74,7 +73,9 @@ export function PlanningBlock({ person, housing, windowStart, cellWidth, rowHeig
                 className="w-full"
                 onClick={() => onEdit(person)}
               >
-                <Pencil className="h-3.5 w-3.5 mr-1.5" />{mt("\n                Bewerken\n              ")}</Button>
+                <Pencil className="h-3.5 w-3.5 mr-1.5" />
+                {tx('Bewerken')}
+              </Button>
             </div>
           )}
         </div>

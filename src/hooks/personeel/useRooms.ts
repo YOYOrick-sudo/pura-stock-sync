@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 import { useEffect, useMemo } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -80,7 +81,7 @@ export function useUpsertRoom() {
         if (error) throw error;
       }
     },
-    onSuccess: () => toast.success("Kamer opgeslagen"),
+    onSuccess: () => toast.success(tx('Kamer opgeslagen')),
     onError: (e: Error) => toast.error(e.message ?? "Opslaan mislukt"),
     onSettled: () => qc.invalidateQueries({ queryKey: KEY }),
   });
@@ -93,7 +94,7 @@ export function useDeleteRoom() {
       const { error } = await supabase.from("personeel_rooms").delete().eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => toast.success("Kamer verwijderd"),
+    onSuccess: () => toast.success(tx('Kamer verwijderd')),
     onError: (e: Error) => toast.error(e.message ?? "Verwijderen mislukt"),
     onSettled: () => {
       qc.invalidateQueries({ queryKey: KEY });

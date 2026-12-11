@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Application, ApplicationFormData, ApplicationStatus, FINAL_STATUSES } from '@/types/hr';
@@ -85,11 +86,11 @@ export function useCreateApplication() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['applications'] });
       queryClient.invalidateQueries({ queryKey: ['inbox-counts'] });
-      toast.success('Sollicitatie aangemaakt');
+      toast.success(tx('Sollicitatie aangemaakt'));
     },
     onError: (error) => {
       devError('Error creating application:', error);
-      toast.error('Fout bij aanmaken sollicitatie');
+      toast.error(tx('Fout bij aanmaken sollicitatie'));
     },
   });
 }
@@ -113,11 +114,11 @@ export function useUpdateApplication() {
       queryClient.invalidateQueries({ queryKey: ['applications'] });
       queryClient.invalidateQueries({ queryKey: ['applications', id] });
       queryClient.invalidateQueries({ queryKey: ['inbox-counts'] });
-      toast.success('Sollicitatie bijgewerkt');
+      toast.success(tx('Sollicitatie bijgewerkt'));
     },
     onError: (error) => {
       devError('Error updating application:', error);
-      toast.error('Fout bij bijwerken sollicitatie');
+      toast.error(tx('Fout bij bijwerken sollicitatie'));
     },
   });
 }
@@ -192,11 +193,11 @@ export function useUpdateApplicationStatus() {
       queryClient.invalidateQueries({ queryKey: ['applications', id] });
       queryClient.invalidateQueries({ queryKey: ['activity-log', id] });
       queryClient.invalidateQueries({ queryKey: ['inbox-counts'] });
-      toast.success('Status bijgewerkt');
+      toast.success(tx('Status bijgewerkt'));
     },
     onError: (error) => {
       devError('Error updating status:', error);
-      toast.error('Fout bij bijwerken status');
+      toast.error(tx('Fout bij bijwerken status'));
     },
   });
 }
@@ -216,11 +217,11 @@ export function useDeleteApplication() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['applications'] });
       queryClient.invalidateQueries({ queryKey: ['inbox-counts'] });
-      toast.success('Sollicitatie verwijderd');
+      toast.success(tx('Sollicitatie verwijderd'));
     },
     onError: (error) => {
       devError('Error deleting application:', error);
-      toast.error('Fout bij verwijderen sollicitatie');
+      toast.error(tx('Fout bij verwijderen sollicitatie'));
     },
   });
 }

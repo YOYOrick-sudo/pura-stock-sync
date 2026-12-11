@@ -1,4 +1,5 @@
-import { useMidslandTaal, useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { dagKort, maandNaam } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo, useState } from 'react';
 import { Trash2, AlertTriangle, Leaf, Newspaper, Wine, ChevronLeft, ChevronRight, Sprout } from 'lucide-react';
 import { useWastePickups, type WastePickup, type WasteFraction, type WasteSource } from '@/hooks/useWastePickups';
@@ -14,12 +15,12 @@ const MONTH_NAMES = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'se
 // SOURCE = blok-stijl (bron herken je aan kleur + rand)
 const SOURCE_META: Record<WasteSource, { label: string; chip: string; tag: string }> = {
   tst: {
-    label: 'TST',
+    get label() { return tx('TST'); },
     chip: 'bg-primary/15 border-primary/60 border-2 text-primary font-semibold',
     tag: 'TST',
   },
   gemeente: {
-    label: 'Gemeente',
+    get label() { return tx('Gemeente'); },
     chip: 'bg-slate-500/10 border-slate-400 border-2 border-dashed text-slate-700 dark:text-slate-300',
     tag: 'Gem.',
   },
@@ -27,11 +28,11 @@ const SOURCE_META: Record<WasteSource, { label: string; chip: string; tag: strin
 
 // FRACTION = icoon + naam
 const FRACTION_META: Record<WasteFraction, { label: string; Icon: typeof Trash2 }> = {
-  restafval: { label: 'Restafval', Icon: Trash2 },
-  gft: { label: 'GFT', Icon: Leaf },
-  papier: { label: 'Papier', Icon: Newspaper },
-  glas: { label: 'Glas', Icon: Wine },
-  klein_tuinafval: { label: 'Klein tuinafval', Icon: Sprout },
+  restafval: { get label() { return tx('Restafval'); }, Icon: Trash2 },
+  gft: { get label() { return tx('GFT'); }, Icon: Leaf },
+  papier: { get label() { return tx('Papier'); }, Icon: Newspaper },
+  glas: { get label() { return tx('Glas'); }, Icon: Wine },
+  klein_tuinafval: { get label() { return tx('Klein tuinafval'); }, Icon: Sprout },
 };
 
 function fmtNl(d: Date) {
@@ -51,9 +52,7 @@ function startOfWeekMonday(d: Date) {
 }
 
 export function WasteCalendarCard() {
-  const mt = useMidslandVertaling();
-  const taal = useMidslandTaal();
-
+  useTaalVersie();
   const { userLocation } = useUserLocation();
   const [weekOffset, setWeekOffset] = useState(0);
   const { data: pickups, isLoading } = useWastePickups(userLocation, weekOffset);
@@ -71,7 +70,7 @@ export function WasteCalendarCard() {
       arr.push({
         date: dateStr,
         dayNum: d.getDate(),
-        dayName: taal === 'nl' ? DAY_NAMES[d.getDay()] : new Intl.DateTimeFormat(taal, { weekday: 'short', timeZone: 'Europe/Amsterdam' }).format(d),
+        dayName: dagKort(DAY_NAMES[d.getDay()]),
         isToday: dateStr === today,
         pickups: (pickups ?? []).filter((p) => p.pickup_date === dateStr),
       });
@@ -82,18 +81,16 @@ export function WasteCalendarCard() {
     last.setDate(last.getDate() + 6);
     const sameMonth = first.getMonth() === last.getMonth();
     const label = sameMonth
-      ? `${first.getDate()}–${last.getDate()} ${MONTH_NAMES[first.getMonth()]}`
-      : `${first.getDate()} ${MONTH_NAMES[first.getMonth()]} – ${last.getDate()} ${MONTH_NAMES[last.getMonth()]}`;
+      ? `${first.getDate()}–${last.getDate()} ${maandNaam(first.getMonth(), MONTH_NAMES)}`
+      : `${first.getDate()} ${maandNaam(first.getMonth(), MONTH_NAMES)} – ${last.getDate()} ${maandNaam(last.getMonth(), MONTH_NAMES)}`;
 
-    const formatter = new Intl.DateTimeFormat(taal, { day: 'numeric', month: 'short', timeZone: 'Europe/Amsterdam' });
-    const translatedLabel = taal === 'nl' ? label : `${formatter.format(first)} – ${formatter.format(last)}`;
-    return { days: arr, weekLabel: translatedLabel };
-  }, [pickups, weekOffset, taal]);
+    return { days: arr, weekLabel: label };
+  }, [pickups, weekOffset]);
 
   if (userLocation !== 'Midsland' && userLocation !== 'West') return null;
 
   const today = todayNl();
-  const cardTitle = `${mt('Afvalkalender')} ${getLocationDisplayName(userLocation)}`;
+  const cardTitle = tx('Afvalkalender {{v0}}', { v0: getLocationDisplayName(userLocation) });
 
   return (
     <div className="bg-card rounded-[20px] p-6 shadow-[var(--shadow-card)] border border-border/60">
@@ -105,20 +102,22 @@ export function WasteCalendarCard() {
         </div>
         <div className="flex items-center gap-1">
           {weekOffset !== 0 && (
-            <Button variant="ghost" size="sm" className="h-8 px-2 text-xs" onClick={() => setWeekOffset(0)}>{mt("\n              Vandaag\n            ")}</Button>
+            <Button variant="ghost" size="sm" className="h-8 px-2 text-xs" onClick={() => setWeekOffset(0)}>
+              {tx('Vandaag')}
+            </Button>
           )}
-          <Button variant="outline" size="icon" className="h-8 w-8 rounded-[10px]" onClick={() => setWeekOffset((w) => w - 1)} aria-label={mt("Vorige week")}>
+          <Button variant="outline" size="icon" className="h-8 w-8 rounded-[10px]" onClick={() => setWeekOffset((w) => w - 1)} aria-label={tx('Vorige week')}>
             <ChevronLeft size={16} />
           </Button>
           <span className="text-xs font-medium text-foreground min-w-[110px] text-center px-1">{weekLabel}</span>
-          <Button variant="outline" size="icon" className="h-8 w-8 rounded-[10px]" onClick={() => setWeekOffset((w) => w + 1)} aria-label={mt("Volgende week")}>
+          <Button variant="outline" size="icon" className="h-8 w-8 rounded-[10px]" onClick={() => setWeekOffset((w) => w + 1)} aria-label={tx('Volgende week')}>
             <ChevronRight size={16} />
           </Button>
         </div>
       </div>
 
       {isLoading ? (
-        <div className="text-sm text-muted-foreground">{mt("Laden…")}</div>
+        <div className="text-sm text-muted-foreground">{tx('Laden…')}</div>
       ) : (
         <TooltipProvider>
           <div className="grid grid-cols-7 gap-1.5">
@@ -163,7 +162,7 @@ export function WasteCalendarCard() {
                             >
                               <Icon size={13} className="shrink-0" />
                               <div className="flex flex-col leading-tight min-w-0 flex-1">
-                                <span className="text-[10px] truncate">{mt(fr.label)}</span>
+                                <span className="text-[10px] truncate">{fr.label}</span>
                                 <span className="text-[8px] opacity-70 leading-none">{src.tag}</span>
                               </div>
                               {missed && (
@@ -173,7 +172,7 @@ export function WasteCalendarCard() {
                           </TooltipTrigger>
                           <TooltipContent>
                             <p className="text-xs">
-                              <strong>{mt(src.label)}</strong> — {mt(fr.label)}
+                              <strong>{src.label}</strong> — {fr.label}
                             </p>
                           </TooltipContent>
                         </Tooltip>
@@ -195,25 +194,25 @@ export function WasteCalendarCard() {
               <div className="mt-4 pt-3 border-t border-border space-y-2">
                 {sourcesToShow.length > 1 && (
                   <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                    <span className="text-muted-foreground font-medium mr-1">{mt("Bron:")}</span>
+                    <span className="text-muted-foreground font-medium mr-1">{tx('Bron:')}</span>
                     {sourcesToShow.map((s) => (
                       <div key={s} className={`flex items-center gap-1 px-2 py-0.5 rounded-[6px] ${SOURCE_META[s].chip}`}>
                         <span className="text-[10px]">
-                          {s === 'tst' ? mt("TST (grote container)") : mt("Gemeente (kleine container)")}
+                          {s === 'tst' ? tx('TST (grote container)') : tx('Gemeente (kleine container)')}
                         </span>
                       </div>
                     ))}
                   </div>
                 )}
                 <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
-                  <span className="font-medium">{mt("Fractie:")}</span>
+                  <span className="font-medium">{tx('Fractie:')}</span>
                   {fractionsToShow.map((k) => {
                     const m = FRACTION_META[k];
                     const I = m.Icon;
                     return (
                       <div key={k} className="flex items-center gap-1">
                         <I size={12} />
-                        <span className="text-[10px]">{mt(m.label)}</span>
+                        <span className="text-[10px]">{m.label}</span>
                       </div>
                     );
                   })}

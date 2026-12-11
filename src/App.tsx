@@ -1,3 +1,4 @@
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { TaalTerugval } from '@/components/TaalKeuze';
 import type { ReactNode } from "react";
 import { Toaster } from "@/components/ui/toaster";
@@ -129,11 +130,12 @@ function useVersHouden() {
 
 
 const RequireMepLocation = ({ children }: { children: ReactNode }) => {
+  useTaalVersie();
   const { userLocation, loading } = useUserLocation();
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="text-muted-foreground">Laden...</div>
+        <div className="text-muted-foreground">{tx('Laden...')}</div>
       </div>
     );
   }
@@ -146,14 +148,14 @@ const App = () => {
   return (
   <ErrorBoundary>
   <QueryClientProvider client={queryClient}>
-    <ThemeProvider>
-      <TooltipProvider>
-        <Toaster />
-        <TaalTerugval />
-        <Sonner />
-        <BrowserRouter>
-          <AuthProvider>
-          <UserLocationProvider>
+    <BrowserRouter>
+      <AuthProvider>
+        <UserLocationProvider>
+          <ThemeProvider>
+            <TooltipProvider>
+              <Toaster />
+              <TaalTerugval />
+              <Sonner />
             <Routes>
             {/* Auth routes */}
             <Route path="/" element={<Auth />} />
@@ -418,11 +420,11 @@ const App = () => {
             {/* Catch-all route */}
             <Route path="*" element={<NotFound />} />
             </Routes>
-          </UserLocationProvider>
-          </AuthProvider>
-        </BrowserRouter>
-      </TooltipProvider>
-    </ThemeProvider>
+            </TooltipProvider>
+          </ThemeProvider>
+        </UserLocationProvider>
+      </AuthProvider>
+    </BrowserRouter>
   </QueryClientProvider>
   </ErrorBoundary>
   );

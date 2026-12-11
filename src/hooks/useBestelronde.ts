@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { leesRouteLeveranciers } from '@/lib/leverancierSoort';
@@ -325,13 +326,13 @@ export interface InkoopOrder {
 }
 
 export const INKOOP_STATUS_LABEL: Record<string, string> = {
-  concept: 'Concept',
-  verzonden: 'Verzonden',
-  besteld: 'Besteld',
-  deels_ontvangen: 'Deels ontvangen',
-  ontvangen: 'Ontvangen',
-  verzenden_mislukt: 'Verzenden mislukt',
-  geannuleerd: 'Geannuleerd',
+  get concept() { return tx('Concept'); },
+  get verzonden() { return tx('Verzonden'); },
+  get besteld() { return tx('Besteld'); },
+  get deels_ontvangen() { return tx('Deels ontvangen'); },
+  get ontvangen() { return tx('Ontvangen'); },
+  get verzenden_mislukt() { return tx('Verzenden mislukt'); },
+  get geannuleerd() { return tx('Geannuleerd'); },
 };
 
 export function useInkoopOrders(vestiging?: string) {

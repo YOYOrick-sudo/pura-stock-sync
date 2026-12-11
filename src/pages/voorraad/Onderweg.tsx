@@ -1,4 +1,5 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { taalTag } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { hoeveelheid, telwoord } from '@/lib/hoeveelheid';
 import { useState } from 'react';
 import { SidebarLayout } from '@/components/SidebarLayout';
@@ -12,8 +13,7 @@ import { OnderwegOrder, useOnderweg, useOntvangstVastleggen } from '@/hooks/useV
 import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function VoorraadOnderweg() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const { userLocation } = useUserLocation();
   const { data: orders = [], isLoading } = useOnderweg(userLocation ?? undefined);
@@ -25,7 +25,7 @@ export default function VoorraadOnderweg() {
   if (!userLocation) {
     return (
       <SidebarLayout>
-        <div className="p-6 text-muted-foreground">{mt("Vestiging onbekend.")}</div>
+        <div className="p-6 text-muted-foreground">{tx('Vestiging onbekend.')}</div>
       </SidebarLayout>
     );
   }
@@ -33,11 +33,11 @@ export default function VoorraadOnderweg() {
   return (
     <SidebarLayout>
       <div className={isMobile ? 'page-stack min-w-0 max-w-full !p-0 pb-24' : 'page-stack max-w-5xl pb-24'}>
-        <p className="text-sm text-muted-foreground">{mt("Verstuurde bestellingen en wat er binnenkomt.")}</p>
+        <p className="text-sm text-muted-foreground">{tx('Verstuurde bestellingen en wat er binnenkomt.')}</p>
 
-        {isLoading && <Card className="p-4 text-sm">{mt("Laden…")}</Card>}
+        {isLoading && <Card className="p-4 text-sm">{tx('Laden…')}</Card>}
         {!isLoading && lopend.length === 0 && (
-          <Card className="p-4 text-sm text-muted-foreground">{mt("Er is niets onderweg.")}</Card>
+          <Card className="p-4 text-sm text-muted-foreground">{tx('Er is niets onderweg.')}</Card>
         )}
 
         <div className="space-y-2">
@@ -53,7 +53,7 @@ export default function VoorraadOnderweg() {
 
         {historie.length > 0 && (
           <>
-            <h2 className="text-sm font-medium text-muted-foreground pt-4">{mt("Afgehandeld")}</h2>
+            <h2 className="text-sm font-medium text-muted-foreground pt-4">{tx('Afgehandeld')}</h2>
             <div className="space-y-2">
               {historie.map((o) => (
                 <OrderKaart
@@ -72,8 +72,7 @@ export default function VoorraadOnderweg() {
 }
 
 function OrderKaart({ order, open, onToggle }: { order: OnderwegOrder; open: boolean; onToggle: () => void }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const vastleggen = useOntvangstVastleggen();
   const [waarden, setWaarden] = useState<Record<string, string>>({});
@@ -91,10 +90,10 @@ function OrderKaart({ order, open, onToggle }: { order: OnderwegOrder; open: boo
     try {
       const status = await vastleggen.mutateAsync({ order, regels });
       toast.success(
-        status === 'ontvangen' || status === 'delivered' ? 'Ontvangst vastgelegd' : 'Deels ontvangen vastgelegd',
+        status === 'ontvangen' || status === 'delivered' ? tx('Ontvangst vastgelegd') : tx('Deels ontvangen vastgelegd'),
       );
     } catch (e: any) {
-      toast.error(mt("Vastleggen mislukt"), { description: e.message });
+      toast.error(tx('Vastleggen mislukt'), { description: e.message });
     }
   };
 
@@ -108,13 +107,13 @@ function OrderKaart({ order, open, onToggle }: { order: OnderwegOrder; open: boo
           <div className={isMobile ? 'break-words text-xs text-muted-foreground' : 'text-xs text-muted-foreground'}>
             {order.nummer} · {telwoord(order.regels.length, 'regel', 'regels')}
             {order.leverdatum
-              ? ` · ${new Date(`${order.leverdatum}T12:00:00`).toLocaleDateString('nl-NL', {
+              ? ` · ${new Date(`${order.leverdatum}T12:00:00`).toLocaleDateString(taalTag(), {
                   weekday: 'short',
                   day: 'numeric',
                   month: 'short',
                 })}`
               : ''}
-            {order.aangevraagdDoor ? ` · door ${order.aangevraagdDoor}` : ''}
+            {order.aangevraagdDoor ? tx('· door {{v0}}', { v0: order.aangevraagdDoor }) : ''}
           </div>
         </div>
         <Badge variant="secondary" className={isMobile ? 'shrink-0 whitespace-nowrap' : undefined}>{order.statusLabel}</Badge>
@@ -126,9 +125,8 @@ function OrderKaart({ order, open, onToggle }: { order: OnderwegOrder; open: boo
             <div key={r.id} className={isMobile ? 'flex min-h-12 min-w-0 flex-nowrap items-center gap-2 border-b border-border py-2 last:border-0' : 'flex flex-wrap items-center gap-3 border-b border-border py-2 last:border-0 sm:flex-nowrap'}>
               <div className="flex-1 min-w-0">
                 <div className="min-w-0 line-clamp-2 break-words">{r.omschrijving}</div>
-                <div className="text-xs text-muted-foreground">{mt("\n                  besteld ")}{hoeveelheid(r.aantal, r.eenheid)}
-                  {r.ontvangen !== null ? ` · ontvangen ${r.ontvangen}` : ''}
-                  {r.backorder ? ' · nalevering' : ''}
+                <div className="text-xs text-muted-foreground">
+                  {tx('besteld {{v0}}{{v1}}{{v2}}', { v0: hoeveelheid(r.aantal, r.eenheid), v1: r.ontvangen !== null ? ` · ontvangen ${r.ontvangen}` : '', v2: r.backorder ? ' · nalevering' : '' })}
                 </div>
               </div>
               {!afgehandeld && (
@@ -146,14 +144,18 @@ function OrderKaart({ order, open, onToggle }: { order: OnderwegOrder; open: boo
 
           {!afgehandeld && (
             <div className={isMobile ? 'flex flex-col gap-2 pt-1 [&_button]:h-auto [&_button]:min-h-11 [&_button]:whitespace-normal [&_button]:py-3' : 'flex flex-col sm:flex-row gap-2 pt-1'}>
-              <Button size="lg" className="h-14 flex-1" disabled={vastleggen.isPending} onClick={() => bevestig(true)}>{mt("\n                Alles ontvangen\n              ")}</Button>
+              <Button size="lg" className="h-14 flex-1" disabled={vastleggen.isPending} onClick={() => bevestig(true)}>
+                {tx('Alles ontvangen')}
+              </Button>
               <Button
                 size="lg"
                 variant="outline"
                 className="h-14 flex-1"
                 disabled={vastleggen.isPending}
                 onClick={() => bevestig(false)}
-              >{mt("\n                Deels ontvangen opslaan\n              ")}</Button>
+              >
+                {tx('Deels ontvangen opslaan')}
+              </Button>
             </div>
           )}
         </div>

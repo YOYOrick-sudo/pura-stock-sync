@@ -1,4 +1,5 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { taalTag, datumLocale } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -65,17 +66,16 @@ function fmtRange(van?: string, tot?: string): string {
   const nowYear = new Date().getFullYear();
   const showYear = dv.getFullYear() !== nowYear || dt.getFullYear() !== nowYear;
   if (sameDay) {
-    return format(dv, showYear ? 'd MMM yyyy' : 'd MMM', { locale: nl });
+    return format(dv, showYear ? 'd MMM yyyy' : 'd MMM', { locale: datumLocale() });
   }
   if (dv.getFullYear() === dt.getFullYear() && dv.getMonth() === dt.getMonth()) {
-    return `${format(dv, 'd', { locale: nl })} – ${format(dt, showYear ? 'd MMM yyyy' : 'd MMM', { locale: nl })}`;
+    return `${format(dv, 'd', { locale: datumLocale() })} – ${format(dt, showYear ? 'd MMM yyyy' : 'd MMM', { locale: datumLocale() })}`;
   }
-  return `${format(dv, 'd MMM', { locale: nl })} – ${format(dt, showYear ? 'd MMM yyyy' : 'd MMM', { locale: nl })}`;
+  return `${format(dv, 'd MMM', { locale: datumLocale() })} – ${format(dt, showYear ? 'd MMM yyyy' : 'd MMM', { locale: datumLocale() })}`;
 }
 
 export function CijfersMetricsBar({ periode, vestigingKeuze, van, tot, mode }: Props) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const vestigingen = vestigingenVan(vestigingKeuze);
   const effMode = mode ?? vergelijkModeVan(periode);
@@ -127,32 +127,32 @@ export function CijfersMetricsBar({ periode, vestigingKeuze, van, tot, mode }: P
   const dash = '—';
 
   const prevLbl = prevLabel(s?.vorige_periode?.van, s?.vorige_periode?.tot);
-  const vsLabel = prevLbl ? `T.o.v. ${prevLbl}` : 'T.o.v. vorige periode';
+  const vsLabel = prevLbl ? tx('T.o.v. {{v0}}', { v0: prevLbl }) : tx('T.o.v. vorige periode');
 
   const cols: { label: string; value: React.ReactNode; sub: React.ReactNode; dp?: number | null; intent?: DeltaIntent }[] = [
     {
-      label: mt("Omzet"),
+      label: tx('Omzet'),
       value: <Money v={omzet} />,
-      sub: beideSubline((p) => `${p.vestiging} ${EUR.format(Number(p.omzet))}`) ?? `vestiging ${vestigingKeuze}`,
+      sub: beideSubline((p) => `${p.vestiging} ${EUR.format(Number(p.omzet))}`) ?? tx('vestiging {{v0}}', { v0: tx(vestigingKeuze) }),
       dp: pct,
       intent: 'hoger-is-goed',
     },
     {
-      label: mt("Bonnen"),
+      label: tx('Bonnen'),
       value: bonnen == null ? <span>{dash}</span> : <Count v={bonnen} />,
-      sub: bonnen == null ? 'niet beschikbaar bij Eitje-omzet' : 'aantal transacties',
+      sub: bonnen == null ? tx('niet beschikbaar bij Eitje-omzet') : tx('aantal transacties'),
     },
     {
-      label: mt("Gem. besteding / bon"),
+      label: tx('Gem. besteding / bon'),
       value: gemBon == null ? <span>{dash}</span> : <Money v={gemBon} decimals={2} />,
-      sub: gemBon == null ? 'niet beschikbaar bij Eitje-omzet' : 'per bon',
+      sub: gemBon == null ? tx('niet beschikbaar bij Eitje-omzet') : tx('per bon'),
     },
     {
-      label: mt("Gem. per open dag"),
+      label: tx('Gem. per open dag'),
       value: gemDag == null ? <span>{dash}</span> : <Money v={gemDag} />,
       sub: opnDgn == null
-        ? 'niet beschikbaar bij Eitje-omzet'
-        : `${opnDgn} open ${opnDgn === 1 ? 'dag' : 'dagen'}`,
+        ? tx('niet beschikbaar bij Eitje-omzet')
+        : `${opnDgn} open ${opnDgn === 1 ? tx('dag') : tx('dagen')}`,
     },
     {
       label: vsLabel,
@@ -163,16 +163,16 @@ export function CijfersMetricsBar({ periode, vestigingKeuze, van, tot, mode }: P
         const curBron = bronLabel(s?.totaal.omzet_bron_mix);
         const prvBron = bronLabel(s?.totaal.vorige_omzet_bron_mix);
         const mismatch = bronMismatch(s?.totaal.omzet_bron_mix, s?.totaal.vorige_omzet_bron_mix);
-        const label = prev == null ? 'geen vergelijkbare omzet' : `t.o.v. ${prevRange}`;
+        const label = prev == null ? tx('geen vergelijkbare omzet') : `t.o.v. ${prevRange}`;
         const tip = (
           <div className="text-xs leading-snug space-y-1">
-            <div><b>{mt("Huidig:")}</b> {EUR2.format(omzet)} ({curBron})<br /><span className="text-muted-foreground">{curRange}</span></div>
-            <div><b>{mt("Vorig:")}</b> {prev == null ? '—' : `${EUR2.format(prev)} (${prvBron})`}<br /><span className="text-muted-foreground">{prevRange || '—'}</span></div>
+            <div><b>{tx('Huidig:')}</b> {EUR2.format(omzet)} ({curBron})<br /><span className="text-muted-foreground">{curRange}</span></div>
+            <div><b>{tx('Vorig:')}</b> {prev == null ? '—' : `${EUR2.format(prev)} (${prvBron})`}<br /><span className="text-muted-foreground">{prevRange || '—'}</span></div>
             {prev != null && (
-              <div>{mt("Verschil: ")}{omzet - prev >= 0 ? '+' : ''}{EUR2.format(omzet - prev)}</div>
+              <div>{tx('Verschil: {{v0}}{{v1}}', { v0: omzet - prev >= 0 ? '+' : '', v1: EUR2.format(omzet - prev) })}</div>
             )}
             {mismatch && (
-              <div className="text-amber-600 pt-1 border-t">{mt("Vergelijking over verschillende bronnen — betrouwbaarheid beperkt.")}</div>
+              <div className="text-amber-600 pt-1 border-t">{tx('Vergelijking over verschillende bronnen — betrouwbaarheid beperkt.')}</div>
             )}
           </div>
         );
@@ -219,7 +219,8 @@ export function CijfersMetricsBar({ periode, vestigingKeuze, van, tot, mode }: P
         }}>
           <AlertTriangle size={14} className="text-amber-600" />
           <span>
-            {nEitje} {nEitje === 1 ? mt("dag omzet") : mt("dagen omzet")}{mt(" uit Eitje (Lightspeed leeg of niet-representatief).\n            Bonnen, gem. besteding en gem. per open dag zijn dan niet beschikbaar.\n          ")}</span>
+            {tx('{{v0}} {{v1}} uit Eitje (Lightspeed leeg of niet-representatief). Bonnen, gem. besteding en gem. per open dag zijn dan niet beschikbaar.', { v0: nEitje, v1: nEitje === 1 ? tx('dag omzet') : tx('dagen omzet') })}
+          </span>
         </div>
       )}
     </div>
@@ -265,5 +266,5 @@ function Money({ v, decimals = 0 }: { v: number; decimals?: number }) {
 }
 function Count({ v }: { v: number }) {
   const anim = useCountUp(v, 320);
-  return <span>{Math.round(anim).toLocaleString('nl-NL')}</span>;
+  return <span>{Math.round(anim).toLocaleString(taalTag())}</span>;
 }

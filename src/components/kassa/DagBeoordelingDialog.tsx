@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -10,15 +10,15 @@ import { withTimeout, getUserIdMetTimeout } from '@/lib/withTimeout';
 type Beoordeling = 'rustig' | 'gemiddeld' | 'druk';
 
 const MOMENTEN: { key: 'ontbijt' | 'lunch' | 'diner'; label: string }[] = [
-  { key: 'ontbijt', label: 'Ontbijt' },
-  { key: 'lunch', label: 'Lunch' },
-  { key: 'diner', label: 'Diner' },
+  { key: 'ontbijt', get label() { return tx('Ontbijt'); } },
+  { key: 'lunch', get label() { return tx('Lunch'); } },
+  { key: 'diner', get label() { return tx('Diner'); } },
 ];
 
 const OPTIES: { value: Beoordeling; label: string; activeClass: string }[] = [
-  { value: 'rustig', label: 'Rustig', activeClass: 'bg-success/15 border-success text-success' },
-  { value: 'gemiddeld', label: 'Gemiddeld', activeClass: 'bg-warning/15 border-warning text-warning' },
-  { value: 'druk', label: 'Druk', activeClass: 'bg-destructive/15 border-destructive text-destructive' },
+  { value: 'rustig', get label() { return tx('Rustig'); }, activeClass: 'bg-success/15 border-success text-success' },
+  { value: 'gemiddeld', get label() { return tx('Gemiddeld'); }, activeClass: 'bg-warning/15 border-warning text-warning' },
+  { value: 'druk', get label() { return tx('Druk'); }, activeClass: 'bg-destructive/15 border-destructive text-destructive' },
 ];
 
 interface Props {
@@ -29,8 +29,7 @@ interface Props {
 }
 
 export const DagBeoordelingDialog = ({ open, location, date, onClose }: Props) => {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [keuzes, setKeuzes] = useState<Record<string, Beoordeling | undefined>>({});
   const [isSaving, setIsSaving] = useState(false);
 
@@ -61,11 +60,11 @@ export const DagBeoordelingDialog = ({ open, location, date, onClose }: Props) =
         )
       );
       if (error) throw error;
-      toast.success(mt("Dagbeoordeling opgeslagen"));
+      toast.success(tx('Dagbeoordeling opgeslagen'));
       onClose();
     } catch (e: any) {
       devError('Dagbeoordeling opslaan mislukt:', e);
-      toast.error(mt("Beoordeling opslaan mislukt — je kassatelling is wel verzonden"));
+      toast.error(tx('Beoordeling opslaan mislukt — je kassatelling is wel verzonden'));
       onClose();
     } finally {
       setIsSaving(false);
@@ -76,8 +75,12 @@ export const DagBeoordelingDialog = ({ open, location, date, onClose }: Props) =
     <Dialog open={open} onOpenChange={(v) => { if (!v && !isSaving) onClose(); }}>
       <DialogContent className="max-w-[650px]">
         <DialogHeader>
-          <DialogTitle className="text-xl font-bold text-foreground">{mt("\n            Hoe was de dag?\n          ")}</DialogTitle>
-          <DialogDescription className="text-foreground/70">{mt("\n            Vink per moment aan hoe druk het was. Zo kijken we later makkelijk terug.\n          ")}</DialogDescription>
+          <DialogTitle className="text-xl font-bold text-foreground">
+            {tx('Hoe was de dag?')}
+          </DialogTitle>
+          <DialogDescription className="text-foreground/70">
+            {tx('Vink per moment aan hoe druk het was. Zo kijken we later makkelijk terug.')}
+          </DialogDescription>
         </DialogHeader>
 
         <div className="mt-4 space-y-3">
@@ -113,13 +116,15 @@ export const DagBeoordelingDialog = ({ open, location, date, onClose }: Props) =
             className="flex-1 min-h-[44px]"
             onClick={onClose}
             disabled={isSaving}
-          >{mt("\n            Overslaan\n          ")}</Button>
+          >
+            {tx('Overslaan')}
+          </Button>
           <Button
             className="flex-1 min-h-[44px]"
             onClick={opslaan}
             disabled={isSaving}
           >
-            {isSaving ? mt("Opslaan…") : mt("Opslaan")}
+            {isSaving ? tx('Opslaan…') : tx('Opslaan')}
           </Button>
         </div>
       </DialogContent>

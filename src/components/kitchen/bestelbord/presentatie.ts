@@ -1,3 +1,4 @@
+import { getalOpmaak } from '@/i18n/datum';
 import type { ArtikelVorm, BestelSignaal, LeverancierSoort } from '@/hooks/useBestelbord';
 
 export const telMoment = (moment: string | null) => moment === 'na_sluiting' ? 'na_sluiting' as const : 'voor_opening' as const;
@@ -26,7 +27,7 @@ export function perLeverancier<T>(regels: T[], naam: (regel: T) => string) {
   return [...groepen.entries()].sort(([a], [b]) => a === b ? 0 : a === 'Leverancier onbekend' ? 1 : b === 'Leverancier onbekend' ? -1 : a.localeCompare(b, 'nl'));
 }
 
-export const euro = (n: number) => new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(n);
+export const euro = (n: number) => getalOpmaak({ style: 'currency', currency: 'EUR' }).format(n);
 
 type RestantVoorTab = { soort: string; opnieuw_besteld: boolean; bestel_signaal_id?: string | null };
 

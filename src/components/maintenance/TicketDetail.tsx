@@ -1,5 +1,6 @@
-import { useMidslandDatumLocale } from '@/hooks/useMidslandVertaling';
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { datumLocale } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
+import { onderhoudPlek } from './tekst';
 import { useState } from 'react';
 import { ArrowLeft, AlertTriangle, Clock, CheckCircle2, Send, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -27,18 +28,18 @@ const prioriteitConfig: Record<
   'hoog' | 'midden' | 'laag',
   { tone: StatusTone; label: string }
 > = {
-  hoog: { tone: 'danger', label: 'Hoog' },
-  midden: { tone: 'warning', label: 'Midden' },
-  laag: { tone: 'success', label: 'Laag' },
+  hoog: { tone: 'danger', get label() { return tx('Hoog'); } },
+  midden: { tone: 'warning', get label() { return tx('Midden'); } },
+  laag: { tone: 'success', get label() { return tx('Laag'); } },
 };
 
 const statusConfig: Record<
   TicketStatus,
   { tone: StatusTone; label: string; icon: typeof AlertTriangle }
 > = {
-  nieuw: { tone: 'danger', label: 'Nieuw', icon: AlertTriangle },
-  in_behandeling: { tone: 'warning', label: 'In behandeling', icon: Clock },
-  afgehandeld: { tone: 'success', label: 'Afgehandeld', icon: CheckCircle2 },
+  nieuw: { tone: 'danger', get label() { return tx('Nieuw'); }, icon: AlertTriangle },
+  in_behandeling: { tone: 'warning', get label() { return tx('In behandeling'); }, icon: Clock },
+  afgehandeld: { tone: 'success', get label() { return tx('Afgehandeld'); }, icon: CheckCircle2 },
 };
 
 const statusFlow: TicketStatus[] = ['nieuw', 'in_behandeling', 'afgehandeld'];
@@ -52,10 +53,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 }
 
 export function TicketDetail({ ticketId, actor, onBack }: TicketDetailProps) {
-  const midslandLocale = useMidslandDatumLocale();
-
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const { data: ticket, isLoading } = useMaintenanceTicket(ticketId);
   const { data: comments } = useTicketComments(ticketId);
@@ -69,7 +67,9 @@ export function TicketDetail({ ticketId, actor, onBack }: TicketDetailProps) {
     return (
       <div className={isMobile ? 'min-w-0 max-w-full space-y-4' : 'space-y-6 max-w-[700px]'}>
         <Button variant="ghost" size={isMobile ? 'touch' : 'sm'} onClick={onBack} className={isMobile ? '' : '-ml-3'}>
-          <ArrowLeft className="h-4 w-4" />{mt("\n          Terug\n        ")}</Button>
+          <ArrowLeft className="h-4 w-4" />
+          {tx('Terug')}
+        </Button>
         <Skeleton className="h-40 w-full rounded-polar-xl" />
       </div>
     );
@@ -82,9 +82,9 @@ export function TicketDetail({ ticketId, actor, onBack }: TicketDetailProps) {
   const handleStatusChange = async (newStatus: TicketStatus) => {
     try {
       await updateStatus.mutateAsync({ id: ticket.id, status: newStatus });
-      toast.success(`Status gewijzigd naar "${statusConfig[newStatus].label}"`);
+      toast.success(tx('Status gewijzigd naar "{{v0}}"', { v0: statusConfig[newStatus].label }));
     } catch {
-      toast.error(mt("Kon status niet wijzigen"));
+      toast.error(tx('Kon status niet wijzigen'));
     }
   };
 
@@ -98,16 +98,18 @@ export function TicketDetail({ ticketId, actor, onBack }: TicketDetailProps) {
         tekst: commentText.trim(),
       });
       setCommentText('');
-      toast.success(mt("Notitie toegevoegd"));
+      toast.success(tx('Notitie toegevoegd'));
     } catch {
-      toast.error(mt("Kon notitie niet toevoegen"));
+      toast.error(tx('Kon notitie niet toevoegen'));
     }
   };
 
   return (
     <div className={isMobile ? 'min-w-0 max-w-full space-y-4 [&>div]:!p-4 [&_p]:break-words [&_p]:[overflow-wrap:anywhere] [&_h2]:break-words [&_h2]:[overflow-wrap:anywhere]' : 'space-y-6 max-w-[700px]'}>
       <Button variant="ghost" size={isMobile ? 'touch' : 'sm'} onClick={onBack} className={isMobile ? '' : '-ml-3'}>
-        <ArrowLeft className="h-4 w-4" />{mt("\n        Terug\n      ")}</Button>
+        <ArrowLeft className="h-4 w-4" />
+        {tx('Terug')}
+      </Button>
 
       {/* Ticket info card */}
       <div className="bg-card border border-border rounded-polar-xl shadow-card p-6">
@@ -118,7 +120,7 @@ export function TicketDetail({ ticketId, actor, onBack }: TicketDetailProps) {
           </StatusBadge>
           {ticket.plek && (
             <StatusBadge tone="neutral" shape="label" icon={<MapPin />}>
-              {ticket.plek}
+              {onderhoudPlek(ticket.plek)}
             </StatusBadge>
           )}
         </div>
@@ -138,7 +140,7 @@ export function TicketDetail({ ticketId, actor, onBack }: TicketDetailProps) {
             {photoUrl ? (
               <img
                 src={photoUrl}
-                alt={mt("Foto bij melding")}
+                alt={tx('Foto bij melding')}
                 className={isMobile ? 'block max-h-80 w-full object-contain' : 'w-full max-h-[480px] object-cover block'}
               />
             ) : (
@@ -149,10 +151,10 @@ export function TicketDetail({ ticketId, actor, onBack }: TicketDetailProps) {
 
         <div className="rounded-polar-md bg-muted px-4 py-3 text-xs text-muted-foreground">
           <div className="flex flex-wrap gap-x-6 gap-y-1">
-            <span>{mt("Melder: ")}<strong className="text-foreground">{ticket.melder_naam ?? ticket.melder?.naam ?? 'Onbekend'}</strong></span>
-            <span>{mt("Vestiging: ")}<strong className="text-foreground capitalize">{ticket.vestiging}</strong></span>
-            <span>{mt("Aangemaakt: ")}<strong className="text-foreground">
-              {format(new Date(ticket.aangemaakt_op), 'd MMM yyyy, HH:mm', { locale: midslandLocale })}
+            <span>{tx('Melder:')} <strong className="text-foreground">{ticket.melder_naam ?? ticket.melder?.naam ?? tx('Onbekend')}</strong></span>
+            <span>{tx('Vestiging:')} <strong className="text-foreground capitalize">{ticket.vestiging}</strong></span>
+            <span>{tx('Aangemaakt:')} <strong className="text-foreground">
+              {format(new Date(ticket.aangemaakt_op), 'd MMM yyyy, HH:mm', { locale: datumLocale() })}
             </strong></span>
           </div>
         </div>
@@ -161,9 +163,9 @@ export function TicketDetail({ ticketId, actor, onBack }: TicketDetailProps) {
       {/* Status wijzigen (alleen owner/admin) */}
       {isAdmin && ticket.status !== 'afgehandeld' && (
         <div className="bg-card border border-border rounded-polar-xl shadow-card p-6">
-          <SectionLabel>{mt("Status wijzigen")}</SectionLabel>
+          <SectionLabel>{tx('Status wijzigen')}</SectionLabel>
           {isMobile ? (
-            updateStatus.isPending ? <Button variant="ghost" size="touch-icon" disabled aria-label={mt("Status wijzigen")}><Clock className="h-4 w-4" /></Button> :
+            updateStatus.isPending ? <Button variant="ghost" size="touch-icon" disabled aria-label={tx('Status wijzigen')}><Clock className="h-4 w-4" /></Button> :
             <RijMenu naam={ticket.titel} acties={statusFlow.filter((s) => s !== ticket.status).map((s) => ({ label: statusConfig[s].label, onClick: () => handleStatusChange(s) }))} />
           ) : <div className="flex gap-3">
             {statusFlow.map((s) => {
@@ -201,7 +203,7 @@ export function TicketDetail({ ticketId, actor, onBack }: TicketDetailProps) {
 
       {/* Notities */}
       <div className="bg-card border border-border rounded-polar-xl shadow-card p-6">
-        <SectionLabel>{mt("Notities")}</SectionLabel>
+        <SectionLabel>{tx('Notities')}</SectionLabel>
 
         {comments && comments.length > 0 && (
           <div className="space-y-3 mb-4">
@@ -209,10 +211,10 @@ export function TicketDetail({ ticketId, actor, onBack }: TicketDetailProps) {
               <div key={comment.id} className="rounded-polar-md bg-muted px-4 py-3">
                 <div className={isMobile ? 'mb-1 flex flex-wrap items-center gap-2' : 'flex items-center gap-2 mb-1'}>
                   <span className="text-[13px] font-semibold text-foreground">
-                    {comment.auteur_naam ?? comment.auteur?.naam ?? 'Onbekend'}
+                    {comment.auteur_naam ?? comment.auteur?.naam ?? tx('Onbekend')}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {format(new Date(comment.aangemaakt_op), 'd MMM, HH:mm', { locale: midslandLocale })}
+                    {format(new Date(comment.aangemaakt_op), 'd MMM, HH:mm', { locale: datumLocale() })}
                   </span>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -228,7 +230,7 @@ export function TicketDetail({ ticketId, actor, onBack }: TicketDetailProps) {
             <Textarea
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
-              placeholder={mt("Voeg een notitie toe...")}
+              placeholder={tx('Voeg een notitie toe...')}
               rows={2}
               className={isMobile ? 'min-w-0 flex-1 rounded-polar-md resize-none text-base' : 'flex-1 rounded-polar-md resize-none text-sm'}
             />
@@ -236,14 +238,14 @@ export function TicketDetail({ ticketId, actor, onBack }: TicketDetailProps) {
               onClick={handleComment}
               disabled={!commentText.trim() || createComment.isPending}
               size={isMobile ? 'touch-icon' : 'icon'}
-              aria-label={mt("Notitie plaatsen")}
+              aria-label={tx('Notitie plaatsen')}
               className="self-end"
             >
               <Send className="h-5 w-5" />
             </Button>
           </div>
         ) : (!comments || comments.length === 0) ? (
-          <p className="text-sm text-muted-foreground">{mt("Nog geen notities.")}</p>
+          <p className="text-sm text-muted-foreground">{tx('Nog geen notities.')}</p>
         ) : null}
       </div>
     </div>

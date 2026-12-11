@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -17,8 +17,7 @@ import {
 const DAGEN = ['Zondag', 'Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag'];
 
 export function LeverdagenTab() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const { data: dagen = [], isLoading } = useInterneLeverdagen();
   const mut = useLeverdagMutatie();
   const { data: instellingen = [] } = useKetenInstellingen();
@@ -38,7 +37,7 @@ export function LeverdagenTab() {
         deadline_tijd: deadline || null,
         actief: true,
       });
-      toast.success(mt("Leverdag toegevoegd"));
+      toast.success(tx('Leverdag toegevoegd'));
     } catch (e: any) {
       toast.error(e?.message ?? 'Toevoegen mislukt');
     }
@@ -47,23 +46,23 @@ export function LeverdagenTab() {
   return (
     <div className="space-y-4">
       <Card className="p-4 sm:p-5">
-        <h3 className="font-semibold mb-3">{mt("Interne leverdagen")}</h3>
+        <h3 className="font-semibold mb-3">{tx('Interne leverdagen')}</h3>
         {isLoading ? (
-          <div className="py-6 text-center text-sm text-muted-foreground">{mt("Laden…")}</div>
+          <div className="py-6 text-center text-sm text-muted-foreground">{tx('Laden…')}</div>
         ) : dagen.length === 0 ? (
-          <p className="text-sm text-muted-foreground mb-3">{mt("Nog geen interne leverdagen vastgelegd.")}</p>
+          <p className="text-sm text-muted-foreground mb-3">{tx('Nog geen interne leverdagen vastgelegd.')}</p>
         ) : (
           <div className="space-y-2 mb-4">
             {dagen.map((d) => (
               <div key={d.id} className="flex items-center justify-between bg-muted/40 rounded-polar-sm px-3 py-2 text-sm">
                 <span>
                   {d.van_vestiging} → {d.naar_vestiging} · {DAGEN[d.weekdag]}
-                  {d.deadline_tijd ? ` · deadline ${String(d.deadline_tijd).slice(0, 5)}` : ''}
+                  {d.deadline_tijd ? tx('· deadline {{v0}}', { v0: String(d.deadline_tijd).slice(0, 5) }) : ''}
                 </span>
                 <button
                   onClick={() => mut.mutate({ id: d.id, verwijder: true })}
                   className="h-9 w-9 inline-flex items-center justify-center rounded-md hover:bg-muted text-muted-foreground"
-                  aria-label={mt("Verwijderen")}
+                  aria-label={tx('Verwijderen')}
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -74,21 +73,21 @@ export function LeverdagenTab() {
 
         <div className="flex flex-wrap gap-2 items-end">
           <div className="w-36">
-            <label className="text-xs text-muted-foreground">{mt("Van (vraagt)")}</label>
+            <label className="text-xs text-muted-foreground">{tx('Van (vraagt)')}</label>
             <Select value={van} onValueChange={setVan}>
               <SelectTrigger className="h-11 mt-1"><SelectValue /></SelectTrigger>
               <SelectContent>{VESTIGINGEN.map((v) => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div className="w-36">
-            <label className="text-xs text-muted-foreground">{mt("Naar (levert)")}</label>
+            <label className="text-xs text-muted-foreground">{tx('Naar (levert)')}</label>
             <Select value={naar} onValueChange={setNaar}>
               <SelectTrigger className="h-11 mt-1"><SelectValue /></SelectTrigger>
               <SelectContent>{VESTIGINGEN.map((v) => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div className="w-40">
-            <label className="text-xs text-muted-foreground">{mt("Weekdag")}</label>
+            <label className="text-xs text-muted-foreground">{tx('Weekdag')}</label>
             <Select value={weekdag} onValueChange={setWeekdag}>
               <SelectTrigger className="h-11 mt-1"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -97,16 +96,18 @@ export function LeverdagenTab() {
             </Select>
           </div>
           <div className="w-32">
-            <label className="text-xs text-muted-foreground">{mt("Deadline")}</label>
+            <label className="text-xs text-muted-foreground">{tx('Deadline')}</label>
             <Input type="time" value={deadline} onChange={(e) => setDeadline(e.target.value)} className="h-11 mt-1" />
           </div>
-          <Button className="h-11" onClick={toevoegen}><Plus className="h-4 w-4 mr-1" />{mt(" Toevoegen")}</Button>
+          <Button className="h-11" onClick={toevoegen}><Plus className="h-4 w-4 mr-1" /> {tx('Toevoegen')}</Button>
         </div>
       </Card>
 
       <Card className="p-4 sm:p-5">
-        <h3 className="font-semibold mb-1">{mt("Kalibratie per bestelronde")}</h3>
-        <p className="text-xs text-muted-foreground mb-3">{mt("\n          Aantal artikelen dat het systeem later per bestelronde laat natellen (0 = uit).\n        ")}</p>
+        <h3 className="font-semibold mb-1">{tx('Kalibratie per bestelronde')}</h3>
+        <p className="text-xs text-muted-foreground mb-3">
+          {tx('Aantal artikelen dat het systeem later per bestelronde laat natellen (0 = uit).')}
+        </p>
         <div className="flex flex-wrap gap-4">
           {instellingen.map((i) => (
             <div key={i.id} className="w-40">

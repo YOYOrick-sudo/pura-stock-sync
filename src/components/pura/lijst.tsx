@@ -1,3 +1,4 @@
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { MoreVertical, Search } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -28,9 +29,10 @@ export interface RijActie { label: string; onClick: () => void; gevaar?: boolean
 
 /** Rijmenu "…": alle rij-acties op één vaste plek, gevaarlijke actie onderaan. */
 export function RijMenu({ naam, acties, className }: { naam: string; acties: RijActie[]; className?: string }) {
+  useTaalVersie();
   const gewoon = acties.filter((a) => !a.gevaar), gevaar = acties.filter((a) => a.gevaar);
   return <DropdownMenu>
-    <DropdownMenuTrigger asChild><Button variant="ghost" size="touch-icon" aria-label={`Opties ${naam}`} onClick={(e) => e.stopPropagation()}><MoreVertical className="h-4 w-4 text-muted-foreground" /></Button></DropdownMenuTrigger>
+    <DropdownMenuTrigger asChild><Button variant="ghost" size="touch-icon" aria-label={tx('Opties {{v0}}', { v0: naam })} onClick={(e) => e.stopPropagation()}><MoreVertical className="h-4 w-4 text-muted-foreground" /></Button></DropdownMenuTrigger>
     <DropdownMenuContent align="end" className={className}>
       {gewoon.map((a) => <DropdownMenuItem key={a.label} className="min-h-11" onClick={a.onClick}>{a.label}</DropdownMenuItem>)}
       {!!gewoon.length && !!gevaar.length && <DropdownMenuSeparator />}
@@ -45,6 +47,7 @@ export function TabelVoet({ links, rechts }: { links?: ReactNode; rechts?: React
 }
 
 /** Zoekveld met icoon, 44px. */
-export function ZoekVeld({ waarde, onChange, placeholder = 'Zoeken' }: { waarde: string; onChange: (v: string) => void; placeholder?: string }) {
+export function ZoekVeld({ waarde, onChange, placeholder = tx('Zoeken') }: { waarde: string; onChange: (v: string) => void; placeholder?: string }) {
+  useTaalVersie();
   return <div className="relative min-w-0"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={waarde} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="h-11 pl-9 text-base" /></div>;
 }

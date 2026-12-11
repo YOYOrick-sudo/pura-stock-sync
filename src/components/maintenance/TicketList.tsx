@@ -1,4 +1,6 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { datumLocale } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
+import { onderhoudPlek, onderhoudTekst } from './tekst';
 import { useState } from 'react';
 import { Plus, AlertTriangle, Clock, CheckCircle2, MapPin, Image as ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -31,25 +33,24 @@ const prioriteitConfig: Record<
   'hoog' | 'midden' | 'laag',
   { tone: StatusTone; label: string }
 > = {
-  hoog: { tone: 'danger', label: 'Hoog' },
-  midden: { tone: 'warning', label: 'Normaal' },
-  laag: { tone: 'success', label: 'Laag' },
+  hoog: { tone: 'danger', get label() { return tx('Hoog'); } },
+  midden: { tone: 'warning', get label() { return tx('Normaal'); } },
+  laag: { tone: 'success', get label() { return tx('Laag'); } },
 };
 
 const statusConfig: Record<
   TicketStatus,
   { tone: StatusTone; label: string; icon: typeof AlertTriangle }
 > = {
-  nieuw: { tone: 'danger', label: 'Open', icon: AlertTriangle },
-  in_behandeling: { tone: 'warning', label: 'Bezig', icon: Clock },
-  afgehandeld: { tone: 'success', label: 'Klaar', icon: CheckCircle2 },
+  nieuw: { tone: 'danger', get label() { return tx('Open'); }, icon: AlertTriangle },
+  in_behandeling: { tone: 'warning', get label() { return tx('Bezig'); }, icon: Clock },
+  afgehandeld: { tone: 'success', get label() { return tx('Klaar'); }, icon: CheckCircle2 },
 };
 
 type StatusFilter = 'open' | 'klaar' | 'alles';
 
 export function TicketList({ actor, onNewTicket, onTicketClick }: TicketListProps) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('open');
 
@@ -79,19 +80,19 @@ export function TicketList({ actor, onNewTicket, onTicketClick }: TicketListProp
       {/* KPI Tellers */}
       <div className={isMobile ? 'grid min-w-0 grid-cols-3 gap-2 [&>div]:min-w-0 [&>div]:flex-col [&>div]:items-start [&>div]:!gap-2 [&>div]:!p-3 [&>div>div]:max-w-full [&_svg]:shrink-0 [&_p]:break-words' : 'grid grid-cols-3 gap-3 sm:gap-4'}>
         <StatCard
-          label={mt("Hoog")}
+          label={tx('Hoog')}
           value={isLoading ? <Skeleton className="h-7 w-8" /> : counts.hoog}
           icon={<AlertTriangle />}
           tone="danger"
         />
         <StatCard
-          label={mt("Openstaand")}
+          label={tx('Openstaand')}
           value={isLoading ? <Skeleton className="h-7 w-8" /> : counts.openstaand}
           icon={<Clock />}
           tone="warning"
         />
         <StatCard
-          label={mt("Klaar")}
+          label={tx('Klaar')}
           value={isLoading ? <Skeleton className="h-7 w-8" /> : counts.afgehandeld}
           icon={<CheckCircle2 />}
           tone="success"
@@ -103,9 +104,9 @@ export function TicketList({ actor, onNewTicket, onTicketClick }: TicketListProp
           value={statusFilter}
           onValueChange={setStatusFilter}
           options={[
-            { value: 'open', label: mt("Open") },
-            { value: 'klaar', label: mt("Klaar") },
-            { value: 'alles', label: mt("Alles") },
+            { value: 'open', label: tx('Open') },
+            { value: 'klaar', label: tx('Klaar') },
+            { value: 'alles', label: tx('Alles') },
           ]}
         />
         <Button
@@ -113,7 +114,9 @@ export function TicketList({ actor, onNewTicket, onTicketClick }: TicketListProp
           size="lg"
           className={isMobile ? 'h-11 w-full gap-2' : 'h-11 px-5 text-[15px] gap-2 rounded-polar-xl'}
         >
-          <Plus className="h-[18px] w-[18px]" strokeWidth={2} />{mt("\n          Nieuwe melding\n        ")}</Button>
+          <Plus className="h-[18px] w-[18px]" strokeWidth={2} />
+          {onderhoudTekst('Nieuwe melding')}
+        </Button>
       </div>
 
 
@@ -125,8 +128,8 @@ export function TicketList({ actor, onNewTicket, onTicketClick }: TicketListProp
         ) : sortedTickets.length === 0 ? (
           <EmptyState
             icon={CheckCircle2}
-            title={mt("Niks te melden hier")}
-            description={mt("Zie je iets dat niet in de haak is? Tik op 'Nieuwe melding' rechtsboven.")}
+            title={tx('Niks te melden hier')}
+            description={onderhoudTekst('Zie je iets dat niet in de haak is? Tik op \'Nieuwe melding\' rechtsboven.')}
           />
         ) : (
           isMobile ? (
@@ -152,7 +155,7 @@ function TicketCard({ ticket, onClick }: { ticket: MaintenanceTicket; onClick: (
   const status = statusConfig[ticket.status];
   const StatusIcon = status.icon;
   const thumbUrl = useSignedPhotoUrl(ticket.foto_url);
-  const melderNaam = ticket.melder_naam ?? ticket.melder?.naam ?? 'Onbekend';
+  const melderNaam = ticket.melder_naam ?? ticket.melder?.naam ?? tx('Onbekend');
 
   if (isMobile) {
     return (
@@ -165,7 +168,7 @@ function TicketCard({ ticket, onClick }: { ticket: MaintenanceTicket; onClick: (
         <span className="min-w-0 flex-1">
           <span className="block truncate font-semibold">{ticket.titel}</span>
           <span className="block truncate text-xs font-normal text-muted-foreground">
-            {ticket.plek && `${ticket.plek} · `}{melderNaam} · {formatDistanceToNow(new Date(ticket.aangemaakt_op), { addSuffix: true, locale: nl })}
+            {ticket.plek && `${onderhoudPlek(ticket.plek)} · `}{melderNaam} · {formatDistanceToNow(new Date(ticket.aangemaakt_op), { addSuffix: true, locale: datumLocale() })}
           </span>
         </span>
         <StatusLabel toon={status.tone === 'danger' ? 'fout' : status.tone === 'warning' ? 'let-op' : 'goed'}>{status.label}</StatusLabel>
@@ -193,7 +196,7 @@ function TicketCard({ ticket, onClick }: { ticket: MaintenanceTicket; onClick: (
             </StatusBadge>
             {ticket.plek && (
               <StatusBadge tone="neutral" shape="label" icon={<MapPin />}>
-                {ticket.plek}
+                {onderhoudPlek(ticket.plek)}
               </StatusBadge>
             )}
           </div>
@@ -201,7 +204,7 @@ function TicketCard({ ticket, onClick }: { ticket: MaintenanceTicket; onClick: (
             {ticket.titel}
           </h3>
           <p className="text-xs text-muted-foreground">
-            {melderNaam} · {formatDistanceToNow(new Date(ticket.aangemaakt_op), { addSuffix: true, locale: nl })}
+            {melderNaam} · {formatDistanceToNow(new Date(ticket.aangemaakt_op), { addSuffix: true, locale: datumLocale() })}
           </p>
         </div>
 

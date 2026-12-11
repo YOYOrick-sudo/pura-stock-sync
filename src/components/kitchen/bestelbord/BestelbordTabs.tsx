@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import type { ComponentType } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -42,8 +42,7 @@ export function BestelbordTabs({ tabs }: { tabs: BestelbordTab[] }) {
 
 /** Zelfde filter als voorheen: toont regels zonder prijs. Alleen de plek in de balk verandert. */
 export function ZonderPrijsFilter({ aantal, aan, onToggle, className }: { aantal: number; aan: boolean; onToggle: () => void; className?: string }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   if (aantal <= 0) return null;
   return (
     <Button
@@ -56,7 +55,7 @@ export function ZonderPrijsFilter({ aantal, aan, onToggle, className }: { aantal
     >
       <AlertCircle className="h-4 w-4" />
       <span className="tabular-nums">{aantal}</span>
-      <span>{mt("zonder prijs")}</span>
+      <span>{tx('zonder prijs')}</span>
     </Button>
   );
 }

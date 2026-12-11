@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -36,16 +36,17 @@ const BESTEL_EENHEDEN = ['kist', 'doos', 'bak', 'zak', 'krat', 'tray', 'kilo'];
 
 /** Eén schakelaar voor de hele vestiging: rustige of drukke hoeveelheden. */
 function DrukteSchakelaar({ location }: { location: string }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const { data: modus = 'rustig' } = useDrukteModus(location);
   const zet = useZetDrukteModus(location);
 
   return (
     <Card className="p-4 flex flex-wrap items-center gap-3">
       <div className="flex-1 min-w-[200px]">
-        <p className="text-sm font-semibold">{mt("Hoeveelheden: ")}{modus === 'druk' ? 'druk' : 'rustig'}</p>
-        <p className="text-xs text-muted-foreground">{mt("\n          In een druk seizoen gebruikt de sluitlijst de drukke aantallen. Vul je die niet in, dan\n          blijft het rustige aantal gelden.\n        ")}</p>
+        <p className="text-sm font-semibold">{tx('Hoeveelheden: {{v0}}', { v0: modus === 'druk' ? 'druk' : 'rustig' })}</p>
+        <p className="text-xs text-muted-foreground">
+          {tx('In een druk seizoen gebruikt de sluitlijst de drukke aantallen. Vul je die niet in, dan blijft het rustige aantal gelden.')}
+        </p>
       </div>
       {(['rustig', 'druk'] as const).map((m) => (
         <Button
@@ -55,12 +56,12 @@ function DrukteSchakelaar({ location }: { location: string }) {
           disabled={zet.isPending}
           onClick={() =>
             zet.mutate(m, {
-              onSuccess: () => toast.success(m === 'druk' ? mt("Drukke hoeveelheden actief") : mt("Rustige hoeveelheden actief")),
+              onSuccess: () => toast.success(m === 'druk' ? tx('Drukke hoeveelheden actief') : tx('Rustige hoeveelheden actief')),
               onError: (e: any) => toast.error('Niet opgeslagen: ' + (e?.message ?? 'onbekende fout')),
             })
           }
         >
-          {m === 'druk' ? mt("Druk") : mt("Rustig")}
+          {m === 'druk' ? tx('Druk') : tx('Rustig')}
         </Button>
       ))}
     </Card>
@@ -72,8 +73,7 @@ function DrukteSchakelaar({ location }: { location: string }) {
  * in welke hoeveelheid, en waar het vandaan komt als het op is.
  */
 export function VoorraadCheckBeheer({ location }: { location: string }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const qc = useQueryClient();
   const [naam, setNaam] = useState('');
   const [aantal, setAantal] = useState('1');
@@ -123,7 +123,7 @@ export function VoorraadCheckBeheer({ location }: { location: string }) {
     onSuccess: () => {
       setNaam('');
       setAantal('1');
-      toast.success(mt("Product toegevoegd"));
+      toast.success(tx('Product toegevoegd'));
       ververs();
     },
     onError: (e: any) => toast.error('Toevoegen mislukt: ' + (e?.message ?? 'onbekende fout')),
@@ -142,12 +142,14 @@ export function VoorraadCheckBeheer({ location }: { location: string }) {
     <div className="space-y-4">
       <DrukteSchakelaar location={location} />
       <Card className="p-4 space-y-3">
-        <p className="text-sm text-muted-foreground">{mt("\n          Deze lijsten verschijnen op de sluitlijst van ")}{location}{mt(". Bij \"Op\" schuift een product\n          automatisch door naar het niveau eronder (koelcel, vriescel). Op het laagste niveau gaat\n          het naar de mise-en-place, het bestelbord of de bestellijst voor Midsland.\n        ")}</p>
+        <p className="text-sm text-muted-foreground">
+          {tx('Deze lijsten verschijnen op de sluitlijst van {{v0}}. Bij "Op" schuift een product automatisch door naar het niveau eronder (koelcel, vriescel). Op het laagste niveau gaat het naar de mise-en-place, het bestelbord of de bestellijst voor Midsland.', { v0: location })}
+        </p>
         <div className="flex flex-wrap gap-2">
           <Input
             value={naam}
             onChange={(e) => setNaam(e.target.value)}
-            placeholder={mt("Bijv. Hüttenkäse")}
+            placeholder={tx('Bijv. Hüttenkäse')}
             className="h-11 flex-1 min-w-[180px]"
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
@@ -161,7 +163,7 @@ export function VoorraadCheckBeheer({ location }: { location: string }) {
             onChange={(e) => setAantal(e.target.value.replace(/[^0-9]/g, ''))}
             inputMode="numeric"
             className="h-11 w-16 text-center"
-            aria-label={mt("Aantal")}
+            aria-label={tx('Aantal')}
           />
           <Select value={plek} onValueChange={(v) => setPlek(v as VoorraadPlek)}>
             <SelectTrigger className="h-11 w-40">
@@ -188,12 +190,13 @@ export function VoorraadCheckBeheer({ location }: { location: string }) {
             </SelectContent>
           </Select>
           <Button className="h-11" onClick={() => toevoegen.mutate()} disabled={toevoegen.isPending}>
-            <Plus className="h-4 w-4 mr-1" />{mt(" Toevoegen\n          ")}</Button>
+            <Plus className="h-4 w-4 mr-1" /> {tx('Toevoegen')}
+          </Button>
         </div>
       </Card>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">{mt("Laden…")}</p>
+        <p className="text-sm text-muted-foreground">{tx('Laden…')}</p>
       ) : (
         PLEKKEN.map((p) => {
           const groep = items.filter(
@@ -203,7 +206,7 @@ export function VoorraadCheckBeheer({ location }: { location: string }) {
             <Card key={p} className="p-4 space-y-2">
               <h3 className="font-semibold text-sm">{PLEK_LABEL[p]}</h3>
               {groep.length === 0 ? (
-                <p className="text-sm text-muted-foreground italic">{mt("Nog geen producten")}</p>
+                <p className="text-sm text-muted-foreground italic">{tx('Nog geen producten')}</p>
               ) : (
                 <div className="divide-y divide-border">
                   {groep.map((item) => (
@@ -216,7 +219,8 @@ export function VoorraadCheckBeheer({ location }: { location: string }) {
                         }
                       >
                         {item.naam}
-                        <span className="block text-xs font-normal text-muted-foreground">{mt("\n                          Als het op is → ")}{vervolgactieVoorRegel(item, items).label}
+                        <span className="block text-xs font-normal text-muted-foreground">
+                          {tx('Als het op is → {{v0}}', { v0: vervolgactieVoorRegel(item, items).label })}
                         </span>
                       </span>
                       <Input
@@ -224,8 +228,8 @@ export function VoorraadCheckBeheer({ location }: { location: string }) {
                         defaultValue={String(Number(item.doel_aantal))}
                         inputMode="numeric"
                         className="w-14 h-9 text-center"
-                        aria-label={`Aantal rustig ${item.naam}`}
-                        title={mt("Aantal als het rustig is")}
+                        aria-label={tx('Aantal rustig {{v0}}', { v0: item.naam })}
+                        title={tx('Aantal als het rustig is')}
                         onBlur={(e) => {
                           const v = Number(e.target.value.replace(/[^0-9]/g, ''));
                           if (v && v !== Number(item.doel_aantal)) {
@@ -237,10 +241,10 @@ export function VoorraadCheckBeheer({ location }: { location: string }) {
                         key={`${item.id}-druk-${item.doel_aantal_druk ?? ''}`}
                         defaultValue={item.doel_aantal_druk ? String(Number(item.doel_aantal_druk)) : ''}
                         inputMode="numeric"
-                        placeholder={mt("druk")}
+                        placeholder={tx('druk')}
                         className="w-14 h-9 text-center"
-                        aria-label={`Aantal druk ${item.naam}`}
-                        title={mt("Aantal als het druk is")}
+                        aria-label={tx('Aantal druk {{v0}}', { v0: item.naam })}
+                        title={tx('Aantal als het druk is')}
                         onBlur={(e) => {
                           const raw = e.target.value.replace(/[^0-9]/g, '');
                           const v = raw ? Number(raw) : null;
@@ -264,10 +268,10 @@ export function VoorraadCheckBeheer({ location }: { location: string }) {
                           key={`${item.id}-batch-${item.batch_aantal ?? ''}`}
                           defaultValue={item.batch_aantal ? String(Number(item.batch_aantal)) : ''}
                           inputMode="numeric"
-                          placeholder="batch"
+                          placeholder={tx('batch')}
                           className="w-16 h-9 text-center"
-                          aria-label={`Batchgrootte ${item.naam}`}
-                          title={`Hoeveel je in één keer maakt (${item.eenheid || 'stuks'})`}
+                          aria-label={tx('Batchgrootte {{v0}}', { v0: item.naam })}
+                          title={tx('Hoeveel je in één keer maakt ({{v0}})', { v0: item.eenheid || 'stuks' })}
                           onBlur={(e) => {
                             const raw = e.target.value.replace(/[^0-9]/g, '');
                             const v = raw ? Number(raw) : null;
@@ -281,10 +285,10 @@ export function VoorraadCheckBeheer({ location }: { location: string }) {
                         key={`${item.id}-punt-${item.bestelpunt ?? ''}`}
                         defaultValue={item.bestelpunt !== null && item.bestelpunt !== undefined ? String(Number(item.bestelpunt)) : ''}
                         inputMode="decimal"
-                        placeholder="meldpunt"
+                        placeholder={tx('meldpunt')}
                         className="w-24 h-9 text-center"
-                        aria-label={`Meldpunt ${item.naam}`}
-                        title={mt("Pas melden vanaf dit aantal of minder (0,5 = halve bak, 0,25 = bodempje)")}
+                        aria-label={tx('Meldpunt {{v0}}', { v0: item.naam })}
+                        title={tx('Pas melden vanaf dit aantal of minder (0,5 = halve bak, 0,25 = bodempje)')}
                         onBlur={(e) => {
                           const raw = e.target.value.replace(',', '.').replace(/[^0-9.]/g, '');
                           const v = raw ? Number(raw) : null;
@@ -308,11 +312,11 @@ export function VoorraadCheckBeheer({ location }: { location: string }) {
                               })
                             }
                           >
-                            <SelectTrigger className="h-9 w-32" title={mt("Hoe je inkoopt")}>
-                              <SelectValue placeholder="inkoop" />
+                            <SelectTrigger className="h-9 w-32" title={tx('Hoe je inkoopt')}>
+                              <SelectValue placeholder={tx('inkoop')} />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="geen">{mt("per stuk")}</SelectItem>
+                              <SelectItem value="geen">{tx('per stuk')}</SelectItem>
                               {BESTEL_EENHEDEN.map((b) => (
                                 <SelectItem key={b} value={b}>
                                   {b}
@@ -324,10 +328,10 @@ export function VoorraadCheckBeheer({ location }: { location: string }) {
                             key={`${item.id}-inhoud-${item.bestel_inhoud ?? ''}`}
                             defaultValue={item.bestel_inhoud ? String(Number(item.bestel_inhoud)) : ''}
                             inputMode="numeric"
-                            placeholder={mt("per kist")}
+                            placeholder={tx('per kist')}
                             className="w-20 h-9 text-center"
-                            aria-label={`Inhoud besteleenheid ${item.naam}`}
-                            title={`Hoeveel ${item.eenheid || 'stuks'} er in één besteleenheid zit`}
+                            aria-label={tx('Inhoud besteleenheid {{v0}}', { v0: item.naam })}
+                            title={tx('Hoeveel {{v0}} er in één besteleenheid zit', { v0: item.eenheid || 'stuks' })}
                             onBlur={(e) => {
                               const raw = e.target.value.replace(/[^0-9]/g, '');
                               const v = raw ? Number(raw) : null;
@@ -339,10 +343,10 @@ export function VoorraadCheckBeheer({ location }: { location: string }) {
                           <Input
                             key={`${item.id}-lev-${item.leverancier ?? ''}`}
                             defaultValue={item.leverancier ?? ''}
-                            placeholder="leverancier"
+                            placeholder={tx('leverancier')}
                             className="w-32 h-9"
-                            aria-label={`Leverancier ${item.naam}`}
-                            title={mt("Bij welke leverancier dit besteld wordt")}
+                            aria-label={tx('Leverancier {{v0}}', { v0: item.naam })}
+                            title={tx('Bij welke leverancier dit besteld wordt')}
                             onBlur={(e) => {
                               const v = e.target.value.trim() || null;
                               if (v !== (item.leverancier ?? null)) {
@@ -361,10 +365,10 @@ export function VoorraadCheckBeheer({ location }: { location: string }) {
                               : ''
                           }
                           inputMode="decimal"
-                          placeholder={mt("aanvullen tot")}
+                          placeholder={tx('aanvullen tot')}
                           className="w-28 h-9 text-center"
-                          aria-label={`Aanvullen tot ${item.naam}`}
-                          title="Zodra het meldpunt bereikt is, wordt in één keer bijbesteld tot dit aantal"
+                          aria-label={tx('Aanvullen tot {{v0}}', { v0: item.naam })}
+                          title={tx('Zodra het meldpunt bereikt is, wordt in één keer bijbesteld tot dit aantal')}
                           onBlur={(e) => {
                             const raw = e.target.value.replace(',', '.').replace(/[^0-9.]/g, '');
                             const v = raw ? Number(raw) : null;
@@ -424,7 +428,7 @@ export function VoorraadCheckBeheer({ location }: { location: string }) {
                         onCheckedChange={() =>
                           bijwerken.mutate({ id: item.id, velden: { actief: !item.actief } })
                         }
-                        aria-label={`${item.naam} actief`}
+                        aria-label={tx('{{v0}} actief', { v0: item.naam })}
                       />
                     </div>
                   ))}

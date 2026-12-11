@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import type { ReactNode } from 'react';
 import { Check, ChefHat, Loader2, PackageX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -50,8 +50,7 @@ export function KetenLijstRij({
   onHerstel: () => void;
   onBewerk?: () => void;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   return (
     <>
       <li
@@ -64,7 +63,7 @@ export function KetenLijstRij({
       >
         <button
           type="button"
-          aria-label={`${naam} afvinken`}
+          aria-label={tx('{{v0}} afvinken', { v0: naam })}
           aria-pressed={afgevinkt}
           disabled={laden || doorgezet}
           onClick={onAfvinken}
@@ -103,7 +102,9 @@ export function KetenLijstRij({
           </Button>
         )}
         {doorgezet && (
-          <Button type="button" variant="ghost" className="h-11 shrink-0 px-2 text-[13px] text-muted-foreground" disabled={laden} onClick={onHerstel}>{mt("\n            Herstel\n          ")}</Button>
+          <Button type="button" variant="ghost" className="h-11 shrink-0 px-2 text-[13px] text-muted-foreground" disabled={laden} onClick={onHerstel}>
+            {tx('Herstel')}
+          </Button>
         )}
       </li>
       {stap && (
@@ -117,7 +118,7 @@ export function KetenLijstRij({
         >
           <button
             type="button"
-            aria-label={`${stap.titel} afvinken`}
+            aria-label={tx('{{v0}} afvinken', { v0: stap.titel })}
             aria-pressed={stap.afgevinkt}
             disabled={laden || stap.afgevinkt}
             onClick={stap.onAf}
@@ -138,10 +139,12 @@ export function KetenLijstRij({
               className={cn('h-11 shrink-0 rounded-polar border border-border bg-muted/60 px-3 text-[13px] font-medium text-foreground hover:bg-muted', DRUK)}
               disabled={laden}
               onClick={stap.onOokOp}
-              aria-label={`Ook op: ${stap.titel}`}
-            >{mt("\n              Ook op\n            ")}</Button>
+              aria-label={tx('Ook op: {{v0}}', { v0: stap.titel })}
+            >
+              {tx('Ook op')}
+            </Button>
           )}
-          {fout && !stap.afgevinkt && <p className="w-full text-[13px] text-destructive">{mt("Niet opgeslagen. Tik opnieuw.")}</p>}
+          {fout && !stap.afgevinkt && <p className="w-full text-[13px] text-destructive">{tx('Niet opgeslagen. Tik opnieuw.')}</p>}
         </li>
       )}
     </>

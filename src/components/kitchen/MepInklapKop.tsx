@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronDown, type LucideIcon } from 'lucide-react';
 import { KaartKop } from '@/components/pura/patronen';
@@ -21,10 +21,11 @@ function bewaarGezien(naam: string, aantal: number) {
 }
 
 /** Standaard ingeklapt; klapt vanzelf open zodra er een nieuwe open aanvraag bijkomt. */
-export function useAutoInklap(naam: string, aantal: number) {
-  const [open, setOpen] = useState(() => moetOpenklappen(leesGezien(naam), aantal));
+export function useAutoInklap(naam: string, aantal: number, aan = true) {
+  const [open, setOpen] = useState(() => aan && moetOpenklappen(leesGezien(naam), aantal));
   const [nieuw, setNieuw] = useState(open);
   useEffect(() => {
+    if (!aan) return;
     const gezien = leesGezien(naam);
     if (moetOpenklappen(gezien, aantal)) {
       setOpen(true);
@@ -32,7 +33,7 @@ export function useAutoInklap(naam: string, aantal: number) {
     } else if (gezien != null && aantal < gezien) {
       bewaarGezien(naam, aantal);
     }
-  }, [naam, aantal]);
+  }, [naam, aantal, aan]);
   const wissel = () => {
     setOpen((o) => {
       if (o) bewaarGezien(naam, aantal);
@@ -46,8 +47,7 @@ export function useAutoInklap(naam: string, aantal: number) {
 export function MepInklapKop({ icoon, titel, teller, open, nieuw, onWissel }: {
   icoon?: LucideIcon; titel: ReactNode; teller?: number; open: boolean; nieuw: boolean; onWissel: () => void;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   return (
     <button type="button" onClick={onWissel} aria-expanded={open} className="block w-full min-h-11 text-left">
       <KaartKop
@@ -55,7 +55,7 @@ export function MepInklapKop({ icoon, titel, teller, open, nieuw, onWissel }: {
         titel={titel}
         teller={teller}
         rechts={<>
-          {nieuw && <span className="h-2.5 w-2.5 rounded-full bg-primary" aria-label={mt("Nieuw")} />}
+          {nieuw && <span className="h-2.5 w-2.5 rounded-full bg-primary" aria-label={tx('Nieuw')} />}
           <ChevronDown className={cn('h-4 w-4 text-muted-foreground transition-transform duration-200', open && 'rotate-180')} />
         </>}
       />

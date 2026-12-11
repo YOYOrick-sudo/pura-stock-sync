@@ -1,3 +1,4 @@
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { Calendar, Users, Clock, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -7,11 +8,12 @@ interface ProgressStepsProps {
 }
 
 const ProgressSteps = ({ currentStep }: ProgressStepsProps) => {
+  useTaalVersie();
   const steps = [
-    { number: 1, label: "Date", icon: Calendar },
-    { number: 2, label: "Party", icon: Users },
-    { number: 3, label: "Time", icon: Clock },
-    { number: 4, label: "Details", icon: User },
+    { number: 1, label: tx('Date'), icon: Calendar },
+    { number: 2, label: tx('Party'), icon: Users },
+    { number: 3, label: tx('Time'), icon: Clock },
+    { number: 4, label: tx('Details'), icon: User },
   ];
 
   return (

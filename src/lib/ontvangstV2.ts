@@ -1,3 +1,4 @@
+import { taalTag } from '@/i18n/datum';
 /** Pure helpers voor ontvangst v2 (achter schakelaar). Geen schrijfacties. */
 import type { KeukenStandRegel, KeukenTelpoolRegel } from '@/hooks/useOntvangstV2';
 
@@ -48,7 +49,7 @@ export function restSoortLabel(soort: string | null | undefined): 'Mist' | 'Word
 export function kortDatum(d: string | null | undefined): string {
   if (!d) return '';
   const [y, m, dag] = d.slice(0, 10).split('-').map(Number);
-  return new Date(y, m - 1, dag).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
+  return new Date(y, m - 1, dag).toLocaleDateString(taalTag(), { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
 }
 
 /** Telinvoer: decimale komma toegestaan, alleen aantallen van 0 t/m 100000. */
@@ -71,7 +72,7 @@ export function formatTelHoeveelheid(basis: number | null | undefined, info: Tel
   if (basis == null) return null;
   const b = Number(basis);
   const e = info?.basis_eenheid ?? '';
-  const decimaal = (n: number, cijfers: number) => n.toLocaleString('nl-NL', { maximumFractionDigits: cijfers, useGrouping: false });
+  const decimaal = (n: number, cijfers: number) => n.toLocaleString(taalTag(), { maximumFractionDigits: cijfers, useGrouping: false });
   const basisTekst = [decimaal(b, e === 'g' || e === 'ml' ? 0 : 1), e].filter(Boolean).join(' ');
   const kort = telEenheidKort(info?.tel_label ?? null);
   const factor = info?.tel_factor;

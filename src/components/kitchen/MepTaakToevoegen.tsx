@@ -1,3 +1,4 @@
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -7,6 +8,7 @@ import { Search, Clock, Zap, Plus, Check, X, Minus } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import {
+  MEP_BASISEENHEDEN,
   MEP_EENHEDEN,
   MEP_MIN_AANTAL,
   formatMepAantal,
@@ -46,10 +48,12 @@ export function MepTaakToevoegen({
   onBijwerken,
   rechts,
 }: Props) {
+  useTaalVersie();
   const { data: opties = [] } = useMepRecepten(vestiging);
   const { data: favorieten = [] } = useMepFavorieten(vestiging);
   const { data: handelingen = [] } = useMepHandelingen(vestiging);
-  const { t } = useTranslation();
+  const isWest = vestiging === 'West';
+  const { t } = useTranslation(undefined, { lng: isWest ? 'nl' : undefined });
   const [zoek, setZoek] = useState('');
   const [bezig, setBezig] = useState(false);
   const [netToegevoegd, setNetToegevoegd] = useState<MepTaak | null>(null);
@@ -88,7 +92,7 @@ export function MepTaakToevoegen({
       }
       const taak = (await onToevoegen(input)) as MepTaak;
       if (!taak?.id) throw new Error('De taak is niet opgeslagen');
-      toast.success(naMorgen ? `${label} staat op de MEP voor de volgende open dag` : `${label} toegevoegd`);
+      toast.success(naMorgen ? tx('{{v0}} staat op de MEP voor de volgende open dag', { v0: label }) : tx('{{v0}} toegevoegd', { v0: label }));
       naToevoegen(taak);
     } catch (e: any) {
       toast.error('Toevoegen mislukt: ' + (e?.message ?? 'onbekende fout'));
@@ -128,7 +132,7 @@ export function MepTaakToevoegen({
       },
       titel,
     );
-    if (aangepast) toast.info(`Aantal apart gezet: ${aantal} ${eenheid}`);
+    if (aangepast) toast.info(tx('Aantal apart gezet: {{v0}} {{v1}}', { v0: aantal, v1: eenheid }));
   };
 
   const snelToevoegen = (f: MepFavoriet) =>
@@ -164,14 +168,15 @@ export function MepTaakToevoegen({
 
   const huidigAantal = Number(netToegevoegd?.doel_aantal ?? 1) || 1;
   const huidigeEenheid = netToegevoegd?.doel_eenheid ?? 'stuks';
-  const aantalStap = mepAantalStap(huidigeEenheid);
+  const aantalStap = isWest ? 1 : mepAantalStap(huidigeEenheid);
+  const minimum = isWest ? 1 : MEP_MIN_AANTAL;
 
   /** Eigen eenheid van het recept (bijvoorbeeld "bak") houden we erbij. */
   const eenheidOpties = useMemo(() => {
     const eigen = netToegevoegd?.doel_eenheid;
-    const lijst = [...MEP_EENHEDEN] as string[];
+    const lijst: string[] = [...(isWest ? MEP_BASISEENHEDEN : MEP_EENHEDEN)];
     return eigen && !lijst.includes(eigen) ? [eigen, ...lijst] : lijst;
-  }, [netToegevoegd?.doel_eenheid]);
+  }, [netToegevoegd?.doel_eenheid, isWest]);
 
   /** Aantal/eenheid direct opslaan — zonder toast, anders tikt het scherm vol. */
   const patchStil = async (patch: Partial<MepTaak>) => {
@@ -187,7 +192,7 @@ export function MepTaakToevoegen({
   };
 
   const zetAantal = (waarde: number) =>
-    patchStil({ doel_aantal: rondMepAantal(waarde), doel_eenheid: huidigeEenheid });
+    patchStil({ doel_aantal: isWest ? Math.max(1, waarde) : rondMepAantal(waarde), doel_eenheid: huidigeEenheid });
 
   const zetEenheid = (eenheid: string) =>
     patchStil({ doel_eenheid: eenheid, doel_aantal: huidigAantal });
@@ -220,12 +225,12 @@ export function MepTaakToevoegen({
 
       {toonNieuw && ontleed.aangepast && (
         <p className="text-sm text-muted-foreground">
-          Wordt opgeslagen als <span className="font-medium text-foreground">{ontleed.titel}</span> ·{' '}
+          {tx('Wordt opgeslagen als')} <span className="font-medium text-foreground">{ontleed.titel}</span> ·{' '}
           {ontleed.aantal} {ontleed.eenheid}
         </p>
       )}
       {toonNieuw && !ontleed.aangepast && ontleed.losGetal && (
-        <p className="text-sm text-muted-foreground">Zet het aantal bij Hoeveel — niet in de naam.</p>
+        <p className="text-sm text-muted-foreground">{tx('Zet het aantal bij Hoeveel — niet in de naam.')}</p>
       )}
 
 
@@ -242,7 +247,7 @@ export function MepTaakToevoegen({
               <div className="flex items-center justify-between gap-3">
                 <span className="text-[15px] font-medium">{o.recept_naam}</span>
                 <Badge variant="secondary" className="font-normal shrink-0">
-                  {o.heeft_methode ? o.type : 'recept'}
+                  {o.heeft_methode ? o.type : tx('recept')}
                 </Badge>
               </div>
               {o.heeft_methode && (
@@ -252,7 +257,7 @@ export function MepTaakToevoegen({
                   </span>
                   {o.standaard_duur != null && (
                     <span className="inline-flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5" />~{o.standaard_duur} min
+                      <Clock className="w-3.5 h-3.5" />{tx('~{{v0}} min', { v0: o.standaard_duur })}
                     </span>
                   )}
                 </div>
@@ -267,9 +272,9 @@ export function MepTaakToevoegen({
               className="w-full text-left px-4 py-3 min-h-[56px] flex items-center gap-2 transition-colors hover:bg-primary/5 active:bg-primary/10 disabled:opacity-50"
             >
               <Plus className="w-4 h-4 text-primary shrink-0" />
-              <span className="text-[15px] font-medium truncate">Nieuw: “{zoek.trim()}”</span>
+              <span className="text-[15px] font-medium truncate">{tx('Nieuw: “{{v0}}”', { v0: zoek.trim() })}</span>
               <Badge variant="outline" className="ml-auto font-normal shrink-0">
-                vrije taak
+                {tx('vrije taak')}
               </Badge>
             </button>
           )}
@@ -286,7 +291,7 @@ export function MepTaakToevoegen({
                 {netToegevoegd.handeling}
               </Badge>
             )}
-            <span className="text-muted-foreground shrink-0 hidden sm:inline">toegevoegd</span>
+            <span className="text-muted-foreground shrink-0 hidden sm:inline">{tx('toegevoegd')}</span>
             <button
               type="button"
               disabled={bezig}
@@ -299,14 +304,14 @@ export function MepTaakToevoegen({
                   : 'border-border/60 bg-card hover:bg-primary/5 active:bg-primary/10',
               )}
             >
-              ! Belangrijk
+              {tx('! Belangrijk')}
             </button>
             <Button
               size="icon"
               variant="ghost"
               className="h-11 w-11 shrink-0"
               onClick={() => setNetToegevoegd(null)}
-              aria-label="Klaar"
+              aria-label={tx('Klaar')}
             >
               <X className="w-4 h-4" />
             </Button>
@@ -315,7 +320,7 @@ export function MepTaakToevoegen({
           {medewerkers.length > 0 && (
             <div className="space-y-1.5">
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Wie doet het?
+                {tx('Wie doet het?')}
               </p>
               <div className="flex flex-wrap gap-2">
                 {medewerkers.map((m) => (
@@ -348,7 +353,7 @@ export function MepTaakToevoegen({
           {handelingen.length > 0 && (
             <div className="space-y-1.5">
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Wat moet ermee gebeuren?
+                {tx('Wat moet ermee gebeuren?')}
               </p>
               <div className="flex flex-wrap gap-2">
                 {handelingen.map((h: { id: string; naam: string }) => (
@@ -387,33 +392,33 @@ export function MepTaakToevoegen({
 
           <div className="space-y-1.5">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Hoeveel?
+              {tx('Hoeveel?')}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex items-center gap-1 rounded-polar-md border border-border/60 bg-card">
                 <button
                   type="button"
-                  disabled={bezig || huidigAantal <= MEP_MIN_AANTAL}
+                  disabled={bezig || huidigAantal <= minimum}
                   onClick={() => zetAantal(huidigAantal - aantalStap)}
                   className="h-11 w-11 inline-flex items-center justify-center rounded-polar-md text-foreground hover:bg-primary/5 active:bg-primary/10 disabled:opacity-40"
-                  aria-label="Minder"
+                  aria-label={isWest ? "Eén minder" : tx('Minder')}
                 >
                   <Minus className="w-4 h-4" />
                 </button>
                 <span className="min-w-[2.5rem] text-center text-[15px] font-semibold tabular-nums">
-                  {formatMepAantal(huidigAantal)}
+                  {isWest ? huidigAantal : formatMepAantal(huidigAantal)}
                 </span>
                 <button
                   type="button"
                   disabled={bezig}
                   onClick={() => zetAantal(huidigAantal + aantalStap)}
                   className="h-11 w-11 inline-flex items-center justify-center rounded-polar-md text-foreground hover:bg-primary/5 active:bg-primary/10 disabled:opacity-50"
-                  aria-label="Meer"
+                  aria-label={isWest ? "Eén meer" : tx('Meer')}
                 >
                   <Plus className="w-4 h-4" />
                 </button>
               </div>
-              <button
+              {!isWest && <button
                 type="button"
                 disabled={bezig}
                 onClick={() => zetAantal(0.5)}
@@ -423,10 +428,10 @@ export function MepTaakToevoegen({
                     ? 'border-primary bg-primary text-primary-foreground'
                     : 'border-border/60 bg-card hover:bg-primary/5 active:bg-primary/10',
                 )}
-                aria-label="Halve bak"
+                aria-label={tx('Halve bak')}
               >
                 ½
-              </button>
+              </button>}
               {eenheidOpties.map((e) => (
                 <button
                   key={e}
@@ -448,7 +453,7 @@ export function MepTaakToevoegen({
 
 
           <Button className="h-12 w-full" onClick={() => setNetToegevoegd(null)}>
-            Klaar
+            {tx('Klaar')}
           </Button>
 
         </div>

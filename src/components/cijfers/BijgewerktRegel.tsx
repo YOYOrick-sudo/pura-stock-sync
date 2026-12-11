@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -60,9 +61,9 @@ export function BijgewerktRegel() {
   if (q.data?.eitje?.klaar_op) tooltipParts.push(`Eitje: ${formatRelative(q.data.eitje.klaar_op)}`);
 
   const { isOwner } = useRole();
-  const basis = nieuwste ? `Bijgewerkt: ${formatRelative(nieuwste as string)}` : 'Nog niet bijgewerkt';
+  const basis = nieuwste ? tx('Bijgewerkt: {{v0}}', { v0: formatRelative(nieuwste as string) }) : tx('Nog niet bijgewerkt');
   const text = level === 'alarm'
-    ? `${basis} — cijfers lopen achter, ophalen lukt niet`
+    ? tx('{{v0}} — cijfers lopen achter, ophalen lukt niet', { v0: basis })
     : basis;
   const classes = cn(
     'text-xs text-center pt-2 transition-colors',

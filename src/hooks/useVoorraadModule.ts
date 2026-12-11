@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { kiesTelronde, vandaagNL } from '@/hooks/useBestelronde';
@@ -215,11 +216,11 @@ function bepaalStatus(concept: boolean, telrondeStatus: string | undefined, onde
 }
 
 export const ROUTE_STATUS_LABEL: Record<RouteStatus, string> = {
-  te_tellen: 'Te tellen',
-  telling_open: 'Telling bezig',
-  niets_nodig: 'Niets nodig',
-  concept: 'Voorstel klaar',
-  onderweg: 'Onderweg',
+  get te_tellen() { return tx('Te tellen'); },
+  get telling_open() { return tx('Telling bezig'); },
+  get niets_nodig() { return tx('Niets nodig'); },
+  get concept() { return tx('Voorstel klaar'); },
+  get onderweg() { return tx('Onderweg'); },
 };
 
 /** Telronde afronden en meteen het voorstel draaien — het einde van de telstap. */
@@ -555,22 +556,22 @@ export interface OnderwegOrder {
 }
 
 const INTERN_LABEL: Record<string, string> = {
-  concept: 'Concept',
-  pending: 'In afwachting',
-  approved: 'Onderweg',
-  partially_delivered: 'Deels ontvangen',
-  delivered: 'Ontvangen',
-  rejected: 'Afgewezen',
+  get concept() { return tx('Concept'); },
+  get pending() { return tx('In afwachting'); },
+  get approved() { return tx('Onderweg'); },
+  get partially_delivered() { return tx('Deels ontvangen'); },
+  get delivered() { return tx('Ontvangen'); },
+  get rejected() { return tx('Afgewezen'); },
 };
 
 const INKOOP_LABEL: Record<string, string> = {
-  concept: 'Concept',
-  verzonden: 'Verzonden',
-  besteld: 'Besteld',
-  deels_ontvangen: 'Deels ontvangen',
-  ontvangen: 'Ontvangen',
-  verzenden_mislukt: 'Verzenden mislukt',
-  geannuleerd: 'Geannuleerd',
+  get concept() { return tx('Concept'); },
+  get verzonden() { return tx('Verzonden'); },
+  get besteld() { return tx('Besteld'); },
+  get deels_ontvangen() { return tx('Deels ontvangen'); },
+  get ontvangen() { return tx('Ontvangen'); },
+  get verzenden_mislukt() { return tx('Verzenden mislukt'); },
+  get geannuleerd() { return tx('Geannuleerd'); },
 };
 
 /** Alles wat onderweg is (en de historie), inkoop en intern door elkaar. */

@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 // /taken/beheer — beheerscherm voor takenlijsten met sidebar zichtbaar.
 // West werkt allround: één lijst (voorkant department) per fase.
 import { leesTakenApparaat, midslandBeheerAfdeling } from '@/lib/takenApparaat';
@@ -430,15 +431,15 @@ function TakenBeheerInner() {
         }}
       >
         <Check size={12} strokeWidth={3} />
-        Opgeslagen
+        {tx("Opgeslagen")}
       </div>
 
 
       <PolarDialog
         open={!!renameState}
         onOpenChange={(o) => { if (!o) setRenameState(null); }}
-        title="Onderdeel hernoemen"
-        description={renameState ? `Geef "${renameState.oldName}" een nieuwe naam.` : undefined}
+        title={tx("Onderdeel hernoemen")}
+        description={renameState ? tx('Geef "{{v0}}" een nieuwe naam.', { v0: renameState.oldName }) : undefined}
       >
         <div className={isMobile ? 'min-w-0 space-y-4 [&_input]:min-h-11 [&_input]:text-base [&_button]:min-h-11' : 'space-y-4'}>
           <Input
@@ -446,22 +447,22 @@ function TakenBeheerInner() {
             value={renameValue}
             onChange={(e) => setRenameValue(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') performRename(); }}
-            placeholder="Nieuwe naam"
+            placeholder={tx("Nieuwe naam")}
           />
           <Input
             value={renameEnglishValue}
             onChange={(e) => setRenameEnglishValue(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') performRename(); }}
-            placeholder="Engelse naam (optioneel)"
-            aria-label="Engelse onderdeelnaam"
+            placeholder={tx("Engelse naam (optioneel)")}
+            aria-label={tx("Engelse onderdeelnaam")}
             className="min-h-11"
           />
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setRenameState(null)} disabled={renameSaving}>
-              Annuleren
+              {tx("Annuleren")}
             </Button>
             <Button onClick={performRename} disabled={renameSaving || !renameValue.trim()}>
-              {renameSaving ? 'Opslaan…' : 'Opslaan'}
+              {renameSaving ? tx("Opslaan…") : tx("Opslaan")}
             </Button>
           </div>
         </div>
@@ -470,14 +471,14 @@ function TakenBeheerInner() {
       <AlertDialog open={!!deleteState} onOpenChange={(o) => { if (!o) setDeleteState(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Onderdeel verwijderen?</AlertDialogTitle>
+            <AlertDialogTitle>{tx("Onderdeel verwijderen?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {deleteState ? `Weet je zeker dat je "${deleteState.category}" wilt verwijderen?` : ''}
+              {deleteState ? tx("Weet je zeker dat je \"{{v0}}\" wilt verwijderen?", { v0: deleteState.category }) : ''}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Annuleren</AlertDialogCancel>
-            <AlertDialogAction onClick={performDelete}>Verwijderen</AlertDialogAction>
+            <AlertDialogCancel>{tx("Annuleren")}</AlertDialogCancel>
+            <AlertDialogAction onClick={performDelete}>{tx("Verwijderen")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

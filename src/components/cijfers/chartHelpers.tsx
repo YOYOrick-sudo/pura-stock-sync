@@ -1,11 +1,12 @@
+import { getalOpmaak } from '@/i18n/datum';
 import type { CSSProperties, ReactNode } from 'react';
 
 /* ------------------------------------------------------------------ */
 /* Formatters                                                          */
 /* ------------------------------------------------------------------ */
-export const EUR0 = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-export const EUR2 = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
-export const NUM  = new Intl.NumberFormat('nl-NL');
+export const EUR0 = getalOpmaak({ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+export const EUR2 = getalOpmaak({ style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const NUM  = getalOpmaak();
 
 /** Compact euro axis label — €12k / €6,3k / €820 (matches reference axisEUR). */
 export function axisEUR(v: number): string {

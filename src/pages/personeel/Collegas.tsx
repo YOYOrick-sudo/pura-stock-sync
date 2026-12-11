@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { usePeople, useLocations, useTeams, useHousing, useSoftDeletePerson, usePersoneelFilters } from "@/hooks/personeel";
@@ -21,8 +21,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 type ViewKey = "actief" | "toekomstig" | "afgelopen";
 
 export default function Collegas() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const { data: people = [], isLoading } = usePeople();
   const { data: locations = [] } = useLocations();
@@ -83,7 +82,7 @@ export default function Collegas() {
     const groups = groupByLocation(list);
     if (groups.length === 0) {
       return (
-        <div className="p-8 text-center text-muted-foreground text-sm">{mt("Geen collega's in deze categorie")}</div>
+        <div className="p-8 text-center text-muted-foreground text-sm">{tx('Geen collega\'s in deze categorie')}</div>
       );
     }
     return (
@@ -91,12 +90,12 @@ export default function Collegas() {
         <Table className={isMobile ? 'min-w-[48rem] [&_tr>th:first-child]:sticky [&_tr>th:first-child]:left-0 [&_tr>th:first-child]:z-10 [&_tr>th:first-child]:bg-card [&_tr>td:first-child]:sticky [&_tr>td:first-child]:left-0 [&_tr>td:first-child]:z-10 [&_tr>td:first-child]:bg-card [&_tr>td:first-child]:max-w-48 [&_tr>td:first-child]:break-words' : undefined}>
           <TableHeader>
             <TableRow>
-              <TableHead>{mt("Naam")}</TableHead>
-              <TableHead>{mt("Team")}</TableHead>
-              <TableHead>{mt("Periode")}</TableHead>
-              <TableHead>{mt("Slaapplek")}</TableHead>
-              <TableHead>{mt("Competentie")}</TableHead>
-              <TableHead>{mt("Betaling")}</TableHead>
+              <TableHead>{tx('Naam')}</TableHead>
+              <TableHead>{tx('Team')}</TableHead>
+              <TableHead>{tx('Periode')}</TableHead>
+              <TableHead>{tx('Slaapplek')}</TableHead>
+              <TableHead>{tx('Competentie')}</TableHead>
+              <TableHead>{tx('Betaling')}</TableHead>
               <TableHead className="w-10" />
             </TableRow>
           </TableHeader>
@@ -121,8 +120,10 @@ export default function Collegas() {
                           {multi && (
                             <span
                               className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-medium"
-                              title={`Ook actief op: ${aList.filter(a => a.location_id !== g.loc.id).map(a => locName(a.location_id)).join(", ")}`}
-                            >{mt("\n                              multi\n                            ")}</span>
+                              title={tx('Ook actief op: {{v0}}', { v0: aList.filter(a => a.location_id !== g.loc.id).map(a => locName(a.location_id)).join(", ") })}
+                            >
+                              {tx('multi')}
+                            </span>
                           )}
                         </span>
                       </TableCell>
@@ -146,9 +147,9 @@ export default function Collegas() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem className={isMobile ? 'min-h-11' : undefined} onClick={() => setEditing(p)}>{mt(copy.bewerken)}</DropdownMenuItem>
+                            <DropdownMenuItem className={isMobile ? 'min-h-11' : undefined} onClick={() => setEditing(p)}>{copy.bewerken}</DropdownMenuItem>
                             <DropdownMenuItem className={isMobile ? 'text-destructive min-h-11' : 'text-destructive'} onClick={() => setConfirmDelete(p)}>
-                              {mt(copy.verwijderen)}
+                              {copy.verwijderen}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -170,13 +171,13 @@ export default function Collegas() {
     <div className={isMobile ? 'space-y-4 min-w-0 max-w-full [&_button]:min-h-11 [&_button]:min-w-11 [&_input]:h-11 [&_input]:min-w-0 [&_input]:text-base' : 'space-y-4'}>
       <div className="flex flex-wrap items-center gap-2">
         <Input
-          placeholder={mt(copy.zoekCollega)}
+          placeholder={copy.zoekCollega}
           value={filters.q}
           onChange={(e) => setQ(e.target.value)}
           className="max-w-xs"
         />
         <Button onClick={() => setShowNew(true)} className="ml-auto">
-          <Plus className="h-4 w-4 mr-1" /> {mt(copy.nieuweCollega)}
+          <Plus className="h-4 w-4 mr-1" /> {copy.nieuweCollega}
         </Button>
       </div>
 
@@ -214,7 +215,7 @@ export default function Collegas() {
         ))}
         {hasAny && (
           <Button variant="ghost" size="sm" onClick={clear}>
-            <X className="h-3 w-3 mr-1" /> {mt(copy.wis_filters)}
+            <X className="h-3 w-3 mr-1" /> {copy.wis_filters}
           </Button>
         )}
       </div>
@@ -222,9 +223,9 @@ export default function Collegas() {
       <Tabs value={view} onValueChange={(v) => setView(v as ViewKey)}>
         <div className={isMobile ? 'min-w-0 max-w-full overflow-x-auto' : undefined}>
         <TabsList className={isMobile ? 'h-auto w-max min-w-full flex-nowrap [&>button]:shrink-0 [&>button]:whitespace-nowrap' : undefined}>
-          <TabsTrigger value="actief">{mt("Actief nu (")}{current.length})</TabsTrigger>
-          <TabsTrigger value="toekomstig">{mt("Toekomstig (")}{future.length})</TabsTrigger>
-          <TabsTrigger value="afgelopen">{mt("Afgelopen (")}{past.length})</TabsTrigger>
+          <TabsTrigger value="actief">{tx('Actief nu ({{v0}})', { v0: current.length })}</TabsTrigger>
+          <TabsTrigger value="toekomstig">{tx('Toekomstig ({{v0}})', { v0: future.length })}</TabsTrigger>
+          <TabsTrigger value="afgelopen">{tx('Afgelopen ({{v0}})', { v0: past.length })}</TabsTrigger>
         </TabsList>
         </div>
         <TabsContent value="actief" className="mt-4">{renderGrouped(current)}</TabsContent>
@@ -238,11 +239,11 @@ export default function Collegas() {
       <AlertDialog open={!!confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(null)}>
         <AlertDialogContent className={isMobile ? 'min-w-0 [&_button]:min-h-11 [&_button]:min-w-11' : undefined}>
           <AlertDialogHeader>
-            <AlertDialogTitle>{mt(copy.weet_je_zeker)}</AlertDialogTitle>
-            <AlertDialogDescription>{mt(copy.archiveer_uitleg)}</AlertDialogDescription>
+            <AlertDialogTitle>{copy.weet_je_zeker}</AlertDialogTitle>
+            <AlertDialogDescription>{copy.archiveer_uitleg}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{mt(copy.annuleren)}</AlertDialogCancel>
+            <AlertDialogCancel>{copy.annuleren}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 if (confirmDelete) softDelete.mutate(confirmDelete.id);
@@ -250,7 +251,7 @@ export default function Collegas() {
               }}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {mt(copy.verwijderen)}
+              {copy.verwijderen}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

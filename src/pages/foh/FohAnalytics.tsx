@@ -1,5 +1,5 @@
-import { useMidslandDatumLocale } from '@/hooks/useMidslandVertaling';
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { datumLocale } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState, useMemo } from 'react';
 import { SidebarLayout } from '@/components/SidebarLayout';
 import { useUserLocation } from '@/contexts/UserLocationContext';
@@ -20,10 +20,7 @@ import { toast } from 'sonner';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function FohAnalytics() {
-  const midslandLocale = useMidslandDatumLocale();
-
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const { userLocation, displayLocation } = useUserLocation();
   const [dateRange, setDateRange] = useState(30); // Last 30 days
@@ -127,7 +124,7 @@ export default function FohAnalytics() {
       if (completed > 0) {
         const rate = Math.round((completed / total) * 100);
         data.push({
-          week: format(weekStart, 'dd MMM', { locale: midslandLocale }),
+          week: format(weekStart, 'dd MMM', { locale: datumLocale() }),
           rate,
         });
       }
@@ -175,14 +172,14 @@ export default function FohAnalytics() {
     a.href = url;
     a.download = `taken-analyse-${format(new Date(), 'yyyy-MM-dd')}.csv`;
     a.click();
-    toast.success(mt("Export gelukt!"));
+    toast.success(tx('Export gelukt!'));
   };
 
   if (isLoading) {
     return (
       <SidebarLayout>
         <div className={isMobile ? 'min-w-0 space-y-4 pt-4' : 'max-w-7xl mx-auto space-y-10 pt-12'}>
-          <div className="text-muted-foreground">{mt("Laden...")}</div>
+          <div className="text-muted-foreground">{tx('Laden...')}</div>
         </div>
       </SidebarLayout>
     );
@@ -195,7 +192,9 @@ export default function FohAnalytics() {
         <div className="flex items-center justify-between">
           <div />
           <Button onClick={exportToCSV} variant="outline">
-            <Download className="h-4 w-4 mr-2" />{mt("\n            Export CSV\n          ")}</Button>
+            <Download className="h-4 w-4 mr-2" />
+            {tx('Export CSV')}
+          </Button>
         </div>
 
         {/* Date Range Filter */}
@@ -204,58 +203,69 @@ export default function FohAnalytics() {
             variant={dateRange === 7 ? 'default' : 'outline'}
             onClick={() => setDateRange(7)}
             size="sm"
-          >{mt("\n            7 dagen\n          ")}</Button>
+          >
+            {tx('7 dagen')}
+          </Button>
           <Button
             variant={dateRange === 30 ? 'default' : 'outline'}
             onClick={() => setDateRange(30)}
             size="sm"
-          >{mt("\n            30 dagen\n          ")}</Button>
+          >
+            {tx('30 dagen')}
+          </Button>
           <Button
             variant={dateRange === 90 ? 'default' : 'outline'}
             onClick={() => setDateRange(90)}
             size="sm"
-          >{mt("\n            90 dagen\n          ")}</Button>
+          >
+            {tx('90 dagen')}
+          </Button>
         </div>
 
         {/* Overview Cards */}
         <div className={isMobile ? 'grid min-w-0 gap-4 [&>div]:min-w-0 [&_h3]:break-words [&_svg]:shrink-0' : 'grid gap-6 md:grid-cols-2 lg:grid-cols-4'}>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{mt("Totaal Taken")}</CardTitle>
+              <CardTitle className="text-sm font-medium">{tx('Totaal Taken')}</CardTitle>
               <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{stats.total}</div>
-              <p className="text-xs text-muted-foreground">{mt("\n                Laatste ")}{dateRange}{mt(" dagen\n              ")}</p>
+              <p className="text-xs text-muted-foreground">
+                {tx('Laatste {{v0}} dagen', { v0: dateRange })}
+              </p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{mt("Voltooiingspercentage")}</CardTitle>
+              <CardTitle className="text-sm font-medium">{tx('Voltooiingspercentage')}</CardTitle>
               <TrendingUp className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{stats.completionRate}%</div>
               <p className="text-xs text-muted-foreground">
-                {stats.completed}{mt(" van ")}{stats.total}{mt(" voltooid\n              ")}</p>
+                {tx('{{v0}} van {{v1}} voltooid', { v0: stats.completed, v1: stats.total })}
+              </p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{mt("Achterstallig")}</CardTitle>
+              <CardTitle className="text-sm font-medium">{tx('Achterstallig')}</CardTitle>
               <AlertCircle className="h-4 w-4 text-destructive" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-destructive">{stats.problematic}</div>
-              <p className="text-xs text-muted-foreground">{mt("\n                Niet voltooid & verlopen\n              ")}</p>
+              <p className="text-xs text-muted-foreground">
+                {tx('Niet voltooid & verlopen')}
+              </p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{mt("Top Performer")}</CardTitle>
+              <CardTitle className="text-sm font-medium">{tx('Top Performer')}</CardTitle>
               <Trophy className="h-4 w-4 text-secondary" />
             </CardHeader>
             <CardContent>
@@ -263,7 +273,8 @@ export default function FohAnalytics() {
                 {stats.topPerformer?.name || '-'}
               </div>
               <p className="text-xs text-muted-foreground">
-                {stats.topPerformer?.count || 0}{mt(" taken voltooid\n              ")}</p>
+                {tx('{{v0}} taken voltooid', { v0: stats.topPerformer?.count || 0 })}
+              </p>
             </CardContent>
           </Card>
         </div>
@@ -272,8 +283,8 @@ export default function FohAnalytics() {
         <div className={isMobile ? 'grid min-w-0 gap-4 [&>div]:min-w-0 [&>div>div]:min-w-0 [&>div>div]:!px-3 [&_h3]:break-words [&_.recharts-wrapper]:max-w-full' : 'grid gap-6 md:grid-cols-2'}>
           <Card>
             <CardHeader>
-              <CardTitle>{mt("Taken per Fase")}</CardTitle>
-              <CardDescription>{mt("Verdeling van taken over de verschillende fases")}</CardDescription>
+              <CardTitle>{tx('Taken per Fase')}</CardTitle>
+              <CardDescription>{tx('Verdeling van taken over de verschillende fases')}</CardDescription>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={300}>
@@ -291,8 +302,8 @@ export default function FohAnalytics() {
 
           <Card>
             <CardHeader>
-              <CardTitle>{mt("Voltooiingspercentage over Tijd")}</CardTitle>
-              <CardDescription>{mt("Trend van voltooide taken per week")}</CardDescription>
+              <CardTitle>{tx('Voltooiingspercentage over Tijd')}</CardTitle>
+              <CardDescription>{tx('Trend van voltooide taken per week')}</CardDescription>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={300}>
@@ -317,17 +328,17 @@ export default function FohAnalytics() {
         {/* Problematic Tasks */}
         <Card>
           <CardHeader>
-            <CardTitle>{mt("Probleemtaken")}</CardTitle>
-            <CardDescription>{mt("Taken die vaak onvoltooid blijven")}</CardDescription>
+            <CardTitle>{tx('Probleemtaken')}</CardTitle>
+            <CardDescription>{tx('Taken die vaak onvoltooid blijven')}</CardDescription>
           </CardHeader>
           <CardContent className={isMobile ? 'min-w-0 !px-3 [&>div]:max-w-full [&>div]:overflow-x-auto [&_table]:min-w-max [&_th:first-child]:sticky [&_th:first-child]:left-0 [&_th:first-child]:z-10 [&_th:first-child]:bg-card [&_td:first-child]:sticky [&_td:first-child]:left-0 [&_td:first-child]:z-10 [&_td:first-child]:max-w-40 [&_td:first-child]:whitespace-normal [&_td:first-child]:break-words [&_td:first-child]:bg-card' : undefined}>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>{mt("Taak")}</TableHead>
-                  <TableHead>{mt("Fase")}</TableHead>
-                  <TableHead>{mt("Prioriteit")}</TableHead>
-                  <TableHead className="text-right">{mt("Aantal keer onvoltooid")}</TableHead>
+                  <TableHead>{tx('Taak')}</TableHead>
+                  <TableHead>{tx('Fase')}</TableHead>
+                  <TableHead>{tx('Prioriteit')}</TableHead>
+                  <TableHead className="text-right">{tx('Aantal keer onvoltooid')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

@@ -1,5 +1,4 @@
-import { useMidslandDatumLocale } from '@/hooks/useMidslandVertaling';
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useEffect, useState } from 'react';
 import { nl } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
@@ -25,10 +24,7 @@ export function BesteldDialoog({ groep, leverdatum, keuzes, minDatum, maxDatum, 
   onSluiten: () => void;
   onBevestig: (regels: BestelSignaal[], leverdatum: string, referentie: string) => void;
 }) {
-  const midslandLocale = useMidslandDatumLocale();
-
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [datum, setDatum] = useState(leverdatum);
   const [referentie, setReferentie] = useState('');
   const [aan, setAan] = useState<string[]>([]);
@@ -51,11 +47,11 @@ export function BesteldDialoog({ groep, leverdatum, keuzes, minDatum, maxDatum, 
     <Dialog open={!!groep} onOpenChange={(open) => { if (!open && !bezig) onSluiten(); }}>
       <DialogContent className="gap-4">
         <DialogHeader>
-          <DialogTitle>{mt("Besteld bij ")}{groep?.naam}</DialogTitle>
+          <DialogTitle>{tx('Besteld bij {{v0}}', { v0: groep?.naam })}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label id="besteld-leverdag">{mt("Leverdag")}</Label>
+            <Label id="besteld-leverdag">{tx('Leverdag')}</Label>
             <div className="flex flex-wrap gap-2" role="group" aria-labelledby="besteld-leverdag">
               {keuzes.map((dag) => (
                 <Button
@@ -73,13 +69,13 @@ export function BesteldDialoog({ groep, leverdatum, keuzes, minDatum, maxDatum, 
               <Popover open={kalenderOpen} onOpenChange={setKalenderOpen}>
                 <PopoverTrigger asChild>
                   <Button type="button" variant="outline" size="touch" aria-pressed={andere} className={cn(andere && 'border-foreground bg-muted')}>
-                    {andere ? leverdagLabel(datum) : mt("andere datum")}
+                    {andere ? leverdagLabel(datum) : tx('andere datum')}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="z-[60] w-auto rounded-polar-lg p-0" align="start">
                   <Calendar
                     mode="single"
-                    locale={midslandLocale}
+                    locale={nl}
                     weekStartsOn={1}
                     selected={datum ? parseYmd(datum) : undefined}
                     defaultMonth={parseYmd(datum || minDatum)}
@@ -95,16 +91,16 @@ export function BesteldDialoog({ groep, leverdatum, keuzes, minDatum, maxDatum, 
                 </PopoverContent>
               </Popover>
             </div>
-            <p className="text-xs text-muted-foreground">{mt("Voorstel uit het leverschema.")}</p>
+            <p className="text-xs text-muted-foreground">{tx('Voorstel uit het leverschema.')}</p>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="besteld-ordernummer">{mt("Ordernummer")}</Label>
+            <Label htmlFor="besteld-ordernummer">{tx('Ordernummer')}</Label>
             <Input
               id="besteld-ordernummer"
               value={referentie}
               maxLength={200}
               onChange={(e) => setReferentie(e.target.value)}
-              placeholder="optioneel"
+              placeholder={tx('optioneel')}
               className="h-11 text-base"
               autoComplete="off"
             />
@@ -116,7 +112,7 @@ export function BesteldDialoog({ groep, leverdatum, keuzes, minDatum, maxDatum, 
                 <li key={s.id}>
                   <label className="flex min-h-11 items-center gap-2">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center">
-                      <Checkbox checked={mee} onCheckedChange={(b) => setAan((vorige) => b === true ? (vorige.includes(s.id) ? vorige : [...vorige, s.id]) : vorige.filter((id) => id !== s.id))} aria-label={`${s.naam} meenemen`} />
+                      <Checkbox checked={mee} onCheckedChange={(b) => setAan((vorige) => b === true ? (vorige.includes(s.id) ? vorige : [...vorige, s.id]) : vorige.filter((id) => id !== s.id))} aria-label={tx('{{v0}} meenemen', { v0: s.naam })} />
                     </span>
                     <span className="min-w-0 flex-1 truncate text-sm font-medium">{s.naam}</span>
                     <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{Number(s.aantal)} {s.eenheid}</span>
@@ -127,9 +123,9 @@ export function BesteldDialoog({ groep, leverdatum, keuzes, minDatum, maxDatum, 
           </ul>
         </div>
         <DialogFooter className="gap-2">
-          <Button type="button" variant="ghost" size="touch" disabled={bezig} onClick={onSluiten}>{mt("Annuleren")}</Button>
+          <Button type="button" variant="ghost" size="touch" disabled={bezig} onClick={onSluiten}>{tx('Annuleren')}</Button>
           <Button type="button" size="touch" disabled={bezig || !gekozen.length || !datumOk} onClick={() => onBevestig(gekozen, datum, referentie.trim())}>
-            {bezig ? mt("Bezig…") : mt("Besteld")}
+            {bezig ? tx('Bezig…') : tx('Besteld')}
           </Button>
         </DialogFooter>
       </DialogContent>

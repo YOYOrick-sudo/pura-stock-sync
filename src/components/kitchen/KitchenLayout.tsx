@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -16,19 +16,18 @@ interface KitchenLayoutProps {
   backLabel?: string;
 }
 
-export function KitchenLayout({ children, title, subtitle, backTo = '/kitchen', backLabel = 'Keuken' }: KitchenLayoutProps) {
-  const mt = useMidslandVertaling();
-
+export function KitchenLayout({ children, title, subtitle, backTo = '/kitchen', backLabel = tx('Keuken') }: KitchenLayoutProps) {
+  useTaalVersie();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
     try {
       await supabase.auth.signOut();
-      toast.success(mt("Uitgelogd"));
+      toast.success(tx('Uitgelogd'));
       navigate('/auth');
     } catch (error) {
       devError('Logout error:', error);
-      toast.error(mt("Uitloggen mislukt"));
+      toast.error(tx('Uitloggen mislukt'));
     }
   };
 
@@ -45,10 +44,10 @@ export function KitchenLayout({ children, title, subtitle, backTo = '/kitchen', 
               className="text-foreground/50 hover:text-foreground hover:bg-transparent"
             >
               <ArrowLeft className="h-4 w-4 mr-2" />
-              {backLabel}
+              {tx(backLabel)}
             </Button>
 
-            <img src={logoGreen} alt={mt("Pura Vida Foodbar")} className="h-12 sm:h-16 w-auto" />
+            <img src={logoGreen} alt={tx('Pura Vida Foodbar')} className="h-12 sm:h-16 w-auto" />
 
             <Button
               onClick={handleLogout}

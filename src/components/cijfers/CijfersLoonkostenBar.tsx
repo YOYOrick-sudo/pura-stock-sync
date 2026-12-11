@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -29,8 +29,7 @@ type Sam = {
 };
 
 export function CijfersLoonkostenBar({ periode, vestigingKeuze, van, tot, mode }: Props) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const vestigingen = vestigingenVan(vestigingKeuze);
   const effMode = mode ?? vergelijkModeVan(periode);
   const q = useQuery({
@@ -93,34 +92,34 @@ export function CijfersLoonkostenBar({ periode, vestigingKeuze, van, tot, mode }
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
         <Col first
           icon={Banknote}
-          label={mt("Loonkosten")}
+          label={tx('Loonkosten')}
           value={<Money v={loonkosten} />}
-          sub={(pctVanOmzet != null ? `${pctVanOmzet.toString().replace('.', ',')}% van omzet` : mt("geen omzet in periode")) + vsSub}
+          sub={(pctVanOmzet != null ? tx('{{v0}}% van omzet', { v0: pctVanOmzet.toString().replace('.', ',') }) : tx('geen omzet in periode')) + vsSub}
           dp={dpLoon}
           intent="neutraal"
-          dpTitle={prevLbl ? `t.o.v. ${prevLbl}` : undefined}
+          dpTitle={prevLbl ? tx('t.o.v. {{v0}}', { v0: prevLbl }) : undefined}
         />
         <Col
           icon={TrendingUp}
-          label={mt("Omzet / gewerkt uur")}
+          label={tx('Omzet / gewerkt uur')}
           value={omzPerUur == null ? <span>—</span> : <Money v={omzPerUur} decimals={2} />}
-          sub={`${gewerkt.toFixed(1).replace('.', ',')} u gewerkt${vsSub}`}
+          sub={tx('{{v0}} u gewerkt', { v0: gewerkt.toFixed(1).replace('.', ',') }) + vsSub}
           dp={dpOmzPerUur}
           intent="hoger-is-goed"
-          dpTitle={prevLbl ? `t.o.v. ${prevLbl}` : undefined}
+          dpTitle={prevLbl ? tx('t.o.v. {{v0}}', { v0: prevLbl }) : undefined}
         />
         <Col
           icon={Clock}
-          label={mt("Uren gewerkt vs gepland")}
+          label={tx('Uren gewerkt vs gepland')}
           value={<span>{gewerkt.toFixed(0)} / {gepland.toFixed(0)}</span>}
           sub={
             afwijking == null
-              ? mt("geen planning")
-              : `${gewerkt.toFixed(0).replace('.', ',')} u gewerkt · ${gepland.toFixed(0)} u gepland`
+              ? tx('geen planning')
+              : tx('{{v0}} u gewerkt · {{v1}} u gepland', { v0: gewerkt.toFixed(0), v1: gepland.toFixed(0) })
           }
           dp={afwijking}
           intent="afwijking-signaal"
-          dpTitle="afwijking t.o.v. planning"
+          dpTitle={tx('afwijking t.o.v. planning')}
         />
       </div>
       {(berekend > 0 || omsEitje > 0) && (
@@ -133,14 +132,16 @@ export function CijfersLoonkostenBar({ periode, vestigingKeuze, van, tot, mode }
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <AlertTriangle size={14} className="text-amber-600" />
               <span>
-                {berekend} {berekend === 1 ? mt("dag berekend") : mt("dagen berekend")}{mt(" met vangnet-uurloon\n                ")}{' '}{mt("(geen geldig tarief in Eitje). Loonkosten kunnen afwijken van werkelijk.\n              ")}</span>
+                {tx('{{v0}} {{v1}} met vangnet-uurloon (geen geldig tarief in Eitje). Loonkosten kunnen afwijken van werkelijk.', { v0: berekend, v1: berekend === 1 ? tx('dag berekend') : tx('dagen berekend') })}
+              </span>
             </div>
           )}
           {omsEitje > 0 && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <AlertTriangle size={14} className="text-amber-600" />
               <span>
-                {omsEitje} {omsEitje === 1 ? mt("dag omzet") : mt("dagen omzet")}{mt(" uit Eitje (Lightspeed leeg of niet-representatief).\n              ")}</span>
+                {tx('{{v0}} {{v1}} uit Eitje (Lightspeed leeg of niet-representatief).', { v0: omsEitje, v1: omsEitje === 1 ? tx('dag omzet') : tx('dagen omzet') })}
+              </span>
             </div>
           )}
         </div>

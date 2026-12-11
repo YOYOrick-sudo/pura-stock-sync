@@ -1,3 +1,4 @@
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { SidebarLayout } from '@/components/SidebarLayout';
 import { PolarAlert, PolarCheckbox, PolarFormCard, PolarFormField, PolarKPICard } from '@/components/polar';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,7 @@ import { Copy, Check, AlertCircle, CheckCircle2, Info, AlertTriangle } from 'luc
 import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function StyleGuide() {
+  useTaalVersie();
   const isMobile = useIsMobile();
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [checkboxValue, setCheckboxValue] = useState(false);
@@ -29,9 +31,9 @@ export default function StyleGuide() {
 
   const ColorBlock = ({ color, name, hex }: { color: string; name: string; hex: string }) => (
     <div style={{ marginBottom: '16px' }}>
-      <div style={{ width: '100%', height: '80px', backgroundColor: color, borderRadius: '16px', border: '1px solid hsl(var(--border))', marginBottom: '8px' }} />
-      <div style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))' }}>{name}</div>
-      <div style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', color: 'hsl(var(--muted-foreground))' }}>{hex}</div>
+      <div style={{ width: '100%', height: '80px', backgroundColor: color, borderRadius: '16px', border: tx('1px solid hsl(var(--border))'), marginBottom: '8px' }} />
+      <div style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))' }}>{name}</div>
+      <div style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '14px', color: 'hsl(var(--muted-foreground))' }}>{hex}</div>
     </div>
   );
 
@@ -45,8 +47,8 @@ export default function StyleGuide() {
   );
 
   const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-    <div className={isMobile ? '!p-4 min-w-0 max-w-full break-words [&_pre]:max-w-full [&_button]:min-h-11 [&_button]:min-w-11 [&_input]:min-h-11 [&_input]:min-w-0 [&_input]:text-base' : undefined} style={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '16px', padding: '32px', marginBottom: '24px' }}>
-      <h2 style={{ fontFamily: 'Inter, sans-serif', fontSize: '24px', fontWeight: 600, color: 'hsl(var(--foreground))', marginBottom: '24px' }}>{title}</h2>
+    <div className={isMobile ? '!p-4 min-w-0 max-w-full break-words [&_pre]:max-w-full [&_button]:min-h-11 [&_button]:min-w-11 [&_input]:min-h-11 [&_input]:min-w-0 [&_input]:text-base' : undefined} style={{ backgroundColor: 'hsl(var(--card))', border: tx('1px solid hsl(var(--border))'), borderRadius: '16px', padding: '32px', marginBottom: '24px' }}>
+      <h2 style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '24px', fontWeight: 600, color: 'hsl(var(--foreground))', marginBottom: '24px' }}>{title}</h2>
       {children}
     </div>
   );
@@ -54,10 +56,10 @@ export default function StyleGuide() {
   return (
     <SidebarLayout>
       <div className={isMobile ? 'min-w-0 max-w-full' : undefined} style={{ maxWidth: '1200px' }}>
-        <h1 className={isMobile ? 'hidden' : undefined} style={{ fontFamily: 'Inter, sans-serif', fontSize: '32px', fontWeight: 600, color: 'hsl(var(--foreground))', marginBottom: '8px' }}>Pura Vida Design System</h1>
-        <p style={{ fontFamily: 'Inter, sans-serif', fontSize: '16px', color: 'hsl(var(--muted-foreground))', marginBottom: '32px' }}>Complete styling guide voor consistente UI ontwikkeling</p>
+        <h1 className={isMobile ? 'hidden' : undefined} style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '32px', fontWeight: 600, color: 'hsl(var(--foreground))', marginBottom: '8px' }}>{tx('Pura Vida Design System')}</h1>
+        <p style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '16px', color: 'hsl(var(--muted-foreground))', marginBottom: '32px' }}>{tx('Complete styling guide voor consistente UI ontwikkeling')}</p>
 
-        <Section title="Kleuren Palet">
+        <Section title={tx('Kleuren Palet')}>
           <div className={isMobile ? '!grid-cols-1' : undefined} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '24px' }}>
             <ColorBlock color="hsl(var(--card))" name="Cream" hex="hsl(var(--card))" />
             <ColorBlock color="hsl(var(--secondary))" name="Moonlight" hex="hsl(var(--secondary))" />
@@ -77,55 +79,55 @@ className="border-polar-border"`}
           />
         </Section>
 
-        <Section title="Border Radius Hiërarchie">
+        <Section title={tx('Border Radius Hiërarchie')}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             <div>
-              <div style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>8px - Kleine elementen</div>
-              <div style={{ width: '200px', height: '40px', backgroundColor: 'hsl(var(--secondary))', borderRadius: '8px', border: '1px solid hsl(var(--border))' }} />
+              <div style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>{tx('8px - Kleine elementen')}</div>
+              <div style={{ width: '200px', height: '40px', backgroundColor: 'hsl(var(--secondary))', borderRadius: '8px', border: tx('1px solid hsl(var(--border))') }} />
               <CodeBlock id="radius-8" code={`className="rounded-polar-sm" // 8px`} />
             </div>
             <div>
-              <div style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>16px - Buttons, cards, inputs</div>
+              <div style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>{tx('16px - Buttons, cards, inputs')}</div>
               <div style={{ width: '200px', height: '40px', backgroundColor: 'hsl(var(--primary))', borderRadius: '16px' }} />
               <CodeBlock id="radius-16" code={`className="rounded-polar-lg" // 16px`} />
             </div>
             <div>
-              <div style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>20px - Extra grote containers</div>
-              <div style={{ width: '200px', height: '60px', backgroundColor: 'hsl(var(--card))', borderRadius: '20px', border: '1px solid hsl(var(--border))' }} />
+              <div style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>{tx('20px - Extra grote containers')}</div>
+              <div style={{ width: '200px', height: '60px', backgroundColor: 'hsl(var(--card))', borderRadius: '20px', border: tx('1px solid hsl(var(--border))') }} />
               <CodeBlock id="radius-20" code={`className="rounded-polar-xl" // 20px`} />
             </div>
           </div>
         </Section>
 
-        <Section title="Typography">
+        <Section title={tx('Typography')}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
-              <h1 className="polar-h1">Heading 1 - 24px / 600</h1>
+              <h1 className="polar-h1">{tx('Heading 1 - 24px / 600')}</h1>
               <CodeBlock id="typo-h1" code={`className="polar-h1"`} />
             </div>
             <div>
-              <h2 className="polar-title">Title - 18px / 500</h2>
+              <h2 className="polar-title">{tx('Title - 18px / 500')}</h2>
               <CodeBlock id="typo-title" code={`className="polar-title"`} />
             </div>
             <div>
-              <p className="polar-body">Body text - 14px / 400</p>
+              <p className="polar-body">{tx('Body text - 14px / 400')}</p>
               <CodeBlock id="typo-body" code={`className="polar-body"`} />
             </div>
             <div>
-              <p className="polar-secondary">Secondary text - 14px / 400 (hsl(var(--muted-foreground)))</p>
+              <p className="polar-secondary">{tx('Secondary text - 14px / 400 (hsl(var(--muted-foreground)))')}</p>
               <CodeBlock id="typo-secondary" code={`className="polar-secondary"`} />
             </div>
           </div>
         </Section>
 
-        <Section title="Buttons (16px radius)">
+        <Section title={tx('Buttons (16px radius)')}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             <div>
-              <div style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>Sizes</div>
+              <div style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>{tx('Sizes')}</div>
               <div style={{ display: 'flex', gap: '12px', marginBottom: '12px', flexWrap: 'wrap' }}>
-                <Button size="sm">Small</Button>
-                <Button>Medium (default)</Button>
-                <Button size="lg">Large</Button>
+                <Button size="sm">{tx('Small')}</Button>
+                <Button>{tx('Medium (default)')}</Button>
+                <Button size="lg">{tx('Large')}</Button>
               </div>
               <CodeBlock
                 id="button-sizes"
@@ -135,14 +137,14 @@ className="border-polar-border"`}
               />
             </div>
             <div>
-              <div style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>Variants</div>
+              <div style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>{tx('Variants')}</div>
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                <Button>Primary</Button>
-                <Button variant="secondary">Secondary</Button>
-                <Button variant="ghost">Ghost</Button>
-                <Button variant="outline">Outline</Button>
-                <Button variant="destructive">Destructive</Button>
-                <Button variant="link">Link</Button>
+                <Button>{tx('Primary')}</Button>
+                <Button variant="secondary">{tx('Secondary')}</Button>
+                <Button variant="ghost">{tx('Ghost')}</Button>
+                <Button variant="outline">{tx('Outline')}</Button>
+                <Button variant="destructive">{tx('Destructive')}</Button>
+                <Button variant="link">{tx('Link')}</Button>
               </div>
               <CodeBlock
                 id="button-variants"
@@ -155,10 +157,10 @@ className="border-polar-border"`}
               />
             </div>
             <div>
-              <div style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>Disabled State</div>
+              <div style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>{tx('Disabled State')}</div>
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                <Button disabled>Primary Disabled</Button>
-                <Button variant="secondary" disabled>Secondary Disabled</Button>
+                <Button disabled>{tx('Primary Disabled')}</Button>
+                <Button variant="secondary" disabled>{tx('Secondary Disabled')}</Button>
               </div>
               <CodeBlock
                 id="button-disabled"
@@ -168,13 +170,13 @@ className="border-polar-border"`}
           </div>
         </Section>
 
-        <Section title="Cards">
+        <Section title={tx('Cards')}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             <div>
-              <div style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>Standard Card</div>
-              <div style={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '16px', padding: '24px', boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04)' }}>
-                <h3 className="polar-title" style={{ marginBottom: '8px' }}>Card Title</h3>
-                <p className="polar-secondary">Card content goes here</p>
+              <div style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>{tx('Standard Card')}</div>
+              <div style={{ backgroundColor: 'hsl(var(--card))', border: tx('1px solid hsl(var(--border))'), borderRadius: '16px', padding: '24px', boxShadow: tx('0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04)') }}>
+                <h3 className="polar-title" style={{ marginBottom: '8px' }}>{tx('Card Title')}</h3>
+                <p className="polar-secondary">{tx('Card content goes here')}</p>
               </div>
               <CodeBlock
                 id="card-standard"
@@ -187,10 +189,10 @@ className="border-polar-border"`}
               />
             </div>
             <div>
-              <div style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>Dashboard Card (Moonlight background)</div>
-              <div style={{ backgroundColor: 'hsl(var(--secondary))', border: '1px solid hsl(var(--border))', borderRadius: '16px', padding: '24px', boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04)' }}>
-                <h3 className="polar-title" style={{ marginBottom: '8px' }}>Dashboard Card</h3>
-                <p className="polar-secondary">Used for dashboard KPIs</p>
+              <div style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>{tx('Dashboard Card (Moonlight background)')}</div>
+              <div style={{ backgroundColor: 'hsl(var(--secondary))', border: tx('1px solid hsl(var(--border))'), borderRadius: '16px', padding: '24px', boxShadow: tx('0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04)') }}>
+                <h3 className="polar-title" style={{ marginBottom: '8px' }}>{tx('Dashboard Card')}</h3>
+                <p className="polar-secondary">{tx('Used for dashboard KPIs')}</p>
               </div>
               <CodeBlock
                 id="card-dashboard"
@@ -202,11 +204,11 @@ className="border-polar-border"`}
           </div>
         </Section>
 
-        <Section title="Form Elements">
+        <Section title={tx('Form Elements')}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             <div>
-              <Label>Text Input</Label>
-              <Input placeholder="Enter text..." className="mt-2" />
+              <Label>{tx('Text Input')}</Label>
+              <Input placeholder={tx('Enter text...')} className="mt-2" />
               <CodeBlock
                 id="form-input"
                 code={`<Label>Text Input</Label>
@@ -214,8 +216,8 @@ className="border-polar-border"`}
               />
             </div>
             <div>
-              <Label>Textarea</Label>
-              <Textarea placeholder="Enter longer text..." className="mt-2" />
+              <Label>{tx('Textarea')}</Label>
+              <Textarea placeholder={tx('Enter longer text...')} className="mt-2" />
               <CodeBlock
                 id="form-textarea"
                 code={`<Label>Textarea</Label>
@@ -223,12 +225,12 @@ className="border-polar-border"`}
               />
             </div>
             <div>
-              <Label>Checkbox</Label>
+              <Label>{tx('Checkbox')}</Label>
               <div className="mt-2">
                 <PolarCheckbox
                   checked={checkboxValue}
                   onChange={setCheckboxValue}
-                  label="I agree to terms"
+                  label={tx('I agree to terms')}
                 />
               </div>
               <CodeBlock
@@ -241,15 +243,15 @@ className="border-polar-border"`}
               />
             </div>
             <div>
-              <Label>Radio Group</Label>
+              <Label>{tx('Radio Group')}</Label>
               <RadioGroup value={radioValue} onValueChange={setRadioValue} className="mt-2">
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="option1" id="option1" />
-                  <Label htmlFor="option1">Option 1</Label>
+                  <Label htmlFor="option1">{tx('Option 1')}</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="option2" id="option2" />
-                  <Label htmlFor="option2">Option 2</Label>
+                  <Label htmlFor="option2">{tx('Option 2')}</Label>
                 </div>
               </RadioGroup>
               <CodeBlock
@@ -263,54 +265,54 @@ className="border-polar-border"`}
               />
             </div>
             <div>
-              <Label>Toggle (Switch)</Label>
+              <Label>{tx('Toggle (Switch)')}</Label>
               <div style={{ fontSize: '14px', color: 'hsl(var(--muted-foreground))', marginTop: '8px', marginBottom: '16px' }}>
-                Toggles (switches) are used for binary on/off settings. They provide immediate visual feedback and trigger instant changes.
+                {tx('Toggles (switches) are used for binary on/off settings. They provide immediate visual feedback and trigger instant changes.')}
               </div>
               
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '24px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
-                    <div style={{ fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '4px' }}>Email Notifications</div>
-                    <div style={{ fontSize: '14px', color: 'hsl(var(--muted-foreground))' }}>Receive email updates for new reservations</div>
+                    <div style={{ fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '4px' }}>{tx('Email Notifications')}</div>
+                    <div style={{ fontSize: '14px', color: 'hsl(var(--muted-foreground))' }}>{tx('Receive email updates for new reservations')}</div>
                   </div>
                   <Switch checked={emailNotifications} onCheckedChange={setEmailNotifications} />
                 </div>
                 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
-                    <div style={{ fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '4px' }}>Auto-confirm</div>
-                    <div style={{ fontSize: '14px', color: 'hsl(var(--muted-foreground))' }}>Automatically confirm new reservations</div>
+                    <div style={{ fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '4px' }}>{tx('Auto-confirm')}</div>
+                    <div style={{ fontSize: '14px', color: 'hsl(var(--muted-foreground))' }}>{tx('Automatically confirm new reservations')}</div>
                   </div>
                   <Switch checked={autoConfirm} onCheckedChange={setAutoConfirm} />
                 </div>
                 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
-                    <div style={{ fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '4px' }}>SMS Reminders</div>
-                    <div style={{ fontSize: '14px', color: 'hsl(var(--muted-foreground))' }}>Send SMS reminders 2 hours before reservation</div>
+                    <div style={{ fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '4px' }}>{tx('SMS Reminders')}</div>
+                    <div style={{ fontSize: '14px', color: 'hsl(var(--muted-foreground))' }}>{tx('Send SMS reminders 2 hours before reservation')}</div>
                   </div>
                   <Switch checked={smsReminders} onCheckedChange={setSmsReminders} />
                 </div>
               </div>
 
               <div style={{ marginTop: '32px' }}>
-                <div style={{ fontWeight: 600, fontSize: '18px', marginBottom: '16px' }}>Toggle States</div>
+                <div style={{ fontWeight: 600, fontSize: '18px', marginBottom: '16px' }}>{tx('Toggle States')}</div>
                 <div className={isMobile ? '!grid-cols-2' : undefined} style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '24px' }}>
                   <div>
-                    <div style={{ fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '8px' }}>Off</div>
+                    <div style={{ fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '8px' }}>{tx('Off')}</div>
                     <Switch checked={false} />
                   </div>
                   <div>
-                    <div style={{ fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '8px' }}>On</div>
+                    <div style={{ fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '8px' }}>{tx('On')}</div>
                     <Switch checked={true} />
                   </div>
                   <div>
-                    <div style={{ fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '8px' }}>Disabled (Off)</div>
+                    <div style={{ fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '8px' }}>{tx('Disabled (Off)')}</div>
                     <Switch checked={false} disabled />
                   </div>
                   <div>
-                    <div style={{ fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '8px' }}>Disabled (On)</div>
+                    <div style={{ fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '8px' }}>{tx('Disabled (On)')}</div>
                     <Switch checked={true} disabled />
                   </div>
                 </div>
@@ -331,15 +333,15 @@ className="border-polar-border"`}
           </div>
         </Section>
 
-        <Section title="Status Indicators">
+        <Section title={tx('Status Indicators')}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             <div>
-              <div style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>Badges</div>
+              <div style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>{tx('Badges')}</div>
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                <Badge>Default</Badge>
-                <Badge variant="secondary">Secondary</Badge>
-                <Badge variant="outline">Outline</Badge>
-                <Badge variant="destructive">Destructive</Badge>
+                <Badge>{tx('Default')}</Badge>
+                <Badge variant="secondary">{tx('Secondary')}</Badge>
+                <Badge variant="outline">{tx('Outline')}</Badge>
+                <Badge variant="destructive">{tx('Destructive')}</Badge>
               </div>
               <CodeBlock
                 id="status-badges"
@@ -350,19 +352,19 @@ className="border-polar-border"`}
               />
             </div>
             <div>
-              <div style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>Status Dots</div>
+              <div style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>{tx('Status Dots')}</div>
               <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#22C55E' }} />
-                  <span className="polar-body">Success</span>
+                  <span className="polar-body">{tx('Success')}</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#F59E0B' }} />
-                  <span className="polar-body">Warning</span>
+                  <span className="polar-body">{tx('Warning')}</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#EF4444' }} />
-                  <span className="polar-body">Error</span>
+                  <span className="polar-body">{tx('Error')}</span>
                 </div>
               </div>
               <CodeBlock
@@ -375,15 +377,15 @@ className="border-polar-border"`}
           </div>
         </Section>
 
-        <Section title="Live Polar Components">
+        <Section title={tx('Live Polar Components')}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             <div>
-              <div style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>PolarAlert</div>
+              <div style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>{tx('PolarAlert')}</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <PolarAlert variant="info">Dit is een informatieve melding</PolarAlert>
-                <PolarAlert variant="success">Actie succesvol voltooid</PolarAlert>
-                <PolarAlert variant="warning">Let op: belangrijk bericht</PolarAlert>
-                <PolarAlert variant="error">Er is een fout opgetreden</PolarAlert>
+                <PolarAlert variant="info">{tx('Dit is een informatieve melding')}</PolarAlert>
+                <PolarAlert variant="success">{tx('Actie succesvol voltooid')}</PolarAlert>
+                <PolarAlert variant="warning">{tx('Let op: belangrijk bericht')}</PolarAlert>
+                <PolarAlert variant="error">{tx('Er is een fout opgetreden')}</PolarAlert>
               </div>
               <CodeBlock
                 id="polar-alert"
@@ -394,10 +396,10 @@ className="border-polar-border"`}
               />
             </div>
             <div>
-              <div style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>PolarKPICard</div>
+              <div style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>{tx('PolarKPICard')}</div>
               <div style={{ maxWidth: '300px' }}>
                 <PolarKPICard
-                  title="Totaal Verkoop"
+                  title={tx('Totaal Verkoop')}
                   value="€12,345"
                   compact
                   statusColor={{
@@ -406,8 +408,8 @@ className="border-polar-border"`}
                     icon: <CheckCircle2 size={16} />
                   }}
                   contentText={{
-                    primary: '+12.5% vs vorige maand',
-                    secondary: 'Boven target'
+                    primary: tx('+12.5% vs vorige maand'),
+                    secondary: tx('Boven target')
                   }}
                 />
               </div>
@@ -429,13 +431,13 @@ className="border-polar-border"`}
               />
             </div>
             <div>
-              <div style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>PolarFormCard</div>
-              <PolarFormCard title="Voorbeeld Formulier">
-                <PolarFormField label="Naam" description="Invullen van gegevens" required>
-                  <Input placeholder="Voer naam in..." />
+              <div style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '14px', fontWeight: 500, color: 'hsl(var(--foreground))', marginBottom: '12px' }}>{tx('PolarFormCard')}</div>
+              <PolarFormCard title={tx('Voorbeeld Formulier')}>
+                <PolarFormField label={tx('Naam')} description={tx('Invullen van gegevens')} required>
+                  <Input placeholder={tx('Voer naam in...')} />
                 </PolarFormField>
-                <PolarFormField label="Beschrijving">
-                  <Textarea placeholder="Optionele beschrijving..." />
+                <PolarFormField label={tx('Beschrijving')}>
+                  <Textarea placeholder={tx('Optionele beschrijving...')} />
                 </PolarFormField>
               </PolarFormCard>
               <CodeBlock
@@ -450,14 +452,14 @@ className="border-polar-border"`}
           </div>
         </Section>
 
-        <Section title="Spacing & Layout">
-          <div style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', color: 'hsl(var(--foreground))' }}>
+        <Section title={tx('Spacing & Layout')}>
+          <div style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '14px', color: 'hsl(var(--foreground))' }}>
             <ul style={{ listStyle: 'none', padding: 0, display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <li>• Card padding: <code style={{ backgroundColor: 'hsl(var(--secondary))', padding: '2px 8px', borderRadius: '4px' }}>32px</code></li>
-              <li>• Section spacing: <code style={{ backgroundColor: 'hsl(var(--secondary))', padding: '2px 8px', borderRadius: '4px' }}>24px</code></li>
-              <li>• Element spacing: <code style={{ backgroundColor: 'hsl(var(--secondary))', padding: '2px 8px', borderRadius: '4px' }}>16px</code></li>
-              <li>• Small spacing: <code style={{ backgroundColor: 'hsl(var(--secondary))', padding: '2px 8px', borderRadius: '4px' }}>8px</code></li>
-              <li>• Page padding: <code style={{ backgroundColor: 'hsl(var(--secondary))', padding: '2px 8px', borderRadius: '4px' }}>32px 48px</code></li>
+              <li>{tx('• Card padding:')} <code style={{ backgroundColor: 'hsl(var(--secondary))', padding: tx('2px 8px'), borderRadius: '4px' }}>32px</code></li>
+              <li>{tx('• Section spacing:')} <code style={{ backgroundColor: 'hsl(var(--secondary))', padding: tx('2px 8px'), borderRadius: '4px' }}>24px</code></li>
+              <li>{tx('• Element spacing:')} <code style={{ backgroundColor: 'hsl(var(--secondary))', padding: tx('2px 8px'), borderRadius: '4px' }}>16px</code></li>
+              <li>{tx('• Small spacing:')} <code style={{ backgroundColor: 'hsl(var(--secondary))', padding: tx('2px 8px'), borderRadius: '4px' }}>8px</code></li>
+              <li>{tx('• Page padding:')} <code style={{ backgroundColor: 'hsl(var(--secondary))', padding: tx('2px 8px'), borderRadius: '4px' }}>{tx('32px 48px')}</code></li>
             </ul>
             <CodeBlock
               id="spacing"
@@ -469,67 +471,67 @@ className="space-x-2"   // 8px horizontal spacing`}
           </div>
         </Section>
 
-        <Section title="Dialogs & Modals">
-          <p style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', color: 'hsl(var(--muted-foreground))', marginBottom: '16px' }}>
-            Alle dialogs en modals volgen dezelfde Polar styling voor consistentie
+        <Section title={tx('Dialogs & Modals')}>
+          <p style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '14px', color: 'hsl(var(--muted-foreground))', marginBottom: '16px' }}>
+            {tx('Alle dialogs en modals volgen dezelfde Polar styling voor consistentie')}
           </p>
           
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             {/* Live voorbeeld */}
             <div>
-              <h3 className="polar-title" style={{ marginBottom: '12px' }}>Live Voorbeeld</h3>
+              <h3 className="polar-title" style={{ marginBottom: '12px' }}>{tx('Live Voorbeeld')}</h3>
               <Dialog>
                 <DialogTrigger asChild>
-                  <Button>Open Voorbeeld Dialog</Button>
+                  <Button>{tx('Open Voorbeeld Dialog')}</Button>
                 </DialogTrigger>
                 <DialogContent className={isMobile ? '!w-[calc(100vw-2rem)] !p-4 max-h-[calc(100dvh-2rem)] overflow-y-auto [&_button]:min-h-11 [&_button]:min-w-11 [&_input]:min-h-11 [&_input]:text-base' : undefined} style={{
                   backgroundColor: 'hsl(var(--card))',
                   borderRadius: '20px',
-                  border: '1px solid hsl(var(--border))',
+                  border: tx('1px solid hsl(var(--border))'),
                   padding: '32px',
                   maxWidth: '480px',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+                  boxShadow: tx('0 4px 12px rgba(0,0,0,0.08)'),
                 }}>
                   <DialogHeader>
                     <DialogTitle style={{
-                      fontFamily: 'Inter, sans-serif',
+                      fontFamily: tx('Inter, sans-serif'),
                       fontSize: '18px',
                       fontWeight: 600,
                       color: 'hsl(var(--foreground))',
                       marginBottom: '8px',
                     }}>
-                      Dialog Titel
+                      {tx('Dialog Titel')}
                     </DialogTitle>
                     <DialogDescription style={{
-                      fontFamily: 'Inter, sans-serif',
+                      fontFamily: tx('Inter, sans-serif'),
                       fontSize: '14px',
                       fontWeight: 400,
                       color: 'hsl(var(--muted-foreground))',
                       marginBottom: '24px',
                     }}>
-                      Dit is een beschrijving van de dialog, uitleggen wat de gebruiker kan doen.
+                      {tx('Dit is een beschrijving van de dialog, uitleggen wat de gebruiker kan doen.')}
                     </DialogDescription>
                   </DialogHeader>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                     <div>
                       <label style={{
-                        fontFamily: 'Inter, sans-serif',
+                        fontFamily: tx('Inter, sans-serif'),
                         fontSize: '13px',
                         fontWeight: 500,
                         color: 'hsl(var(--foreground))',
                         marginBottom: '8px',
                         display: 'block',
                       }}>
-                        Input Label
+                        {tx('Input Label')}
                       </label>
                       <Input 
-                        placeholder="Voer iets in..."
+                        placeholder={tx('Voer iets in...')}
                         style={{
                           backgroundColor: '#FFFFFF',
                           borderRadius: '16px',
-                          border: '1px solid hsl(var(--border))',
-                          padding: '12px 16px',
-                          fontFamily: 'Inter, sans-serif',
+                          border: tx('1px solid hsl(var(--border))'),
+                          padding: tx('12px 16px'),
+                          fontFamily: tx('Inter, sans-serif'),
                           fontSize: '14px',
                         }}
                       />
@@ -539,20 +541,20 @@ className="space-x-2"   // 8px horizontal spacing`}
                         variant="outline"
                         style={{
                           borderRadius: '20px',
-                          fontFamily: 'Inter, sans-serif',
+                          fontFamily: tx('Inter, sans-serif'),
                         }}
                       >
-                        Annuleren
+                        {tx('Annuleren')}
                       </Button>
                       <Button
                         style={{
                           backgroundColor: 'hsl(var(--primary))',
                           color: '#FFFFFF',
                           borderRadius: '20px',
-                          fontFamily: 'Inter, sans-serif',
+                          fontFamily: tx('Inter, sans-serif'),
                         }}
                       >
-                        Opslaan
+                        {tx('Opslaan')}
                       </Button>
                     </div>
                   </div>
@@ -562,7 +564,7 @@ className="space-x-2"   // 8px horizontal spacing`}
 
             {/* Code voorbeeld */}
             <div>
-              <h3 className="polar-title" style={{ marginBottom: '12px' }}>Implementatie</h3>
+              <h3 className="polar-title" style={{ marginBottom: '12px' }}>{tx('Implementatie')}</h3>
               <CodeBlock
                 id="dialog-styling"
                 code={`<Dialog open={open} onOpenChange={setOpen}>
@@ -602,29 +604,29 @@ className="space-x-2"   // 8px horizontal spacing`}
 
             {/* Specificaties */}
             <div>
-              <h3 className="polar-title" style={{ marginBottom: '12px' }}>Styling Specificaties</h3>
-              <ul style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', color: 'hsl(var(--foreground))', paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <li><strong>Container:</strong> Cream background (hsl(var(--card))), 20px border-radius, subtle border, box-shadow</li>
-                <li><strong>Title:</strong> 18px, weight 600, Midnight color</li>
-                <li><strong>Description:</strong> 14px, weight 400, Secondary text color</li>
-                <li><strong>Inputs:</strong> White background (contrast!), 16px border-radius, subtle border</li>
-                <li><strong>Buttons:</strong> 20px border-radius, primary/secondary variants</li>
-                <li><strong>Spacing:</strong> 32px padding, 24px between sections, 16px between fields</li>
+              <h3 className="polar-title" style={{ marginBottom: '12px' }}>{tx('Styling Specificaties')}</h3>
+              <ul style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '14px', color: 'hsl(var(--foreground))', paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <li><strong>{tx('Container:')}</strong> {tx('Cream background (hsl(var(--card))), 20px border-radius, subtle border, box-shadow')}</li>
+                <li><strong>{tx('Title:')}</strong> {tx('18px, weight 600, Midnight color')}</li>
+                <li><strong>{tx('Description:')}</strong> {tx('14px, weight 400, Secondary text color')}</li>
+                <li><strong>{tx('Inputs:')}</strong> {tx('White background (contrast!), 16px border-radius, subtle border')}</li>
+                <li><strong>{tx('Buttons:')}</strong> {tx('20px border-radius, primary/secondary variants')}</li>
+                <li><strong>{tx('Spacing:')}</strong> {tx('32px padding, 24px between sections, 16px between fields')}</li>
               </ul>
             </div>
           </div>
         </Section>
 
-        <Section title="Usage Guidelines">
+        <Section title={tx('Usage Guidelines')}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             <div>
-              <h3 className="polar-title" style={{ marginBottom: '12px', color: '#22C55E' }}>✅ DO</h3>
-              <ul style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', color: 'hsl(var(--foreground))', paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <li>Gebruik Tailwind classes voor styling waar mogelijk</li>
-                <li>Gebruik design system tokens (polar-*, bg-background, etc.)</li>
-                <li>Volg de border-radius hiërarchie (8px, 16px, 20px)</li>
-                <li>Gebruik PolarComponents voor consistentie</li>
-                <li>Test componenten in light én dark mode</li>
+              <h3 className="polar-title" style={{ marginBottom: '12px', color: '#22C55E' }}>{tx('✅ DO')}</h3>
+              <ul style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '14px', color: 'hsl(var(--foreground))', paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <li>{tx('Gebruik Tailwind classes voor styling waar mogelijk')}</li>
+                <li>{tx('Gebruik design system tokens (polar-*, bg-background, etc.)')}</li>
+                <li>{tx('Volg de border-radius hiërarchie (8px, 16px, 20px)')}</li>
+                <li>{tx('Gebruik PolarComponents voor consistentie')}</li>
+                <li>{tx('Test componenten in light én dark mode')}</li>
               </ul>
               <CodeBlock
                 id="do-example"
@@ -636,13 +638,13 @@ className="space-x-2"   // 8px horizontal spacing`}
               />
             </div>
             <div>
-              <h3 className="polar-title" style={{ marginBottom: '12px', color: '#EF4444' }}>❌ DON'T</h3>
-              <ul style={{ fontFamily: 'Inter, sans-serif', fontSize: '14px', color: 'hsl(var(--foreground))', paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <li>Gebruik geen random border-radius waardes</li>
-                <li>Gebruik geen directe hex colors in componenten</li>
-                <li>Gebruik geen inline styles zonder goede reden</li>
-                <li>Mix geen verschillende design systems</li>
-                <li>Vergeet geen hover/focus states</li>
+              <h3 className="polar-title" style={{ marginBottom: '12px', color: '#EF4444' }}>{tx('❌ DON\'T')}</h3>
+              <ul style={{ fontFamily: tx('Inter, sans-serif'), fontSize: '14px', color: 'hsl(var(--foreground))', paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <li>{tx('Gebruik geen random border-radius waardes')}</li>
+                <li>{tx('Gebruik geen directe hex colors in componenten')}</li>
+                <li>{tx('Gebruik geen inline styles zonder goede reden')}</li>
+                <li>{tx('Mix geen verschillende design systems')}</li>
+                <li>{tx('Vergeet geen hover/focus states')}</li>
               </ul>
               <CodeBlock
                 id="dont-example"

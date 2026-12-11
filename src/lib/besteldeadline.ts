@@ -1,3 +1,4 @@
+import { dagKort } from '@/i18n/datum';
 import { formatInTimeZone } from 'date-fns-tz';
 
 /** Eén rij uit de database-functie bestel_deadline_hints (zelfde rekenstap als de leverdatum). */
@@ -25,7 +26,7 @@ export function besteldeadlineHint(rijen: BesteldeadlineHintRij[], leverancierId
   if (!rij.volgende_besteldag) return null;
   const verschil = dagNummer(rij.volgende_besteldag) - dagNummer(vandaag);
   if (verschil === 1) return 'morgen';
-  return weekdagen[new Date(`${rij.volgende_besteldag}T12:00:00Z`).getUTCDay()];
+  return dagKort(weekdagen[new Date(`${rij.volgende_besteldag}T12:00:00Z`).getUTCDay()]);
 }
 
 /** True zodra de besteldeadline van vandaag voor deze leverancier voorbij is. Geen rij vandaag: geen waarschuwing. */

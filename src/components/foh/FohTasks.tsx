@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 import { useState, useEffect, useRef, Fragment, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -101,7 +102,7 @@ function CategoryPicker({ value, onChange, options, allowCreate = true, triggerS
           autoFocus
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="Nieuwe subcategorie..."
+          placeholder={tx("Nieuwe subcategorie...")}
           onKeyDown={(e) => {
             if (e.key === 'Enter') { e.preventDefault(); commit(); }
             if (e.key === 'Escape') { setAdding(false); setDraft(''); }
@@ -144,7 +145,7 @@ function CategoryPicker({ value, onChange, options, allowCreate = true, triggerS
       }}
     >
       <SelectTrigger style={{ borderRadius: '12px', fontFamily: 'Inter, sans-serif', ...triggerStyle }}>
-        <SelectValue placeholder="Selecteer..." />
+        <SelectValue placeholder={tx("Selecteer...")} />
       </SelectTrigger>
       <SelectContent>
         {merged.map(c => (
@@ -152,7 +153,7 @@ function CategoryPicker({ value, onChange, options, allowCreate = true, triggerS
         ))}
         {allowCreate && (
           <SelectItem value="__new__" style={{ color: 'hsl(var(--primary))', fontWeight: 600 }}>
-            + Nieuwe subcategorie...
+            {tx("+ Nieuwe subcategorie...")}
           </SelectItem>
         )}
       </SelectContent>
@@ -426,10 +427,10 @@ function SortableTaskItem({ task, language = 'nl', isEditMode, onTitleChange, on
                   borderRadius: '12px',
                   fontFamily: 'Inter, sans-serif',
                 }}>
-                  <SelectValue placeholder="Tijd" />
+                  <SelectValue placeholder={tx("Tijd")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="null">Geen</SelectItem>
+                  <SelectItem value="null">{tx("Geen")}</SelectItem>
                   <SelectItem value="5">~5min</SelectItem>
                   <SelectItem value="10">~10min</SelectItem>
                   <SelectItem value="15">~15min</SelectItem>
@@ -489,7 +490,7 @@ function SortableTaskItem({ task, language = 'nl', isEditMode, onTitleChange, on
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
                 }}
-                title="Bekijk info"
+                title={tx("Bekijk info")}
               >
                 {task.foto_url ? (
                   <Camera size={16} style={{ color: 'hsl(var(--primary))' }} />
@@ -521,7 +522,7 @@ function SortableTaskItem({ task, language = 'nl', isEditMode, onTitleChange, on
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
                 }}
-                title="Bewerk omschrijving"
+                title={tx("Bewerk omschrijving")}
               >
                 <Pencil size={14} style={{ color: 'hsl(var(--muted-foreground))' }} />
               </button>
@@ -548,7 +549,7 @@ function SortableTaskItem({ task, language = 'nl', isEditMode, onTitleChange, on
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
                 }}
-                title="Verwijder taak"
+                title={tx("Verwijder taak")}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.backgroundColor = 'hsl(var(--destructive) / 0.1)';
                   e.currentTarget.style.borderColor = 'hsl(var(--destructive))';
@@ -577,7 +578,7 @@ function SortableTaskItem({ task, language = 'nl', isEditMode, onTitleChange, on
               }}>
               <DialogHeader>
                 <DialogTitle style={{ fontFamily: 'Inter, sans-serif', color: 'hsl(var(--foreground))' }}>
-                  {showAdminTools ? 'Bewerk Omschrijving' : 'Taak Informatie'}
+                  {showAdminTools ? tx("Bewerk Omschrijving") : tx("Taak Informatie")}
                 </DialogTitle>
               </DialogHeader>
               <div style={{ padding: '16px 0' }}>
@@ -600,7 +601,7 @@ function SortableTaskItem({ task, language = 'nl', isEditMode, onTitleChange, on
                   >
                     <img
                       src={task.foto_url}
-                      alt="Taak foto"
+                      alt={tx("Taak foto")}
                       style={{
                         width: '100%',
                         height: '100%',
@@ -615,7 +616,7 @@ function SortableTaskItem({ task, language = 'nl', isEditMode, onTitleChange, on
                   <Textarea
                     value={descriptionValue}
                     onChange={(e) => setDescriptionValue(e.target.value)}
-                    placeholder="Omschrijving (optioneel)"
+                    placeholder={tx("Omschrijving (optioneel)")}
                     rows={6}
                     style={{
                       borderRadius: '16px',
@@ -631,7 +632,7 @@ function SortableTaskItem({ task, language = 'nl', isEditMode, onTitleChange, on
                     whiteSpace: 'pre-wrap',
                     lineHeight: 1.6,
                   }}>
-                    {visibleDescription || (language === 'en' ? 'No instructions available' : 'Geen omschrijving beschikbaar')}
+                    {visibleDescription || (language === 'en' ? tx("No instructions available") : tx("Geen omschrijving beschikbaar"))}
                   </div>
                 )}
               </div>
@@ -644,7 +645,7 @@ function SortableTaskItem({ task, language = 'nl', isEditMode, onTitleChange, on
                     fontFamily: 'Inter, sans-serif',
                   }}
                 >
-                  {showAdminTools ? 'Annuleren' : 'Sluiten'}
+                  {showAdminTools ? tx("Annuleren") : tx("Sluiten")}
                 </Button>
                 {showAdminTools && onDescriptionChange && (
                   <Button
@@ -660,7 +661,7 @@ function SortableTaskItem({ task, language = 'nl', isEditMode, onTitleChange, on
                       fontFamily: 'Inter, sans-serif',
                     }}
                   >
-                    Opslaan
+                    {tx("Opslaan")}
                   </Button>
                 )}
               </DialogFooter>
@@ -686,7 +687,7 @@ function SortableTaskItem({ task, language = 'nl', isEditMode, onTitleChange, on
           >
             <img
               src={task.foto_url}
-              alt="Taak foto vergroot"
+              alt={tx("Taak foto vergroot")}
               style={{
                 maxWidth: '100%',
                 maxHeight: '100%',
@@ -2703,7 +2704,7 @@ export function FohTasks() {
                 <button
                   onClick={() => !isToday && setSelectedDate(today)}
                   disabled={isToday}
-                  title={isToday ? '' : 'Terug naar vandaag'}
+                  title={isToday ? '' : tx("Terug naar vandaag")}
                   style={{
                     flex: 1,
                     minWidth: 0,
@@ -2747,7 +2748,7 @@ export function FohTasks() {
                 {mainCategory === 'dagelijks' && (
                   <div
                     role="group"
-                    aria-label="Taal van de takenlijst"
+                    aria-label={tx("Taal van de takenlijst")}
                     style={{
                       display: 'grid',
                       gridTemplateColumns: 'repeat(2, 44px)',
@@ -2973,9 +2974,9 @@ export function FohTasks() {
                     <ClipboardList size={20} />
                   </span>
                   <span style={{ minWidth: 0, textAlign: 'left' }}>
-                    <span style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>Bijvullen</span>
+                    <span style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>{tx("Bijvullen")}</span>
                     <span style={{ display: 'block', fontSize: 12, fontWeight: 500, color: 'hsl(var(--muted-foreground))' }}>
-                      Koelwerkbank en toppings
+                      {tx("Koelwerkbank en toppings")}
                     </span>
                   </span>
                 </span>
@@ -3071,7 +3072,7 @@ export function FohTasks() {
                     {!isReadOnly && (
                       <button
                         type="button"
-                        aria-label="Standaardsectie van deze iPad instellen"
+                        aria-label={tx("Standaardsectie van deze iPad instellen")}
                         className={isMobiel ? '!hidden' : undefined}
                         onClick={() => setDeviceModeDialogOpen(true)}
                         style={{
@@ -3102,7 +3103,7 @@ export function FohTasks() {
                     {!isReadOnly && (
                       <button
                         onClick={() => setPasswordDialogOpen(true)}
-                        aria-label="Takenbeheer openen"
+                        aria-label={tx("Takenbeheer openen")}
                         className={isMobiel ? '!hidden' : undefined}
                         style={{
                           width: '44px',
@@ -3156,7 +3157,7 @@ export function FohTasks() {
                     fontFamily: 'Inter, sans-serif',
                     whiteSpace: 'nowrap',
                   }}>
-                    {completedCount}/{totalCount} klaar
+                    {completedCount}/{totalCount} {tx("klaar")}
                   </span>
                 </div>
               </div>
@@ -3451,7 +3452,7 @@ export function FohTasks() {
                             {userLocation === 'West' && (
                               <div>
                                 <Label style={{ fontFamily: 'Inter, sans-serif', fontSize: '13px', fontWeight: 500, color: 'hsl(var(--foreground))' }}>
-                                  Afdeling
+                                  {tx("Afdeling")}
                                 </Label>
                                 <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
                                   {([
@@ -4161,7 +4162,7 @@ export function FohTasks() {
                     <Input
                       value={newTaskInput}
                       onChange={(e) => setNewTaskInput(e.target.value)}
-                      placeholder="Nieuwe taak toevoegen..."
+                      placeholder={tx("Nieuwe taak toevoegen...")}
                       style={{
                         flex: 1,
                         borderRadius: '16px',
@@ -4275,7 +4276,7 @@ export function FohTasks() {
                         fontFamily: 'Inter, sans-serif',
                       }}
                     >
-                      Opslaan
+                      {tx("Opslaan")}
                     </Button>
                   </div>
 
@@ -4291,7 +4292,7 @@ export function FohTasks() {
                     }}
                   >
                     <BookTemplate size={16} style={{ marginRight: '8px' }} />
-                    Opslaan als template
+                    {tx("Opslaan als template")}
                   </Button>
                 </div>
               )}
@@ -4352,11 +4353,11 @@ export function FohTasks() {
         }}>
           <DialogHeader>
             <DialogTitle style={{ color: 'hsl(var(--foreground))', fontFamily: 'Inter, sans-serif' }}>
-              Deze iPad instellen
+              {tx("Deze iPad instellen")}
             </DialogTitle>
           </DialogHeader>
           <p style={{ margin: 0, fontSize: '14px', color: 'hsl(var(--muted-foreground))' }}>
-            Welke taken moet deze iPad standaard openen?
+            {tx("Welke taken moet deze iPad standaard openen?")}
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
             {([
@@ -4393,7 +4394,7 @@ export function FohTasks() {
             })}
           </div>
           <p style={{ margin: 0, fontSize: '12px', color: 'hsl(var(--muted-foreground))' }}>
-            De andere sectie blijft altijd bereikbaar via de knoppen in de takenlijst.
+            {tx("De andere sectie blijft altijd bereikbaar via de knoppen in de takenlijst.")}
           </p>
         </DialogContent>
       </Dialog>
@@ -4439,14 +4440,14 @@ export function FohTasks() {
                     color: 'hsl(var(--muted-foreground))',
                     marginBottom: '4px',
                   }}>
-                    Deze iPad opent standaard op
+                    {tx("Deze iPad opent standaard op")}
                   </div>
                   <div style={{
                     fontSize: '12px',
                     color: 'hsl(var(--muted-foreground))',
                     marginBottom: '10px',
                   }}>
-                    Geldt alleen voor deze iPad. Beide secties blijven altijd zichtbaar en aan te tikken.
+                    {tx("Geldt alleen voor deze iPad. Beide secties blijven altijd zichtbaar en aan te tikken.")}
                   </div>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                     {([
@@ -4493,7 +4494,7 @@ export function FohTasks() {
                 }}
               >
                 <Plus size={16} style={{ marginRight: '8px' }} />
-                Nieuwe Template
+                {tx("Nieuwe Template")}
               </Button>
 
               {/* West & Midsland: Subcategorieën beheren */}
@@ -4512,7 +4513,7 @@ export function FohTasks() {
                     color: 'hsl(var(--muted-foreground))',
                     marginBottom: '10px',
                   }}>
-                    Subcategorieën beheren
+                    {tx("Subcategorieën beheren")}
                   </div>
                   {(userLocation === 'West'
                     ? (['voorkant', 'achterkant'] as const)
@@ -4527,11 +4528,11 @@ export function FohTasks() {
                           color: 'hsl(var(--foreground))',
                           marginBottom: '6px',
                         }}>
-                          {userLocation === 'Midsland' ? 'Categorieën' : (dept === 'voorkant' ? 'Bediening' : 'Keuken')}
+                          {userLocation === 'Midsland' ? tx("Categorieën") : (dept === 'voorkant' ? tx("Bediening") : tx("Keuken"))}
                         </div>
                         {rows.length === 0 ? (
                           <div style={{ fontSize: '12px', color: 'hsl(var(--muted-foreground))', fontStyle: 'italic' }}>
-                            Nog geen subcategorieën.
+                            {tx("Nog geen subcategorieën.")}
                           </div>
                         ) : (
                           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -4575,7 +4576,7 @@ export function FohTasks() {
                                   onClick={() => handleMoveCategory(dept, row.category, -1)}
                                   disabled={idx === 0 || isSavingOrder}
                                   style={{ height: '28px', padding: '0 6px' }}
-                                  aria-label="Omhoog"
+                                  aria-label={tx("Omhoog")}
                                 >
                                   <ChevronUp size={14} />
                                 </Button>
@@ -4585,7 +4586,7 @@ export function FohTasks() {
                                   onClick={() => handleMoveCategory(dept, row.category, 1)}
                                   disabled={idx === rows.length - 1 || isSavingOrder}
                                   style={{ height: '28px', padding: '0 6px' }}
-                                  aria-label="Omlaag"
+                                  aria-label={tx("Omlaag")}
                                 >
 
                                   <ChevronDown size={14} />
@@ -4595,7 +4596,7 @@ export function FohTasks() {
                                   variant="ghost"
                                   onClick={() => handleRenameCategory(dept, row.category)}
                                   style={{ height: '28px', padding: '0 6px' }}
-                                  aria-label="Hernoemen"
+                                  aria-label={tx("Hernoemen")}
                                 >
                                   <Pencil size={14} />
                                 </Button>
@@ -4604,7 +4605,7 @@ export function FohTasks() {
                                   variant="ghost"
                                   onClick={() => handleDeleteCategory(dept, row.category)}
                                   style={{ height: '28px', padding: '0 6px', color: 'hsl(var(--destructive))' }}
-                                  aria-label="Verwijderen"
+                                  aria-label={tx("Verwijderen")}
                                 >
                                   <Trash2 size={14} />
                                 </Button>
@@ -4621,7 +4622,7 @@ export function FohTasks() {
                     marginTop: '6px',
                     lineHeight: 1.4,
                   }}>
-                    Volgorde geldt voor zowel de live takenlijst als de dropdowns. Verwijderen kan alleen als er geen taken meer in zitten.
+                    {tx("Volgorde geldt voor zowel de live takenlijst als de dropdowns. Verwijderen kan alleen als er geen taken meer in zitten.")}
                   </p>
                 </div>
               )}
@@ -4663,12 +4664,12 @@ export function FohTasks() {
                                 color: 'hsl(var(--primary-foreground))',
                                 fontFamily: 'Inter, sans-serif',
                               }}>
-                                ACTIEF
+                                {tx("ACTIEF")}
                               </span>
                             )}
                           </div>
                           <p style={{ fontSize: '13px', color: 'hsl(var(--muted-foreground))', fontFamily: 'Inter, sans-serif', margin: '4px 0 0 0' }}>
-                            {template.tasks.length} taken
+                            {template.tasks.length} {tx("taken")}
                           </p>
                         </div>
                       </div>
@@ -4687,7 +4688,7 @@ export function FohTasks() {
                             }}
                           >
                             <Check size={14} style={{ marginRight: '4px' }} />
-                            Maak Actief
+                            {tx("Maak Actief")}
                           </Button>
                         )}
 
@@ -4711,7 +4712,7 @@ export function FohTasks() {
                           }}
                         >
                           <Pencil size={14} style={{ marginRight: '4px' }} />
-                          Lijst beheren
+                          {tx("Lijst beheren")}
                         </Button>
 
                         {!template.isActive && (
@@ -4746,7 +4747,7 @@ export function FohTasks() {
                   color: 'hsl(var(--muted-foreground))',
                   fontFamily: 'Inter, sans-serif',
                 }}>
-                  Geen templates gevonden
+                  {tx("Geen templates gevonden")}
                 </div>
               )}
             </div>
@@ -4761,7 +4762,7 @@ export function FohTasks() {
                 fontFamily: 'Inter, sans-serif',
               }}
             >
-              Sluiten
+              {tx("Sluiten")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -4777,17 +4778,17 @@ export function FohTasks() {
         }}>
           <DialogHeader>
             <DialogTitle style={{ fontFamily: 'Inter, sans-serif', color: 'hsl(var(--foreground))' }}>
-              Nieuwe Template Aanmaken
+              {tx("Nieuwe Template Aanmaken")}
             </DialogTitle>
           </DialogHeader>
           <div style={{ padding: '16px 0' }}>
             <Label style={{ fontFamily: 'Inter, sans-serif', fontSize: '13px', fontWeight: 500, color: 'hsl(var(--foreground))' }}>
-              Template Naam *
+              {tx("Template Naam *")}
             </Label>
             <Input
               value={newTemplateName}
               onChange={(e) => setNewTemplateName(e.target.value)}
-              placeholder="Bijv. Zomer Openlijst"
+              placeholder={tx("Bijv. Zomer Openlijst")}
               style={{
                 marginTop: '6px',
                 borderRadius: '16px',
@@ -4795,7 +4796,7 @@ export function FohTasks() {
               }}
             />
             <p style={{ fontSize: '13px', color: 'hsl(var(--muted-foreground))', fontFamily: 'Inter, sans-serif', marginTop: '8px' }}>
-              De template wordt aangemaakt op basis van de huidige taken voor {activePhase === 'open' ? 'Open' : activePhase === 'tussen' ? 'Tussen' : activePhase === 'borrel' ? 'Borrel' : 'Sluit'}.
+              De template wordt aangemaakt op basis van de huidige taken voor {activePhase === 'open' ? tx("Open") : activePhase === 'tussen' ? tx("Tussen") : activePhase === 'borrel' ? tx("Borrel") : tx("Sluit")}.
             </p>
           </div>
           <DialogFooter>
@@ -4821,7 +4822,7 @@ export function FohTasks() {
                 fontFamily: 'Inter, sans-serif',
               }}
             >
-              Aanmaken
+              {tx("Aanmaken")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -4909,12 +4910,12 @@ export function FohTasks() {
                     marginBottom: '6px',
                     fontFamily: 'Inter, sans-serif',
                   }}>
-                    Nieuwe taak toevoegen
+                    {tx("Nieuwe taak toevoegen")}
                   </label>
                   <Input
                     value={newTemplateTaskInput}
                     onChange={(e) => setNewTemplateTaskInput(e.target.value)}
-                    placeholder="Taaknaam..."
+                    placeholder={tx("Taaknaam...")}
                     onKeyPress={(e) => {
                       if (e.key === 'Enter') handleAddTemplateTask();
                     }}
@@ -4990,7 +4991,7 @@ export function FohTasks() {
                 fontFamily: 'Inter, sans-serif',
               }}
             >
-              Opslaan
+              {tx("Opslaan")}
             </Button>
           </DialogFooter>
         </DialogContent>

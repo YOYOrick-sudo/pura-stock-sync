@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -8,15 +8,14 @@ import { Switch } from '@/components/ui/switch';
 import type { KoelcelCheckItem } from '@/hooks/useKoelcelCheck';
 
 const PLEKKEN: { plek: string; label: string }[] = [
-  { plek: 'koelcel', label: 'Koelcel' },
-  { plek: 'vriezer', label: 'Vriescel' },
-  { plek: 'magazijn', label: 'Magazijn' },
+  { plek: 'koelcel', get label() { return tx('Koelcel'); } },
+  { plek: 'vriezer', get label() { return tx('Vriescel'); } },
+  { plek: 'magazijn', get label() { return tx('Magazijn'); } },
 ];
 
 /** Producten in koelcel, vriescel en magazijn: aan/uit, doel en omschrijving. */
 export function PlekItemsBeheer({ vestiging }: { vestiging: string }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const qc = useQueryClient();
   const [plek, setPlek] = useState('koelcel');
 
@@ -42,7 +41,7 @@ export function PlekItemsBeheer({ vestiging }: { vestiging: string }) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['plek-items-beheer', vestiging] });
       qc.invalidateQueries({ queryKey: ['koelcel-check-items', vestiging] });
-      toast.success(mt("Opgeslagen"));
+      toast.success(tx('Opgeslagen'));
     },
     onError: (e: any) => toast.error(e?.message ?? 'Opslaan mislukt'),
   });
@@ -58,8 +57,10 @@ export function PlekItemsBeheer({ vestiging }: { vestiging: string }) {
   return (
     <section className="space-y-3 rounded-[20px] border border-border bg-card p-4">
       <div>
-        <h2 className="text-base font-semibold text-foreground">{mt("Koelcel, vriescel en magazijn")}</h2>
-        <p className="text-sm text-muted-foreground">{mt("\n          Zet producten aan of uit (bijv. bij drukte) en pas aan hoeveel er moet liggen.\n        ")}</p>
+        <h2 className="text-base font-semibold text-foreground">{tx('Koelcel, vriescel en magazijn')}</h2>
+        <p className="text-sm text-muted-foreground">
+          {tx('Zet producten aan of uit (bijv. bij drukte) en pas aan hoeveel er moet liggen.')}
+        </p>
       </div>
 
       <div className="flex gap-2">
@@ -84,14 +85,14 @@ export function PlekItemsBeheer({ vestiging }: { vestiging: string }) {
               <div className="text-sm font-medium text-foreground">{i.naam}</div>
               <div className="text-xs text-muted-foreground">
                 {i.categorie ?? '—'}
-                {i.actief ? '' : mt(" · uit")}
+                {i.actief ? '' : tx('· uit')}
               </div>
             </div>
             <Input
               key={`d-${i.id}-${i.doel_aantal}`}
               defaultValue={String(i.doel_aantal)}
               inputMode="decimal"
-              aria-label={`Doel ${i.naam}`}
+              aria-label={tx('Doel {{v0}}', { v0: i.naam })}
               className="h-11 w-16 text-center"
               onBlur={(e) => {
                 const n = Number(e.target.value.replace(',', '.'));
@@ -103,8 +104,8 @@ export function PlekItemsBeheer({ vestiging }: { vestiging: string }) {
             <Input
               key={`f-${i.id}-${i.formaat ?? ''}`}
               defaultValue={i.formaat ?? ''}
-              placeholder="omschrijving"
-              aria-label={`Omschrijving ${i.naam}`}
+              placeholder={tx('omschrijving')}
+              aria-label={tx('Omschrijving {{v0}}', { v0: i.naam })}
               className="h-11 w-full sm:w-56"
               onBlur={(e) => {
                 const v = e.target.value.trim() || null;
@@ -120,7 +121,7 @@ export function PlekItemsBeheer({ vestiging }: { vestiging: string }) {
             </div>
           </li>
         ))}
-        {lijst.length === 0 && <li className="py-4 text-sm text-muted-foreground">{mt("Geen producten.")}</li>}
+        {lijst.length === 0 && <li className="py-4 text-sm text-muted-foreground">{tx('Geen producten.')}</li>}
       </ul>
     </section>
   );

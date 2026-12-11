@@ -1,3 +1,4 @@
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { cn } from '@/lib/utils';
 import {
   VESTIGINGEN,
@@ -16,8 +17,9 @@ interface FilterProps {
 
 /** Filterchips: Alle vestigingen / West / Midsland. */
 export function VestigingFilter({ waarde, onChange, className }: FilterProps) {
+  useTaalVersie();
   const opties: Array<{ label: string; value: Vestiging | null }> = [
-    { label: 'Alle vestigingen', value: null },
+    { label: tx('Alle vestigingen'), value: null },
     ...VESTIGINGEN.map((v) => ({ label: v, value: v as Vestiging })),
   ];
 

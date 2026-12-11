@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -20,8 +20,7 @@ interface HousingEditModalProps {
 }
 
 export function HousingEditModal({ open, onClose, housing }: HousingEditModalProps) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const upsert = useUpsertHousing();
 
@@ -94,61 +93,61 @@ export function HousingEditModal({ open, onClose, housing }: HousingEditModalPro
       <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
         <DialogContent className={isMobile ? 'max-w-[650px] max-h-[85vh] overflow-y-auto min-w-0 [&_.grid]:!grid-cols-1 [&_button]:min-h-11 [&_button]:min-w-11 [&_input]:h-11 [&_input]:min-w-0 [&_input]:text-base [&_textarea]:text-base [&_.cursor-pointer]:min-h-11' : 'max-w-[650px] max-h-[85vh] overflow-y-auto'}>
           <DialogHeader>
-            <DialogTitle>{mt("Slaapplek bewerken")}</DialogTitle>
+            <DialogTitle>{tx('Slaapplek bewerken')}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             {/* Basis */}
             <div className="grid grid-cols-[auto_1fr_120px] gap-3 items-end">
               <div className="space-y-2">
-                <Label>{mt("Kleur")}</Label>
+                <Label>{tx('Kleur')}</Label>
                 <button
                   type="button"
                   className="w-10 h-10 rounded-md border border-border"
                   style={{ backgroundColor: color }}
                   onClick={() => setPickerOpen(true)}
-                  aria-label={mt("Kies kleur")}
+                  aria-label={tx('Kies kleur')}
                 />
               </div>
               <div className="space-y-2">
-                <Label>{mt("Naam")}</Label>
+                <Label>{tx('Naam')}</Label>
                 <Input value={name} onChange={(e) => setName(e.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label>{mt("Capaciteit")}</Label>
+                <Label>{tx('Capaciteit')}</Label>
                 <Input type="number" min={0} value={capacity} onChange={(e) => setCapacity(e.target.value)} />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label>{mt("Adres")}</Label>
-              <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder={mt("Straat 12, Plaats")} />
+              <Label>{tx('Adres')}</Label>
+              <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder={tx('Straat 12, Plaats')} />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <Label>{mt("Contactpersoon")}</Label>
+                <Label>{tx('Contactpersoon')}</Label>
                 <Input value={contactName} onChange={(e) => setContactName(e.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label>{mt("Kosten p/m (€)")}</Label>
+                <Label>{tx('Kosten p/m (€)')}</Label>
                 <Input type="number" min={0} step="0.01" value={costPerMonth} onChange={(e) => setCostPerMonth(e.target.value)} />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <Label>{mt("Aantal kamers")}</Label>
+                <Label>{tx('Aantal kamers')}</Label>
                 <Input type="number" min={0} value={rooms} onChange={(e) => setRooms(e.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label>{mt("Kamergrootte (m²)")}</Label>
+                <Label>{tx('Kamergrootte (m²)')}</Label>
                 <Input type="number" min={0} step="0.1" value={roomSize} onChange={(e) => setRoomSize(e.target.value)} />
               </div>
             </div>
 
             {/* Facilities */}
             <div className="space-y-2">
-              <Label>{mt("Voorzieningen")}</Label>
+              <Label>{tx('Voorzieningen')}</Label>
               <div className="flex flex-wrap gap-2">
                 {HOUSING_FACILITY_PRESETS.map(f => (
                   <Badge
@@ -169,7 +168,7 @@ export function HousingEditModal({ open, onClose, housing }: HousingEditModalPro
               </div>
               <div className="flex gap-2 pt-1">
                 <Input
-                  placeholder={mt("andere voorziening")}
+                  placeholder={tx('andere voorziening')}
                   value={customFacility}
                   onChange={(e) => setCustomFacility(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addCustomFacility())}
@@ -181,18 +180,18 @@ export function HousingEditModal({ open, onClose, housing }: HousingEditModalPro
             </div>
 
             <div className="space-y-2">
-              <Label>{mt("Beschrijving")}</Label>
+              <Label>{tx('Beschrijving')}</Label>
               <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
             </div>
 
             <div className="space-y-2">
-              <Label>{mt("Notities")}</Label>
-              <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder={mt("Interne notities")} />
+              <Label>{tx('Notities')}</Label>
+              <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder={tx('Interne notities')} />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={onClose}>{mt("Annuleren")}</Button>
-            <Button onClick={handleSave} disabled={upsert.isPending || !name.trim()}>{mt("Opslaan")}</Button>
+            <Button variant="outline" onClick={onClose}>{tx('Annuleren')}</Button>
+            <Button onClick={handleSave} disabled={upsert.isPending || !name.trim()}>{tx('Opslaan')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

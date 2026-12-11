@@ -1,4 +1,5 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { taalTag } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { SidebarLayout } from '@/components/SidebarLayout';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -46,11 +47,11 @@ interface TeamMember {
 }
 
 const ROLE_LABELS: Record<string, string> = {
-  staff: 'Staff', manager: 'Manager', owner: 'Owner', admin: 'Owner',
+  get staff() { return tx('Staff'); }, get manager() { return tx('Manager'); }, get owner() { return tx('Owner'); }, get admin() { return tx('Owner'); },
 };
 
 const STATUS_LABELS: Record<Status, string> = {
-  active: 'Actief', invited: 'Uitnodiging verstuurd', deactivated: 'Gedeactiveerd',
+  get active() { return tx('Actief'); }, get invited() { return tx('Uitnodiging verstuurd'); }, get deactivated() { return tx('Gedeactiveerd'); },
 };
 
 const STATUS_VARIANTS: Record<Status, string> = {
@@ -60,8 +61,7 @@ const STATUS_VARIANTS: Record<Status, string> = {
 };
 
 export default function Team() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const { loading: roleLoading, isOwner, userId: myId } = useRole();
   const [team, setTeam] = useState<TeamMember[] | null>(null);
@@ -72,7 +72,7 @@ export default function Team() {
     setLoading(true);
     const { data, error } = await supabase.functions.invoke('admin-list-team');
     if (error) {
-      toast.error(mt("Kon team niet laden"));
+      toast.error(tx('Kon team niet laden'));
       setLoading(false);
       return;
     }
@@ -100,10 +100,14 @@ export default function Team() {
       <div className={isMobile ? 'page-stack min-w-0 max-w-full [&_button]:min-h-11 [&_button]:min-w-11 [&_input]:min-h-11 [&_input]:text-base' : 'page-stack'}>
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <p className="text-muted-foreground text-sm">{mt("\n              Beheer teamleden, rollen en toegang.\n            ")}</p>
+            <p className="text-muted-foreground text-sm">
+              {tx('Beheer teamleden, rollen en toegang.')}
+            </p>
           </div>
           <Button onClick={() => setInviteOpen(true)} className="rounded-polar-md">
-            <UserPlus className="h-4 w-4 mr-2" />{mt("\n            Teamlid uitnodigen\n          ")}</Button>
+            <UserPlus className="h-4 w-4 mr-2" />
+            {tx('Teamlid uitnodigen')}
+          </Button>
         </div>
 
         <Card className="rounded-polar-xl overflow-hidden">
@@ -115,13 +119,13 @@ export default function Team() {
             <Table className={isMobile ? 'min-w-[64rem] [&_tr>th:first-child]:sticky [&_tr>th:first-child]:left-0 [&_tr>th:first-child]:z-10 [&_tr>th:first-child]:bg-card [&_tr>td:first-child]:sticky [&_tr>td:first-child]:left-0 [&_tr>td:first-child]:z-10 [&_tr>td:first-child]:bg-card [&_tr>td:first-child]:max-w-48 [&_tr>td:first-child_button]:max-w-full [&_tr>td:first-child_button]:truncate' : undefined}>
               <TableHeader>
                 <TableRow>
-                  <TableHead>{mt("Naam")}</TableHead>
-                  <TableHead>{mt("E-mail")}</TableHead>
-                  <TableHead>{mt("Rol")}</TableHead>
-                  <TableHead>{mt("Locatie(s)")}</TableHead>
-                  <TableHead>{mt("Status")}</TableHead>
-                  <TableHead>{mt("Loonkosten")}</TableHead>
-                  <TableHead>{mt("Laatst actief")}</TableHead>
+                  <TableHead>{tx('Naam')}</TableHead>
+                  <TableHead>{tx('E-mail')}</TableHead>
+                  <TableHead>{tx('Rol')}</TableHead>
+                  <TableHead>{tx('Locatie(s)')}</TableHead>
+                  <TableHead>{tx('Status')}</TableHead>
+                  <TableHead>{tx('Loonkosten')}</TableHead>
+                  <TableHead>{tx('Laatst actief')}</TableHead>
                   <TableHead className="w-12"></TableHead>
                 </TableRow>
               </TableHeader>
@@ -137,7 +141,9 @@ export default function Team() {
                 ))}
                 {team?.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-10 text-muted-foreground">{mt("\n                      Nog geen teamleden.\n                    ")}</TableCell>
+                    <TableCell colSpan={8} className="text-center py-10 text-muted-foreground">
+                      {tx('Nog geen teamleden.')}
+                    </TableCell>
                   </TableRow>
                 )}
               </TableBody>
@@ -155,8 +161,7 @@ function TeamRow({ member, isSelf, onChanged, onLocalUpdate }: {
   member: TeamMember; isSelf: boolean; onChanged: () => void;
   onLocalUpdate: (patch: Partial<TeamMember>) => void;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const [busy, setBusy] = useState(false);
   const [loonBusy, setLoonBusy] = useState(false);
@@ -176,11 +181,11 @@ function TeamRow({ member, isSelf, onChanged, onLocalUpdate }: {
     if (error || data?.error) {
       const err = data?.error ?? error?.message ?? 'onbekende_fout';
       if (err === 'last_owner_protection') {
-        toast.error(mt("Kan niet: laatste actieve owner moet blijven."));
+        toast.error(tx('Kan niet: laatste actieve owner moet blijven.'));
       } else if (err === 'cannot_deactivate_self') {
-        toast.error(mt("Je kunt jezelf niet deactiveren."));
+        toast.error(tx('Je kunt jezelf niet deactiveren.'));
       } else {
-        toast.error(`Mislukt: ${err}`);
+        toast.error(tx('Mislukt: {{v0}}', { v0: err }));
       }
       return;
     }
@@ -212,10 +217,10 @@ function TeamRow({ member, isSelf, onChanged, onLocalUpdate }: {
     });
     setBusy(false);
     if (error || data?.error) {
-      toast.error(`Opnieuw versturen mislukt: ${data?.error ?? error?.message}`);
+      toast.error(tx('Opnieuw versturen mislukt: {{v0}}', { v0: data?.error ?? error?.message }));
       return;
     }
-    toast.success(mt("Uitnodiging opnieuw verstuurd"));
+    toast.success(tx('Uitnodiging opnieuw verstuurd'));
     onChanged();
   };
 
@@ -245,7 +250,7 @@ function TeamRow({ member, isSelf, onChanged, onLocalUpdate }: {
             onChange={(e) => setNaam(e.target.value)}
             onBlur={bewaarNaam}
             onKeyDown={(e) => e.key === 'Enter' && bewaarNaam()}
-            placeholder={mt("Naam of teamnaam")}
+            placeholder={tx('Naam of teamnaam')}
             className="h-8 w-44"
           />
         ) : (
@@ -253,12 +258,12 @@ function TeamRow({ member, isSelf, onChanged, onLocalUpdate }: {
             type="button"
             className="text-left hover:underline"
             onClick={() => { setNaam(displayName === '—' ? '' : displayName); setNaamOpen(true); }}
-            title={mt("Klik om de weergavenaam aan te passen")}
+            title={tx('Klik om de weergavenaam aan te passen')}
           >
             {displayName}
           </button>
         )}
-        {isSelf && <span className="text-muted-foreground text-xs ml-1">{mt("(jij)")}</span>}
+        {isSelf && <span className="text-muted-foreground text-xs ml-1">(jij)</span>}
       </TableCell>
       <TableCell className="text-muted-foreground">{member.email}</TableCell>
 
@@ -272,9 +277,9 @@ function TeamRow({ member, isSelf, onChanged, onLocalUpdate }: {
             <SelectValue>{displayRole}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="staff">{mt("Staff")}</SelectItem>
-            <SelectItem value="manager">{mt("Manager")}</SelectItem>
-            <SelectItem value="owner">{mt("Owner")}</SelectItem>
+            <SelectItem value="staff">{tx('Staff')}</SelectItem>
+            <SelectItem value="manager">{tx('Manager')}</SelectItem>
+            <SelectItem value="owner">{tx('Owner')}</SelectItem>
           </SelectContent>
         </Select>
       </TableCell>
@@ -310,18 +315,18 @@ function TeamRow({ member, isSelf, onChanged, onLocalUpdate }: {
             if (error) {
               onLocalUpdate({ mag_loonkosten_zien: prev }); // rollback
               const msg = /owner/i.test(error.message) || /permission/i.test(error.message)
-                ? 'Alleen de eigenaar kan dit wijzigen'
+                ? tx('Alleen de eigenaar kan dit wijzigen')
                 : `Kon niet bijwerken: ${error.message}`;
               toast.error(msg);
               return;
             }
-            toast.success(next ? 'Loonkosten-toegang aan' : 'Loonkosten-toegang uit');
+            toast.success(next ? tx('Loonkosten-toegang aan') : tx('Loonkosten-toegang uit'));
           }}
         />
       </TableCell>
       <TableCell className="text-muted-foreground text-sm">
         {member.last_sign_in_at
-          ? new Date(member.last_sign_in_at).toLocaleDateString('nl-NL', { day: '2-digit', month: 'short', year: 'numeric' })
+          ? new Date(member.last_sign_in_at).toLocaleDateString(taalTag(), { day: '2-digit', month: 'short', year: 'numeric' })
           : '—'}
       </TableCell>
       <TableCell>
@@ -332,17 +337,25 @@ function TeamRow({ member, isSelf, onChanged, onLocalUpdate }: {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className={isMobile ? '[&_[role=menuitem]]:min-h-11' : undefined}>
-            <DropdownMenuItem onClick={() => setLocations(['West'])} disabled={busy}>{mt("\n              Alleen West\n            ")}</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setLocations(['Midsland'])} disabled={busy}>{mt("\n              Alleen Midsland\n            ")}</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setLocations(['West', 'Midsland'])} disabled={busy}>{mt("\n              Beide locaties\n            ")}</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setLocations(['West'])} disabled={busy}>
+              {tx('Alleen West')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setLocations(['Midsland'])} disabled={busy}>
+              {tx('Alleen Midsland')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setLocations(['West', 'Midsland'])} disabled={busy}>
+              {tx('Beide locaties')}
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             {member.status === 'invited' && (
               <DropdownMenuItem onClick={resend} disabled={busy}>
-                <RefreshCw className="h-4 w-4 mr-2" />{mt("\n                Uitnodiging opnieuw versturen\n              ")}</DropdownMenuItem>
+                <RefreshCw className="h-4 w-4 mr-2" />
+                {tx('Uitnodiging opnieuw versturen')}
+              </DropdownMenuItem>
             )}
             {!isSelf && (
               <DropdownMenuItem onClick={toggleActive} disabled={busy} className="text-destructive">
-                {member.status === 'deactivated' ? mt("Heractiveren") : mt("Deactiveren")}
+                {member.status === 'deactivated' ? tx('Heractiveren') : tx('Deactiveren')}
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>
@@ -355,8 +368,7 @@ function TeamRow({ member, isSelf, onChanged, onLocalUpdate }: {
 function InviteDialog({ open, onOpenChange, onDone }: {
   open: boolean; onOpenChange: (v: boolean) => void; onDone: () => void;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -372,11 +384,11 @@ function InviteDialog({ open, onOpenChange, onDone }: {
   };
 
   const submit = async () => {
-    if (!email.trim()) return toast.error(mt("E-mail is verplicht"));
+    if (!email.trim()) return toast.error(tx('E-mail is verplicht'));
     const locs: Location[] = [];
     if (west) locs.push('West');
     if (midsland) locs.push('Midsland');
-    if (locs.length === 0) return toast.error(mt("Kies minstens één locatie"));
+    if (locs.length === 0) return toast.error(tx('Kies minstens één locatie'));
 
     setBusy(true);
     const { data, error } = await supabase.functions.invoke('admin-invite-user', {
@@ -393,13 +405,13 @@ function InviteDialog({ open, onOpenChange, onDone }: {
     if (error || data?.error) {
       const err = data?.error ?? error?.message ?? 'onbekende_fout';
       if (err === 'user_already_confirmed') {
-        toast.error(mt("Dit e-mailadres is al in gebruik door een actieve account."));
+        toast.error(tx('Dit e-mailadres is al in gebruik door een actieve account.'));
       } else {
-        toast.error(`Uitnodigen mislukt: ${err}`);
+        toast.error(tx('Uitnodigen mislukt: {{v0}}', { v0: err }));
       }
       return;
     }
-    toast.success(mt("Uitnodiging verstuurd"));
+    toast.success(tx('Uitnodiging verstuurd'));
     reset();
     onOpenChange(false);
     onDone();
@@ -409,49 +421,59 @@ function InviteDialog({ open, onOpenChange, onDone }: {
     <Dialog open={open} onOpenChange={(v) => { if (!v) reset(); onOpenChange(v); }}>
       <DialogContent className={isMobile ? 'max-w-[650px] min-w-0 [&_input]:min-h-11 [&_input]:min-w-0 [&_input]:text-base [&_button]:min-h-11 [&_button]:min-w-11 [&_.grid]:!grid-cols-1 [&_label.cursor-pointer]:min-h-11 [&_label.cursor-pointer]:min-w-11' : 'max-w-[650px]'}>
         <DialogHeader>
-          <DialogTitle>{mt("Teamlid uitnodigen")}</DialogTitle>
-          <DialogDescription>{mt("\n            Er wordt een uitnodigingsmail verstuurd met een link om een wachtwoord te kiezen.\n          ")}</DialogDescription>
+          <DialogTitle>{tx('Teamlid uitnodigen')}</DialogTitle>
+          <DialogDescription>
+            {tx('Er wordt een uitnodigingsmail verstuurd met een link om een wachtwoord te kiezen.')}
+          </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>{mt("Voornaam")}</Label>
+              <Label>{tx('Voornaam')}</Label>
               <Input value={firstName} onChange={e => setFirstName(e.target.value)} />
             </div>
             <div>
-              <Label>{mt("Achternaam")}</Label>
+              <Label>{tx('Achternaam')}</Label>
               <Input value={lastName} onChange={e => setLastName(e.target.value)} />
             </div>
           </div>
           <div>
-            <Label>{mt("E-mail *")}</Label>
+            <Label>{tx('E-mail *')}</Label>
             <Input type="email" value={email} onChange={e => setEmail(e.target.value)} />
           </div>
           <div>
-            <Label>{mt("Rol")}</Label>
+            <Label>{tx('Rol')}</Label>
             <Select value={role} onValueChange={(v) => setRole(v as Role)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="staff">{mt("Staff — dashboard, taken, stickers, recepten, kassatelling, onderhoud melden")}</SelectItem>
-                <SelectItem value="manager">{mt("Manager — + onderhoud afhandelen, taken-admin, kas-controle, personeel")}</SelectItem>
-                <SelectItem value="owner">{mt("Owner — volledige toegang")}</SelectItem>
+                <SelectItem value="staff">{tx('Staff — dashboard, taken, stickers, recepten, kassatelling, onderhoud melden')}</SelectItem>
+                <SelectItem value="manager">{tx('Manager — + onderhoud afhandelen, taken-admin, kas-controle, personeel')}</SelectItem>
+                <SelectItem value="owner">{tx('Owner — volledige toegang')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div>
-            <Label>{mt("Locatie(s)")}</Label>
+            <Label>{tx('Locatie(s)')}</Label>
             <div className="flex gap-6 pt-2">
               <label className="flex items-center gap-2 cursor-pointer">
-                <Checkbox checked={west} onCheckedChange={(v) => setWest(v === true)} />{mt("\n                West\n              ")}</label>
+                <Checkbox checked={west} onCheckedChange={(v) => setWest(v === true)} />
+                {tx('West')}
+              </label>
               <label className="flex items-center gap-2 cursor-pointer">
-                <Checkbox checked={midsland} onCheckedChange={(v) => setMidsland(v === true)} />{mt("\n                Midsland\n              ")}</label>
+                <Checkbox checked={midsland} onCheckedChange={(v) => setMidsland(v === true)} />
+                {tx('Midsland')}
+              </label>
             </div>
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>{mt("\n            Annuleren\n          ")}</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
+            {tx('Annuleren')}
+          </Button>
           <Button onClick={submit} disabled={busy}>
-            {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}{mt("\n            Uitnodiging versturen\n          ")}</Button>
+            {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+            {tx('Uitnodiging versturen')}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -462,6 +484,7 @@ function LoonkostenToggle({ member, isSelf, busy, onChange }: {
   member: TeamMember; isSelf: boolean; busy: boolean;
   onChange: (next: boolean) => void;
 }) {
+  useTaalVersie();
   const isOwnerRow = member.role === 'owner' || member.role === 'admin';
   const forced = isOwnerRow; // owner ziet altijd loonkosten
   const checked = forced ? true : !!member.mag_loonkosten_zien;
@@ -478,8 +501,8 @@ function LoonkostenToggle({ member, isSelf, busy, onChange }: {
   if (!forced && member.status !== 'deactivated') return sw;
 
   const reason = forced
-    ? 'Owner ziet altijd loonkosten'
-    : 'Gedeactiveerde gebruiker';
+    ? tx('Owner ziet altijd loonkosten')
+    : tx('Gedeactiveerde gebruiker');
 
   return (
     <TooltipProvider>

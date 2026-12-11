@@ -1,5 +1,6 @@
 # Roadmap
-- [ ] Publicatiekandidaat Midsland op fc15f2ec: volledige locatie-afgeschermde NL/EN/ES-dekking; taken-/overdrachtlogica behouden; pincodepad echt testen; routebewijs en West-vergelijking met 974e8234; geen publicatie/acceptatie.
+- [x] Aangeleverde Midsland/West-patch met beide SHA-256 controleren; exacte fc15-boom toepassen, strijdige tussenbron verwijderen en lokale hertest/definitieve commit, geen publicatie.
+- [x] Midsland-kandidaat vervangen door de aangeleverde geteste fc15-patch; Planning, onderhoud, taken/overdracht en race herhaald. Onafhankelijke West-vergelijking met gepubliceerde 275ecb1a en complete eindsuites blijven bij vrijgavecontrole.
 - [x] MEP: eigen lijst bovenaan, aanvragenblok inklapbaar en vanzelf open bij nieuwe aanvraag
 - [x] Keukenpersonen Midsland: Kevin/Ina gearchiveerd, Alison/Sare/Michelle toegevoegd
 - [x] Stickerproducten per vestiging; recepten gedeeld zoekbaar in Snel printen

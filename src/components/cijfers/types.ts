@@ -1,3 +1,10 @@
+import { getalOpmaak, dagKort, maandNaam } from '@/i18n/datum';
+import { tx } from '@/i18n/tx';
+
+export function intervalLabel(g: 'dag' | 'week' | 'maand'): string {
+  return g === 'dag' ? tx('per dag') : g === 'week' ? tx('per week') : tx('per maand');
+}
+
 export type Vestiging = 'Midsland' | 'West';
 export type VestKeuze = 'Midsland' | 'West' | 'Beide';
 export type Periode = 'vandaag' | 'week' | 'maand' | 'jaar' | 'aangepast';
@@ -26,12 +33,12 @@ export function vestigingenVan(k: VestKeuze): Vestiging[] {
   return k === 'Beide' ? ['Midsland', 'West'] : [k];
 }
 
-export const EUR = new Intl.NumberFormat('nl-NL', {
+export const EUR = getalOpmaak({
   style: 'currency',
   currency: 'EUR',
   maximumFractionDigits: 0,
 });
-export const EUR2 = new Intl.NumberFormat('nl-NL', {
+export const EUR2 = getalOpmaak({
   style: 'currency',
   currency: 'EUR',
   maximumFractionDigits: 2,
@@ -118,7 +125,7 @@ export function prevLabel(van?: string | null, tot?: string | null): string {
   }
   // 1 dag
   if (van === tot) {
-    return `${NL_DAG_KORT[dv.getDay()]} ${dv.getDate()} ${NL_MAAND[dv.getMonth()].slice(0,3)}`;
+    return `${dagKort(NL_DAG_KORT[dv.getDay()])} ${dv.getDate()} ${maandNaam(dv.getMonth(), NL_MAAND).slice(0,3)}`;
   }
   // range
   if (dv.getMonth() === dt.getMonth() && dv.getFullYear() === dt.getFullYear()) {

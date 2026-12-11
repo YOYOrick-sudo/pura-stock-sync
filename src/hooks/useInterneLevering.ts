@@ -1,3 +1,4 @@
+import { taalTag } from '@/i18n/datum';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { basisWeergave } from '@/components/kitchen/bestelbord/verpakking';
@@ -149,7 +150,7 @@ export function mepDagLang(iso: string | null | undefined) {
   if (!iso) return '';
   const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
   if (!y || !m || !d) return '';
-  return new Date(y, m - 1, d).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'short' }).replace(/\./g, '');
+  return new Date(y, m - 1, d).toLocaleDateString(taalTag(), { weekday: 'long', day: 'numeric', month: 'short' }).replace(/\./g, '');
 }
 
 export function inhoudPerEenheid(per: number | string | null | undefined, inhoudEenheid: string | null | undefined, eenheid: string) {

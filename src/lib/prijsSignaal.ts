@@ -1,3 +1,4 @@
+import { getalOpmaak } from '@/i18n/datum';
 /** Prijssignaal per besteleenheid excl. btw (uit v_prijs_signaal via prijs_signalen_bord). */
 export interface PrijsSignaal {
   vestiging: string;
@@ -44,7 +45,7 @@ export function pijlRichting(s: PrijsSignaal | null): 'omlaag' | 'omhoog' | null
   return s.richting === 'omlaag' || s.richting === 'omhoog' ? s.richting : null;
 }
 
-const euroFmt = new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const euroFmt = getalOpmaak({ minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const euroNl = (n: number) => `€${euroFmt.format(n)}`;
 
 export function prijsTooltip(s: PrijsSignaal): string {

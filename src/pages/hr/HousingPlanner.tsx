@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useNavigate } from 'react-router-dom';
 import { SidebarLayout } from '@/components/SidebarLayout';
 import { Button } from '@/components/ui/button';
@@ -10,8 +10,7 @@ import { OccupancyTimeline } from '@/components/hr/OccupancyTimeline';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function HousingPlanner() {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const { data: occupancy, isLoading: occupancyLoading } = useAccommodationOccupancy();
@@ -35,11 +34,15 @@ export default function HousingPlanner() {
               className="mb-2 -ml-2"
               onClick={() => navigate('/hr')}
             >
-              <ArrowLeft className="h-4 w-4 mr-2" />{mt("\n              Terug naar inbox\n            ")}</Button>
-            <p className="text-muted-foreground">{mt("Beheer woonruimtes en bezetting")}</p>
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              {tx('Terug naar inbox')}
+            </Button>
+            <p className="text-muted-foreground">{tx('Beheer woonruimtes en bezetting')}</p>
           </div>
           <Button onClick={() => navigate('/hr/housing/new')}>
-            <Plus className="h-4 w-4 mr-2" />{mt("\n            Nieuwe Woonruimte\n          ")}</Button>
+            <Plus className="h-4 w-4 mr-2" />
+            {tx('Nieuwe Woonruimte')}
+          </Button>
         </div>
 
         {/* Summary */}
@@ -49,17 +52,17 @@ export default function HousingPlanner() {
               <div className="flex items-center gap-2">
                 <Users className="h-5 w-5 text-muted-foreground" />
                 <span className="text-lg font-semibold">{totalCapacity}</span>
-                <span className="text-muted-foreground">{mt("totaal")}</span>
+                <span className="text-muted-foreground">{tx('totaal')}</span>
               </div>
               <div className="h-8 w-px bg-border" />
               <div>
                 <span className="text-lg font-semibold text-primary">{totalOccupied}</span>
-                <span className="text-muted-foreground ml-1">{mt("bezet")}</span>
+                <span className="text-muted-foreground ml-1">{tx('bezet')}</span>
               </div>
               <div className="h-8 w-px bg-border" />
               <div>
                 <span className="text-lg font-semibold text-emerald-600">{totalAvailable}</span>
-                <span className="text-muted-foreground ml-1">{mt("vrij")}</span>
+                <span className="text-muted-foreground ml-1">{tx('vrij', { context: 'slaapplaats', count: totalAvailable })}</span>
               </div>
             </div>
             
@@ -93,7 +96,7 @@ export default function HousingPlanner() {
                       <h3 className={isMobile ? 'font-semibold truncate' : 'font-semibold text-lg'}>{accommodation.name}</h3>
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <MapPin className={isMobile ? 'h-4 w-4 shrink-0' : 'h-4 w-4'} />
-                        <span className={isMobile ? 'truncate' : undefined}>{accommodation.location || 'Geen locatie'}</span>
+                        <span className={isMobile ? 'truncate' : undefined}>{accommodation.location || tx('Geen locatie')}</span>
                       </div>
                     </div>
                     
@@ -104,7 +107,7 @@ export default function HousingPlanner() {
                         }`}>
                           {accommodation.available_spots}
                         </span>
-                        <span className="text-muted-foreground">/ {accommodation.capacity}{mt(" vrij")}</span>
+                        <span className="text-muted-foreground">/ {accommodation.capacity} {tx('vrij', { context: 'slaapplaats', count: accommodation.available_spots })}</span>
                       </div>
                       <div className="w-24 h-2 bg-muted rounded-full overflow-hidden mt-1">
                         <div 
@@ -129,7 +132,9 @@ export default function HousingPlanner() {
                       variant="outline" 
                       size="sm"
                       onClick={() => navigate(`/hr/housing/${accommodation.id}`)}
-                    >{mt("\n                      Details bekijken\n                    ")}</Button>
+                    >
+                      {tx('Details bekijken')}
+                    </Button>
                   </div>
                 </Card>
               );
@@ -137,9 +142,11 @@ export default function HousingPlanner() {
           </div>
         ) : (
           <Card className="p-8 text-center">
-            <p className="text-muted-foreground mb-4">{mt("Nog geen woonruimtes toegevoegd")}</p>
+            <p className="text-muted-foreground mb-4">{tx('Nog geen woonruimtes toegevoegd')}</p>
             <Button variant={isMobile ? 'outline' : 'default'} className={isMobile ? 'max-w-full whitespace-normal' : undefined} onClick={() => navigate('/hr/housing/new')}>
-              <Plus className="h-4 w-4 mr-2" />{mt("\n              Eerste woonruimte toevoegen\n            ")}</Button>
+              <Plus className="h-4 w-4 mr-2" />
+              {tx('Eerste woonruimte toevoegen')}
+            </Button>
           </Card>
         )}
       </div>

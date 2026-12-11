@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 import {
   categorieKeuzes,
+  categorieLabel,
   icoonVoorCategorie,
   resultaatTekst,
   pastBijZoekterm,
@@ -50,8 +51,8 @@ const SOORT_KEUZES: { label: string; value: ReceptSoort }[] = [
 
 const VESTIGING_KEUZES: { label: string; value: Vestiging | null }[] = [
   { label: 'recepten.alle', value: null },
-  { label: 'West', value: 'West' },
-  { label: 'Midsland', value: 'Midsland' },
+  { get label() { return tx('West'); }, value: 'West' },
+  { get label() { return tx('Midsland'); }, value: 'Midsland' },
 ];
 
 function CategorieKnop({
@@ -86,14 +87,15 @@ function CategorieIcoon({ category }: { category: string }) {
   return (
     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-polar-sm bg-muted">
       <Icoon className="h-4 w-4 text-muted-foreground" aria-hidden />
-      <span className="sr-only">{category}</span>
+      <span className="sr-only">{categorieLabel(category)}</span>
     </span>
   );
 }
 
 function IngredientenCel({ aantal }: { aantal: number }) {
+  useTaalVersie();
   if (aantal <= 0) return <span aria-hidden />;
-  return <span className="block text-right text-xs tabular-nums text-muted-foreground" title={`${aantal} ingrediënten`}>{aantal}</span>;
+  return <span className="block text-right text-xs tabular-nums text-muted-foreground" title={tx('{{v0}} ingrediënten', { v0: aantal })}>{aantal}</span>;
 }
 
 function ReceptRij({
@@ -111,8 +113,7 @@ function ReceptRij({
   toonVestigingen: boolean;
   onOpen: () => void;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const open = (event: React.KeyboardEvent) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -120,6 +121,7 @@ function ReceptRij({
     }
   };
   const naam = toonNaam(recipe.name);
+  const categorieTekst = categorieLabel(recipe.category);
   const tht = thtAfwijking(recipe.tht_dagen);
   const aantal = recipe.ingredient_count ?? 0;
   const toggles = <VestigingToggles soort="recept" id={recipe.id} actieve={vestigingen} disabled={togglesUit} />;
@@ -140,11 +142,11 @@ function ReceptRij({
         {toonCategorie && (
           <span className="flex min-w-0 items-center gap-2 overflow-hidden text-sm text-muted-foreground">
             <CategorieIcoon category={recipe.category} />
-            <span className="min-w-0 truncate whitespace-nowrap" title={recipe.category}>{recipe.category}</span>
+            <span className="min-w-0 truncate whitespace-nowrap" title={categorieTekst}>{categorieTekst}</span>
           </span>
         )}
         <IngredientenCel aantal={aantal} />
-        <span className="text-right text-sm font-medium tabular-nums text-foreground" title={tht ? mt("Afwijkende houdbaarheid") : undefined}>{tht}</span>
+        <span className="text-right text-sm font-medium tabular-nums text-foreground" title={tht ? tx('Afwijkende houdbaarheid') : undefined}>{tht}</span>
         {toonVestigingen && <span className="flex justify-end">{toggles}</span>}
       </div>
       <div className="flex items-center gap-2 border-b border-border px-4 py-2 last:border-b-0 lg:hidden">
@@ -160,7 +162,7 @@ function ReceptRij({
             <span className="block text-sm font-medium text-foreground">{naam}</span>
             <span className="block truncate whitespace-nowrap text-xs text-muted-foreground">
               {[
-                toonCategorie ? recipe.category : null,
+                toonCategorie ? categorieTekst : null,
                 aantal > 0 ? (aantal === 1 ? '1 ingr.' : `${aantal} ingr.`) : null,
                 tht ? `THT ${tht}` : null,
               ].filter(Boolean).join(' · ')}
@@ -174,8 +176,7 @@ function ReceptRij({
 }
 
 export default function Recipes() {
-  const mt = useMidslandVertaling();
-
+  const taal = useTaalVersie();
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
@@ -205,7 +206,7 @@ export default function Recipes() {
     [naVestiging, soort, search],
   );
 
-  const keuzes = useMemo(() => categorieKeuzes(naZoeken, category), [naZoeken, category]);
+  const keuzes = useMemo(() => categorieKeuzes(naZoeken, category), [naZoeken, category, taal]);
   const gekozen = keuzes.find((keuze) => keuze.naam === category) ?? keuzes[0];
 
   const recipes = useMemo(() => {
@@ -239,8 +240,8 @@ export default function Recipes() {
   return (
     <SidebarLayout>
       <div className="flex items-start gap-2">
-        <nav aria-label={mt("Categorieën")} className="sticky top-3 hidden max-h-[calc(100dvh-5.5rem)] w-60 shrink-0 flex-col lg:flex">
-          <p className="px-2 py-2 text-sm font-semibold text-foreground">{mt("Categorieën")}</p>
+        <nav aria-label={tx('Categorieën')} className="sticky top-3 hidden max-h-[calc(100dvh-5.5rem)] w-60 shrink-0 flex-col lg:flex">
+          <p className="px-2 py-2 text-sm font-semibold text-foreground">{tx('Categorieën')}</p>
           <Card className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 py-2">
             {keuzes.map((keuze) => (
               <CategorieKnop
@@ -264,7 +265,7 @@ export default function Recipes() {
                   <Plus aria-hidden />
                 </Button>
               </div>
-              <div role="group" aria-label={mt("Soort")} className="flex h-11 w-full shrink-0 items-center rounded-polar-lg bg-muted p-1 sm:w-auto">
+              <div role="group" aria-label={tx('Soort')} className="flex h-11 w-full shrink-0 items-center rounded-polar-lg bg-muted p-1 sm:w-auto">
                 {SOORT_KEUZES.map((optie) => {
                   const actief = soort === optie.value;
                   return (
@@ -303,7 +304,9 @@ export default function Recipes() {
                 })}
               </div>
               <Button type="button" size="touch" className="hidden shrink-0 sm:inline-flex" onClick={() => navigate('/kitchen/recipes/nieuw')}>
-                <Plus aria-hidden />{mt("\n                Nieuw recept\n              ")}</Button>
+                <Plus aria-hidden />
+                {tx('Nieuw recept')}
+              </Button>
             </div>
 
             <Sheet open={categorieOpen} onOpenChange={setCategorieOpen}>
@@ -352,8 +355,8 @@ export default function Recipes() {
               <div className={cn('sticky top-0 z-10 hidden h-11 items-center gap-2 border-b border-border bg-card px-4 text-xs text-muted-foreground lg:grid lg:px-6', kolommen(toonCategorie, toonVestigingen))}>
                 <span>{t('recepten.naam')}</span>
                 {toonCategorie && <span>{t('recepten.categorie')}</span>}
-                <span className="text-right">{mt("Ingr.")}</span>
-                <span className="text-right">{mt("THT")}</span>
+                <span className="text-right">{tx('Ingr.')}</span>
+                <span className="text-right">{tx('THT')}</span>
                 {toonVestigingen && <span className="text-right">{t('recepten.vestigingen')}</span>}
               </div>
               {rijen.map((rij) =>

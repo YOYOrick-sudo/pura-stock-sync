@@ -1,4 +1,5 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { taalTag, datumOpmaak } from '@/i18n/datum';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -167,7 +168,7 @@ function naarOpenDag(d: Date, isOpen: (dag: Date) => boolean): Date {
   return cur;
 }
 
-const dagLangFmt = new Intl.DateTimeFormat('nl-NL', {
+const dagLangFmt = datumOpmaak({
   weekday: 'long',
   day: 'numeric',
   month: 'short',
@@ -186,13 +187,12 @@ function WeekStrip({
   telDag: Date;
   isOpen: (dag: Date) => boolean;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const dagen = Array.from({ length: 7 }, (_, i) => plusDagen(vandaag, i));
   const telYmd = ymd(telDag);
   const vandaagYmd = ymd(vandaag);
   return (
-    <div className="mb-2 flex gap-1" aria-label={mt("Telritme groente en fruit")}>
+    <div className="mb-2 flex gap-1" aria-label={tx('Telritme groente en fruit')}>
       {dagen.map((d) => {
         const key = ymd(d);
         const open = isOpen(d);
@@ -234,6 +234,7 @@ function WeekStrip({
 
 
 function stickerDatum(d: Date): string {
+  // Stickerdatum: altijd Nederlands, los van de schermtaal.
   return d
     .toLocaleDateString('nl-NL', { weekday: 'short', day: '2-digit', month: '2-digit' })
     .replace('.', '');
@@ -338,8 +339,7 @@ function TelRegel({
   onZet: (aantal: number) => void;
   onHerstel: () => void;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const reserve = modus === 'reserve';
   const vulling = modus === 'vulling';
   const afwijkend = geteld !== undefined;
@@ -378,7 +378,7 @@ function TelRegel({
       <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px] leading-snug text-muted-foreground">
         <span className="truncate">
           {reserve
-            ? `reserve ${getalLabel(doel)} ${doel === 1 ? 'bakje' : 'bakjes'}`
+            ? tx('reserve {{v0}} {{v1}}', { v0: getalLabel(doel), v1: doel === 1 ? 'bakje' : 'bakjes' })
             : vulling
               ? `${vulnormLabel(item)}${maatTekst ? ` · ${maatTekst}` : ''}`
               : formaatLabel(doel, item.eenheid, item.formaat ?? item.bak_maat).replace(
@@ -415,13 +415,17 @@ function TelRegel({
             className="flex items-center justify-center gap-1.5 rounded-[12px] border border-primary bg-primary text-[14px] font-semibold text-primary-foreground"
             style={{ minHeight: 44 }}
           >
-            <Check size={16} />{mt("\n            Binnengekomen\n          ")}</button>
+            <Check size={16} />
+            {tx('Binnengekomen')}
+          </button>
           <button
             type="button"
             onClick={() => onZet(0)}
             className="flex items-center justify-center rounded-[12px] border border-border bg-card text-[14px] font-semibold text-foreground"
             style={{ minHeight: 44 }}
-          >{mt("\n            Nog niet binnen\n          ")}</button>
+          >
+            {tx('Nog niet binnen')}
+          </button>
         </div>
       </div>
     );
@@ -454,16 +458,18 @@ function TelRegel({
               {statusChip}
               {tekort &&
                 (tekortActie === 'mep' ? (
-                  statusTekst !== 'op de MEP' && <VoorraadChip variant="klaar">{mt("op de MEP")}</VoorraadChip>
+                  statusTekst !== 'op de MEP' && <VoorraadChip variant="klaar">{tx('op de MEP')}</VoorraadChip>
                 ) : (
-                  <VoorraadChip variant="actie">{mt("bijvullen")}</VoorraadChip>
+                  <VoorraadChip variant="actie">{tx('bijvullen')}</VoorraadChip>
                 ))}
               {afwijkend && (
                 <button
                   type="button"
                   onClick={onHerstel}
                   className="shrink-0 text-[12px] font-medium text-muted-foreground underline-offset-2 hover:underline"
-                >{mt("\n                  wissen\n                ")}</button>
+                >
+                  {tx('wissen')}
+                </button>
               )}
             </span>
           )}
@@ -501,7 +507,7 @@ function TelRegel({
       <div className="flex items-center gap-1.5 sm:gap-3">
         <button
           type="button"
-          aria-label={`${item.naam} tellen`}
+          aria-label={tx('{{v0}} tellen', { v0: item.naam })}
           aria-pressed={afwijkend}
           onClick={() => (afwijkend ? onHerstel() : onZet(Math.max(waarde - 1, 0)))}
           className="flex h-11 w-11 shrink-0 items-center justify-center"
@@ -524,12 +530,12 @@ function TelRegel({
         <div className="space-y-2 border-t border-amber-400/40 px-3 py-2">
           <div className="flex items-center justify-between gap-3">
             <span className="text-[13px] font-medium text-foreground">
-              {reserve ? mt("Hoeveel reserve staat er?") : mt("Hoeveel ligt er?")}
+              {reserve ? tx('Hoeveel reserve staat er?') : tx('Hoeveel ligt er?')}
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                aria-label={mt("Minder")}
+                aria-label={tx('Minder')}
                 onClick={() => zetHeel(heel - 1)}
                 className="flex h-11 w-11 items-center justify-center rounded-[12px] border border-border bg-card"
               >
@@ -540,7 +546,7 @@ function TelRegel({
               </span>
               <button
                 type="button"
-                aria-label={mt("Meer")}
+                aria-label={tx('Meer')}
                 onClick={() => zetHeel(heel + 1)}
                 className="flex h-11 w-11 items-center justify-center rounded-[12px] border border-border bg-card"
               >
@@ -551,7 +557,7 @@ function TelRegel({
 
           {!reserve && (
             <div>
-              <p className="mb-1 text-[12px] text-muted-foreground">{mt("Laatste, aangebroken bak")}</p>
+              <p className="mb-1 text-[12px] text-muted-foreground">{tx('Laatste, aangebroken bak')}</p>
               <div className="grid grid-cols-3 gap-2">
                 {REST_KEUZES.map((k) => {
                   const actief = rest === k.waarde;
@@ -619,6 +625,7 @@ function CategorieBlok({
   /** Gevuld als deze lade wel zichtbaar is maar niet geteld wordt. */
   overslaan?: { reden: string; uitleg: string };
 }) {
+  useTaalVersie();
   const afwijkingen = items.filter((i) => telling[i.id] !== undefined).length;
   const [uitgeklapt, setUitgeklapt] = useState(false);
 
@@ -668,7 +675,7 @@ function CategorieBlok({
           {lade && <LadePositie lade={lade} metNaam={false} className="shrink-0" />}
         </span>
         <span className="shrink-0 text-[12px] text-muted-foreground">
-          {afwijkingen > 0 ? `${afwijkingen} aangepast` : `${items.length} op peil`}
+          {afwijkingen > 0 ? tx('{{v0}} aangepast', { v0: afwijkingen }) : tx('{{v0}} op peil', { v0: items.length })}
         </span>
       </button>
     );
@@ -781,8 +788,7 @@ export function VoorraadRonde({
   /** Alleen deze plekken tellen (teldag in de afvinkronde). */
   alleenPlekken?: VoorraadPlek[];
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const itemsQuery = useKoelcelCheckItems(vestiging);
   const onderwegQuery = useOpenstaandeBestellingen(vestiging);
   const bestelbordQuery = useBestelbordOpen(vestiging);
@@ -1314,7 +1320,7 @@ export function VoorraadRonde({
   /** Kop in de vaste sectiebalk van de takenlijst. */
   const kop = (
     <SectieBalk
-      titel={mt("Voorraadronde")}
+      titel={tx('Voorraadronde')}
       stand={afgerond ? 'afgerond' : `${klaarAantal}/${alleSleutels.length}`}
       afgerond={afgerond}
       open={open}
@@ -1327,12 +1333,14 @@ export function VoorraadRonde({
     <>
       <p className="mb-3 text-[12px] text-muted-foreground">
         {afgerond
-          ? mt("Afgerond — aanvulbon is doorgezet")
-          : `${klaarAantal}/${alleSleutels.length} onderdelen geteld`}
+          ? tx('Afgerond — aanvulbon is doorgezet')
+          : tx('{{v0}}/{{v1}} onderdelen geteld', { v0: klaarAantal, v1: alleSleutels.length })}
       </p>
       {teruggezet && !afgerond && (
         <p role="status" className="mb-3 flex items-center gap-1.5 text-[12px] font-medium text-primary">
-          <History size={14} />{mt("\n          Telling hervat op dit apparaat.\n        ")}</p>
+          <History size={14} />
+          {tx('Telling hervat op dit apparaat.')}
+        </p>
       )}
     </>
   );
@@ -1345,13 +1353,13 @@ export function VoorraadRonde({
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
             <Check size={24} />
           </div>
-          <h3 className="text-[17px] font-bold text-foreground">{mt("Voorraadronde afgerond")}</h3>
+          <h3 className="text-[17px] font-bold text-foreground">{tx('Voorraadronde afgerond')}</h3>
           <p className="mt-1 text-[14px] text-muted-foreground">
             {samenvatting
               ? BON_GROEPEN.filter((g) => (samenvatting[g.soort] ?? 0) > 0)
                   .map((g) => `${samenvatting[g.soort]} ${g.titel.toLowerCase()}`)
-                  .join(' · ') || 'Alles lag er — niets door te zetten.'
-              : mt("Alles verwerkt.")}
+                  .join(' · ') || tx('Alles lag er — niets door te zetten.')
+              : tx('Alles verwerkt.')}
           </p>
         </div>
       );
@@ -1363,15 +1371,19 @@ export function VoorraadRonde({
         <div className="mt-2 bg-card px-0 py-2 sm:rounded-[18px] sm:border sm:border-border sm:p-4">
           <div className="mb-3 flex items-center gap-2">
             <ClipboardList size={20} className="text-primary" />
-            <h3 className="text-[17px] font-bold text-foreground">{mt("Aanvulbon")}</h3>
+            <h3 className="text-[17px] font-bold text-foreground">{tx('Aanvulbon')}</h3>
           </div>
 
           {bon.length === 0 ? (
-            <p className="text-[14px] text-muted-foreground">{mt("\n              Alles lag er. Er hoeft niets gehaald of besteld te worden.\n            ")}</p>
+            <p className="text-[14px] text-muted-foreground">
+              {tx('Alles lag er. Er hoeft niets gehaald of besteld te worden.')}
+            </p>
           ) : (
             <>
               <p className="mb-3 flex items-start gap-1.5 text-[12px] text-muted-foreground">
-                <Clock size={14} className="mt-0.5 shrink-0" />{mt("\n                Oudste eerst gebruiken (FIFO) — nieuwe voorraad achteraan zetten.\n              ")}</p>
+                <Clock size={14} className="mt-0.5 shrink-0" />
+                {tx('Oudste eerst gebruiken (FIFO) — nieuwe voorraad achteraan zetten.')}
+              </p>
               <div className="space-y-3">
               {BON_GROEPEN.map((groep) => {
                 const regels = bon.filter((r) => r.soort === groep.soort);
@@ -1399,9 +1411,9 @@ export function VoorraadRonde({
                             </span>
                              <span className="block text-[12px] leading-snug text-muted-foreground">
                               {telModus(r.item) === 'vulling'
-                                ? `bakje ${vulKeuzeLabel(r.geteld)}`
-                                : `${getalLabel(r.doel)} nodig · ${getalLabel(r.geteld)} geteld`}
-                               {r.onderItem ? ` · uit ${HERKOMST_LABEL[r.onderItem.plek]}` : ''}
+                                ? tx('bakje {{v0}}', { v0: vulKeuzeLabel(r.geteld) })
+                                : tx('{{v0}} nodig · {{v1}} geteld', { v0: getalLabel(r.doel), v1: getalLabel(r.geteld) })}
+                               {r.onderItem ? tx('· uit {{v0}}', { v0: HERKOMST_LABEL[r.onderItem.plek] }) : ''}
                                {r.soort === 'bestelbord' && r.item.leverancier
                                  ? ` · ${r.item.leverancier}`
                                  : ''}
@@ -1423,11 +1435,11 @@ export function VoorraadRonde({
                             }`}
                           >
                             {r.soort === 'mep'
-                              ? `bijmaken (${r.prioriteit === 1 ? 'vandaag' : mt("mag morgen")})`
+                              ? tx('bijmaken ({{v0}})', { v0: r.prioriteit === 1 ? 'vandaag' : 'mag morgen' })
                               : r.bestelLabel
                                 ? r.bestelLabel
                                 : telModus(r.item) === 'vulling'
-                                  ? `bijvullen tot ${vulnormWaarde(r.item) < 1 ? 'half' : 'vol'}`
+                                  ? tx('bijvullen tot {{v0}}', { v0: vulnormWaarde(r.item) < 1 ? 'half' : 'vol' })
                                   : aantalLabel(r.tekort, r.item.eenheid)}
 
                           </span>
@@ -1443,10 +1455,12 @@ export function VoorraadRonde({
           )}
 
           <div className="sticky bottom-[calc(8px+var(--onderbalk)+env(safe-area-inset-bottom,0px))] z-20 mt-4 flex gap-2 rounded-[16px] border border-border bg-card/95 p-2 backdrop-blur">
-            <Button variant="outline" className="h-12 flex-1 rounded-[14px]" onClick={() => setStap('tellen')} disabled={bezig}>{mt("\n              Terug\n            ")}</Button>
+            <Button variant="outline" className="h-12 flex-1 rounded-[14px]" onClick={() => setStap('tellen')} disabled={bezig}>
+              {tx('Terug')}
+            </Button>
             <Button className="h-12 flex-[2] rounded-[14px] text-[15px] font-semibold" onClick={bevestigBon} disabled={bezig}>
               {bezig ? <Loader2 size={18} className="mr-1 animate-spin" /> : <Check size={18} className="mr-1" />}
-              {bon.length === 0 ? mt("Ronde afsluiten") : mt("Bevestigen en doorzetten")}
+              {bon.length === 0 ? tx('Ronde afsluiten') : tx('Bevestigen en doorzetten')}
             </Button>
           </div>
         </div>
@@ -1519,7 +1533,7 @@ export function VoorraadRonde({
                           onClick={() => sluitGroep(g.sleutel)}
                         >
                           <Check size={18} className="mr-1.5" />
-                          {g.lade ? mt("Lade klaar") : `${g.titel} klaar`}
+                          {g.lade ? tx('Lade klaar') : tx('{{v0}} klaar', { v0: g.titel })}
                         </Button>
                       )}
                     </div>
@@ -1536,7 +1550,9 @@ export function VoorraadRonde({
             <Button
               className="h-14 w-full rounded-[16px] text-[16px] font-bold shadow-lg"
               onClick={() => setStap('bon')}
-            >{mt("\n              Naar de aanvulbon\n              ")}<ArrowRight size={20} className="ml-1" />
+            >
+              {tx('Naar de aanvulbon')}
+              <ArrowRight size={20} className="ml-1" />
             </Button>
           ) : volgendeGroep ? (
             <button
@@ -1552,7 +1568,7 @@ export function VoorraadRonde({
                 {klaarAantal}/{alleSleutels.length}
               </span>
               <span className="min-w-0 flex-1 truncate text-[15px] text-foreground">
-                <span className="text-muted-foreground">{mt("Volgende: ")}</span>
+                <span className="text-muted-foreground">{tx('Volgende:')} </span>
                 <span className="font-semibold">{volgendeGroep.titel}</span>
               </span>
               <ArrowRight size={18} className="shrink-0 text-muted-foreground" />

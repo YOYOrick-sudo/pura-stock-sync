@@ -16,6 +16,8 @@ export const HandoverCard = () => {
   const { userLocation } = useUserLocation();
   const afdeling = overdrachtAfdeling(userLocation, useTakenApparaat());
   const { tf, taal } = useFoodbarTekst(userLocation);
+  const vertaalOpslagmelding = useRef(tf);
+  useLayoutEffect(() => { vertaalOpslagmelding.current = tf; }, [tf]);
   const draftKey = `handover-draft-${userLocation || 'unknown'}${afdeling === 'keuken' ? '-keuken' : ''}`;
   const [isFocused, setIsFocused] = useState(false);
   const [memoText, setMemoText] = useState('');
@@ -39,12 +41,9 @@ export const HandoverCard = () => {
   const { data: latestMemo, isLoading } = useQuery({
     queryKey: ['handover-memo', userLocation, afdeling],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('handover_memos')
-        .select('*')
-        .eq('location', userLocation)
-        .eq('afdeling', afdeling)
-        .order('created_at', { ascending: false })
+      let query = supabase.from('handover_memos').select('*').eq('location', userLocation);
+      if (userLocation === 'Midsland') query = query.eq('afdeling', afdeling);
+      const { data, error } = await query.order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle();
       if (error) throw error;
@@ -84,10 +83,10 @@ export const HandoverCard = () => {
     if (!user) { setSaveState('idle'); return; }
     const { error } = await supabase
       .from('handover_memos')
-      .insert({ location: userLocation, afdeling, message: text, created_by: user.id });
+      .insert({ location: userLocation, ...(userLocation === 'Midsland' ? { afdeling } : {}), message: text, created_by: user.id });
     if (error) {
       setSaveState('idle');
-      toast.error(tf('Kon overdracht niet opslaan'));
+      toast.error(vertaalOpslagmelding.current('Kon overdracht niet opslaan'));
       return;
     }
     savedTextRef.current = text;
@@ -144,7 +143,7 @@ export const HandoverCard = () => {
   useEffect(() => {
     if (isFocused) return;
     // Een niet-opgeslagen concept van deze afdeling gaat voor op de serverversie.
-    const concept = getDraft();
+    const concept = userLocation === 'Midsland' ? getDraft() : null;
     const server = latestMemo?.message || '';
     setMemoText(concept !== null && concept.trim() !== server.trim() ? concept : server);
     // eslint-disable-next-line react-hooks/exhaustive-deps

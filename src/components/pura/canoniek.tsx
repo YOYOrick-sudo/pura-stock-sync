@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { AlertTriangle, CircleAlert, CircleCheck, Minus, Plus, type LucideIcon } from 'lucide-react';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
@@ -57,7 +57,7 @@ const statusIcoon: Partial<Record<StatusToon, LucideIcon>> = {
  * De ene stapper. Zelfde veld op het bord en in Telrij.
  * 44px, cijfer text-sm, eenheid text-xs, items-center leading-none.
  */
-export function AantalStapper({ waarde, min, max, eenheid, onChange, label = 'Aantal' }: {
+export function AantalStapper({ waarde, min, max, eenheid, onChange, label = tx('Aantal') }: {
   waarde: number;
   min: number;
   max: number | null;
@@ -65,8 +65,7 @@ export function AantalStapper({ waarde, min, max, eenheid, onChange, label = 'Aa
   onChange: (n: number) => void;
   label?: string;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const conceptRef = useRef<string | null>(null);
   const [concept, setConcept] = useState<string | null>(null);
   const toon = (tekst: string | null) => {
@@ -81,7 +80,7 @@ export function AantalStapper({ waarde, min, max, eenheid, onChange, label = 'Aa
   };
   return (
     <div className="flex h-11 shrink-0 items-center rounded-polar-lg border border-input bg-background">
-      <Button type="button" variant="ghost" size="touch-icon" aria-label={mt("Minder")} disabled={lees() <= min} onClick={() => zet(lees() - 1)}>
+      <Button type="button" variant="ghost" size="touch-icon" aria-label={tx('Minder')} disabled={lees() <= min} onClick={() => zet(lees() - 1)}>
         <Minus className="h-4 w-4" />
       </Button>
       <label className="flex h-11 min-w-[5.5rem] cursor-text items-center justify-center gap-2 px-1 leading-none">
@@ -103,7 +102,7 @@ export function AantalStapper({ waarde, min, max, eenheid, onChange, label = 'Aa
         />
         {eenheid && <span className="text-xs leading-none text-muted-foreground">{eenheid}</span>}
       </label>
-      <Button type="button" variant="ghost" size="touch-icon" aria-label={mt("Meer")} disabled={max != null && lees() >= max} onClick={() => zet(lees() + 1)}>
+      <Button type="button" variant="ghost" size="touch-icon" aria-label={tx('Meer')} disabled={max != null && lees() >= max} onClick={() => zet(lees() + 1)}>
         <Plus className="h-4 w-4" />
       </Button>
     </div>
@@ -162,14 +161,13 @@ export function Werkkaart({
   children: ReactNode;
   voet?: ReactNode;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   return (
     <LijstKaart
       kop={<KaartKop icoon={icoon} titel={titel} teller={teller} rechts={actie} />}
       voet={voet}
     >
-      {voortgang != null && <VoortgangBalk waarde={voortgang} label={mt("Voortgang")} />}
+      {voortgang != null && <VoortgangBalk waarde={voortgang} label={tx('Voortgang')} />}
       {children}
     </LijstKaart>
   );
@@ -189,12 +187,11 @@ export function Sectiekop({
   voortgang?: number;
   groep?: boolean;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   return (
     <div className={cn('flex min-h-12 items-center justify-between gap-3 px-4 lg:px-6', groep && 'border-t border-border')}>
       <div className="flex min-w-0 items-center gap-3 text-sm font-semibold text-foreground">
-        {voortgang != null && <VoortgangRing waarde={voortgang} label={mt("Voortgang")} />}
+        {voortgang != null && <VoortgangRing waarde={voortgang} label={tx('Voortgang')} />}
         <span className="truncate">{titel}</span>
         {teller != null && <span className="tabular-nums font-normal text-muted-foreground">{teller}</span>}
       </div>
@@ -300,6 +297,7 @@ export function Telrij({
   onActie?: () => void;
   bezig?: boolean;
 }) {
+  useTaalVersie();
   return (
     <div className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-2 last:border-0 lg:px-6">
       <div className="min-w-0 flex-1 basis-full sm:basis-0">
@@ -307,7 +305,7 @@ export function Telrij({
         <RijMeta altijd>{meta ?? '—'}</RijMeta>
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-2">
-        <AantalStapper waarde={waarde} min={min} max={max} eenheid={eenheid} label={`Aantal ${naam}`} onChange={onChange} />
+        <AantalStapper waarde={waarde} min={min} max={max} eenheid={eenheid} label={tx('Aantal {{v0}}', { v0: naam })} onChange={onChange} />
         {actieLabel ? (
           <Button type="button" size="touch" variant="outline" className="shrink-0" disabled={bezig} onClick={onActie}>
             {actieLabel}

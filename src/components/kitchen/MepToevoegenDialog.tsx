@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useEffect, useMemo, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -20,14 +20,13 @@ interface Props {
 }
 
 const PRIOS = [
-  { waarde: 1, label: 'Moet vandaag' },
-  { waarde: 2, label: 'Normaal' },
-  { waarde: 3, label: 'Als er tijd is' },
+  { waarde: 1, get label() { return tx('Moet vandaag'); } },
+  { waarde: 2, get label() { return tx('Normaal'); } },
+  { waarde: 3, get label() { return tx('Als er tijd is'); } },
 ];
 
 export function MepToevoegenDialog({ open, onOpenChange, location, dagOpties, standaardDag, onOpslaan }: Props) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const [titel, setTitel] = useState('');
   const [recipeId, setRecipeId] = useState<string | null>(null);
   const [handeling, setHandeling] = useState<string>('geen');
@@ -96,13 +95,13 @@ export function MepToevoegenDialog({ open, onOpenChange, location, dagOpties, st
     >
       <DialogContent className="max-w-[650px]">
         <DialogHeader>
-          <DialogTitle>{mt("Toevoegen aan mise-en-place")}</DialogTitle>
+          <DialogTitle>{tx('Toevoegen aan mise-en-place')}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
           {/* Dag-toggle */}
           <div className="space-y-2">
-            <Label>{mt("Dag")}</Label>
+            <Label>{tx('Dag')}</Label>
             <div className="grid grid-cols-2 gap-2 sm:flex">
               {dagOpties.map((o) => (
                 <Button
@@ -120,7 +119,7 @@ export function MepToevoegenDialog({ open, onOpenChange, location, dagOpties, st
 
           {/* Titel met autocomplete */}
           <div className="space-y-2">
-            <Label htmlFor="mep-titel">{mt("Halfproduct of taak")}</Label>
+            <Label htmlFor="mep-titel">{tx('Halfproduct of taak')}</Label>
             <Input
               id="mep-titel"
               value={titel}
@@ -128,7 +127,7 @@ export function MepToevoegenDialog({ open, onOpenChange, location, dagOpties, st
                 setTitel(e.target.value);
                 setRecipeId(null);
               }}
-              placeholder={mt("Bijv. Kip vacumeren")}
+              placeholder={tx('Bijv. Kip vacumeren')}
               autoComplete="off"
             />
             {matches.length > 0 && (
@@ -144,24 +143,25 @@ export function MepToevoegenDialog({ open, onOpenChange, location, dagOpties, st
                     }}
                   >
                     <span>{s.titel}</span>
-                    {s.recipe_id && <Badge variant="outline" className="text-[11px]">{mt("Recept")}</Badge>}
+                    {s.recipe_id && <Badge variant="outline" className="text-[11px]">{tx('Recept')}</Badge>}
                   </button>
                 ))}
               </div>
             )}
             {titel.trim().length >= 2 && !exact && (
               <p className="text-xs text-muted-foreground flex items-center gap-1">
-                <Plus className="h-3 w-3" />{mt(" Nieuw: \"")}{titel.trim()}{mt("\" wordt als nieuwe taak aangemaakt\n              ")}</p>
+                <Plus className="h-3 w-3" /> {tx('Nieuw: "{{v0}}" wordt als nieuwe taak aangemaakt', { v0: titel.trim() })}
+              </p>
             )}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label>{mt("Handeling")}</Label>
+              <Label>{tx('Handeling')}</Label>
               <Select value={handeling} onValueChange={setHandeling}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="geen">{mt("Geen")}</SelectItem>
+                  <SelectItem value="geen">{tx('Geen')}</SelectItem>
                   {handelingen.map((h) => (
                     <SelectItem key={h.id} value={h.naam}>{h.naam}</SelectItem>
                   ))}
@@ -169,11 +169,11 @@ export function MepToevoegenDialog({ open, onOpenChange, location, dagOpties, st
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>{mt("Medewerker")}</Label>
+              <Label>{tx('Medewerker')}</Label>
               <Select value={medewerker} onValueChange={setMedewerker}>
-                <SelectTrigger><SelectValue placeholder={mt("Niemand")} /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder={tx('Niemand')} /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="geen">{mt("Niemand")}</SelectItem>
+                  <SelectItem value="geen">{tx('Niemand')}</SelectItem>
                   {medewerkers.map((m) => (
                     <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
                   ))}
@@ -184,15 +184,15 @@ export function MepToevoegenDialog({ open, onOpenChange, location, dagOpties, st
 
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-2">
-              <Label htmlFor="mep-aantal">{mt("Aantal")}</Label>
+              <Label htmlFor="mep-aantal">{tx('Aantal')}</Label>
               <Input id="mep-aantal" type="number" min="1" value={aantal} onChange={(e) => setAantal(e.target.value)} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="mep-eenheid">{mt("Eenheid")}</Label>
-              <Input id="mep-eenheid" value={eenheid} onChange={(e) => setEenheid(e.target.value)} placeholder="bakken" />
+              <Label htmlFor="mep-eenheid">{tx('Eenheid')}</Label>
+              <Input id="mep-eenheid" value={eenheid} onChange={(e) => setEenheid(e.target.value)} placeholder={tx('bakken')} />
             </div>
             <div className="space-y-2">
-              <Label>{mt("Prioriteit")}</Label>
+              <Label>{tx('Prioriteit')}</Label>
               <Select value={String(prioriteit)} onValueChange={(v) => setPrioriteit(Number(v))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -204,12 +204,12 @@ export function MepToevoegenDialog({ open, onOpenChange, location, dagOpties, st
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="mep-notitie">{mt("Notitie")}</Label>
+            <Label htmlFor="mep-notitie">{tx('Notitie')}</Label>
             <Input
               id="mep-notitie"
               value={notitie}
               onChange={(e) => setNotitie(e.target.value)}
-              placeholder={mt("Bijv. dubbele portie, gaat naar West")}
+              placeholder={tx('Bijv. dubbele portie, gaat naar West')}
             />
           </div>
         </div>
@@ -217,8 +217,8 @@ export function MepToevoegenDialog({ open, onOpenChange, location, dagOpties, st
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>{mt("Annuleren")}</Button>
-          <Button onClick={opslaan} disabled={!titel.trim()} className={cn('min-w-[120px]')}>{mt("Toevoegen")}</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>{tx('Annuleren')}</Button>
+          <Button onClick={opslaan} disabled={!titel.trim()} className={cn('min-w-[120px]')}>{tx('Toevoegen')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

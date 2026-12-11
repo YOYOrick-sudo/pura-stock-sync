@@ -1,3 +1,4 @@
+import { tx, useTaalVersie } from '@/i18n/tx';
 import React, { useState } from 'react';
 import { Calendar as CalendarIcon, X } from 'lucide-react';
 
@@ -18,7 +19,7 @@ export function PolarDatePicker({
   label,
   value,
   onChange,
-  placeholder = 'Select date',
+  placeholder = tx('Select date'),
   disabled = false,
   error = false,
   helperText,
@@ -26,6 +27,7 @@ export function PolarDatePicker({
   maxDate,
   clearable = false,
 }: PolarDatePickerProps) {
+  useTaalVersie();
   const [isFocused, setIsFocused] = useState(false);
 
   return (

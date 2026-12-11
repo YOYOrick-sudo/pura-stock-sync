@@ -1,4 +1,4 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { eenheidVorm } from '@/lib/hoeveelheid';
 import { Fragment } from 'react';
 import { Check } from 'lucide-react';
@@ -20,19 +20,18 @@ export function ZelfHalenTabel({ soort, regels, leverancier, onGehaald, onAllesG
   onVervallen: (s: BestelSignaal) => void;
   alleenLezen?: boolean;
 }) {
-  const mt = useMidslandVertaling();
-
+  useTaalVersie();
   const winkel = soort === 'winkel';
   const kolommen = winkel ? 4 : 3;
   return <CompacteTabel zonderKop zonderVink zonderMidden={!winkel} kinderen={<TableBody>{perLeverancier(regels, leverancier).map(([lev, rs]) => <Fragment key={lev}>
-    <GroepRij kolommen={kolommen} naam={lev} aantal={rs.length} actie={winkel && !alleenLezen ? <Button variant="ghost" size="touch" className="-my-1 gap-1 px-2" onClick={() => onAllesGehaald(rs.map((s) => s.id))}><Check className="h-4 w-4" />{mt("Alles gehaald")}</Button> : undefined} />
+    <GroepRij kolommen={kolommen} naam={lev} aantal={rs.length} actie={winkel && !alleenLezen ? <Button variant="ghost" size="touch" className="-my-1 gap-1 px-2" onClick={() => onAllesGehaald(rs.map((s) => s.id))}><Check className="h-4 w-4" />{tx('Alles gehaald')}</Button> : undefined} />
     {rs.map((s) => <TableRow key={s.id} className={alleenLezen ? undefined : 'cursor-pointer'} onClick={() => !alleenLezen && onBewerk(s)}>
       <TableCell colSpan={kolommen}>
         <div className="flex min-h-11 flex-wrap items-center gap-2">
           <span className="min-w-0 basis-full break-normal font-medium sm:flex-1 sm:basis-0">{s.naam}</span>
           <span className="inline-flex items-center gap-2 whitespace-nowrap tabular-nums"><span className="inline-flex items-center rounded-full bg-muted px-2 text-sm font-semibold">{Number(s.aantal)}</span>{s.eenheid && <span className="text-xs text-muted-foreground">{eenheidVorm(Number(s.aantal), s.eenheid)}</span>}</span>
-          {winkel && !alleenLezen && <Button type="button" variant="outline" size="touch" className="px-3" onClick={(e) => { e?.stopPropagation(); onGehaald(s); }}>{mt("Gehaald")}</Button>}
-          {!alleenLezen && <Button type="button" variant="outline" size="touch" aria-label={`${s.naam} weg`} onClick={(e) => { e?.stopPropagation(); onVervallen(s); }}>{mt("Weg")}</Button>}
+          {winkel && !alleenLezen && <Button type="button" variant="outline" size="touch" className="px-3" onClick={(e) => { e?.stopPropagation(); onGehaald(s); }}>{tx('Gehaald')}</Button>}
+          {!alleenLezen && <Button type="button" variant="outline" size="touch" aria-label={tx('{{v0}} weg', { v0: s.naam })} onClick={(e) => { e?.stopPropagation(); onVervallen(s); }}>{tx('Weg')}</Button>}
         </div>
       </TableCell>
     </TableRow>)}

@@ -1,3 +1,4 @@
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useEffect, useState } from 'react';
 import {
   Dialog,
@@ -18,8 +19,8 @@ import { MepDagKiezer } from '@/components/kitchen/MepDagKiezer';
 import { MEP_EENHEDEN } from '@/lib/mep-hoeveelheid';
 
 const PRIO = [
-  { waarde: 2, label: 'Normaal' },
-  { waarde: 1, label: 'Belangrijk' },
+  { waarde: 2, get label() { return tx('Normaal'); } },
+  { waarde: 1, get label() { return tx('Belangrijk'); } },
 ];
 
 interface Props {
@@ -65,6 +66,8 @@ export function MepTaakBewerken({
   onOpenChange,
   onOpslaan,
 }: Props) {
+  useTaalVersie();
+  const isWest = vestiging === 'West';
   const { data: handelingen = [] } = useMepHandelingen(vestiging);
   const [titel, setTitel] = useState('');
   const [dag, setDag] = useState('');
@@ -115,11 +118,11 @@ export function MepTaakBewerken({
     }
     const getal = aantal.trim() === '' ? null : Number(aantal.replace(',', '.'));
     if (getal != null && (!Number.isFinite(getal) || getal < 0)) {
-      toast.error('Vul een geldig aantal in');
+      toast.error(tx('Vul een geldig aantal in'));
       return;
     }
     if (titel.trim().length < 2) {
-      toast.error('Geef de taak een naam');
+      toast.error(tx('Geef de taak een naam'));
       return;
     }
     setBezig(true);
@@ -136,7 +139,7 @@ export function MepTaakBewerken({
         notitie: notitie.trim() || null,
       });
       toast.success(
-        dag && taak.taak_datum !== dag ? 'Taak verplaatst naar een andere dag' : 'Taak bijgewerkt',
+        dag && taak.taak_datum !== dag ? tx('Taak verplaatst naar een andere dag') : tx('Taak bijgewerkt'),
       );
       onOpenChange(false);
     } catch (e: any) {
@@ -162,7 +165,7 @@ export function MepTaakBewerken({
 
         <div className="flex-1 min-h-0 overflow-y-auto space-y-4 pr-1">
           <div className="space-y-2">
-            <Label htmlFor="mep-titel">Naam van de taak</Label>
+            <Label htmlFor="mep-titel">{tx('Naam van de taak')}</Label>
             <Input
               id="mep-titel"
               className="h-12"
@@ -178,16 +181,16 @@ export function MepTaakBewerken({
               bekekenDatum={taak.taak_datum}
               disabled={bezig}
               onKies={setDag}
-              label="Op welke dag?"
+              label={tx('Op welke dag?')}
             />
           )}
 
           {handelingen.length > 0 && (
             <div className="space-y-2">
-              <Label>Wat moet ermee gebeuren?</Label>
+              <Label>{tx('Wat moet ermee gebeuren?')}</Label>
               <div className="flex flex-wrap gap-2">
                 <Chip actief={!handeling} onClick={() => setHandeling(null)}>
-                  Geen
+                  {tx('Geen')}
                 </Chip>
                 {handelingen.map((h: { id: string; naam: string }) => (
                   <Chip
@@ -203,10 +206,10 @@ export function MepTaakBewerken({
           )}
 
           <div className="space-y-2">
-            <Label>Wie doet het?</Label>
+            <Label>{tx('Wie doet het?')}</Label>
             <div className="flex flex-wrap gap-2">
               <Chip actief={!persoon} onClick={() => setPersoon(null)}>
-                Niemand
+                {tx('Niemand')}
               </Chip>
               {medewerkers.map((m) => (
                 <Chip key={m.id} actief={persoon === m.id} onClick={() => setPersoon(m.id)}>
@@ -218,7 +221,7 @@ export function MepTaakBewerken({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label>Prioriteit</Label>
+              <Label>{tx('Prioriteit')}</Label>
               <div className="flex flex-wrap gap-2">
                 {PRIO.map((p) => (
                   <Chip
@@ -232,7 +235,7 @@ export function MepTaakBewerken({
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="mep-deadline">Klaar voor</Label>
+              <Label htmlFor="mep-deadline">{tx('Klaar voor')}</Label>
               <Input
                 id="mep-deadline"
                 type="time"
@@ -245,8 +248,8 @@ export function MepTaakBewerken({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label htmlFor="mep-aantal">Aantal</Label>
-              <div className="flex items-center gap-2">
+              <Label htmlFor="mep-aantal">{tx('Aantal')}</Label>
+              <div className={isWest ? undefined : "flex items-center gap-2"}>
                 <Input
                   id="mep-aantal"
                   inputMode="decimal"
@@ -255,40 +258,40 @@ export function MepTaakBewerken({
                   onChange={(e) => setAantal(e.target.value)}
                   placeholder="1"
                 />
-                <Chip actief={Number(aantal.replace(',', '.')) === 0.5} onClick={() => setAantal('0.5')}>
+                {!isWest && <Chip actief={Number(aantal.replace(',', '.')) === 0.5} onClick={() => setAantal('0.5')}>
                   ½
-                </Chip>
+                </Chip>}
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="mep-eenheid">Eenheid</Label>
+              <Label htmlFor="mep-eenheid">{tx('Eenheid')}</Label>
               <Input
                 id="mep-eenheid"
                 className="h-12"
                 value={eenheid}
                 onChange={(e) => setEenheid(e.target.value)}
-                placeholder="GN 1/3, bak, kg, stuk…"
+                placeholder={isWest ? "bak, kg, stuk…" : tx('GN 1/3, bak, kg, stuk…')}
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          {!isWest && <div className="flex flex-wrap gap-2">
             {MEP_EENHEDEN.map((e) => (
               <Chip key={e} actief={eenheid.trim() === e} onClick={() => setEenheid(e)}>
                 {e}
               </Chip>
             ))}
-          </div>
+          </div>}
 
 
           <div className="space-y-2">
-            <Label htmlFor="mep-notitie">Notitie</Label>
+            <Label htmlFor="mep-notitie">{tx('Notitie')}</Label>
             <Textarea
               id="mep-notitie"
               rows={2}
               value={notitie}
               onChange={(e) => setNotitie(e.target.value)}
-              placeholder="Bijzonderheden voor de keuken"
+              placeholder={tx('Bijzonderheden voor de keuken')}
             />
           </div>
         </div>
@@ -300,10 +303,10 @@ export function MepTaakBewerken({
             onClick={() => onOpenChange(false)}
             disabled={bezig}
           >
-            Annuleren
+            {tx('Annuleren')}
           </Button>
           <Button className="h-12 min-w-[120px]" onClick={opslaan} disabled={bezig}>
-            {bezig ? 'Opslaan…' : 'Opslaan'}
+            {bezig ? tx('Opslaan…') : tx('Opslaan')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 import {
   Apple,
   Bean,
@@ -58,6 +59,10 @@ export interface CategorieKeuze {
   icoon: LucideIcon;
 }
 
+export function categorieLabel(naam: string): string {
+  return VOLGORDE.has(naam) ? tx(naam) : naam;
+}
+
 export function icoonVoorCategorie(naam: string | null | undefined): LucideIcon {
   if (!naam) return ONBEKEND_ICOON;
   return ICONEN.get(naam) ?? ONBEKEND_ICOON;
@@ -86,10 +91,10 @@ export function categorieKeuzes(
     .sort((a, b) => a.localeCompare(b, 'nl', { sensitivity: 'base' }));
 
   return [
-    { naam: null, label: 'Alle', aantal: recepten.length, icoon: ALLE_ICOON },
+    { naam: null, label: tx('Alle'), aantal: recepten.length, icoon: ALLE_ICOON },
     ...RECEPT_CATEGORIEEN.map((c) => ({
       naam: c.naam,
-      label: c.naam,
+      label: categorieLabel(c.naam),
       aantal: aantallen.get(c.naam) ?? 0,
       icoon: c.icoon,
     })),
@@ -114,7 +119,7 @@ export function pastBijZoekterm(
 }
 
 export function ingredientenLabel(aantal: number): string {
-  return aantal === 1 ? '1 ingrediënt' : `${aantal} ingrediënten`;
+  return aantal === 1 ? tx('1 ingrediënt') : tx('{{aantal}} ingrediënten', { aantal });
 }
 
 /** Alleen de eerste letter, voor weergave. De opgeslagen naam blijft zoals hij is. */
@@ -125,8 +130,8 @@ export function toonNaam(naam: string): string {
 }
 
 export function resultaatTekst(aantal: number, categorie: string | null): string {
-  const woord = aantal === 1 ? 'recept' : 'recepten';
-  return categorie ? `${aantal} ${woord} in ${categorie}` : `${aantal} ${woord}`;
+  if (aantal === 1) return categorie ? tx('{{v0}} recept in {{v1}}', { v0: aantal, v1: categorieLabel(categorie) }) : tx('{{v0}} recept', { v0: aantal });
+  return categorie ? tx('{{v0}} recepten in {{v1}}', { v0: aantal, v1: categorieLabel(categorie) }) : tx('{{v0}} recepten', { v0: aantal });
 }
 
 export function sorteerOpNaam<T extends { name: string }>(recepten: T[]): T[] {

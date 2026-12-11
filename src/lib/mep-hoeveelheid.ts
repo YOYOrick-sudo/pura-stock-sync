@@ -7,7 +7,8 @@
 
 export const GN_EENHEDEN = ['GN 1/1', 'GN 1/2', 'GN 1/3', 'GN 1/4', 'GN 1/6', 'GN 1/9'] as const;
 
-export const MEP_EENHEDEN = ['stuks', 'gram', 'kg', 'liter', 'bak', ...GN_EENHEDEN] as const;
+export const MEP_BASISEENHEDEN = ['stuks', 'gram', 'kg', 'liter', 'bak'] as const;
+export const MEP_EENHEDEN = [...MEP_BASISEENHEDEN, ...GN_EENHEDEN] as const;
 
 export const MEP_MIN_AANTAL = 0.5;
 

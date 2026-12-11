@@ -1,5 +1,8 @@
+import { nl as nlLocale } from 'date-fns/locale';
+import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useUserLocation } from '@/contexts/UserLocationContext';
 import { addDays, format } from 'date-fns';
 import { nl } from 'date-fns/locale';
 import { Snowflake, ChefHat, Tag, Minus, Plus, Printer, Sparkles } from 'lucide-react';
@@ -48,7 +51,8 @@ const TYPES: {
 ];
 
 function fmt(d: Date) {
-  return format(d, 'EEE dd-MM', { locale: nl });
+  // Stickerdatum: altijd Nederlands, los van de schermtaal.
+  return format(d, 'EEE dd-MM', { locale: nlLocale });
 }
 
 function SectionTitle({ label, meta }: { label: string; meta?: React.ReactNode }) {
@@ -77,6 +81,7 @@ function Stepper({
   suffix?: string;
   ariaLabel: string;
 }) {
+  useTaalVersie();
   const clamp = (n: number) => Math.max(min, Math.min(max, n));
   return (
     <div className="flex items-center gap-1" aria-label={ariaLabel}>
@@ -85,7 +90,7 @@ function Stepper({
         onClick={() => onChange(clamp(value - 1))}
         disabled={value <= min}
         className="h-11 w-11 md:h-8 md:w-8 rounded-polar-md border border-input bg-card hover:bg-muted disabled:opacity-40 disabled:hover:bg-card flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label="Minder"
+        aria-label={tx('Minder')}
       >
         <Minus className="h-4 w-4 md:h-3.5 md:w-3.5" />
       </button>
@@ -98,7 +103,7 @@ function Stepper({
         onClick={() => onChange(clamp(value + 1))}
         disabled={value >= max}
         className="h-11 w-11 md:h-8 md:w-8 rounded-polar-md border border-input bg-card hover:bg-muted disabled:opacity-40 disabled:hover:bg-card flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label="Meer"
+        aria-label={tx('Meer')}
       >
         <Plus className="h-4 w-4 md:h-3.5 md:w-3.5" />
       </button>
@@ -107,7 +112,9 @@ function Stepper({
 }
 
 export default function SnelPrinten() {
+  const taalVersie = useTaalVersie();
   const { t } = useTranslation();
+  const { userLocation } = useUserLocation();
   const [type, setType] = useState<StickerType>('ontdooid');
   const [naam, setNaam] = useState('');
   const [thtDagen, setThtDagen] = useState<number>(DEFAULT_THT.ontdooid);
@@ -147,7 +154,7 @@ export default function SnelPrinten() {
   const handlePrint = async () => {
     const cleanNaam = naam.trim();
     if (cleanNaam.length < 2) {
-      toast.error('Vul een productnaam in');
+      toast.error(tx('Vul een productnaam in'));
       return;
     }
     try {
@@ -161,8 +168,8 @@ export default function SnelPrinten() {
       });
       toast.success(
         res.count > 1
-          ? `${res.count} stickers in de wachtrij`
-          : 'Sticker in de wachtrij — komt er niets uit, kijk dan bij de statusbalk',
+          ? tx('{{v0}} stickers in de wachtrij', { v0: res.count })
+          : tx('Sticker in de wachtrij — komt er niets uit, kijk dan bij de statusbalk'),
       );
       setNaam('');
       setAantal(1);
@@ -186,7 +193,7 @@ export default function SnelPrinten() {
               <Card className="p-4 sm:p-5 bg-card shadow-sm">
                 <SectionTitle
                   label={t('printen.snelkeuzes')}
-                  meta={<span className="flex items-center gap-1"><Sparkles className="h-3 w-3" />meest geprint</span>}
+                  meta={<span className="flex items-center gap-1"><Sparkles className="h-3 w-3" />{tx('meest geprint')}</span>}
                 />
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {topProducten.map((p) => {
@@ -206,7 +213,7 @@ export default function SnelPrinten() {
                       >
                         <div className="text-sm font-semibold text-foreground truncate">{p.naam}</div>
                         <div className="text-[10px] uppercase tracking-wide text-muted-foreground mt-0.5">
-                          {p.laatst_type ?? 'nieuw'} · {p.keer_geprint}×
+                          {p.laatst_type ?? tx('nieuw')} · {p.keer_geprint}×
                         </div>
                       </button>
                     );
@@ -272,8 +279,8 @@ export default function SnelPrinten() {
                     <div className="text-sm font-semibold text-foreground capitalize">{datum1}</div>
                   </div>
 
-                  <div className="rounded-polar-md bg-muted/40 px-3 py-2.5 flex items-center justify-between gap-2">
-                    <div className="min-w-0">
+                  <div className={`rounded-polar-md bg-muted/40 px-3 py-2.5 flex items-center justify-between gap-2${taalVersie === 'es' ? ' flex-wrap' : ''}`}>
+                    <div className={taalVersie === 'es' ? 'min-w-24 flex-1' : 'min-w-0'}>
                       <div className="text-[11px] uppercase tracking-wide text-muted-foreground">{t('printen.gebruikenTm')}</div>
                       <div className="text-sm font-semibold text-foreground capitalize truncate">{datum2}</div>
                     </div>
@@ -283,7 +290,7 @@ export default function SnelPrinten() {
                       max={THT_RANGE[type].max}
                       onChange={setThtDagen}
                       suffix="d"
-                      ariaLabel="Aantal dagen houdbaarheid"
+                      ariaLabel={tx('Aantal dagen houdbaarheid')}
                     />
                   </div>
                 </div>
@@ -335,11 +342,11 @@ export default function SnelPrinten() {
           {/* Rechter kolom */}
           <div className="h-fit md:sticky md:top-4">
             <Card className="p-4 bg-card shadow-sm">
-              <SectionTitle label={t('printen.voorbeeld')} />
+              <SectionTitle label={userLocation === 'Midsland' ? t('printen.voorbeeld') : 'Voorbeeld'} />
               <div className="aspect-[57/32] bg-white rounded-polar-md border border-border flex items-center justify-center overflow-hidden">
                 <img
                   src={previewUrl}
-                  alt="Sticker voorbeeld"
+                  alt={tx('Sticker voorbeeld')}
                   className="max-w-full max-h-full object-contain"
                   loading="lazy"
                 />

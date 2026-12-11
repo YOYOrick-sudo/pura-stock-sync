@@ -1,4 +1,3 @@
-import { useMidslandVertaling } from '@/hooks/useMidslandVertaling';
 import { useState } from 'react';
 import { Loader2, RotateCcw } from 'lucide-react';
 
@@ -7,8 +6,6 @@ import { Loader2, RotateCcw } from 'lucide-react';
  * deze app op dit apparaat en herlaadt schoon. Raakt nooit data in de database.
  */
 export const HerstelKnop = () => {
-  const mt = useMidslandVertaling();
-
   const [bezig, setBezig] = useState(false);
 
   const herstel = async () => {
@@ -53,7 +50,7 @@ export const HerstelKnop = () => {
       className="w-full min-h-[44px] text-[13px] text-muted-foreground/80 hover:text-foreground transition-colors flex items-center justify-center gap-2"
     >
       {bezig ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />}
-      <span>{bezig ? mt("Bezig met herstellen…") : mt("App reageert niet? Herstel")}</span>
+      <span>{bezig ? 'Bezig met herstellen…' : 'App reageert niet? Herstel'}</span>
     </button>
   );
 };
