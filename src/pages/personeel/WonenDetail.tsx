@@ -1,3 +1,4 @@
+import { isMidslandScherm } from '@/i18n/schermVestiging';
 import { datumLocale } from '@/i18n/datum';
 import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo, useState } from "react";
@@ -18,7 +19,7 @@ import type { Person, PersoneelRoom } from "@/types/personeel";
 import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function WonenDetail() {
-  useTaalVersie();
+  const taal = useTaalVersie();
   const isMobile = useIsMobile();
   const { id } = useParams<{ id: string }>();
   const { data: housing = [], isLoading } = useHousing();
@@ -69,6 +70,10 @@ export default function WonenDetail() {
     );
   }
 
+  const enkelvoud = item.capacity === 1 && isMidslandScherm();
+  const capaciteitEenheid = taal === 'nl'
+    ? (enkelvoud ? 'persoon' : 'personen')
+    : tx(enkelvoud ? 'person' : 'people');
   const fmtEur = (n: number) => new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(n);
   const nextSortOrder = rooms.length > 0 ? Math.max(...rooms.map(r => r.sort_order)) + 1 : 0;
 
@@ -97,7 +102,7 @@ export default function WonenDetail() {
           <InfoRow label={tx('Adres')} value={item.address} />
           <InfoRow label={tx('Contactpersoon')} value={item.contact_name} />
           <InfoRow label={tx('Kosten per maand')} value={item.cost_per_month != null ? fmtEur(item.cost_per_month) : null} />
-          <InfoRow label={tx('Capaciteit')} value={item.capacity != null ? `${item.capacity} personen` : null} />
+          <InfoRow label={tx('Capaciteit')} value={item.capacity != null ? `${item.capacity} ${capaciteitEenheid}` : null} />
           <InfoRow label={tx('Aantal kamers')} value={item.rooms != null ? `${item.rooms}` : null} />
           <InfoRow label={tx('Kamergrootte')} value={item.room_size_m2 != null ? `${item.room_size_m2} m²` : null} />
         </CardContent>
