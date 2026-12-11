@@ -61,3 +61,10 @@
 - [ ] Kassatelling uit gedeelde menu-items alleen Midsland-keuken; beide kasroutes vóór paginamontage naar Dashboard.
 - [ ] Beide MEP-stromen en daar geopende recept-/methodetekst volledig nalopen; bronbewerking en labelpayload behouden.
 - [ ] Ingelogde iPad-apparaatwissel, zijbalk/mobiel Meer, nul kasverzoeken bij blokkade en regressies gezamenlijk testen.
+
+## Onafhankelijke review 22d1 – noodzakelijke vertaalherstelpunten
+- [ ] Generieke ingrediënten en tijd-/eenheidswoorden vertalen; exacte waarden en herkenbare namen/merken behouden.
+- [ ] Controle per instructie/frase op specifieke verboden, allergenen, ontkenningen (incl. géén), hoeveelheidsbetekenis en geen nieuwe beweringen; twijfel toont origineel.
+- [ ] >30 MEP-items met drie talen praktisch ondersteunen, kostenbewaking/dedup behouden; veilige tijdelijke-foutafhandeling zonder dubbele generatie of verzoekstorm.
+- [ ] Vaste NL/EN/ES-checklistvertalingen zonder runtime AI; PDF-aantallen 32/33/41/41, 27 subtaken en 9 sterren, onafhankelijk afvinken per kant (wacht op checklist-PDF).
+- [ ] Gerichte regressies en echte synthetische gatewaytest, exacte afzonderlijke productie-edgeactie/versie na akkoord; geen publicatie.
