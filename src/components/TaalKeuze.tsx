@@ -49,7 +49,7 @@ export function TaalKeuze() {
             aria-checked={actief}
             onClick={() => kiesTaal(i18n, taal)}
             className={cn(
-              'flex h-7 min-w-9 items-center justify-center rounded-full px-2 text-xs font-medium uppercase transition-all duration-150',
+              'flex h-11 min-w-11 items-center justify-center rounded-full px-2 text-xs font-medium uppercase transition-all duration-150',
               actief ? 'bg-card text-foreground shadow-sm ring-1 ring-border/50' : 'text-muted-foreground hover:text-foreground',
             )}
           >

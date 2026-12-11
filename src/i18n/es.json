@@ -36,6 +36,31 @@
     "leegTitel": "Aún no hay mise en place para este día",
     "leegUitleg": "Usa el buscador de arriba para añadir preparaciones o tareas libres.",
     "nietToegewezen": "sin asignar",
-    "toevoegen": "Añadir tarea — escribe una receta o tarea libre…"
+    "toevoegen": "Añadir tarea — escribe una receta o tarea libre…",
+    "morgen": "Mañana",
+    "klaar": "listo"
+  },
+  "printen": {
+    "snelkeuzes": "Selección rápida",
+    "type": "Tipo de etiqueta",
+    "soort": {
+      "ontdooid": "Descongelado",
+      "bereid": "Preparado",
+      "vrij": "Libre"
+    },
+    "product": "Producto",
+    "datums": "Fechas",
+    "datum": "Fecha",
+    "uitVriezer": "Fuera del congelador",
+    "bereidOp": "Preparado el",
+    "gebruikenTm": "Consumir hasta",
+    "bezig": "Procesando…",
+    "printMeer": "Imprimir {{aantal}} etiquetas",
+    "print": "Imprimir etiqueta",
+    "eerstNaam": "Escribe primero un producto",
+    "voorbeeld": "Vista previa (siempre en neerlandés)",
+    "zoek": "Escribe el producto…",
+    "minder": "Menos etiquetas",
+    "meer": "Más etiquetas"
   }
 }

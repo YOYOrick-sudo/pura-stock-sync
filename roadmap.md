@@ -41,3 +41,4 @@
 - [x] Sriracha/Sambal gratis (12 Midsland-rijen op 0), als keukeninstructie in direct én gepland kassabericht; bestelling/beheer/ronde uitgerold
 - [x] Cron-sleutel heeft geen toegang meer tot kassa_inspectie
 - [ ] Kaartbesluiten Yorick/Karin: 13 prijsverschillen, Jever Fun 0.0% ontbreekt, Funky Falcon 0.5% koppeling inactief, soep Klein €5,50 vs kassa €4,70
+- [ ] Vertaling: Recepten, Gerechten, dashboard en overige schermen (MEP-kop, Snel printen en menu klaar)

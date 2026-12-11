@@ -36,6 +36,31 @@
     "leegTitel": "No mise en place for this day yet",
     "leegUitleg": "Use the search field above to add prepared items or free tasks.",
     "nietToegewezen": "unassigned",
-    "toevoegen": "Add task — type a recipe or free task…"
+    "toevoegen": "Add task — type a recipe or free task…",
+    "morgen": "Tomorrow",
+    "klaar": "done"
+  },
+  "printen": {
+    "snelkeuzes": "Quick picks",
+    "type": "Label type",
+    "soort": {
+      "ontdooid": "Thawed",
+      "bereid": "Prepared",
+      "vrij": "Free"
+    },
+    "product": "Product",
+    "datums": "Dates",
+    "datum": "Date",
+    "uitVriezer": "Out of freezer",
+    "bereidOp": "Prepared on",
+    "gebruikenTm": "Use by",
+    "bezig": "Working…",
+    "printMeer": "Print {{aantal}} labels",
+    "print": "Print label",
+    "eerstNaam": "Type a product name first",
+    "voorbeeld": "Preview (always Dutch)",
+    "zoek": "Type product name…",
+    "minder": "Fewer labels",
+    "meer": "More labels"
   }
 }

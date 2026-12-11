@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { addDays, format } from 'date-fns';
 import { nl } from 'date-fns/locale';
 import { Snowflake, ChefHat, Tag, Minus, Plus, Printer, Sparkles } from 'lucide-react';
@@ -106,6 +107,7 @@ function Stepper({
 }
 
 export default function SnelPrinten() {
+  const { t } = useTranslation();
   const [type, setType] = useState<StickerType>('ontdooid');
   const [naam, setNaam] = useState('');
   const [thtDagen, setThtDagen] = useState<number>(DEFAULT_THT.ontdooid);
@@ -183,7 +185,7 @@ export default function SnelPrinten() {
             {topProducten.length > 0 && (
               <Card className="p-4 sm:p-5 bg-card shadow-sm">
                 <SectionTitle
-                  label="Snelkeuzes"
+                  label={t('printen.snelkeuzes')}
                   meta={<span className="flex items-center gap-1"><Sparkles className="h-3 w-3" />meest geprint</span>}
                 />
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -215,7 +217,7 @@ export default function SnelPrinten() {
 
             {/* Type */}
             <Card className="p-4 sm:p-5 bg-card shadow-sm">
-              <SectionTitle label="Type sticker" />
+              <SectionTitle label={t('printen.type')} />
               <div className="grid grid-cols-3 gap-2">
                 {TYPES.map(({ key, label, icon: Icon }) => {
                   const active = type === key;
@@ -232,7 +234,7 @@ export default function SnelPrinten() {
                       )}
                     >
                       <Icon className="h-4 w-4" />
-                      <span className="text-xs font-semibold">{label}</span>
+                      <span className="text-xs font-semibold">{t(`printen.soort.${key}`, { defaultValue: label })}</span>
                     </button>
                   );
                 })}
@@ -241,38 +243,38 @@ export default function SnelPrinten() {
 
             {/* Product */}
             <Card className="p-4 sm:p-5 bg-card shadow-sm">
-              <SectionTitle label="Product" />
+              <SectionTitle label={t('printen.product')} />
               <div>
                 <StickerProductCombobox
                   value={naam}
                   onChange={setNaam}
                   onPickSuggestion={handlePickSuggestion}
-                  placeholder="Typ productnaam…"
+                  placeholder={t('printen.zoek')}
                 />
               </div>
             </Card>
 
             {/* Datums */}
             <Card className="p-4 sm:p-5 bg-card shadow-sm">
-              <SectionTitle label="Datums" />
+              <SectionTitle label={t('printen.datums')} />
 
               {type === 'vrij' ? (
                 <div className="rounded-polar-md bg-muted/40 px-3 py-2.5">
-                  <div className="text-[11px] uppercase tracking-wide text-muted-foreground">Datum</div>
+                  <div className="text-[11px] uppercase tracking-wide text-muted-foreground">{t('printen.datum')}</div>
                   <div className="text-sm font-semibold text-foreground capitalize">{datum1}</div>
                 </div>
               ) : (
                 <div className="grid gap-2 sm:grid-cols-2">
                   <div className="rounded-polar-md bg-muted/40 px-3 py-2.5">
                     <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                      {type === 'ontdooid' ? 'Uit vriezer' : 'Bereid op'}
+                      {type === 'ontdooid' ? t('printen.uitVriezer') : t('printen.bereidOp')}
                     </div>
                     <div className="text-sm font-semibold text-foreground capitalize">{datum1}</div>
                   </div>
 
                   <div className="rounded-polar-md bg-muted/40 px-3 py-2.5 flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-[11px] uppercase tracking-wide text-muted-foreground">Gebruiken t/m</div>
+                      <div className="text-[11px] uppercase tracking-wide text-muted-foreground">{t('printen.gebruikenTm')}</div>
                       <div className="text-sm font-semibold text-foreground capitalize truncate">{datum2}</div>
                     </div>
                     <Stepper
@@ -297,7 +299,7 @@ export default function SnelPrinten() {
                     onClick={() => setAantal((n) => Math.max(AANTAL_RANGE.min, n - 1))}
                     disabled={aantal <= AANTAL_RANGE.min}
                     className="h-11 w-11 rounded-polar-md hover:bg-muted disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    aria-label="Minder stickers"
+                    aria-label={t('printen.minder')}
                   >
                     <Minus className="h-4 w-4" />
                   </button>
@@ -310,7 +312,7 @@ export default function SnelPrinten() {
                     onClick={() => setAantal((n) => Math.min(AANTAL_RANGE.max, n + 1))}
                     disabled={aantal >= AANTAL_RANGE.max}
                     className="h-11 w-11 rounded-polar-md hover:bg-muted disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    aria-label="Meer stickers"
+                    aria-label={t('printen.meer')}
                   >
                     <Plus className="h-4 w-4" />
                   </button>
@@ -318,14 +320,14 @@ export default function SnelPrinten() {
                 <Button onClick={handlePrint} disabled={!canPrint} className="flex-1 h-11">
                   <Printer className="h-4 w-4 mr-2" />
                   {createJob.isPending
-                    ? 'Bezig…'
+                    ? t('printen.bezig')
                     : aantal > 1
-                      ? `Print ${aantal} stickers`
-                      : 'Print sticker'}
+                      ? t('printen.printMeer', { aantal })
+                      : t('printen.print')}
                 </Button>
               </div>
               {!canPrint && !createJob.isPending && (
-                <p className="text-xs text-muted-foreground text-center">Typ eerst een productnaam</p>
+                <p className="text-xs text-muted-foreground text-center">{t('printen.eerstNaam')}</p>
               )}
             </div>
           </div>
@@ -333,7 +335,7 @@ export default function SnelPrinten() {
           {/* Rechter kolom */}
           <div className="h-fit md:sticky md:top-4">
             <Card className="p-4 bg-card shadow-sm">
-              <SectionTitle label="Voorbeeld" />
+              <SectionTitle label={t('printen.voorbeeld')} />
               <div className="aspect-[57/32] bg-white rounded-polar-md border border-border flex items-center justify-center overflow-hidden">
                 <img
                   src={previewUrl}

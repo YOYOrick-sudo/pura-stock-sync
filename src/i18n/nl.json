@@ -36,6 +36,31 @@
     "leegTitel": "Nog geen MEP voor deze dag",
     "leegUitleg": "Gebruik het zoekveld hierboven om halffabricaten of vrije taken toe te voegen.",
     "nietToegewezen": "niet toegewezen",
-    "toevoegen": "Taak toevoegen — typ recept of vrije taak…"
+    "toevoegen": "Taak toevoegen — typ recept of vrije taak…",
+    "morgen": "Morgen",
+    "klaar": "klaar"
+  },
+  "printen": {
+    "snelkeuzes": "Snelkeuzes",
+    "type": "Type sticker",
+    "soort": {
+      "ontdooid": "Ontdooid",
+      "bereid": "Bereid",
+      "vrij": "Vrij"
+    },
+    "product": "Product",
+    "datums": "Datums",
+    "datum": "Datum",
+    "uitVriezer": "Uit vriezer",
+    "bereidOp": "Bereid op",
+    "gebruikenTm": "Gebruiken t/m",
+    "bezig": "Bezig…",
+    "printMeer": "Print {{aantal}} stickers",
+    "print": "Print sticker",
+    "eerstNaam": "Typ eerst een productnaam",
+    "voorbeeld": "Voorbeeld (altijd Nederlands)",
+    "zoek": "Typ productnaam…",
+    "minder": "Minder stickers",
+    "meer": "Meer stickers"
   }
 }

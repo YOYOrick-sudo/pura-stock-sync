@@ -53,7 +53,7 @@ import {
   GripVertical,
 } from 'lucide-react';
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns';
-import { nl } from 'date-fns/locale';
+import { datumLocale } from '@/i18n/datum';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
@@ -158,7 +158,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
       ? 'vandaag'
       : doorschuifDatum === ymd(addDays(new Date(), 1))
         ? 'morgen'
-        : format(parseISO(doorschuifDatum), 'EEE', { locale: nl });
+        : format(parseISO(doorschuifDatum), 'EEE', { locale: datumLocale() });
 
   const alleTaken = useMemo(() => [...dagTaken, ...laterTaken], [dagTaken, laterTaken]);
 
@@ -174,7 +174,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
       if (teLaatRijen.length) blokken.push({ key: 'telaat', naam: 'Te laat', rijen: teLaatRijen, doelDatum: null, rood: true });
       blokken.push({
         key: datum,
-        naam: datum === ymd(new Date()) ? vt('mep.vandaag') : format(parseISO(datum), 'EEEE d MMM', { locale: nl }),
+        naam: datum === ymd(new Date()) ? vt('mep.vandaag') : format(parseISO(datum), 'EEEE d MMM', { locale: datumLocale() }),
         rijen: dezeDag,
         doelDatum: datum,
       });
@@ -184,7 +184,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
         perDag.get(t.taak_datum)!.push(t);
       }
       for (const [d, rijen] of [...perDag.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
-        const naam = d === ymd(addDays(new Date(), 1)) ? 'Morgen' : format(parseISO(d), 'EEEE d MMM', { locale: nl });
+        const naam = d === ymd(addDays(new Date(), 1)) ? vt('mep.morgen') : format(parseISO(d), 'EEEE d MMM', { locale: datumLocale() });
         blokken.push({ key: d, naam, rijen, doelDatum: d });
       }
       return blokken;
@@ -214,10 +214,10 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
 
   const dagLabel =
     dagOffset === 0
-      ? 'Vandaag'
+      ? vt('mep.vandaag')
       : dagOffset === 1
-        ? 'Morgen'
-        : format(addDays(new Date(), dagOffset), 'EEEE d MMMM', { locale: nl });
+        ? vt('mep.morgen')
+        : format(addDays(new Date(), dagOffset), 'EEEE d MMMM', { locale: datumLocale() });
 
   const verwijder = async (t: MepTaak) => {
     try {
@@ -356,10 +356,10 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[15px] font-medium capitalize">
-              {format(addDays(new Date(), dagOffset), 'EEEE d MMMM', { locale: nl })}
+              {format(addDays(new Date(), dagOffset), 'EEEE d MMMM', { locale: datumLocale() })}
             </p>
             <p className="text-sm text-muted-foreground">
-              {vestiging} · {klaar.length}/{dagTaken.length} klaar
+              {vestiging} · {klaar.length}/{dagTaken.length} {vt('mep.klaar')}
               {laterTaken.length > 0 && ` · ${laterTaken.length} voor later`}
               {teLaat.length > 0 && (
                 <span className="text-destructive font-medium">
@@ -539,7 +539,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
                     {b.hoeveelheid ? `${Number(b.hoeveelheid)} ${b.eenheid ?? ''} · ` : ''}
                     {b.batch_nummer}
                     {b.houdbaar_tot
-                      ? ` · t/m ${format(new Date(b.houdbaar_tot), 'd MMM', { locale: nl })}`
+                      ? ` · t/m ${format(new Date(b.houdbaar_tot), 'd MMM', { locale: datumLocale() })}`
                       : ''}
                   </span>
                 </li>
@@ -662,7 +662,7 @@ function TaakRij({
   // Taak staat gepland op een latere dag: zichtbaar, maar duidelijk anders.
   const isLater = t.taak_datum > datum;
   const laterLabel = isLater
-    ? format(parseISO(t.taak_datum), 'EEEE d MMM', { locale: nl })
+    ? format(parseISO(t.taak_datum), 'EEEE d MMM', { locale: datumLocale() })
     : '';
   // Taak is van een eerdere dag meegekomen en nog niet af: overtijd = meteen prio.
   // Alleen op "vandaag" relevant (bij terugbladeren was het toen gewoon een dagtaak).
