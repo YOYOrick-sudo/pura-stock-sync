@@ -38,4 +38,4 @@ Sticker products are scoped per location (sticker_producten.vestiging, bumped on
 Incoming cross-location MEP request cards render below the own MEP and collapse via MepInklapKop, auto-opening only when the open count rises, because the own day list must stay primary.
 
 Foodbar tasks and handover follow one per-iPad kitchen/service setting (src/lib/takenApparaat.ts, behind the admin code); West unchanged, because the shared account can't tell devices apart.
-Foodbar task/handover text uses useFoodbarTekst (src/i18n/takenFoodbar.ts) and iPad scope uses takenApparaat helpers, because West stays Dutch and kitchen/FOH rows must never cross.
+Foodbar task/handover text uses useFoodbarTekst and iPad scope takenApparaat helpers, because West stays Dutch and kitchen/FOH rows must never cross.
