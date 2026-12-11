@@ -56,3 +56,8 @@
 - [x] Brongebonden automatische MEP-/overdrachtvertaling NL/EN/ES met servercontrole, cache en veilige bronweergave.
 - [x] Synthetische voorbeeldgegevens, echte gateway- en iPad-werktests, races/offline en West/bediening-regressie.
 - [x] Release-instructie voor functie + website, bewijs en commit; niet publiceren.
+
+## Aanvulling Yorick – dezelfde Foodbar-release
+- [ ] Kassatelling uit gedeelde menu-items alleen Midsland-keuken; beide kasroutes vóór paginamontage naar Dashboard.
+- [ ] Beide MEP-stromen en daar geopende recept-/methodetekst volledig nalopen; bronbewerking en labelpayload behouden.
+- [ ] Ingelogde iPad-apparaatwissel, zijbalk/mobiel Meer, nul kasverzoeken bij blokkade en regressies gezamenlijk testen.
