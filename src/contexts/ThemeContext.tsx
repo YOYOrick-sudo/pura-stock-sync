@@ -16,7 +16,7 @@ const ThemeContext = createContext<ThemeContextType>({
 
 export const useTheme = () => useContext(ThemeContext);
 
-import { isNachtUur } from '@/lib/nachtmodus';
+import { apparaatIsDonker, volgApparaatThema } from '@/lib/apparaatThema';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mode, setModeState] = useState<ThemeMode>(() => {
@@ -24,38 +24,22 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return (stored as ThemeMode) || 'auto';
   });
 
-  const [nacht, setNacht] = useState(() => isNachtUur());
-  const isDark = mode === 'dark' || (mode === 'auto' && nacht);
+  const [apparaatDonker, setApparaatDonker] = useState(() => apparaatIsDonker());
+  const isDark = mode === 'dark' || (mode === 'auto' && apparaatDonker);
 
   const setMode = useCallback((m: ThemeMode) => {
     setModeState(m);
     localStorage.setItem('pv-theme', m);
   }, []);
 
-  // Apply dark class to html element
   useEffect(() => {
-    const root = document.documentElement;
-    if (isDark) {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
+    document.documentElement.classList.toggle('dark', isDark);
   }, [isDark]);
 
-  // Elke minuut en bij terugkeer in beeld de tijd opnieuw controleren
+  // Automatisch volgt de licht/donker-instelling van het apparaat zelf
   useEffect(() => {
     if (mode !== 'auto') return;
-    const check = () => setNacht(isNachtUur());
-    check();
-    const interval = setInterval(check, 60000);
-    const zichtbaar = () => { if (document.visibilityState === 'visible') check(); };
-    document.addEventListener('visibilitychange', zichtbaar);
-    window.addEventListener('focus', check);
-    return () => {
-      clearInterval(interval);
-      document.removeEventListener('visibilitychange', zichtbaar);
-      window.removeEventListener('focus', check);
-    };
+    return volgApparaatThema(setApparaatDonker);
   }, [mode]);
 
   return (
