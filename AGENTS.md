@@ -37,6 +37,4 @@ UI translation goes through react-i18next (src/i18n, nl/en/es JSON) with Dutch f
 Sticker products are scoped per location (sticker_producten.vestiging, bumped only via sticker_producten_bump_vestiging) while recipes stay shared in sticker search, because West and Midsland keep separate quick-print lists.
 Incoming cross-location MEP request cards render below the own MEP and collapse via MepInklapKop, auto-opening only when the open count rises, because the own day list must stay primary.
 
-Foodbar (Midsland) task lists are fixed per iPad via src/lib/takenApparaat.ts (localStorage, changed only behind the location admin code); West keeps its own tabs, because the shared account cannot tell kitchen from service devices.
-
-The Foodbar handover is split by handover_memos.afdeling, derived from the same iPad setting (overdrachtAfdeling); West always uses bediening, because kitchen and service must not overwrite each other.
+Foodbar tasks and handover follow one per-iPad kitchen/service setting (src/lib/takenApparaat.ts, behind the admin code); West unchanged, because the shared account can't tell devices apart.
