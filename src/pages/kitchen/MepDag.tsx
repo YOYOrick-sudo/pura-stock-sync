@@ -34,6 +34,7 @@ import { EmptyState } from '@/components/kitchen/EmptyState';
 import { MepTaakToevoegen } from '@/components/kitchen/MepTaakToevoegen';
 import { MepAfrondDialog } from '@/components/kitchen/MepAfrondDialog';
 import { MepTaakBewerken } from '@/components/kitchen/MepTaakBewerken';
+import { formatMepHoeveelheid } from '@/lib/mep-hoeveelheid';
 import {
   Plus,
   Check,
@@ -766,7 +767,7 @@ function TaakRij({
           )}
         </div>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-          {[t.handeling, t.doel_aantal != null ? `${Number(t.doel_aantal)} ${t.doel_eenheid ?? ''}`.trim() : null]
+          {[t.handeling, formatMepHoeveelheid(t.doel_aantal, t.doel_eenheid)]
             .filter(Boolean)
             .join(' · ')}
           {t.deadline && (

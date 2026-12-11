@@ -5,7 +5,47 @@
  * uit de getypte tekst en laat de rest met rust.
  */
 
-export const MEP_EENHEDEN = ['stuks', 'gram', 'kg', 'liter', 'bak'] as const;
+export const GN_EENHEDEN = ['GN 1/1', 'GN 1/2', 'GN 1/3', 'GN 1/4', 'GN 1/6', 'GN 1/9'] as const;
+
+export const MEP_EENHEDEN = ['stuks', 'gram', 'kg', 'liter', 'bak', ...GN_EENHEDEN] as const;
+
+export const MEP_MIN_AANTAL = 0.5;
+
+export function isGnEenheid(eenheid?: string | null): boolean {
+  if (!eenheid) return false;
+  return /^gn\s+1\/[123469]$/i.test(eenheid.trim());
+}
+
+export function mepAantalStap(eenheid?: string | null): number {
+  return isGnEenheid(eenheid) ? 0.5 : 1;
+}
+
+export function rondMepAantal(waarde: number, min = MEP_MIN_AANTAL): number {
+  return Math.round(Math.max(min, waarde) * 100) / 100;
+}
+
+export function formatMepAantal(aantal: number): string {
+  if (Math.abs(aantal - 0.5) < 0.001) return '½';
+  if (aantal > 1 && Math.abs((aantal % 1) - 0.5) < 0.001) return `${Math.floor(aantal)}½`;
+  if (Number.isInteger(aantal)) return String(aantal);
+  return String(aantal).replace('.', ',');
+}
+
+export function formatMepHoeveelheid(
+  aantal: number | null | undefined,
+  eenheid?: string | null,
+): string | null {
+  if (aantal == null) return null;
+  const n = Number(aantal);
+  if (!Number.isFinite(n)) return null;
+  const getal = formatMepAantal(n);
+  const schoon = eenheid?.trim() ?? '';
+  if (!schoon) return getal;
+  if (isGnEenheid(schoon)) {
+    return Math.abs(n - 0.5) < 0.001 ? `${getal} ${schoon}` : `${getal} × ${schoon}`;
+  }
+  return `${getal} ${schoon}`;
+}
 
 /** Schrijfwijzen die koks gebruiken → de eenheid die we opslaan. */
 const SYNONIEMEN: Record<string, string> = {

@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils';
 import { MepTaak } from '@/hooks/useMepTaken';
 import { useCreateStickerPrintJob } from '@/hooks/useStickerProducten';
 import type { StickerType } from '@/lib/labelZpl';
+import { MEP_MIN_AANTAL, mepAantalStap, rondMepAantal } from '@/lib/mep-hoeveelheid';
 
 interface Props {
   taak: MepTaak | null;
@@ -52,6 +53,7 @@ export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true
   const [stickerAantal, setStickerAantal] = useState(1);
   const [bezig, setBezig] = useState(false);
   const printSticker = useCreateStickerPrintJob();
+  const aantalStap = mepAantalStap(taak?.doel_eenheid);
 
   useEffect(() => {
     if (taak) {
@@ -142,13 +144,16 @@ export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true
                   type="button"
                   variant="outline"
                   className="h-12 w-12 text-lg"
-                  onClick={() => setAantal((a) => Math.max(1, a - 1))}
+                  disabled={aantal <= MEP_MIN_AANTAL}
+                  onClick={() => setAantal((a) => rondMepAantal(a - aantalStap))}
                 >
                   −
                 </Button>
                 <Input
                   className="h-12 text-center text-lg tabular-nums"
                   type="number"
+                  step="any"
+                  min={MEP_MIN_AANTAL}
                   inputMode="decimal"
                   value={aantal}
                   onChange={(e) => setAantal(Number(e.target.value))}
@@ -157,9 +162,17 @@ export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true
                   type="button"
                   variant="outline"
                   className="h-12 w-12 text-lg"
-                  onClick={() => setAantal((a) => a + 1)}
+                  onClick={() => setAantal((a) => rondMepAantal(a + aantalStap))}
                 >
                   +
+                </Button>
+                <Button
+                  type="button"
+                  variant={Math.abs(aantal - 0.5) < 0.001 ? 'default' : 'outline'}
+                  className="h-12 min-w-[48px] text-base"
+                  onClick={() => setAantal(0.5)}
+                >
+                  ½
                 </Button>
               </div>
             </div>

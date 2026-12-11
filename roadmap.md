@@ -44,3 +44,4 @@
 - [ ] Vertaling: Recepten, Gerechten, dashboard en overige schermen (MEP-kop, Snel printen en menu klaar)
 
 - [ ] Vertaling hele app: ronde 1 keuken (Recepten/Gerechten-lijst gedaan; Ingrediënten, Bestelbord, receptdetail, Voorraad open), ronde 2 bediening, ronde 3 beheer, ronde 4 meldingen/inlog
+- [x] GN-bakken als vaste eenheid (GN 1/1–1/9, halve bakken)

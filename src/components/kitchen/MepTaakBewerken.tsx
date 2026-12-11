@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils';
 import { MepTaak } from '@/hooks/useMepTaken';
 import { useMepHandelingen } from '@/hooks/useMepPlanning';
 import { MepDagKiezer } from '@/components/kitchen/MepDagKiezer';
+import { MEP_EENHEDEN } from '@/lib/mep-hoeveelheid';
 
 const PRIO = [
   { waarde: 2, label: 'Normaal' },
@@ -245,14 +246,19 @@ export function MepTaakBewerken({
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label htmlFor="mep-aantal">Aantal</Label>
-              <Input
-                id="mep-aantal"
-                inputMode="decimal"
-                className="h-12"
-                value={aantal}
-                onChange={(e) => setAantal(e.target.value)}
-                placeholder="1"
-              />
+              <div className="flex items-center gap-2">
+                <Input
+                  id="mep-aantal"
+                  inputMode="decimal"
+                  className="h-12"
+                  value={aantal}
+                  onChange={(e) => setAantal(e.target.value)}
+                  placeholder="1"
+                />
+                <Chip actief={Number(aantal.replace(',', '.')) === 0.5} onClick={() => setAantal('0.5')}>
+                  ½
+                </Chip>
+              </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="mep-eenheid">Eenheid</Label>
@@ -261,9 +267,17 @@ export function MepTaakBewerken({
                 className="h-12"
                 value={eenheid}
                 onChange={(e) => setEenheid(e.target.value)}
-                placeholder="bak, kg, stuk…"
+                placeholder="GN 1/3, bak, kg, stuk…"
               />
             </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {MEP_EENHEDEN.map((e) => (
+              <Chip key={e} actief={eenheid.trim() === e} onClick={() => setEenheid(e)}>
+                {e}
+              </Chip>
+            ))}
           </div>
 
 

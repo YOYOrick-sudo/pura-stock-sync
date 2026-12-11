@@ -6,7 +6,14 @@ import { Badge } from '@/components/ui/badge';
 import { Search, Clock, Zap, Plus, Check, X, Minus } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { MEP_EENHEDEN, splitsAantalUitTitel } from '@/lib/mep-hoeveelheid';
+import {
+  MEP_EENHEDEN,
+  MEP_MIN_AANTAL,
+  formatMepAantal,
+  mepAantalStap,
+  rondMepAantal,
+  splitsAantalUitTitel,
+} from '@/lib/mep-hoeveelheid';
 import { useMepHandelingen } from '@/hooks/useMepPlanning';
 import { supabase } from '@/integrations/supabase/client';
 import { naarVolgendeDag } from '@/lib/mep-avondgrens';
@@ -156,6 +163,8 @@ export function MepTaakToevoegen({
   };
 
   const huidigAantal = Number(netToegevoegd?.doel_aantal ?? 1) || 1;
+  const huidigeEenheid = netToegevoegd?.doel_eenheid ?? 'stuks';
+  const aantalStap = mepAantalStap(huidigeEenheid);
 
   /** Eigen eenheid van het recept (bijvoorbeeld "bak") houden we erbij. */
   const eenheidOpties = useMemo(() => {
@@ -178,7 +187,7 @@ export function MepTaakToevoegen({
   };
 
   const zetAantal = (waarde: number) =>
-    patchStil({ doel_aantal: Math.max(1, waarde), doel_eenheid: netToegevoegd?.doel_eenheid ?? 'stuks' });
+    patchStil({ doel_aantal: rondMepAantal(waarde), doel_eenheid: huidigeEenheid });
 
   const zetEenheid = (eenheid: string) =>
     patchStil({ doel_eenheid: eenheid, doel_aantal: huidigAantal });
@@ -384,26 +393,40 @@ export function MepTaakToevoegen({
               <div className="flex items-center gap-1 rounded-polar-md border border-border/60 bg-card">
                 <button
                   type="button"
-                  disabled={bezig || huidigAantal <= 1}
-                  onClick={() => zetAantal(huidigAantal - 1)}
+                  disabled={bezig || huidigAantal <= MEP_MIN_AANTAL}
+                  onClick={() => zetAantal(huidigAantal - aantalStap)}
                   className="h-11 w-11 inline-flex items-center justify-center rounded-polar-md text-foreground hover:bg-primary/5 active:bg-primary/10 disabled:opacity-40"
-                  aria-label="Eén minder"
+                  aria-label="Minder"
                 >
                   <Minus className="w-4 h-4" />
                 </button>
                 <span className="min-w-[2.5rem] text-center text-[15px] font-semibold tabular-nums">
-                  {huidigAantal}
+                  {formatMepAantal(huidigAantal)}
                 </span>
                 <button
                   type="button"
                   disabled={bezig}
-                  onClick={() => zetAantal(huidigAantal + 1)}
+                  onClick={() => zetAantal(huidigAantal + aantalStap)}
                   className="h-11 w-11 inline-flex items-center justify-center rounded-polar-md text-foreground hover:bg-primary/5 active:bg-primary/10 disabled:opacity-50"
-                  aria-label="Eén meer"
+                  aria-label="Meer"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
               </div>
+              <button
+                type="button"
+                disabled={bezig}
+                onClick={() => zetAantal(0.5)}
+                className={cn(
+                  'rounded-polar-md border px-3 min-h-[44px] min-w-[44px] text-[14px] font-medium transition-colors disabled:opacity-50',
+                  Math.abs(huidigAantal - 0.5) < 0.001
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border/60 bg-card hover:bg-primary/5 active:bg-primary/10',
+                )}
+                aria-label="Halve bak"
+              >
+                ½
+              </button>
               {eenheidOpties.map((e) => (
                 <button
                   key={e}
