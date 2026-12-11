@@ -50,3 +50,9 @@
 - [x] GN-bakken als vaste eenheid (GN 1/1–1/9, halve bakken)
 
 - [x] Foodbar: aparte keukenlijst per iPad (West ongewijzigd)
+
+## Foodbar-keuken – goedgekeurd concept 11 december
+- [x] Precies Openen/Tussen/Sluiten op Vandaag, historie, automatische fase en beheer; overige locaties ongewijzigd.
+- [x] Brongebonden automatische MEP-/overdrachtvertaling NL/EN/ES met servercontrole, cache en veilige bronweergave.
+- [x] Synthetische voorbeeldgegevens, echte gateway- en iPad-werktests, races/offline en West/bediening-regressie.
+- [x] Release-instructie voor functie + website, bewijs en commit; niet publiceren.

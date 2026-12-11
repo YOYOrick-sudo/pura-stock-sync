@@ -1,7 +1,9 @@
+import { veiligeKeukenFase, isMidslandKeuken } from '@/lib/keukenFases';
+import { useTakenApparaat } from '@/hooks/useTakenApparaat';
 import { tx } from '@/i18n/tx';
 // /taken/beheer — beheerscherm voor takenlijsten met sidebar zichtbaar.
 // West werkt allround: één lijst (voorkant department) per fase.
-import { leesTakenApparaat, midslandBeheerAfdeling } from '@/lib/takenApparaat';
+import { midslandBeheerAfdeling } from '@/lib/takenApparaat';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -58,14 +60,21 @@ function TakenBeheerInner() {
   const queryClient = useQueryClient();
 
   const location = (params.get('location') || userLocation || 'West').trim();
-  const phase = (params.get('phase') as Phase) || 'sluit';
+  const modus = useTakenApparaat();
+  const phase = veiligeKeukenFase(params.get('phase') || 'sluit', location, modus);
+  useEffect(() => {
+    if (isMidslandKeuken(location, modus) && params.get('phase') !== phase) {
+      const next = new URLSearchParams(params); next.set('phase', phase); next.set('dept', 'keuken');
+      navigate(`/taken/beheer?${next}`, { replace: true });
+    }
+  }, [location, modus, phase, params, navigate]);
   const deptParam = params.get('dept') as Department | null;
   const isWest = location === 'West';
   const isManaged = location === 'West' || location === 'Midsland';
   // West is opgedeeld in secties (Bediening / Keuken / Samen). Midsland negeert dept.
   const department: Department = isWest
     ? (deptParam === 'keuken' || deptParam === 'samen' ? deptParam : 'bediening')
-    : (midslandBeheerAfdeling(deptParam, leesTakenApparaat()) as Department);
+    : (isMidslandKeuken(location, modus) ? 'keuken' : midslandBeheerAfdeling(deptParam, modus)) as Department;
 
   const setSection = (dept: Department) => {
     const next = new URLSearchParams(params);

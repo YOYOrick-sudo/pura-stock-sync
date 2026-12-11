@@ -1,3 +1,4 @@
+import { KeukenBronTekst } from '@/components/kitchen/KeukenBronTekst';
 import { datumLocale } from '@/i18n/datum';
 import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo, useState } from 'react';
@@ -147,7 +148,7 @@ export default function MepWeek() {
                               t.status === 'afgerond' && 'line-through text-muted-foreground',
                             )}
                           >
-                            {t.titel}
+                            <KeukenBronTekst kind="taak" id={t.id} versie={JSON.stringify([t.titel,t.handeling,t.notitie,t.updated_at])} veld="titel" bron={t.titel}/>
                           </span>
                           {t.prioriteit === 1 && t.status !== 'afgerond' && (
                             <Badge

@@ -1,3 +1,4 @@
+import { KeukenBronTekst } from '@/components/kitchen/KeukenBronTekst';
 import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo, useState } from 'react';
 import { Card } from '@/components/ui/card';
@@ -60,10 +61,10 @@ function PersoonRij({ regel, onAfvinken, onVoortgang }: { regel: MepRegel; onAfv
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className={cn('text-sm font-semibold text-foreground', klaar && 'line-through')}>{regel.titel}</span>
-          {regel.handeling && <Badge variant="outline" className="text-[10px]">{regel.handeling}</Badge>}
+          <span className={cn('text-sm font-semibold text-foreground', klaar && 'line-through')}>{<KeukenBronTekst kind="planning" id={regel.id} versie={JSON.stringify([regel.titel,regel.handeling,regel.notes,regel.recipe_id])} veld="titel" bron={regel.titel ?? ''} info/>}</span>
+          {regel.handeling && <Badge variant="outline" className="text-[10px]">{<KeukenBronTekst kind="planning" id={regel.id} versie={JSON.stringify([regel.titel,regel.handeling,regel.notes,regel.recipe_id])} veld="handeling" bron={regel.handeling ?? ''} />}</Badge>}
         </div>
-        {regel.notes && <p className="text-[11px] text-muted-foreground truncate">{regel.notes}</p>}
+        {regel.notes && <p className="text-[11px] text-muted-foreground truncate">{<KeukenBronTekst kind="planning" id={regel.id} versie={JSON.stringify([regel.titel,regel.handeling,regel.notes,regel.recipe_id])} veld="notes" bron={regel.notes ?? ''} />}</p>}
       </div>
 
       <div className="flex items-center gap-1">

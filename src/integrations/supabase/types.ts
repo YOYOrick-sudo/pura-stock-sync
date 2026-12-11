@@ -2277,6 +2277,39 @@ export type Database = {
         }
         Relationships: []
       }
+      foodbar_keuken_vertaling_cache: {
+        Row: {
+          aangevraagd_door: string
+          afdeling: string
+          created_at: string
+          locatie: string
+          resultaat: Json | null
+          sleutel: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          aangevraagd_door: string
+          afdeling: string
+          created_at?: string
+          locatie: string
+          resultaat?: Json | null
+          sleutel: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          aangevraagd_door?: string
+          afdeling?: string
+          created_at?: string
+          locatie?: string
+          resultaat?: Json | null
+          sleutel?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       foh_tasks: {
         Row: {
           archived: boolean
@@ -9752,6 +9785,10 @@ export type Database = {
       }
     }
     Functions: {
+      foodbar_keuken_vertaling_claim: {
+        Args: { _sleutel: string; _user: string }
+        Returns: string
+      }
       _bord_vorm_kiezen: { Args: { p_bordregel: string }; Returns: Json }
       _bord_vorm_toepassen: {
         Args: { p_bordregel: string; p_door: string; p_toepassen: boolean }

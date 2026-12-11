@@ -1,3 +1,6 @@
+import { useTakenApparaat } from '@/hooks/useTakenApparaat';
+import { isMidslandKeuken } from '@/lib/keukenFases';
+import { KeukenBronTekst } from '@/components/kitchen/KeukenBronTekst';
 import { tx, useTaalVersie } from '@/i18n/tx';
 import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
@@ -53,6 +56,7 @@ export function MepTaakToevoegen({
   const { data: favorieten = [] } = useMepFavorieten(vestiging);
   const { data: handelingen = [] } = useMepHandelingen(vestiging);
   const isWest = vestiging === 'West';
+  const keukenScope = isMidslandKeuken(vestiging, useTakenApparaat());
   const { t } = useTranslation(undefined, { lng: isWest ? 'nl' : undefined });
   const [zoek, setZoek] = useState('');
   const [bezig, setBezig] = useState(false);
@@ -285,7 +289,7 @@ export function MepTaakToevoegen({
         <div className="rounded-polar border border-primary/30 bg-primary/5 p-3 space-y-3">
           <div className="flex items-center gap-2 text-[15px]">
             <Check className="w-5 h-5 text-primary shrink-0" />
-            <span className="font-medium truncate">{netToegevoegd.titel}</span>
+            <span className="font-medium truncate">{<KeukenBronTekst kind="taak" id={netToegevoegd.id} versie={JSON.stringify([netToegevoegd.titel,netToegevoegd.handeling])} veld="titel" bron={netToegevoegd.titel}/>}</span>
             {netToegevoegd.handeling && (
               <Badge variant="secondary" className="font-normal shrink-0">
                 {netToegevoegd.handeling}
@@ -470,9 +474,9 @@ export function MepTaakToevoegen({
               className="inline-flex shrink-0 items-center gap-1.5 rounded-polar-md border border-border/60 bg-card px-3 min-h-[44px] text-[14px] font-medium hover:bg-primary/5 active:bg-primary/10 transition-colors disabled:opacity-50"
             >
               <Zap className="w-3.5 h-3.5 shrink-0 text-primary/70" />
-              <span className="whitespace-nowrap">{f.titel}</span>
+              <span className="whitespace-nowrap">{keukenScope && f.bron_id && f.bron_titel ? <KeukenBronTekst kind="taak" id={f.bron_id} versie={JSON.stringify([f.bron_titel,f.handeling])} veld="titel" bron={f.bron_titel}/> : f.titel}</span>
               {f.handeling && (
-                <span className="whitespace-nowrap text-muted-foreground">· {f.handeling}</span>
+                <span className="whitespace-nowrap text-muted-foreground">· {keukenScope && f.bron_id ? <KeukenBronTekst kind="taak" id={f.bron_id} versie={JSON.stringify([f.bron_titel,f.handeling])} veld="handeling" bron={f.handeling}/> : f.handeling}</span>
               )}
             </button>
           ))}

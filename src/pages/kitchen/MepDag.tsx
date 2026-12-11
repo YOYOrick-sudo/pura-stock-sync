@@ -1,3 +1,6 @@
+import { KeukenReceptInMep } from '@/components/kitchen/KeukenReceptInMep';
+import { useKeukenVertaling } from '@/hooks/useKeukenVertaling';
+import { KeukenVertalingInfo } from '@/components/kitchen/KeukenVertalingInfo';
 import { tx, useTaalVersie } from '@/i18n/tx';
 import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
@@ -670,6 +673,7 @@ function TaakRij({
 }: TaakRijProps) {
   useTaalVersie();
   const locale = t.vestiging === 'West' ? nl : datumLocale();
+  const vertaling = useKeukenVertaling('taak', t.id, JSON.stringify([t.titel,t.handeling,t.notitie,t.recept_id,t.updated_at]));
   const isKlaar = t.status === 'afgerond';
   // Taak staat gepland op een latere dag: zichtbaar, maar duidelijk anders.
   const hoeveelheid = t.vestiging === 'West' && t.doel_aantal != null
@@ -745,7 +749,7 @@ function TaakRij({
               isKlaar && 'line-through text-muted-foreground',
             )}
           >
-            {t.titel}
+            {vertaling.tekst('titel', t.titel)}
           </span>
           {isLater && weergave !== 'alles' && (
             <Badge
@@ -781,7 +785,7 @@ function TaakRij({
           )}
         </div>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-          {[t.handeling, hoeveelheid]
+          {[vertaling.tekst('handeling', t.handeling ?? ''), hoeveelheid]
             .filter(Boolean)
             .join(' · ')}
           {t.deadline && (
@@ -790,9 +794,14 @@ function TaakRij({
               {t.deadline.slice(0, 5)}
             </span>
           )}
-          {t.notitie && <span className="truncate">{t.notitie}</span>}
+          {t.notitie && <span className="whitespace-pre-wrap break-words">{vertaling.tekst('notitie', t.notitie)}</span>}
         </div>
       </button>
+
+      {vertaling.actief && <div className="flex flex-col items-center justify-center">
+        <KeukenVertalingInfo bron={[t.titel,t.handeling,t.notitie].filter(Boolean).join('\n')} fields={vertaling.fields} fout={vertaling.fout}/>
+        {t.recept_id && <KeukenReceptInMep taakId={t.id} receptId={t.recept_id}/>}
+      </div>}
 
       {isKlaar ? (
         <Button

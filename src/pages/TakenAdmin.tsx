@@ -1,3 +1,5 @@
+import { toegestaneTakenFases } from '@/lib/keukenFases';
+import { useTakenApparaat } from '@/hooks/useTakenApparaat';
 // /taken/admin — overzicht van alle takenlijsten met sidebar zichtbaar.
 // West werkt allround: één kaart per fase (geen Bediening/Keuken splitsing).
 // Onderdelen worden per lijst beheerd op /taken/beheer.
@@ -11,7 +13,7 @@ import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { SidebarLayout } from '@/components/SidebarLayout';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useFoodbarTekst } from '@/hooks/useFoodbarTekst';
-import { hoortBijMidslandApparaat, leesTakenApparaat } from '@/lib/takenApparaat';
+import { hoortBijMidslandApparaat } from '@/lib/takenApparaat';
 
 type Phase = 'open' | 'tussen' | 'borrel' | 'sluit';
 type Department = 'voorkant' | 'achterkant';
@@ -37,6 +39,7 @@ function TakenAdminInner() {
   const navigate = useNavigate();
   const { userLocation } = useUserLocation();
   const isWest = userLocation === 'West';
+  const modus = useTakenApparaat();
   const { tf } = useFoodbarTekst(userLocation);
   const isManagedLocation = userLocation === 'West' || userLocation === 'Midsland';
 
@@ -103,14 +106,14 @@ function TakenAdminInner() {
 
     // Midsland: altijd alle 4 fasen tonen, alleen de afdeling van deze iPad
     const byPhase = new Map<Phase, number>();
-    const modus = leesTakenApparaat();
+
     for (const t of templates as any[]) {
       const phase = t.phase as Phase | null;
       if (!phase) continue;
       if (userLocation === 'Midsland' && !hoortBijMidslandApparaat(t.department, modus)) continue;
       byPhase.set(phase, (byPhase.get(phase) ?? 0) + 1);
     }
-    const phaseOrder: Phase[] = ['open', 'tussen', 'borrel', 'sluit'];
+    const phaseOrder: Phase[] = toegestaneTakenFases(userLocation, modus);
     return phaseOrder.map(phase => ({
       key: phase,
       phase,
@@ -118,7 +121,7 @@ function TakenAdminInner() {
       taskCount: byPhase.get(phase) ?? 0,
       categoryCount: catCount(phase),
     }));
-  }, [templates, isWest, categoryCountsByPhase]);
+  }, [modus, templates, isWest, categoryCountsByPhase]);
 
   const openList = (card: ListCard) => {
     const params = new URLSearchParams({
@@ -126,7 +129,7 @@ function TakenAdminInner() {
       phase: card.phase,
     });
     if (card.department) params.set('dept', card.department);
-    else if (userLocation === 'Midsland' && leesTakenApparaat() === 'keuken') params.set('dept', 'keuken');
+    else if (userLocation === 'Midsland' && modus === 'keuken') params.set('dept', 'keuken');
     navigate(`/taken/beheer?${params.toString()}`);
   };
 

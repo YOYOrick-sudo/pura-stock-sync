@@ -470,6 +470,8 @@ export function useMepRecepten(vestiging: string) {
 
 export interface MepFavoriet {
   sleutel: string;
+  bron_id?: string;
+  bron_titel?: string;
   titel: string;
   categorie: string;
   recept_id: string | null;
@@ -491,7 +493,7 @@ export function useMepFavorieten(vestiging: string, limiet = 6) {
       const { data, error } = await supabase
         .from('mep_taken')
         .select(
-          'titel, categorie, recept_id, methode_id, handeling, doel_aantal, doel_eenheid, taak_datum',
+          vestiging === 'Midsland' ? 'id, titel, categorie, recept_id, methode_id, handeling, doel_aantal, doel_eenheid, taak_datum' : 'titel, categorie, recept_id, methode_id, handeling, doel_aantal, doel_eenheid, taak_datum',
         )
         .eq('vestiging', vestiging)
         .gte('taak_datum', vanaf)
@@ -513,6 +515,7 @@ export function useMepFavorieten(vestiging: string, limiet = 6) {
         } else {
           map.set(sleutel, {
             sleutel,
+            ...(vestiging === 'Midsland' ? { bron_id: t.id, bron_titel: t.titel } : {}),
             titel: t.methode_id || t.recept_id ? t.titel : schoon.titel,
             categorie: t.categorie ?? 'Algemeen',
             recept_id: t.recept_id ?? null,

@@ -1,3 +1,6 @@
+import { useKeukenVertaling } from '@/hooks/useKeukenVertaling';
+import { KeukenVertalingInfo } from '@/components/kitchen/KeukenVertalingInfo';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ClipboardList, Clock, Trash2 } from 'lucide-react';
@@ -13,6 +16,12 @@ import { foodbarDatumTijd } from '@/i18n/takenFoodbar';
 type SaveState = 'idle' | 'saving' | 'saved';
 
 export const HandoverCard = () => {
+  const { userLocation } = useUserLocation();
+  const afdeling = overdrachtAfdeling(userLocation, useTakenApparaat());
+  return <HandoverCardInhoud key={userLocation === 'Midsland' ? `${userLocation}:${afdeling}` : 'west'}/>;
+};
+
+const HandoverCardInhoud = () => {
   const { userLocation } = useUserLocation();
   const afdeling = overdrachtAfdeling(userLocation, useTakenApparaat());
   const { tf, taal } = useFoodbarTekst(userLocation);
@@ -52,6 +61,9 @@ export const HandoverCard = () => {
     enabled: !!userLocation,
   });
 
+  const vertaling = useKeukenVertaling('overdracht', latestMemo?.id, latestMemo?.message ?? '');
+  const [bronBewerken, setBronBewerken] = useState(false);
+  useEffect(() => { if (!isFocused) setBronBewerken(false); }, [afdeling, userLocation, vertaling.taal, isFocused]);
   useEffect(() => { memoTextRef.current = memoText; }, [memoText]);
   useEffect(() => { savedTextRef.current = (latestMemo?.message || '').trim(); }, [latestMemo?.message]);
 
@@ -186,7 +198,11 @@ export const HandoverCard = () => {
         </div>
       </div>
 
-      <div className="relative">
+      {vertaling.actief && !bronBewerken && memoText === (latestMemo?.message ?? '') ? <div className="flex items-start gap-2">
+        <p className="flex-1 whitespace-pre-wrap break-words">{vertaling.tekst('message', latestMemo?.message ?? '')}</p>
+        <KeukenVertalingInfo bron={latestMemo?.message ?? ''} fields={vertaling.fields} fout={vertaling.fout}/>
+        <Button variant="outline" size="touch" onClick={() => {setBronBewerken(true); setTimeout(()=>textareaRef.current?.focus(),0);}}>{vertaling.taal==='es'?'Editar':vertaling.taal==='en'?'Edit':'Bewerken'}</Button>
+      </div> : <div className="relative">
         <Textarea
           ref={textareaRef}
           value={memoText}
@@ -196,6 +212,7 @@ export const HandoverCard = () => {
             if (timerRef.current) clearTimeout(timerRef.current);
             void saveNow();
             setIsFocused(false);
+            setBronBewerken(false);
           }}
           onKeyDown={(e) => {
             if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
@@ -219,7 +236,7 @@ export const HandoverCard = () => {
             <Trash2 size={16} />
           </button>
         )}
-      </div>
+      </div>}
 
       <div className="flex items-center justify-between min-h-[20px]">
         {latestMemo?.message ? (

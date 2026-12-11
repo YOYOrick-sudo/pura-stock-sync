@@ -589,6 +589,13 @@
       "when": 1797018861998,
       "tag": "0083_handover_memos_afdeling",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1797031444552,
+      "tag": "0084_foodbar_keuken_vertaling_cache",
+      "breakpoints": true
     }
   ]
 }

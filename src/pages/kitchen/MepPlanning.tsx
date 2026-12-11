@@ -1,3 +1,4 @@
+import { KeukenBronTekst } from '@/components/kitchen/KeukenBronTekst';
 import { datumLocale } from '@/i18n/datum';
 import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo, useState } from 'react';
@@ -125,9 +126,9 @@ function MepRij({
       <div className={isMobile ? 'min-w-0 flex-1 basis-24 break-words [overflow-wrap:anywhere]' : 'flex-1 min-w-0'}>
         <div className="flex items-center gap-2 flex-wrap">
           <span className={cn('font-semibold text-foreground', werkview && 'text-lg', klaar && 'line-through')}>
-            {regel.titel}
+            {<KeukenBronTekst kind="planning" id={regel.id} versie={JSON.stringify([regel.titel,regel.handeling,regel.notes,regel.recipe_id])} veld="titel" bron={regel.titel ?? ''} info/>}
           </span>
-          {regel.handeling && <Badge variant="outline" className="text-[11px]">{regel.handeling}</Badge>}
+          {regel.handeling && <Badge variant="outline" className="text-[11px]">{<KeukenBronTekst kind="planning" id={regel.id} versie={JSON.stringify([regel.titel,regel.handeling,regel.notes,regel.recipe_id])} veld="handeling" bron={regel.handeling ?? ''} />}</Badge>}
           <Badge variant="outline" className={cn('text-[11px] border', PRIO_CLASS[regel.prioriteit])}>
             {PRIO_LABEL[regel.prioriteit]}
           </Badge>

@@ -1,0 +1,30 @@
+import { keukenWeergaveTekst, type KeukenVertaalVeld } from '@/lib/keukenVertaalWeergave';
+export type { KeukenVertaalVeld } from '@/lib/keukenVertaalWeergave';
+import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { useTakenApparaat } from '@/hooks/useTakenApparaat';
+import { useUserLocation } from '@/contexts/UserLocationContext';
+import { supabase } from '@/integrations/supabase/client';
+import { isMidslandKeuken } from '@/lib/keukenFases';
+export function useKeukenVertaling(kind:'taak'|'planning'|'overdracht', id:string|undefined, bronVersie: string) {
+  const {userLocation}=useUserLocation(); const modus=useTakenApparaat(); const {i18n}=useTranslation();
+  const taal=i18n.language==='en'?'en':i18n.language==='es'?'es':'nl';
+  const actief=isMidslandKeuken(userLocation,modus);
+  const query=useQuery({
+    queryKey:['keuken-vertaling',userLocation,modus,kind,id,bronVersie,taal],
+    enabled:actief&&!!id&&!!bronVersie,
+    staleTime:30*60*1000, gcTime:60*60*1000, retry:false, refetchOnWindowFocus:false, refetchOnReconnect:false,
+    queryFn:async()=>{
+      const {data,error}=await supabase.functions.invoke('foodbar-keuken-vertalen',{body:{kind,id,taal,locatie:'Midsland',afdeling:'keuken'}});
+      if(error) throw error;
+      if(data?.pending) return {fields:[] as KeukenVertaalVeld[],pending:true};
+      if(!Array.isArray(data?.fields)) throw new Error('translation_contract');
+      return {fields:data.fields as KeukenVertaalVeld[],pending:false};
+    },
+    // Reads the same claim while another iPad owns it; never starts a second inference.
+    refetchInterval:q=>q.state.data?.pending?3000:false,
+  });
+  const fields=actief?query.data?.fields??[]:[];
+  const tekst=(key:string,bron:string)=>keukenWeergaveTekst(fields,key,bron);
+  return {actief,taal,tekst,fields,isLoading:query.isFetching,fout:query.isError};
+}

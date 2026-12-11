@@ -1,3 +1,4 @@
+import { isMidslandKeuken, toegestaneTakenFases, automatischeKeukenFase } from '@/lib/keukenFases';
 import { tx } from '@/i18n/tx';
 import { useState, useEffect, useRef, Fragment, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -990,6 +991,10 @@ export function FohTasks() {
   // Operationele afdeling volgt de zichtbare tab; data-operaties gebruiken deze waarde.
   const activeDepartment: Department = userLocation === 'West' ? visibleTab : (afdelingVoorApparaat(userLocation, midslandModus) as Department);
   const effectiveDept: Department = activeDepartment;
+  const keukenScope = isMidslandKeuken(userLocation, midslandModus);
+  const faseKeuzes = toegestaneTakenFases(userLocation, midslandModus);
+  const vorigeKeukenScope = useRef(keukenScope);
+
 
   // West heeft geen tussenlijst — reset activePhase als die per ongeluk op 'tussen' staat
   useEffect(() => {
@@ -1020,6 +1025,19 @@ export function FohTasks() {
   extraSleutelRef.current = extraCacheKey;
   /** Sleutel waar de huidige dailyTasks-rijen bij horen (voor de optimistische cachewrite). */
   const dagRijenSleutelRef = useRef(takenCacheKey);
+
+  useEffect(() => {
+    if (vorigeKeukenScope.current !== keukenScope) {
+      setIsPhaseManuallySelected(false);
+      vorigeKeukenScope.current = keukenScope;
+    }
+    if (!keukenScope) return;
+    if (mainCategory !== 'dagelijks') setMainCategory('dagelijks');
+    if (activePhase === 'borrel') setActivePhase('open');
+    if (!loading && !isPhaseManuallySelected && dagRijenSleutelRef.current === takenCacheKey) {
+      setActivePhase(automatischeKeukenFase(dailyTasks, getCurrentPhaseByTime()));
+    }
+  }, [keukenScope, mainCategory, activePhase, loading, isPhaseManuallySelected, dailyTasks, takenCacheKey]);
 
   // ===== DAY NAVIGATOR (7 dagen terug + vandaag) =====
   const todayStr = getAmsterdamDateString();
@@ -2586,8 +2604,8 @@ export function FohTasks() {
   })();
 
   const getCurrentTasks = () => {
-    if (mainCategory === 'dagelijks') {
-      return groupedDailyTasks[activePhase];
+    if (keukenScope || mainCategory === 'dagelijks') {
+      return groupedDailyTasks[keukenScope && activePhase === 'borrel' ? 'open' : activePhase];
     } else {
       return sortedExtraTasks;
     }
@@ -2596,8 +2614,8 @@ export function FohTasks() {
   const getCurrentSectionStats = () => {
     let tasks: FohTaskWithEmployee[] = [];
     
-    if (mainCategory === 'dagelijks') {
-      tasks = groupedDailyTasks[activePhase];
+    if (keukenScope || mainCategory === 'dagelijks') {
+      tasks = groupedDailyTasks[keukenScope && activePhase === 'borrel' ? 'open' : activePhase];
     } else {
       tasks = sortedExtraTasks;
     }
@@ -2797,7 +2815,7 @@ export function FohTasks() {
 
               
               {/* Dagelijks phase buttons */}
-              {getPhasesForLocation(userLocation).map((phase) => {
+              {faseKeuzes.map((phase) => {
                 const stats = getDailyListStats(phase);
                 const isActive = mainCategory === 'dagelijks' && activePhase === phase;
                 const labels: Record<PhaseType, string> = isFoodbar
@@ -2861,7 +2879,7 @@ export function FohTasks() {
               })}
               
             {/* Visual separator — verborgen in read-only verleden */}
-            {!isReadOnly && !isMobiel && (
+            {!keukenScope && !isReadOnly && !isMobiel && (
               <div style={{
                 width: '1px',
                 height: '20px',
@@ -2871,7 +2889,7 @@ export function FohTasks() {
             )}
 
               {/* Periodiek button — verborgen in read-only verleden */}
-              {!isReadOnly && (() => {
+              {!keukenScope && !isReadOnly && (() => {
 
                 const completed = extraTasks.filter(t => t.completed).length;
                 const total = extraTasks.length;
