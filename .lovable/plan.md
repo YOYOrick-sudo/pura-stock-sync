@@ -19,8 +19,8 @@ Op dit moment staat het blok "Voor West" (aanvragen van West) boven de eigen MEP
 Wat er nu is: alleen de taken van Bediening hebben een Engelse versie, gevuld door automatisch vertalen. Verder staat alle tekst in de app vast in het Nederlands, verspreid over honderden schermen.
 
 Advies, in drie stappen:
-1. **Een taalknop NL/EN onderin de sidebar**, naast de knoppen voor licht en donker. De keuze wordt per apparaat onthouden, net als de nachtmodus.
-2. **Vaste schermteksten** (knoppen, koppen, meldingen) gaan naar één woordenlijst Nederlands/Engels. Dat vraagt een vertaalbibliotheek (react-i18next). Volgens de afspraak is daar eerst jouw akkoord voor nodig. Het werk gebeurt per module, te beginnen met de keuken (MEP, stickers, recepten), daarna Bediening, enzovoort.
+1. **Een taalknop NL / EN / ES onderin de sidebar**, naast de knoppen voor licht en donker. Nederlands is altijd de voertaal: na 5 minuten zonder aanraken springt het apparaat vanzelf terug naar Nederlands. Zo staat een gedeelde tablet nooit lang in een andere taal.
+2. **Vaste schermteksten** (knoppen, koppen, meldingen) gaan naar één woordenlijst Nederlands/Engels/Spaans. Dat vraagt een vertaalbibliotheek (react-i18next). Volgens de afspraak is daar eerst jouw akkoord voor nodig. Het werk gebeurt per module, te beginnen met de keuken (MEP, stickers, recepten), daarna Bediening, enzovoort.
 3. **Ingevoerde inhoud** (namen van recepten, halffabricaten en gerechten) wordt automatisch vertaald en opgeslagen. Dat gebeurt op dezelfde manier als nu bij de taken: wat je zelf in het Engels typt, wordt nooit overschreven.
 
 Vaste regels:
