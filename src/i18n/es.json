@@ -11,7 +11,10 @@
     "/kassatelling": "Arqueo de caja",
     "/onderhoud": "Mantenimiento",
     "/settings": "Ajustes",
-    "/cijfers": "Cifras"
+    "/cijfers": "Cifras",
+    "/settings/keten": "Cadena de suministro",
+    "/settings/koelwerkbank": "Distribución mesa fría",
+    "/mt-punt": "Puntos MT"
   },
   "groep": {
     "overzicht": "Resumen",

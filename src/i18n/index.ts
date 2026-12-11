@@ -23,4 +23,10 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
+function zetHtmlTaal(taal: string) {
+  if (typeof document !== 'undefined') document.documentElement.lang = taal;
+}
+zetHtmlTaal(i18n.language);
+i18n.on('languageChanged', zetHtmlTaal);
+
 export default i18n;

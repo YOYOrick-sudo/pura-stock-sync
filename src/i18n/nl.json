@@ -11,7 +11,10 @@
     "/kassatelling": "Kassatelling",
     "/onderhoud": "Onderhoud",
     "/settings": "Settings",
-    "/cijfers": "Cijfers"
+    "/cijfers": "Cijfers",
+    "/settings/keten": "Voorraadketen",
+    "/settings/koelwerkbank": "Koelwerkbank indelen",
+    "/mt-punt": "MT-punten"
   },
   "groep": {
     "overzicht": "Overzicht",

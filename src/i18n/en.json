@@ -11,7 +11,10 @@
     "/kassatelling": "Cash count",
     "/onderhoud": "Maintenance",
     "/settings": "Settings",
-    "/cijfers": "Figures"
+    "/cijfers": "Figures",
+    "/settings/keten": "Supply chain",
+    "/settings/koelwerkbank": "Cold counter layout",
+    "/mt-punt": "MT items"
   },
   "groep": {
     "overzicht": "Overview",
