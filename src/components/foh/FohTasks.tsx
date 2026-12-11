@@ -1,4 +1,4 @@
-import { useState, useEffect, Fragment, type ReactNode } from 'react';
+import { useState, useEffect, useRef, Fragment, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -1012,6 +1012,13 @@ export function FohTasks() {
     () => fohEmployeesCache.get(userLocation) ?? [],
   );
   const [loading, setLoading] = useState(() => !fohTakenCache.has(takenCacheKey));
+  // Welke sleutel (vestiging|datum|afdeling) nu getoond wordt. Een laat antwoord voor een
+  // andere sleutel werkt alleen zijn eigen cache bij en raakt de zichtbare lijst niet.
+  const dagSleutelRef = useRef('');
+  const extraSleutelRef = useRef(extraCacheKey);
+  extraSleutelRef.current = extraCacheKey;
+  /** Sleutel waar de huidige dailyTasks-rijen bij horen (voor de optimistische cachewrite). */
+  const dagRijenSleutelRef = useRef(takenCacheKey);
 
   // ===== DAY NAVIGATOR (7 dagen terug + vandaag) =====
   const todayStr = getAmsterdamDateString();
@@ -1497,6 +1504,7 @@ export function FohTasks() {
 
   const fetchDailyTasks = async () => {
     const dateToFetch = selectedDate;
+    const eigenSleutel = `${userLocation}|${dateToFetch}${userLocation === 'West' ? '' : `|${activeDepartment}`}`;
     const isToday = dateToFetch === getAmsterdamDateString();
 
     // Voor vandaag: alleen niet-gearchiveerde taken (huidig gedrag).
@@ -1524,14 +1532,17 @@ export function FohTasks() {
 
     const { data, error } = await query;
 
+    const actueel = dagSleutelRef.current === eigenSleutel;
     if (error) {
       devError('Error fetching daily tasks:', error);
-      setLoading(false);
+      if (actueel) setLoading(false);
       return;
     }
 
     const rijen = (data || []) as FohTaskWithEmployee[];
-    fohTakenCache.set(`${userLocation}|${dateToFetch}${userLocation === 'West' ? '' : `|${activeDepartment}`}`, rijen);
+    fohTakenCache.set(eigenSleutel, rijen);
+    if (!actueel) return; // achterhaald antwoord (andere afdeling/datum/vestiging)
+    dagRijenSleutelRef.current = eigenSleutel;
     setDailyTasks(rijen);
     setLoading(false);
   };
@@ -1539,6 +1550,7 @@ export function FohTasks() {
 
 
   const fetchExtraTasks = async () => {
+    const eigenSleutel = extraCacheKey;
     let query = supabase
       .from('foh_tasks')
       .select('*, foh_employees(*)')
@@ -1557,7 +1569,8 @@ export function FohTasks() {
     }
     
     const rijen = (data || []) as FohTaskWithEmployee[];
-    fohExtraCache.set(extraCacheKey, rijen);
+    fohExtraCache.set(eigenSleutel, rijen);
+    if (extraSleutelRef.current !== eigenSleutel) return; // achterhaald antwoord
     setExtraTasks(rijen);
   };
 
@@ -1649,11 +1662,15 @@ export function FohTasks() {
 
       // 1) Eerst tonen: bekende lijst meteen uit de cache, daarna stil verversen.
       const cacheKey = `${userLocation}|${selectedDate}${userLocation === 'West' ? '' : `|${activeDepartment}`}`;
+      dagSleutelRef.current = cacheKey;
       const bekend = fohTakenCache.get(cacheKey);
+      dagRijenSleutelRef.current = cacheKey;
       if (bekend) {
         setDailyTasks(bekend);
         setLoading(false);
       } else {
+        // Nooit rijen van een andere afdeling/datum laten staan.
+        setDailyTasks([]);
         setLoading(true);
       }
 
@@ -1701,7 +1718,9 @@ export function FohTasks() {
   // zodat terugkeren naar het scherm de actuele stand toont.
   useEffect(() => {
     if (loading) return;
-    fohTakenCache.set(`${userLocation}|${selectedDate}${userLocation === 'West' ? '' : `|${activeDepartment}`}`, dailyTasks);
+    const sleutel = `${userLocation}|${selectedDate}${userLocation === 'West' ? '' : `|${activeDepartment}`}`;
+    if (dagRijenSleutelRef.current !== sleutel) return; // rijen horen bij een andere sleutel
+    fohTakenCache.set(sleutel, dailyTasks);
   }, [dailyTasks, userLocation, selectedDate, loading]);
 
   // Terug uit de achtergrond (iPad-beginscherm): lijst opnieuw ophalen, zodat
