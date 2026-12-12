@@ -69,3 +69,9 @@
 - [ ] Vaste NL/EN/ES-checklistvertalingen zonder runtime AI; PDF-aantallen 32/33/41/41, 27 subtaken en 9 sterren, onafhankelijk afvinken per kant (wacht op checklist-PDF).
 - [x] Gerichte regressies en echte gatewaytest; exacte productieactie gedocumenteerd, geen publicatie.
 - [ ] Productie-edge uitrol en bevestigd versienummer: wacht op apart uitrolakkoord na acceptatie.
+
+## Vervolg Yorick – MEP-taakdetails West en Midsland
+- [ ] Bestaande taakrij → leesbaar detail met statische beginfocus; bewust naar bronbewerking, sluiten/annuleren zonder opslaan.
+- [ ] Datum/tijd, persoon, handeling, prioriteit, notitie en hoeveelheid duidelijk tonen; bestaande afrond-/printacties behouden.
+- [ ] Beide locaties via echte dagroute en overige bestaande detail-ingangen testen; Midsland NL/EN/ES, focus-trap/terugkeer, wijzigen/annuleren/opslaan en staand/liggend/mobiel.
+- [ ] Samenhang eerdere kas-/fasen-/overdracht-/vertaalherstel controleren; geen publicatie, geen Devi-mutaties, checklist-PDF blijft vereist.
