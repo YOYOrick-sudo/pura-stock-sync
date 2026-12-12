@@ -1,5 +1,5 @@
 import { betekenisFouten } from './veiligheid.ts';
-export const PROMPT_VERSIE = 'keuken-v5';
+export const PROMPT_VERSIE = 'keuken-v6';
 export type TekstVeld = { key: string; text: string };
 export type VertaalVeld = { key: string; text: string; onzeker: string[]; veilig: boolean; bron: string };
 export function beschermTekst(text: string, namen: string[]) {

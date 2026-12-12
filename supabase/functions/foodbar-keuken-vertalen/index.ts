@@ -42,7 +42,7 @@ Deno.serve(async req=>{
     if(recipeId) {
       const {data:recipe,error}=await auth.from('recipes').select('name,description,bereiding,allergenen_notitie').eq('id',recipeId).maybeSingle();
       if(error) return json({error:'source_not_accessible'},404);
-      if(recipe) {namen.push(recipe.name);voeg('recipe.name',recipe.name);voeg('recipe.description',recipe.description);voeg('recipe.bereiding',recipe.bereiding);voeg('recipe.allergenen_notitie',recipe.allergenen_notitie);}
+      if(recipe) {if(!/^(ui|uien|melk|pinda|pindas|pinda’s|noten|ei|eieren|soja|sesam|kokosmelk|tahini)$/i.test(recipe.name.trim())) namen.push(recipe.name);voeg('recipe.name',recipe.name);voeg('recipe.description',recipe.description);voeg('recipe.bereiding',recipe.bereiding);voeg('recipe.allergenen_notitie',recipe.allergenen_notitie);}
       const {data:steps,error:se}=await auth.from('recipe_steps').select('id,instruction').eq('recipe_id',recipeId).order('step_number');
       const {data:ingredients,error:ie}=await auth.from('recept_ingredienten').select('id,naam').eq('recept_id',recipeId).order('sort_order');
       if(se||ie) return json({error:'source_not_accessible'},404);
@@ -90,7 +90,7 @@ Deno.serve(async req=>{
       const wacht=e instanceof GatewayError?Math.max(30000, (e.retryAfter??30)*1000):30000;
       await admin.from('foodbar_keuken_vertaling_cache').update({status:'mislukt',veilig_herstel:herstel,opnieuw_na:new Date(Date.now()+wacht).toISOString(),updated_at:new Date().toISOString()}).eq('sleutel',sleutel).eq('status','bezig');
       if(e instanceof GatewayError) console.warn('keuken_vertaling_fout',{code:e.code,outcome:e.outcome,ids:e.ids});
-      else console.warn('keuken_vertaling_fout',{code:'application_error'});
+      else console.warn('keuken_vertaling_fout',{code:e instanceof Error&&['field_count','field_keys','review_contract','review_failed_after_generation','incomplete_model_response','generation_started_outcome_unknown'].includes(e.message)?e.message:'application_error'});
       return herstel?json({pending:true,queued:true},202):json({error:e instanceof GatewayError?e.code:'translation_failed'},503);
     }
   } catch {return json({error:'internal'},500);}
