@@ -57,7 +57,9 @@ Onzekere of geweigerde modeluitkomsten blijven bron; er is geen automatische nie
 - Vaste keukenchecklists gebruiken woordenboeken en opgeslagen Engelse snapshots, nooit runtime AI. Onbekende vaste tekst blijft bron. De volledige PDF-referentie 32/33/41/41, 27 subtaken, 9 sterren en beide kanten is **niet geverifieerd**: checklist-PDF ontbreekt. Geen ontbrekende taakinhoud verzonnen en geen afvinkrecords samengevoegd.
 
 ### Exacte productieactie na apart uitrolakkoord
-1. Accepteer dit concept zodat geregistreerde wijzigingen 0084/0085/0086 meegaan; dit concept heeft eigen data, die niet naar de app meegaat.
+1. Accepteer dit concept zodat geregistreerde wijzigingen 0084/0085/0086/0087 meegaan; dit concept heeft eigen data, die niet naar de app meegaat.
 2. Vanuit precies de geaccepteerde releasecommit: `supabase--deploy_edge_functions` met `{"function_names":["foodbar-keuken-vertalen"]}`. Geen andere functie en geen websitepublicatie.
 3. Controleer de deploymentreceipt op status en werkelijk gerapporteerd functieversienummer; test de gekozen bron en bevestig de bijbehorende releasecommit. Een productieversienummer is nu **niet bevestigd**, want geen productie-uitrol uitgevoerd. De bronversie van dit concept is `keuken-v6`.
 4. Yorick verzorgt websitepublicatie pas na die controle. De frontend toont de bron wanneer de functie ontbreekt.
+
+Laatste toegangsregressie: geërfde clientrechten op kostenlog expliciet ingetrokken met 0087; backendtest cache/claim/kostenlog server-only opnieuw geslaagd.

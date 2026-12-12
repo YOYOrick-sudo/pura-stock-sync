@@ -610,6 +610,13 @@
       "when": 1797033187215,
       "tag": "0086_foodbar_keuken_vertaling_kostenlog",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1797033689928,
+      "tag": "0087_foodbar_keuken_kostenlog_client_revoke",
+      "breakpoints": true
     }
   ]
 }
