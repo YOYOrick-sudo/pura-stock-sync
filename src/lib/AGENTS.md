@@ -1,0 +1,1 @@
+keukenPdfLijsten.ts is the Midsland kitchen checklist source; it reaches the database only via the generated idempotent importeer_midsland_keukenlijsten() migration, because repeat imports must never duplicate or overwrite tasks.

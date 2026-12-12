@@ -39,4 +39,3 @@ Incoming cross-location MEP request cards render below the own MEP and collapse 
 
 Foodbar tasks and handover follow one per-iPad kitchen/service setting (src/lib/takenApparaat.ts, behind the admin code); West unchanged, because the shared account can't tell devices apart.
 Foodbar task/handover text uses useFoodbarTekst and iPad scope takenApparaat helpers, because West stays Dutch and kitchen/FOH rows must never cross.
-Midsland kitchen PDF checklists live in src/lib/keukenPdfLijsten.ts and reach the database only through the generated, idempotent importeer_midsland_keukenlijsten() release migration (bron_sleutel unique per location), because repeated imports must never duplicate or overwrite templates or checked tasks.
