@@ -1,5 +1,9 @@
 import { tx, useTaalVersie } from '@/i18n/tx';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { format, parseISO } from 'date-fns';
+import { datumLocale } from '@/i18n/datum';
+import { KeukenBronTekst } from './KeukenBronTekst';
+import { Pencil, Check } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -25,10 +29,12 @@ const PRIO = [
 
 interface Props {
   taak: MepTaak | null;
+  opener?: HTMLElement | null;
   vestiging: string;
   medewerkers: { id: string; name: string }[];
   onOpenChange: (open: boolean) => void;
   onOpslaan: (taakId: string, patch: Partial<MepTaak>) => Promise<unknown>;
+  onAfronden?: (taak: MepTaak) => void;
 }
 
 function Chip({
@@ -43,7 +49,10 @@ function Chip({
   disabled?: boolean;
 }) {
   return (
-    <button
+    <Button
+      variant="outline"
+      size="touch"
+      aria-pressed={actief}
       type="button"
       disabled={disabled}
       onClick={onClick}
@@ -55,16 +64,18 @@ function Chip({
       )}
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
 export function MepTaakBewerken({
   taak,
+  opener,
   vestiging,
   medewerkers,
   onOpenChange,
   onOpslaan,
+  onAfronden,
 }: Props) {
   useTaalVersie();
   const isWest = vestiging === 'West';
@@ -79,8 +90,12 @@ export function MepTaakBewerken({
   const [deadline, setDeadline] = useState('');
   const [notitie, setNotitie] = useState('');
   const [bezig, setBezig] = useState(false);
+  const [bewerken, setBewerken] = useState(false);
+  const kopRef = useRef<HTMLHeadingElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
+    setBewerken(false);
     if (!taak) return;
     setTitel(taak.titel);
     setDag(taak.taak_datum);
@@ -149,21 +164,74 @@ export function MepTaakBewerken({
     }
   };
 
-  // Buiten het venster tikken, Escape of het kruisje: eerst bewaren, dan sluiten
+  // Only explicit Save writes; every dismissal discards the local draft.
   const handleOpenChange = (open: boolean) => {
     if (open) return;
     if (bezig) return;
-    void opslaan();
+    onOpenChange(false);
   };
+
+  const bronTekst = (veld: string, bron: string) => taak ? (
+    <KeukenBronTekst kind="taak" id={taak.id}
+      versie={JSON.stringify([taak.titel, taak.handeling, taak.notitie, taak.recept_id, taak.updated_at])}
+      veld={veld} bron={bron} info />
+  ) : bron;
 
   return (
     <Dialog open={!!taak} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-[650px] max-h-[90dvh] flex flex-col gap-3 overflow-hidden">
+      <DialogContent className="max-w-[650px] max-h-[90dvh] flex flex-col gap-3 overflow-hidden"
+        aria-describedby={undefined}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          // Safari touch clicks need not focus a button; retain the actual row target.
+          openerRef.current = opener ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+          kopRef.current?.focus({ preventScroll: true });
+        }}
+        onCloseAutoFocus={(event) => {
+          if (openerRef.current?.isConnected) {
+            event.preventDefault();
+            openerRef.current.focus({ preventScroll: true });
+          }
+        }}
+      >
         <DialogHeader>
-          <DialogTitle className="text-left">{taak?.titel}</DialogTitle>
+          <DialogTitle ref={kopRef} tabIndex={-1} className="text-left pr-8 break-words leading-snug">
+            {bewerken ? taak?.titel : taak && bronTekst('titel', taak.titel)}
+          </DialogTitle>
         </DialogHeader>
 
-        <div className="flex-1 min-h-0 overflow-y-auto space-y-4 pr-1">
+        {!bewerken && taak ? (
+          <dl className="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 content-start gap-4 pr-1">
+            <div className="space-y-1">
+              <dt className="text-sm text-muted-foreground">{tx('Op welke dag?')}</dt>
+              <dd className="font-medium">{format(parseISO(taak.taak_datum), 'EEEE d MMMM yyyy', { locale: datumLocale() })}</dd>
+            </div>
+            <div className="space-y-1">
+              <dt className="text-sm text-muted-foreground">{tx('Klaar voor')}</dt>
+              <dd className="font-medium tabular-nums">{taak.deadline?.slice(0, 5) || '—'}</dd>
+            </div>
+            <div className="space-y-1">
+              <dt className="text-sm text-muted-foreground">{tx('Wie doet het?')}</dt>
+              <dd className="font-medium break-words">{medewerkers.find(m => m.id === taak.toegewezen_aan)?.name || (taak.toegewezen_aan ? tx('Onbekend') : tx('Niet toegewezen'))}</dd>
+            </div>
+            <div className="space-y-1">
+              <dt className="text-sm text-muted-foreground">{tx('Prioriteit')}</dt>
+              <dd className="font-medium">{taak.prioriteit === 1 ? tx('Belangrijk') : tx('Normaal')}</dd>
+            </div>
+            <div className="space-y-1 sm:col-span-2">
+              <dt className="text-sm text-muted-foreground">{tx('Wat moet ermee gebeuren?')}</dt>
+              <dd className="font-medium break-words">{taak.handeling ? bronTekst('handeling', taak.handeling) : tx('Geen')}</dd>
+            </div>
+            {(taak.doel_aantal != null || taak.doel_eenheid) && <div className="space-y-1 sm:col-span-2">
+              <dt className="text-sm text-muted-foreground">{tx('Hoeveelheid')}</dt>
+              <dd className="font-medium tabular-nums">{taak.doel_aantal != null ? Number(taak.doel_aantal) : '—'} {taak.doel_eenheid}</dd>
+            </div>}
+            <div className="space-y-1 sm:col-span-2">
+              <dt className="text-sm text-muted-foreground">{tx('Notitie')}</dt>
+              <dd className="whitespace-pre-wrap break-words">{taak.notitie ? bronTekst('notitie', taak.notitie) : '—'}</dd>
+            </div>
+          </dl>
+        ) : <div className="flex-1 min-h-0 overflow-y-auto space-y-4 pr-1">
           <div className="space-y-2">
             <Label htmlFor="mep-titel">{tx('Naam van de taak')}</Label>
             <Input
@@ -294,7 +362,7 @@ export function MepTaakBewerken({
               placeholder={tx('Bijzonderheden voor de keuken')}
             />
           </div>
-        </div>
+        </div>}
 
         <DialogFooter className="shrink-0 gap-2 border-t border-border/60 pt-3 bg-background">
           <Button
@@ -305,9 +373,16 @@ export function MepTaakBewerken({
           >
             {tx('Annuleren')}
           </Button>
-          <Button className="h-12 min-w-[120px]" onClick={opslaan} disabled={bezig}>
+          {bewerken ? <Button className="h-12 min-w-[120px]" onClick={opslaan} disabled={bezig}>
             {bezig ? tx('Opslaan…') : tx('Opslaan')}
-          </Button>
+          </Button> : <>
+            <Button variant="outline" size="touch" onClick={() => setBewerken(true)}>
+              <Pencil className="h-4 w-4" />{tx('Bewerken')}
+            </Button>
+            {taak && taak.status !== 'afgerond' && onAfronden && <Button size="touch" onClick={() => { onOpenChange(false); onAfronden(taak); }}>
+              <Check className="h-4 w-4" />{tx('Afronden')}
+            </Button>}
+          </>}
         </DialogFooter>
       </DialogContent>
     </Dialog>

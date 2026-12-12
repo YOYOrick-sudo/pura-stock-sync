@@ -8,10 +8,10 @@ Basis: gepubliceerde commit `2926b254ebe1c13b0784d258f27c8cadddcaf3a6` (11 decem
 - `0084_foodbar_keuken_vertaling_cache`: server-only RLS-cache, service-role-only atomische claim, vervangen door 0085/0086: maximaal 3 gelijktijdige claims, 600.000 gewogen brontekens/uur en 2.000.000/dag, maximaal 2000 cache-items, 30 dagen retentie. Mislukt/onzeker is geen automatische replay; stale pending wordt als onzeker teruggegeven. Opruiming bij nieuwe claims, geen cron.
 - Bronvelden en receptcontext worden alleen gelezen, minimaal tekstpakket (max 24.000 tekens/60 velden). Cache op inhoud, taal, locatie/afdeling, namen en promptversie. Getallen/eenheden/tijden/productnamen beschermd; structurele controle op aantallen, volgorde, opmaak en ontkenningen, plus modelbetekenischeck. Onzekere afkortingen tonen origineel en waarschuwing. Geen AI-allergiegarantie.
 - Read-only weergave in MEP-dag, week en bestaande planning/per-persoon; receptinhoud opvraagbaar bij gekoppelde taak. Keukenoverdracht heeft vertaalde leesweergave en broneditor; autosave blijft bron opslaan. Afdelingswissel remount alleen de Midsland-overdracht. Bronvergelijking weigert achterhaalde resultaten.
-- Geen geheim in frontend. Geen nieuwe betaalde dienst. Geen wijziging andere edgefuncties, West, labels of printqueues.
+- Geen geheim in frontend. Geen nieuwe betaalde dienst. Geen wijziging andere edgefuncties, labels of printqueues. West krijgt uitsluitend de bestaande MEP-taakdetailverbetering uit het vervolg van 12 december; andere West-modules blijven ongewijzigd.
 
 ## Releaseprocedure (nog niet live uitgevoerd)
-1. Accepteer dit concept: geregistreerde migratie 0084 gaat mee. Voorbeeldgegevens uit dit concept gaan niet mee naar de app.
+1. Accepteer dit concept: geregistreerde migraties 0084–0087 gaan mee. Voorbeeldgegevens uit dit concept gaan niet mee naar de app.
 2. Deploy **alleen `foodbar-keuken-vertalen`** uit dezelfde geaccepteerde commit via de ondersteunde afzonderlijke edgefunctie-uitrol. Controleer receipt/status en versie; geen andere functies deployen.
 3. Publiceer de website uit dezelfde commit. Oude frontend blijft compatibel met de additieve migratie en nieuwe functie; nieuwe frontend toont bron wanneer de functie nog ontbreekt.
 4. Zet de Foodbar-keuken-iPad op Keuken. Controleer drie fases en NL/EN/ES met origineel. Bediening/West gebruiken de nieuwe AI-functie niet.
@@ -63,3 +63,19 @@ Onzekere of geweigerde modeluitkomsten blijven bron; er is geen automatische nie
 4. Yorick verzorgt websitepublicatie pas na die controle. De frontend toont de bron wanneer de functie ontbreekt.
 
 Laatste toegangsregressie: geërfde clientrechten op kostenlog expliciet ingetrokken met 0087; backendtest cache/claim/kostenlog server-only opnieuw geslaagd.
+
+## Vervolg 12 december — bestaande MEP-taakdetails, West én Midsland
+- Alleen `MepTaakBewerken` en de bestaande afrondcallback van `MepDag` veranderen. De echte dagroute en de week→dag-ingang blijven behouden; de aparte Planning/Per-persoon-stroom wordt niet omgebouwd.
+- De taak opent in leesmodus met gelabelde datum, deadline, persoon, handeling, prioriteit, notitie en aanwezige hoeveelheid/eenheid. Alleen lokaal op deze dialoog wordt Radix-openfocus naar de statische taak-kop gezet. Focus-trap blijft actief en de oorspronkelijke taakknop krijgt focus terug bij sluiten.
+- Bewerken toont bronvelden zonder automatisch tekstfocus te geven. Alleen Opslaan schrijft. Annuleren, kruisje, Escape en buitenklik verwerpen de lokale wijziging. Dit vervangt bewust het oude automatisch opslaan bij sluiten: het team moet gewijzigde taken met Opslaan bevestigen.
+- Afronden gebruikt de bestaande `MepAfrondDialog` en bestaande mutaties/labelproducer; geen printercode, queue of andere West-module veranderd. Vertaling blijft read-only, bronbewerking blijft origineel.
+- Drie herkenbare voorbeeldtaken zijn uitsluitend aan deze draft toegevoegd. De werktests bewaren een tijdelijke notitie via de normale UI, lezen haar terug en herstellen daarna de bron via dezelfde UI. Geen Devi-mutaties.
+- Deze aanvulling vereist geen extra migratie of edgefunctie-uitrol. De eerdere 0084–0087 en `foodbar-keuken-vertalen` blijven onderdeel van dezelfde releaseprocedure hierboven; er is niets gepubliceerd.
+- Gerichte release-regressies: 47 Vitest-tests en 4 ontwerpregels geslaagd. De preview meldt build OK.
+- Een Chromium-focuscontrole bewijst dat geen tekstveld bij openen actief is; het zichtbare softwaretoetsenbord op een fysieke iPad/Safari is hiermee niet rechtstreeks getest.
+- Herhaalbare detailtest: `python3 tests/e2e/mep_taakdetails.py` na draft-voorbeeldgegevens en `lovable auth-session --json --create-test-user` met bestaande managerrechten voor beide locaties. Deze test volgt echte taakknoppen, de week→dagroute en de bestaande afrondflow; geen afronding of print wordt uitgevoerd.
+- Voor Safari-achtige touchfocus wordt de daadwerkelijke rij-knop expliciet meegegeven als focus-terugkeerdoel. De test onderdrukt de normale mousedown-focus, zodat focusherstel niet toevallig afhankelijk is van Chromium-knopfocus.
+- De uitgebreide week-voorbeeldlijst toont maximaal vier previews. De nieuwe synthetische `TEST Week recept` krijgt daarom een expliciete voorbeeldvolgorde/prioriteit om het bestaande recept-entrypoint betrouwbaar te testen; geen bestaande taakvolgorde of rechten gewijzigd.
+- De oude stroomtest eiste ten onrechte de door de onafhankelijke review afgewezen tekst “Do not heat”. Deze test controleert nu expliciet de behouden bronverboden “Géén pinda toevoegen. Niet opwarmen.” én dat de afgewezen Engelse combinatie niet wordt getoond. De modelveiligheidscontrole zelf is niet gewijzigd of versoepeld.
+- `mep_taakdetail_vertaling.py`: echte EN/ES-modeltekst in de geopende taakkaart geverifieerd, daarna de exacte Nederlandse bron in de editor. Mobiel en liggend expliciete tekstfocus gecontroleerd. Dit gebruikt echte synthetische gatewayresultaten uit deze draft (EN `Cut 2 onion. Do not add peanuts.`, ES `Corta 2 cebolla. No añadir cacahuete.`), geen gemockte vertaling. Een afzonderlijke huidige functieaanvraag gaf HTTP 200 met `cache:true` en veilige velden.
+- De taakkaart gebruikt nu exact dezelfde vertaalversie als de dagrij, inclusief recept-ID. Zo wordt de al geladen vertaling direct hergebruikt, zonder een tweede wachtrijpositie of extra modeluitvoering. Proeven die dezelfde voorbeeldtaak wijzigen en vertalen worden na elkaar uitgevoerd, omdat gelijktijdig gewijzigde bron terecht als bronterugval kan worden weergegeven.

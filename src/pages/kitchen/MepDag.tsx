@@ -3,7 +3,7 @@ import { useKeukenVertaling } from '@/hooks/useKeukenVertaling';
 import { KeukenVertalingInfo } from '@/components/kitchen/KeukenVertalingInfo';
 import { tx, useTaalVersie } from '@/i18n/tx';
 import { useTranslation } from 'react-i18next';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   DndContext,
   DragEndEvent,
@@ -138,6 +138,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
 
   const [afrondTaak, setAfrondTaak] = useState<MepTaak | null>(null);
   const [bewerkTaak, setBewerkTaak] = useState<MepTaak | null>(null);
+  const bewerkOpenerRef = useRef<HTMLElement | null>(null);
   const [weergave, setWeergave] = useState<'alles' | 'persoon' | 'handeling'>('alles');
   const [batchesOpen, setBatchesOpen] = useState(false);
 
@@ -464,7 +465,10 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
                     weergave={weergave}
                     medewerkers={medewerkers}
                     sleepbaar={sleepbaar && t.status !== 'afgerond'}
-                    onBewerk={setBewerkTaak}
+                    onBewerk={(taak, opener) => {
+                      bewerkOpenerRef.current = opener;
+                      setBewerkTaak(taak);
+                    }}
                     onAfrond={setAfrondTaak}
                     onHeropen={heropen}
                      onVerwijder={verwijder}
@@ -580,10 +584,12 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
 
       <MepTaakBewerken
         taak={bewerkTaak}
+        opener={bewerkOpenerRef.current}
         vestiging={vestiging}
         medewerkers={medewerkers}
         onOpenChange={(v) => !v && setBewerkTaak(null)}
         onOpslaan={(taakId, patch) => bijwerken.mutateAsync({ id: taakId, ...patch })}
+        onAfronden={setAfrondTaak}
       />
 
     </SidebarLayout>
@@ -648,7 +654,7 @@ interface TaakRijProps {
   weergave: 'alles' | 'persoon' | 'handeling';
   medewerkers: { id: string; name: string }[];
   sleepbaar: boolean;
-  onBewerk: (t: MepTaak) => void;
+  onBewerk: (t: MepTaak, opener: HTMLElement) => void;
   onAfrond: (t: MepTaak) => void;
   onHeropen: (t: MepTaak) => void;
   onVerwijder: (t: MepTaak) => void;
@@ -739,7 +745,7 @@ function TaakRij({
       />
       <button
         type="button"
-        onClick={() => onBewerk(t)}
+        onClick={(event) => onBewerk(t, event.currentTarget)}
         className="min-w-0 flex-1 text-left rounded-polar-md -mx-1 px-1 py-1 hover:bg-primary/5 active:bg-primary/10 transition-colors"
       >
         <div className="flex flex-wrap items-center gap-2">

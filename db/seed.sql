@@ -40,3 +40,9 @@ INSERT INTO public.mep_planning(id,location,date,titel,handeling,notes,quantity,
 VALUES('74444444-4444-4444-8444-444444444442','Midsland',(now() AT TIME ZONE 'Europe/Amsterdam')::date,'TEST Receptplanning','Voorbereiden','Géén pinda toevoegen. Koel 2 uur.',1,'72222222-2222-4222-8222-222222222222') ON CONFLICT(id) DO NOTHING;
 INSERT INTO public.mep_taken(id,vestiging,titel,taak_datum,handeling,notitie,doel_aantal,doel_eenheid)
 SELECT ('73333333-3333-4333-8333-'||lpad((500+i)::text,12,'0'))::uuid,'Midsland','TEST Herhaalde MEP',(now() AT TIME ZONE 'Europe/Amsterdam')::date,'Voorbereiden','Géén pinda toevoegen. Koel 2 uur.',i,'stuks' FROM generate_series(1,33) i ON CONFLICT(id) DO NOTHING;
+
+INSERT INTO public.mep_taken(id,vestiging,titel,taak_datum,handeling,notitie,doel_aantal,doel_eenheid,deadline,prioriteit)
+VALUES('73333333-3333-4333-8333-333333333390','West','TEST West taakdetail',(now() AT TIME ZONE 'Europe/Amsterdam')::date,'Voorbereiden','Controleer 2 bakken; geen pinda toevoegen.',2,'bak','14:30',1),
+('73333333-3333-4333-8333-333333333391','Midsland','TEST Taakdetail',(now() AT TIME ZONE 'Europe/Amsterdam')::date,'Voorbereiden','Snijd 2 ui. Géén pinda toevoegen.',0.5,'GN 1/4','14:30',1) ON CONFLICT(id) DO NOTHING;
+INSERT INTO public.mep_taken(id,vestiging,titel,taak_datum,handeling,notitie,doel_aantal,doel_eenheid,recept_id,methode_id,prioriteit,volgorde)
+VALUES('73333333-3333-4333-8333-333333333392','Midsland','TEST Week recept',(now() AT TIME ZONE 'Europe/Amsterdam')::date,'Voorbereiden','Geen pinda toevoegen.',1,'bak','72222222-2222-4222-8222-222222222222','72222222-2222-4222-8222-222222222226',1,-20) ON CONFLICT(id) DO NOTHING;

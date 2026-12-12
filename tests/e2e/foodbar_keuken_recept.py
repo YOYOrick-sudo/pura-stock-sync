@@ -15,8 +15,9 @@ async def main():
   await page.get_by_role('dialog').screenshot(path='/tmp/browser/keuken/recipe-en.png')
   await page.keyboard.press('Escape')
   # Open original task editor by exact current translated name.
-  row=page.locator('li').filter(has=page.get_by_role('button',name='Recipe',exact=True)).first
+  row=page.locator('li').filter(has=page.get_by_role('button',name='Recipe',exact=True)).filter(has_text='14:30').first
   await row.locator('button.text-left').click();await page.wait_for_timeout(500)
+  await page.get_by_role('button',name='Edit',exact=True).click()
   assert await page.locator('#mep-titel').input_value()=='TEST Dressing voorbereiden'
   print('PASS MEP bewerken origineel ondanks EN')
   await page.keyboard.press('Escape')
