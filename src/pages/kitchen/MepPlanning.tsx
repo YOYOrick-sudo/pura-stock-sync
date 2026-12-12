@@ -359,8 +359,8 @@ function MepPlanningPerVestiging({ userLocation }: { userLocation: string }) {
                   }
                 >
                   <Plus className="h-3.5 w-3.5 mr-1.5" />
-                  {c.titel}
-                  {c.handeling ? ` · ${c.handeling}` : ''}
+                  <KeukenBronTekst kind="planning" id={c.id} versie={JSON.stringify([c.titel, c.handeling])} veld="titel" bron={c.titel} />
+                  {c.handeling && <> · <KeukenBronTekst kind="planning" id={c.id} versie={JSON.stringify([c.titel, c.handeling])} veld="handeling" bron={c.handeling} /></>}
                 </Button>
               ))}
             </div>

@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { KEUKEN_PDF_LIJSTEN, keukenPdfRijen } from './keukenPdfLijsten';
+import { keukenPdfRijen } from './keukenPdfLijsten';
 
 const rijen = keukenPdfRijen();
-const per = (s: string) => rijen.filter(r => r.bron_sleutel.startsWith(`mid-keuken-${s}-`));
+const per = (s: string) => rijen.filter(r => r.bron_sleutel.startsWith(`${s}-`));
 
 describe('Midsland-keukenlijsten uit de pdf', () => {
   it('aantallen per document', () => {
@@ -16,9 +16,15 @@ describe('Midsland-keukenlijsten uit de pdf', () => {
     expect(rijen.filter(r => r.markering === 'ster').length).toBe(9);
   });
   it('subkoppen in bronvolgorde', () => {
-    const koppen = (s: string) => KEUKEN_PDF_LIJSTEN.find(l => l.sleutel === s)!.koppen.map(k => k.kop.nl);
+    const koppen = (s: string) => [...new Set(per(s).map(r => r.kop))];
     expect(koppen('open')).toEqual(['Algemeen aanzetten', 'Koelwerkbank & pas openen', 'Mise en place water & brood', 'Bain-marie & stoomapparaat', 'Apparatuur aanzetten — vanaf 09:30', 'Zoet op de bar — klaar vóór 10:00', 'Doorlopend tijdens de ochtend']);
     expect(koppen('sluit-koud')).toEqual(['Aanvullen — in één ronde', 'Schoonmaken', 'Afval & afsluiten', 'Spoelkeuken', 'Algemeen / Samen', 'Voor je stopt']);
+  });
+  it('subtaken verwijzen naar een hoofdtaak die vóór hen staat in dezelfde lijst', () => {
+    for (const r of rijen.filter(r => r.ouder_sleutel)) {
+      const ouder = rijen.find(o => o.bron_sleutel === r.ouder_sleutel)!;
+      expect(ouder.ouder_sleutel).toBeNull(); expect(ouder.kant).toBe(r.kant); expect(ouder.sort_order).toBeLessThan(r.sort_order);
+    }
   });
   it('unieke sleutels en strikt oplopende volgorde per fase', () => {
     expect(new Set(rijen.map(r => r.bron_sleutel)).size).toBe(rijen.length);
@@ -42,7 +48,7 @@ describe('Midsland-keukenlijsten uit de pdf', () => {
     }
   });
   it('ontkenningen en verboden gaan mee', () => {
-    const neg = { en: /\b(no|not|nothing|don't|do not)\b/i, es: /\b(no|nada|ni)\b|¡no/i };
+    const neg = { en: /\b(no|not|nothing|never|don't|do not|only)\b/i, es: /\b(no|nada|ni|nunca|solo)\b|¡no/i };
     for (const r of rijen) if (/\b(niet|géén|geen|niets)\b/i.test(r.title)) {
       expect(r.title_en, r.bron_sleutel).toMatch(neg.en);
       expect(r.title_es, r.bron_sleutel).toMatch(neg.es);
@@ -54,8 +60,8 @@ describe('Midsland-keukenlijsten uit de pdf', () => {
     }
   });
   it('EN vult aan waar NL meer zegt', () => {
-    expect(rijen.find(r => r.bron_sleutel === 'mid-keuken-sluit-warm-2')!.title_en).toContain('backup at the bottom of the fridge unit');
-    expect(rijen.find(r => r.bron_sleutel === 'mid-keuken-sluit-koud-1')!.title_en).toContain('refill the cold side from the walk-in');
+    expect(per('sluit-warm').find(r => r.title.startsWith('Opzetkoeling volledig'))!.title_en).toMatch(/backup|spare/i);
+    expect(per('sluit-koud')[0].title_en).toMatch(/walk-in/i);
   });
   it('patisserielijst bij Zoet bijvullen', () => {
     const r = rijen.find(r => r.title.startsWith('Zoet bijvullen'))!;

@@ -2778,8 +2778,8 @@ export function FohTasks() {
 
                 {arrowBtn(canNext, () => canNext && shift(1), '›', tf('Volgende dag'))}
 
-                {/* NL/EN schakelaar — rechts in de dagregel */}
-                {mainCategory === 'dagelijks' && (
+                {/* NL/EN schakelaar — rechts in de dagregel; Midsland-keuken volgt de globale taal */}
+                {mainCategory === 'dagelijks' && !(userLocation === 'Midsland' && midslandModus === 'keuken') && (
                   <div
                     role="group"
                     aria-label={tx("Taal van de takenlijst")}

@@ -13,6 +13,7 @@ import { WasteCalendarCard } from '@/components/dashboard/WasteCalendarCard';
 import { WasteAlertBanner } from '@/components/dashboard/WasteAlertBanner';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useTakenApparaat } from '@/hooks/useTakenApparaat';
+import { isMidslandKeuken, toegestaneTakenFases } from '@/lib/keukenFases';
 import { useFoodbarTekst } from '@/hooks/useFoodbarTekst';
 import { midslandAfdelingFilter } from '@/lib/takenApparaat';
 import { KaartKop, LijstKaart } from '@/components/pura';
@@ -123,6 +124,9 @@ export default function Dashboard() {
         .eq('archived', false);
       // Foodbar: alleen de afdeling van deze iPad; West telt zoals altijd.
       if (userLocation === 'Midsland') query = query.or(midslandAfdelingFilter(takenApparaat));
+      if (isMidslandKeuken(userLocation, takenApparaat)) {
+        query = query.in('phase', toegestaneTakenFases(userLocation, takenApparaat));
+      }
       const { data } = await query;
       return data?.length || 0;
     },

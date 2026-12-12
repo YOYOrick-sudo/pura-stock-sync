@@ -1,3 +1,6 @@
+import { isMidslandKeuken } from '@/lib/keukenFases';
+import { useTakenApparaat } from '@/hooks/useTakenApparaat';
+import { KeukenBronTekst } from '@/components/kitchen/KeukenBronTekst';
 import { KeukenReceptInMep } from '@/components/kitchen/KeukenReceptInMep';
 import { useKeukenVertaling } from '@/hooks/useKeukenVertaling';
 import { KeukenVertalingInfo } from '@/components/kitchen/KeukenVertalingInfo';
@@ -96,6 +99,8 @@ export default function MepDag() {
 
 function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
   useTaalVersie();
+  const modus = useTakenApparaat();
+  const keuken = isMidslandKeuken(vestiging, modus);
   const isWest = vestiging === 'West';
   const { t: vt } = useTranslation(undefined, { lng: isWest ? 'nl' : undefined });
   const locale = isWest ? nl : datumLocale();
@@ -481,7 +486,11 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
                   <DagBlok
                     key={g.key}
                     id={`blok-${g.key}`}
-                    naam={g.naam}
+                    naam={keuken && g.key === 'telaat' ? tx('Te laat') : weergave === 'handeling' && g.key !== 'telaat' && g.rijen[0]?.handeling ? (
+                      <KeukenBronTekst kind="taak" id={g.rijen[0].id} versie={JSON.stringify([g.rijen[0].titel,g.rijen[0].handeling,g.rijen[0].notitie,g.rijen[0].recept_id,g.rijen[0].updated_at])} veld="handeling" bron={g.naam} />
+                    ) : keuken && g.key === 'iedereen' && weergave === 'persoon' ? vt('mep.iedereen')
+                      : keuken && weergave === 'handeling' && !g.rijen[0]?.handeling ? vt('mep.geenHandeling')
+                      : keuken && g.key === 'telaat' ? tx('Te laat') : g.naam}
                     rood={g.rood}
                     stand={`${klaarRijen.length}/${g.rijen.length}`}
                     dropbaar={weergave === 'persoon' || (sleepbaar && !!g.doelDatum)}
@@ -609,7 +618,7 @@ function DagBlok({
   acties?: React.ReactNode;
   hint?: string;
   id: string;
-  naam: string;
+  naam: React.ReactNode;
   rood?: boolean;
   stand: string;
   dropbaar: boolean;

@@ -28,6 +28,7 @@ import { VestigingToggles } from '@/components/kitchen/VestigingKoppeling';
 import { useVestigingKoppelingen } from '@/hooks/useVestigingKoppeling';
 import { useRole } from '@/hooks/useRole';
 import { Sectiekop } from '@/components/pura/canoniek';
+import { useKeukenVertaling } from '@/hooks/useKeukenVertaling';
 import { toonNaam } from '@/lib/receptCategorieen';
 
 const LEEG = new Set<string>();
@@ -55,6 +56,7 @@ export default function RecipeDetail() {
   const { data: allergenen } = useReceptAllergenen(id);
   const { data: koppelingen } = useVestigingKoppelingen('recept');
   const { isManager } = useRole();
+  const vertaling = useKeukenVertaling('recept', data?.recipe.id, JSON.stringify([data?.recipe.name, data?.recipe.bereiding, data?.ingredients]));
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
   const [printAantal, setPrintAantal] = useState(1);
@@ -101,7 +103,7 @@ export default function RecipeDetail() {
 
         <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0 space-y-2">
-            <p className="text-xl font-semibold text-foreground">{toonNaam(recipe.name)}</p>
+            <p className="text-xl font-semibold text-foreground">{toonNaam(vertaling.tekst('recipe.name', recipe.name))}</p>
             <div className="flex flex-wrap gap-2">
               {recipe.category && <Badge variant="secondary">{categorieLabel(recipe.category)}</Badge>}
               <Badge variant="outline">{recipe.type === 'halffabricaat' ? tx('Halffabricaat') : tx('Recept')}</Badge>
@@ -170,7 +172,7 @@ export default function RecipeDetail() {
                     const qty = [ing.hoeveelheid, ing.eenheid].filter((v) => v && v.toString().trim().length > 0).join(' ').trim();
                     return (
                       <li key={ing.id} className="flex min-h-12 items-center justify-between gap-2 border-b border-border px-4 py-2 last:border-b-0 lg:px-6">
-                        <span className="text-sm text-foreground">{ing.naam}</span>
+                        <span className="text-sm text-foreground">{vertaling.tekst(`ingredient.${ing.id}`, ing.naam)}</span>
                         <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{qty || '—'}</span>
                       </li>
                     );
@@ -182,7 +184,7 @@ export default function RecipeDetail() {
             <Card>
               <Sectiekop titel={tx('Bereiding')} />
               {recipe.bereiding ? (
-                <p className="whitespace-pre-wrap px-4 py-2 text-sm text-foreground lg:px-6">{recipe.bereiding}</p>
+                <p className="whitespace-pre-wrap px-4 py-2 text-sm text-foreground lg:px-6">{vertaling.tekst('recipe.bereiding', recipe.bereiding)}</p>
               ) : (
                 <p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">{tx('Geen bereiding.')}</p>
               )}
@@ -214,7 +216,7 @@ export default function RecipeDetail() {
                     onbekend={allergenen?.onbekende_ingredienten ?? 0}
                   />
                   {allergenen?.allergenen_notitie && (
-                    <p className="text-xs text-muted-foreground">{allergenen.allergenen_notitie}</p>
+                    <p className="text-xs text-muted-foreground">{vertaling.tekst('recipe.allergenen_notitie', allergenen.allergenen_notitie)}</p>
                   )}
                 </div>
               </Kenmerk>

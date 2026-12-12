@@ -525,20 +525,21 @@ export function useMepSuggesties(location: string, datum: string, huidigeRegels:
       const sinds = ymd(addDays(dag, -28));
       const { data, error } = await supabase
         .from('mep_planning')
-        .select('titel, handeling, recipe_id, quantity, eenheid, prioriteit, date')
+        .select('id, titel, handeling, recipe_id, quantity, eenheid, prioriteit, date')
         .eq('location', location)
         .gte('date', sinds)
         .lt('date', datum)
         .limit(500);
       if (error) throw error;
       const zelfdeWeekdag = (data ?? []).filter((r) => parseISO(r.date).getDay() === dag.getDay());
-      const map = new Map<string, { titel: string; handeling: string | null; quantity: number | null; eenheid: string | null; prioriteit: number; aantal: number }>();
+      const map = new Map<string, { id: string; titel: string; handeling: string | null; quantity: number | null; eenheid: string | null; prioriteit: number; aantal: number }>();
       for (const r of zelfdeWeekdag) {
         const key = `${r.titel.toLowerCase()}|${r.handeling ?? ''}`;
         const bestaand = map.get(key);
         if (bestaand) bestaand.aantal += 1;
         else
           map.set(key, {
+            id: r.id,
             titel: r.titel,
             handeling: r.handeling,
             quantity: r.quantity,

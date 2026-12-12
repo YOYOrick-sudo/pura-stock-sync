@@ -1,3 +1,4 @@
+import { behoudtBeperkingen } from './keukenBetekenis.ts';
 import { betekenisFouten } from './veiligheid.ts';
 export const PROMPT_VERSIE = 'keuken-v6';
 export type TekstVeld = { key: string; text: string };
@@ -19,6 +20,7 @@ export function herstelTekst(text:string,bron:string,tokens:string[]):string|nul
  if(JSON.stringify(getallen(out))!==JSON.stringify(getallen(bron))) return null;
  const opmaak=(t:string)=>t.split('\n').map(l=>l.match(/^(\s*(?:[-*•]\s*)?)/)?.[0]??'');
  if(JSON.stringify(opmaak(out))!==JSON.stringify(opmaak(bron))) return null;
+ if(!behoudtBeperkingen(bron,out)) return null;
  return betekenisFouten(bron,out).length?null:out;
 }
 export function vertalingSleutelInvoer(velden:TekstVeld[],taal:string) {

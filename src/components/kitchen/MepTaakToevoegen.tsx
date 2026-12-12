@@ -249,9 +249,9 @@ export function MepTaakToevoegen({
               className="w-full text-left px-4 py-3 min-h-[56px] transition-colors hover:bg-primary/5 active:bg-primary/10 disabled:opacity-50"
             >
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[15px] font-medium">{o.recept_naam}</span>
+                <span className="text-[15px] font-medium"><KeukenBronTekst kind="receptoptie" id={o.recept_id} versie={o.recept_naam + o.type} veld="recipe.name" bron={o.recept_naam} /></span>
                 <Badge variant="secondary" className="font-normal shrink-0">
-                  {o.heeft_methode ? o.type : tx('recept')}
+                  {o.methode_id ? <KeukenBronTekst kind="receptoptie" id={o.recept_id} versie={o.recept_naam + o.type} veld={`method.${o.methode_id}.type`} bron={o.type} /> : tx('recept')}
                 </Badge>
               </div>
               {o.heeft_methode && (
@@ -378,7 +378,7 @@ export function MepTaakToevoegen({
                         : 'border-border/60 bg-card hover:bg-primary/5 active:bg-primary/10',
                     )}
                   >
-                    {h.naam}
+                    <KeukenBronTekst kind="handeling" id={h.id} versie={h.naam} veld="naam" bron={h.naam} />
                   </button>
                 ))}
               </div>

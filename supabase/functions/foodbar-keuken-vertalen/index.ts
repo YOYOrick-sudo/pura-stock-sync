@@ -5,7 +5,7 @@ import { GatewayError } from 'npm:@lovable.dev/ai-gateway@0.2.1';
 import { z } from 'npm:zod@3';
 import { vertaalMetModel } from './model.ts';
 import { vertalingSleutelInvoer, veiligTijdelijkHerstel, type TekstVeld } from './logica.ts';
-const Body=z.object({ kind:z.enum(['taak','planning','overdracht']), id:z.string().uuid(), taal:z.enum(['nl','en','es']), locatie:z.literal('Midsland'), afdeling:z.literal('keuken') }).strict();
+const Body=z.object({ kind:z.enum(['taak','planning','overdracht','recept','receptoptie','interne-regel','interne-aanvraag','interne-artikel','handeling']), id:z.string().uuid(), taal:z.enum(['nl','en','es']), locatie:z.literal('Midsland'), afdeling:z.literal('keuken') }).strict();
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json','Cache-Control':'no-store'}});
 Deno.serve(async req=>{
   if(req.method==='OPTIONS') return new Response('ok',{headers:corsHeaders});
@@ -34,12 +34,37 @@ Deno.serve(async req=>{
       const {data,error}=await auth.from('mep_taken').select('titel,handeling,notitie,recept_id,methode_id').eq('id',id).eq('vestiging','Midsland').maybeSingle();
       if(error||!data) return json({error:'source_not_accessible'},404);
       voeg('titel',data.titel);voeg('handeling',data.handeling);voeg('notitie',data.notitie);recipeId=data.recept_id;methodeId=data.methode_id;
-    } else {
+    } else if(kind==='planning') {
       const {data,error}=await auth.from('mep_planning').select('titel,handeling,notes,recipe_id').eq('id',id).eq('location','Midsland').maybeSingle();
       if(error||!data) return json({error:'source_not_accessible'},404);
       voeg('titel',data.titel);voeg('handeling',data.handeling);voeg('notes',data.notes);recipeId=data.recipe_id;
+    } else if(kind==='recept'||kind==='receptoptie') {
+      const {data,error}=await auth.from('recept_locaties').select('recept_id').eq('recept_id',id).eq('vestiging','Midsland').eq('is_actief',true).maybeSingle();
+      if(error||!data) return json({error:'source_not_accessible'},404);
+      recipeId=id;
+    } else if(kind==='handeling') {
+      const {data,error}=await auth.from('mep_handelingen').select('naam').eq('id',id).eq('vestiging','Midsland').eq('actief',true).maybeSingle();
+      if(error||!data) return json({error:'source_not_accessible'},404);
+      voeg('naam',data.naam);
+    } else {
+      // Exactly the caller-scoped MEP projections used on the Midsland iPad.
+      const resultaat=kind==='interne-regel'
+        ? await auth.rpc('interne_mep_lijst',{p_vestiging:'Midsland'})
+        : kind==='interne-aanvraag'
+          ? await auth.rpc('interne_v2_lezen',{p_vestiging:'Midsland',p_kant:'mep'})
+          : await auth.rpc('interne_v2_producten_lijst',{p_vestiging:'Midsland'});
+      const idVeld=kind==='interne-regel'?'bestelling_id':kind==='interne-artikel'?'product_id':'id';
+      const bron=Array.isArray(resultaat.data)&&resultaat.data.find((rij:Record<string,unknown>)=>rij[idVeld]===id);
+      if(resultaat.error||!bron) return json({error:'source_not_accessible'},404);
+      voeg('naam',bron.naam||bron.vrije_naam);voeg('vrije_naam',bron.vrije_naam);voeg('notitie',bron.notitie);
     }
-    if(recipeId) {
+    if(recipeId&&kind==='receptoptie') {
+      const {data:recipe,error}=await auth.from('recipes').select('name').eq('id',recipeId).maybeSingle();
+      const {data:methodes,error:me}=await auth.from('halffabricaat_methodes').select('id,type').eq('recept_id',recipeId).order('sort_order');
+      if(error||me) return json({error:'source_not_accessible'},404);
+      if(recipe) voeg('recipe.name',recipe.name);
+      for(const m of methodes??[]) voeg(`method.${m.id}.type`,m.type);
+    } else if(recipeId) {
       const {data:recipe,error}=await auth.from('recipes').select('name,description,bereiding,allergenen_notitie').eq('id',recipeId).maybeSingle();
       if(error) return json({error:'source_not_accessible'},404);
       if(recipe) {if(!/^(ui|uien|melk|pinda|pindas|pinda’s|noten|ei|eieren|soja|sesam|kokosmelk|tahini)$/i.test(recipe.name.trim())) namen.push(recipe.name);voeg('recipe.name',recipe.name);voeg('recipe.description',recipe.description);voeg('recipe.bereiding',recipe.bereiding);voeg('recipe.allergenen_notitie',recipe.allergenen_notitie);}
@@ -49,7 +74,7 @@ Deno.serve(async req=>{
       for(const step of steps??[]) voeg(`step.${step.id}`,step.instruction);
       for(const ingredient of ingredients??[]) voeg(`ingredient.${ingredient.id}`,ingredient.naam);
     }
-    if(kind==='planning'&&recipeId) {
+    if((kind==='planning'||kind==='recept')&&recipeId) {
       const {data,error}=await auth.from('halffabricaat_methodes').select('id,instructie,type').eq('recept_id',recipeId).order('sort_order');
       if(error) return json({error:'source_not_accessible'},404);
       for(const m of data??[]) {voeg(`method.${m.id}.instructie`,m.instructie);voeg(`method.${m.id}.type`,m.type);}

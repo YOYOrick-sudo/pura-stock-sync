@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { inKeukenVertaalQueue } from '@/lib/keukenVertaalQueue';
-import { keukenWeergaveTekst, type KeukenVertaalVeld } from '@/lib/keukenVertaalWeergave';
+import { keukenWeergaveTekst, type KeukenVertaalVeld, type KeukenBronSoort } from '@/lib/keukenVertaalWeergave';
 export type { KeukenVertaalVeld } from '@/lib/keukenVertaalWeergave';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +8,7 @@ import { useTakenApparaat } from '@/hooks/useTakenApparaat';
 import { useUserLocation } from '@/contexts/UserLocationContext';
 import { supabase } from '@/integrations/supabase/client';
 import { isMidslandKeuken } from '@/lib/keukenFases';
-export function useKeukenVertaling(kind:'taak'|'planning'|'overdracht', id:string|undefined, bronVersie: string) {
+export function useKeukenVertaling(kind:KeukenBronSoort, id:string|undefined, bronVersie: string) {
   const {userLocation}=useUserLocation(); const modus=useTakenApparaat(); const {i18n}=useTranslation();
   const taal=i18n.language==='en'?'en':i18n.language==='es'?'es':'nl';
   const actief=isMidslandKeuken(userLocation,modus);

@@ -1,3 +1,7 @@
+import { useTranslation } from 'react-i18next';
+import { useTakenApparaat } from '@/hooks/useTakenApparaat';
+import { isMidslandKeuken } from '@/lib/keukenFases';
+import { KeukenBronTekst, KeukenBronOptie } from './KeukenBronTekst';
 import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { MepInklapKop, useAutoInklap } from '@/components/kitchen/MepInklapKop';
@@ -41,6 +45,8 @@ export function MepVoorWestV2Kaart({
   useTaalVersie();
   const open = mepRegels(regels, gekozenDag);
   const isWest = vestiging === 'West';
+  const modusIpad = useTakenApparaat();
+  const { t } = useTranslation(undefined, { lng: isMidslandKeuken(vestiging, modusIpad) ? undefined : 'nl' });
   const inklap = useAutoInklap(`mep-v2:${vestiging ?? ''}`, open.length, !isWest);
   const afgerond = regels.filter((r) => !open.some((o) => o.id === r.id));
   const nieuw = open.filter((r) => statusWeergave(r, vandaag).nieuw).length;
@@ -91,18 +97,16 @@ export function MepVoorWestV2Kaart({
           return (
             <div key={a.id} className="space-y-2 px-4 py-3 lg:px-6">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="min-w-0 break-words font-medium text-foreground">{a.naam}</span>
+                <span className="min-w-0 break-words font-medium text-foreground"><KeukenBronTekst kind="interne-aanvraag" id={a.id} versie={JSON.stringify([a.naam, a.vrije_naam, a.notitie])} veld="naam" bron={a.naam} /></span>
                 <StatusBadge tone={status.toon}>{status.label}</StatusBadge>
                 {status.nieuw && <StatusBadge tone="brand">{tx('Nieuw')}</StatusBadge>}
                 {status.verstreken && <StatusBadge tone="warning">{tx('Levermoment verstreken')}</StatusBadge>}
               </div>
               <p className="text-sm text-muted-foreground">
-                {[
-                  aantalRegel(a),
-                  a.vrije_naam && a.product_id ? `aangevraagd als ${a.vrije_naam}` : '',
-                  a.gewenste_leverdag ? `gewenst ${leverdagTekst(a.gewenste_leverdag)}` : '',
-                  a.verwachte_leverdag ? `verwacht ${leverdagTekst(a.verwachte_leverdag)}` : '',
-                ].filter(Boolean).join(' · ')}
+                {aantalRegel(a)}
+                {a.vrije_naam && a.product_id && <> · {t('mep.aangevraagdAls')} <KeukenBronTekst kind="interne-aanvraag" id={a.id} versie={JSON.stringify([a.naam, a.vrije_naam, a.notitie])} veld="vrije_naam" bron={a.vrije_naam} /></>}
+                {a.gewenste_leverdag && ` · ${t('mep.gewenst')} ${leverdagTekst(a.gewenste_leverdag)}`}
+                {a.verwachte_leverdag && ` · ${t('mep.verwacht')} ${leverdagTekst(a.verwachte_leverdag)}`}
               </p>
               <div className="flex flex-wrap gap-2">
                 {geblokkeerd ? (
@@ -137,7 +141,7 @@ export function MepVoorWestV2Kaart({
                   ) : (
                     <>
                       <select value={productId} onChange={(e) => setProductId(e.target.value)} aria-label={tx('Artikel voor {{v0}}', { v0: a.naam })} className="h-11 min-w-[12rem] flex-1 rounded-polar-lg border border-input bg-background px-2 text-base">
-                        {producten.map((p) => <option key={p.id} value={p.id}>{p.naam}</option>)}
+                        {producten.map((p) => <KeukenBronOptie key={p.id} value={p.id} kind="interne-artikel" id={p.id} versie={p.naam} veld="naam" bron={p.naam} />)}
                       </select>
                       <Button type="button" size="touch" aria-label={tx('Bevestig koppeling {{v0}}', { v0: a.naam })} disabled={bezig || !productId} onClick={async () => {
                         try {
@@ -204,7 +208,7 @@ export function MepVoorWestV2Kaart({
           <div className="divide-y divide-border border-t border-border">
             {afgerond.map((a) => (
               <div key={a.id} className="px-4 py-3 lg:px-6">
-                <p className="font-medium text-foreground">{a.naam}</p>
+                <p className="font-medium text-foreground"><KeukenBronTekst kind="interne-aanvraag" id={a.id} versie={JSON.stringify([a.naam, a.vrije_naam, a.notitie])} veld="naam" bron={a.naam} /></p>
                 <p className="text-sm text-muted-foreground">{aantalRegel(a)}</p>
               </div>
             ))}

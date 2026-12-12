@@ -29,6 +29,11 @@
     "opnieuw": "Try again"
   },
   "mep": {
+    "iedereen": "Everyone",
+    "geenHandeling": "No action",
+    "aangevraagdAls": "requested as",
+    "gewenst": "requested",
+    "verwacht": "expected",
     "alleTaken": "All tasks",
     "perPersoon": "Per person",
     "perHandeling": "Per action",

@@ -29,6 +29,11 @@
     "opnieuw": "Intentar de nuevo"
   },
   "mep": {
+    "iedereen": "Todo el equipo",
+    "geenHandeling": "Sin acción",
+    "aangevraagdAls": "solicitado como",
+    "gewenst": "solicitado",
+    "verwacht": "previsto",
     "alleTaken": "Todas las tareas",
     "perPersoon": "Por persona",
     "perHandeling": "Por acción",

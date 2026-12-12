@@ -1,3 +1,4 @@
+import { KeukenBronTekst } from './KeukenBronTekst';
 import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
 import { Card } from '@/components/ui/card';
@@ -138,7 +139,7 @@ export function MethodesKaart({ receptId, kanBeheren = true }: Props) {
             <li key={m.id} className="flex min-h-12 items-center gap-2 border-b border-border px-4 py-2 last:border-b-0 lg:px-6">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-medium text-foreground">{m.type}</span>
+                  <span className="text-sm font-medium text-foreground"><KeukenBronTekst kind="recept" id={receptId} versie={JSON.stringify(methodes)} veld={`method.${m.id}.type`} bron={m.type} /></span>
                   <Badge variant="secondary">
                     1 {m.visuele_eenheid} = {Number(m.output_hoeveelheid)} {m.output_eenheid}
                   </Badge>
@@ -155,7 +156,7 @@ export function MethodesKaart({ receptId, kanBeheren = true }: Props) {
                   )}
                 </div>
                 {m.instructie && (
-                  <p className="text-sm text-muted-foreground whitespace-pre-wrap">{m.instructie}</p>
+                  <p className="text-sm text-muted-foreground whitespace-pre-wrap"><KeukenBronTekst kind="recept" id={receptId} versie={JSON.stringify(methodes)} veld={`method.${m.id}.instructie`} bron={m.instructie} /></p>
                 )}
               </div>
               {kanBeheren && (

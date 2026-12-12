@@ -1,3 +1,4 @@
+import { KeukenBronTekst } from './KeukenBronTekst';
 import { tx, useTaalVersie } from '@/i18n/tx';
 import { useRef, useState, type ReactNode } from 'react';
 import { MepInklapKop, useAutoInklap } from '@/components/kitchen/MepInklapKop';
@@ -29,11 +30,11 @@ function MepRij({ r, actie }: { r: InterneMepRegel; actie?: ReactNode }) {
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="break-words font-medium text-foreground">{r.naam}</span>
+            <span className="break-words font-medium text-foreground"><KeukenBronTekst kind="interne-regel" id={r.bestelling_id} versie={JSON.stringify([r.naam, r.notitie])} veld="naam" bron={r.naam} /></span>
             {r.te_laat && <StatusBadge tone="warning">{tx('te laat')}</StatusBadge>}
           </div>
           <p className="text-sm text-muted-foreground">{regelTekst(r)}</p>
-          {r.notitie && <p className="text-xs text-muted-foreground">{r.notitie}</p>}
+          {r.notitie && <p className="text-xs text-muted-foreground"><KeukenBronTekst kind="interne-regel" id={r.bestelling_id} versie={JSON.stringify([r.naam, r.notitie])} veld="notitie" bron={r.notitie} /></p>}
         </div>
         {actie}
       </div>

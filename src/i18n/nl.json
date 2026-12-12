@@ -29,6 +29,11 @@
     "opnieuw": "Opnieuw proberen"
   },
   "mep": {
+    "iedereen": "Iedereen",
+    "geenHandeling": "Geen handeling",
+    "aangevraagdAls": "aangevraagd als",
+    "gewenst": "gewenst",
+    "verwacht": "verwacht",
     "alleTaken": "Alle taken",
     "perPersoon": "Per persoon",
     "perHandeling": "Per handeling",
