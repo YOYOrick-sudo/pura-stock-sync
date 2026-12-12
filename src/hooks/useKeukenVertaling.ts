@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { inKeukenVertaalQueue } from '@/lib/keukenVertaalQueue';
 import { keukenWeergaveTekst, type KeukenVertaalVeld } from '@/lib/keukenVertaalWeergave';
 export type { KeukenVertaalVeld } from '@/lib/keukenVertaalWeergave';
 import { useQuery } from '@tanstack/react-query';
@@ -10,19 +12,24 @@ export function useKeukenVertaling(kind:'taak'|'planning'|'overdracht', id:strin
   const {userLocation}=useUserLocation(); const modus=useTakenApparaat(); const {i18n}=useTranslation();
   const taal=i18n.language==='en'?'en':i18n.language==='es'?'es':'nl';
   const actief=isMidslandKeuken(userLocation,modus);
+  const huidig=useRef({actief,taal,bronVersie});huidig.current={actief,taal,bronVersie};
+  const begonnen=useRef({sleutel:'',tijd:Date.now()});
+  const wachtSleutel=JSON.stringify([userLocation,modus,kind,id,bronVersie,taal]);
+  if(begonnen.current.sleutel!==wachtSleutel) begonnen.current={sleutel:wachtSleutel,tijd:Date.now()};
   const query=useQuery({
     queryKey:['keuken-vertaling',userLocation,modus,kind,id,bronVersie,taal],
     enabled:actief&&!!id&&!!bronVersie,
     staleTime:30*60*1000, gcTime:60*60*1000, retry:false, refetchOnWindowFocus:false, refetchOnReconnect:false,
-    queryFn:async()=>{
+    queryFn:async()=>inKeukenVertaalQueue(async()=>{
+      if(!huidig.current.actief||huidig.current.taal!==taal||huidig.current.bronVersie!==bronVersie) return {fields:[] as KeukenVertaalVeld[],pending:false};
       const {data,error}=await supabase.functions.invoke('foodbar-keuken-vertalen',{body:{kind,id,taal,locatie:'Midsland',afdeling:'keuken'}});
       if(error) throw error;
       if(data?.pending) return {fields:[] as KeukenVertaalVeld[],pending:true};
       if(!Array.isArray(data?.fields)) throw new Error('translation_contract');
       return {fields:data.fields as KeukenVertaalVeld[],pending:false};
-    },
+    }),
     // Reads the same claim while another iPad owns it; never starts a second inference.
-    refetchInterval:q=>q.state.data?.pending?3000:false,
+    refetchInterval:q=>q.state.data?.pending&&Date.now()-begonnen.current.tijd<15*60_000?15000:false,
   });
   const fields=actief?query.data?.fields??[]:[];
   const tekst=(key:string,bron:string)=>keukenWeergaveTekst(fields,key,bron);

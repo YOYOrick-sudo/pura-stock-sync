@@ -1,3 +1,6 @@
+import { KeukenReceptInMep } from '@/components/kitchen/KeukenReceptInMep';
+import { useTakenApparaat } from '@/hooks/useTakenApparaat';
+import { isMidslandKeuken } from '@/lib/keukenFases';
 import { KeukenBronTekst } from '@/components/kitchen/KeukenBronTekst';
 import { datumLocale } from '@/i18n/datum';
 import { tx, useTaalVersie } from '@/i18n/tx';
@@ -28,6 +31,7 @@ export default function MepWeek() {
   const navigate = useNavigate();
   const { userLocation } = useUserLocation();
   const vestiging = userLocation ?? '';
+  const keukenScope=isMidslandKeuken(userLocation,useTakenApparaat());
   const [weekOffset, setWeekOffset] = useState(0);
 
   const start = useMemo(
@@ -150,6 +154,7 @@ export default function MepWeek() {
                           >
                             <KeukenBronTekst kind="taak" id={t.id} versie={JSON.stringify([t.titel,t.handeling,t.notitie,t.updated_at])} veld="titel" bron={t.titel}/>
                           </span>
+                          {keukenScope&&t.recept_id&&<span onClick={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}><KeukenReceptInMep taakId={t.id} receptId={t.recept_id} methodeId={t.methode_id}/></span>}
                           {t.prioriteit === 1 && t.status !== 'afgerond' && (
                             <Badge
                               variant="outline"

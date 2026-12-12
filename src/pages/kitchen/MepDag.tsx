@@ -800,7 +800,7 @@ function TaakRij({
 
       {vertaling.actief && <div className="flex flex-col items-center justify-center">
         <KeukenVertalingInfo bron={[t.titel,t.handeling,t.notitie].filter(Boolean).join('\n')} fields={vertaling.fields} fout={vertaling.fout}/>
-        {t.recept_id && <KeukenReceptInMep taakId={t.id} receptId={t.recept_id}/>}
+        {t.recept_id && <KeukenReceptInMep taakId={t.id} receptId={t.recept_id} methodeId={t.methode_id}/>}
       </div>}
 
       {isKlaar ? (

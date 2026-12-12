@@ -1,3 +1,4 @@
+import { keukenChecklistTekst } from '@/lib/keukenChecklist';
 import { isMidslandKeuken, toegestaneTakenFases, automatischeKeukenFase } from '@/lib/keukenFases';
 import { tx } from '@/i18n/tx';
 import { useState, useEffect, useRef, Fragment, type ReactNode } from 'react';
@@ -165,7 +166,7 @@ function CategoryPicker({ value, onChange, options, allowCreate = true, triggerS
 // ===== SORTABLE TASK ITEM COMPONENT =====
 interface SortableTaskItemProps {
   task: FohTaskWithEmployee;
-  language?: 'nl' | 'en';
+  language?: 'nl' | 'en' | 'es';
   isEditMode: boolean;
   onTitleChange: (id: string, title: string) => void;
   onDescriptionChange?: (id: string, description: string) => void;
@@ -195,12 +196,8 @@ function SortableTaskItem({ task, language = 'nl', isEditMode, onTitleChange, on
   const [isEditingDescription, setIsEditingDescription] = useState(false);
   const [descriptionValue, setDescriptionValue] = useState(task.description || '');
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const visibleTitle = language === 'en'
-    ? task.title_en?.trim() || task.title
-    : task.title;
-  const visibleDescription = language === 'en'
-    ? task.description_en?.trim() || task.description
-    : task.description;
+  const visibleTitle = keukenChecklistTekst(task.title,language,task.title_en);
+  const visibleDescription = task.description?keukenChecklistTekst(task.description,language,task.description_en):task.description;
   const isMobile = useIsMobile();
   
   // Touch feedback state (tablet only)
@@ -956,7 +953,7 @@ export function FohTasks() {
     localStorage.setItem('foh-list-language', listLanguage);
   }, [listLanguage]);
   // Taaknamen: Foodbar in Engels toont de bestaande automatische Engelse vertaling; Spaans heeft die niet en houdt de lijstkeuze.
-  const lijstTaal: ListLanguage = isFoodbar && foodbarTaal === 'en' ? 'en' : listLanguage;
+  const lijstTaal: ListLanguage | 'es' = isFoodbar && leesTakenApparaat()==='keuken' ? (foodbarTaal==='en'?'en':foodbarTaal==='es'?'es':'nl') : isFoodbar && foodbarTaal === 'en' ? 'en' : listLanguage;
   const tl = (nl: string, en: string) => (isFoodbar ? tf(nl) : listLanguage === 'en' ? en : nl);
   const [isPhaseManuallySelected, setIsPhaseManuallySelected] = useState(false);
 
@@ -4086,7 +4083,7 @@ export function FohTasks() {
                                     fontFamily: 'Inter, sans-serif',
                                     transition: 'opacity 0.15s ease, color 0.15s ease',
                                   }}>
-                                    {lijstTaal === 'en' ? task.title_en?.trim() || task.title : task.title}
+                                    {keukenChecklistTekst(task.title,lijstTaal,task.title_en)}
                                   </span>
 
                                 </div>

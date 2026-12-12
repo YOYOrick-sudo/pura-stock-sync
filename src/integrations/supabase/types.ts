@@ -2283,30 +2283,63 @@ export type Database = {
           afdeling: string
           created_at: string
           locatie: string
+          opnieuw_na: string | null
+          pogingen: number
           resultaat: Json | null
           sleutel: string
           status: string
+          tekst_tekens: number
           updated_at: string
+          veilig_herstel: boolean
         }
         Insert: {
           aangevraagd_door: string
           afdeling: string
           created_at?: string
           locatie: string
+          opnieuw_na?: string | null
+          pogingen?: number
           resultaat?: Json | null
           sleutel: string
           status?: string
+          tekst_tekens?: number
           updated_at?: string
+          veilig_herstel?: boolean
         }
         Update: {
           aangevraagd_door?: string
           afdeling?: string
           created_at?: string
           locatie?: string
+          opnieuw_na?: string | null
+          pogingen?: number
           resultaat?: Json | null
           sleutel?: string
           status?: string
+          tekst_tekens?: number
           updated_at?: string
+          veilig_herstel?: boolean
+        }
+        Relationships: []
+      }
+      foodbar_keuken_vertaling_kosten: {
+        Row: {
+          created_at: string
+          id: string
+          sleutel: string
+          tekst_tekens: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          sleutel: string
+          tekst_tekens: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          sleutel?: string
+          tekst_tekens?: number
         }
         Relationships: []
       }
@@ -9787,6 +9820,10 @@ export type Database = {
     Functions: {
       foodbar_keuken_vertaling_claim: {
         Args: { _sleutel: string; _user: string }
+        Returns: string
+      }
+      foodbar_keuken_vertaling_claim_v3: {
+        Args: { _sleutel: string; _tekens: number; _user: string }
         Returns: string
       }
       _bord_vorm_kiezen: { Args: { p_bordregel: string }; Returns: Json }

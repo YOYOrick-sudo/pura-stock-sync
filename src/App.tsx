@@ -1,3 +1,4 @@
+import { KeukenKassaGuard } from '@/components/KeukenKassaGuard';
 import { tx, useTaalVersie } from '@/i18n/tx';
 import { TaalTerugval } from '@/components/TaalKeuze';
 import type { ReactNode } from "react";
@@ -207,7 +208,7 @@ const App = () => {
               path="/kassatelling"
               element={
                 <ProtectedRoute>
-                  <Kassatelling />
+                  <KeukenKassaGuard><Kassatelling /></KeukenKassaGuard>
                 </ProtectedRoute>
               } 
             />
@@ -294,9 +295,9 @@ const App = () => {
               path="/kas-controle"
               element={
                 <ProtectedRoute>
-                  <RequireManager>
+                  <KeukenKassaGuard><RequireManager>
                     <KasControle />
-                  </RequireManager>
+                  </RequireManager></KeukenKassaGuard>
                 </ProtectedRoute>
               }
             />

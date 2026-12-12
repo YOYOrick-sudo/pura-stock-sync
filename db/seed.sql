@@ -30,3 +30,13 @@ VALUES('72222222-2222-4222-8222-222222222224','72222222-2222-4222-8222-222222222
 ('72222222-2222-4222-8222-222222222225','72222222-2222-4222-8222-222222222222','tahini',20,'g',2) ON CONFLICT(id) DO NOTHING;
 INSERT INTO public.mep_taken(id,vestiging,titel,taak_datum,handeling,notitie,doel_aantal,doel_eenheid)
 VALUES('73333333-3333-4333-8333-333333333333','Midsland','TEST Tomatensaus',(now() AT TIME ZONE 'Europe/Amsterdam')::date,'MEP koud',E'• THT/FIFO ctrl: 2 kg in koelng bewaren op 7 °C.\n• Niet opwarmen; geen noten toevoegen.\n• ½ GN 1/4 voor de koude kant; XQZ eerst navragen.',0.5,'GN 1/4') ON CONFLICT(id) DO NOTHING;
+INSERT INTO public.mep_taken(id,vestiging,titel,taak_datum,handeling,notitie,doel_aantal,doel_eenheid)
+VALUES('73333333-3333-4333-8333-333333333334','Midsland','TEST Mise-en-place',(now() AT TIME ZONE 'Europe/Amsterdam')::date,'Voorbereiden',E'• Snijd 2 ui en voeg 250 ml melk toe.\n• Koel binnen 2 uur tot 7 °C.\n• Géén pinda toevoegen. Niet opwarmen.\n• XQZ: vraag de chef; geen allergievrijgarantie.',2,'stuks') ON CONFLICT(id) DO NOTHING;
+INSERT INTO public.halffabricaat_methodes(id,recept_id,type,visuele_eenheid,output_hoeveelheid,output_eenheid,instructie)
+VALUES('72222222-2222-4222-8222-222222222226','72222222-2222-4222-8222-222222222222','Bereiden','bak',1,'bak',E'• Meng 250 ml melk met 1 ui.\n• Géén pinda toevoegen. Koel binnen 2 uur tot 7 °C.') ON CONFLICT(id) DO NOTHING;
+INSERT INTO public.mep_taken(id,vestiging,titel,taak_datum,handeling,notitie,doel_aantal,doel_eenheid,recept_id,methode_id)
+VALUES('73333333-3333-4333-8333-333333333335','Midsland','TEST Methode',(now() AT TIME ZONE 'Europe/Amsterdam')::date,'Voorbereiden','Geen pinda toevoegen.',1,'bak','72222222-2222-4222-8222-222222222222','72222222-2222-4222-8222-222222222226') ON CONFLICT(id) DO NOTHING;
+INSERT INTO public.mep_planning(id,location,date,titel,handeling,notes,quantity,recipe_id)
+VALUES('74444444-4444-4444-8444-444444444442','Midsland',(now() AT TIME ZONE 'Europe/Amsterdam')::date,'TEST Receptplanning','Voorbereiden','Géén pinda toevoegen. Koel 2 uur.',1,'72222222-2222-4222-8222-222222222222') ON CONFLICT(id) DO NOTHING;
+INSERT INTO public.mep_taken(id,vestiging,titel,taak_datum,handeling,notitie,doel_aantal,doel_eenheid)
+SELECT ('73333333-3333-4333-8333-'||lpad((500+i)::text,12,'0'))::uuid,'Midsland','TEST Herhaalde MEP',(now() AT TIME ZONE 'Europe/Amsterdam')::date,'Voorbereiden','Géén pinda toevoegen. Koel 2 uur.',i,'stuks' FROM generate_series(1,33) i ON CONFLICT(id) DO NOTHING;

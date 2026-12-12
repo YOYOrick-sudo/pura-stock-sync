@@ -1,0 +1,38 @@
+/** Conservative phrase-level lexical checks; unknown semantics need independent model review. */
+export const normaal = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const woorden: Record<string, string[]> = {
+ pinda:['pinda','pindas','peanut','peanuts','cacahuete','cacahuetes','mani'],
+ melk:['melk','milk','leche','zuivel','dairy','lacteos'],
+ noten:['noten','nuts','frutos secos'], gluten:['gluten'], ei:['eieren','egg','eggs','huevo','huevos'],
+ soja:['soja','soy'], sesam:['sesam','sesame','sesamo'], vis:['vis','fish','pescado'],
+ ui:['ui','uien','onion','onions','cebolla','cebollas'], tahini:['tahini'], kokos:['kokosmelk','coconut milk','leche de coco'],
+ toevoegen:['toevoegen','voeg','add','anadir','agregar'], verwarmen:['verwarmen','opwarmen','verhitten','heat','reheat','calentar','recalentar'],
+ koelen:['koel','koelen','afkoelen','cool','chill','enfriar','enfriar','refrigerar'],
+ bewaren:['bewaren','bewaar','store','keep','conservar','guardar','almacenar'], gebruiken:['gebruiken','gebruik','use','usar','utilizar'],
+};
+function heeft(s: string, woorden: string[]) {
+ return woorden.some(w => new RegExp(`(?:^|[^a-z])${w}(?:$|[^a-z])`).test(s));
+}
+const negatief=(s:string)=>heeft(s,['geen','niet','zonder','nooit','no','sin','nunca','not','without','never','dont']) || /don['’]t/.test(s);
+export const frases=(s:string)=>s.split(/\n|;|(?<!\d)[.!?](?:\s|$)/).map(normaal).map(s=>s.replace(/coconut milk|leche de coco/g,'kokosmelk').trim()).filter(Boolean);
+export function eenheidsParen(s:string):string[] {
+ const units:Record<string,string>={uur:'hour',uren:'hour',hour:'hour',hours:'hour',hora:'hour',horas:'hour',u:'hour',min:'minute',minuut:'minute',minuten:'minute',minute:'minute',minutes:'minute',minuto:'minute',minutos:'minute',gram:'g',grams:'g',gramo:'g',gramos:'g',g:'g',kg:'kg',kilogram:'kg',kilograms:'kg',kilogramos:'kg',ml:'ml',milliliter:'ml',milliliters:'ml',mililitros:'ml',cl:'cl',l:'l',liter:'l',liters:'l',litro:'l',litros:'l',c:'c',f:'f'};
+ return [...normaal(s).matchAll(/(\d+(?:[.,]\d+)?|[½¼¾])\s*(?:°\s*)?(kilogramos|kilograms|kilogram|milliliters|milliliter|mililitros|minuten|minutes|minutos|minuut|minute|minuto|gramos|grams|gramo|gram|hours|horas|hour|hora|uren|uur|liters|litros|liter|litro|kg|ml|cl|min|g|l|u|c|f)\b/g)].map(m=>`${m[1].replace(',','.')}:${units[m[2]]}`);
+}
+export function betekenisFouten(bron:string, doel:string):string[] {
+ const fouten:string[]=[]; const a=frases(bron), b=frases(doel);
+ if(a.length!==b.length) return ['instructies'];
+ if(JSON.stringify(eenheidsParen(bron))!==JSON.stringify(eenheidsParen(doel))) fouten.push('hoeveelheid/eenheid');
+ for(let i=0;i<a.length;i++) {
+  if(JSON.stringify(eenheidsParen(a[i]))!==JSON.stringify(eenheidsParen(b[i]))) fouten.push(`hoeveelheid/eenheid ${i+1}`);
+  if(negatief(a[i])!==negatief(b[i])) fouten.push(`verbod ${i+1}`);
+  for(const [k,v] of Object.entries(woorden)) {
+   // Operational verb equivalence is essential on prohibitions, ingredients on every phrase.
+   const actie=['toevoegen','verwarmen','koelen','bewaren','gebruiken'].includes(k);
+   if((!actie||negatief(a[i])||negatief(b[i]))&&heeft(a[i],v)!==heeft(b[i],v)) fouten.push(`${k} ${i+1}`);
+  }
+  const claims=['allergen free','allergenvrij','libre de alergenos','safe to eat','veilig om te eten','seguro para comer'];
+  if(heeft(b[i],claims)&&!negatief(b[i])&&!heeft(a[i],claims)) fouten.push(`nieuwe veiligheidsclaim ${i+1}`);
+ }
+ return [...new Set(fouten)];
+}

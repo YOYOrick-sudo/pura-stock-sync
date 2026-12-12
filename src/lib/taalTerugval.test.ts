@@ -16,6 +16,8 @@ describe('taal', () => {
     const nl = buildStickerZpl(input);
     await i18n.changeLanguage('en');
     expect(buildStickerZpl(input)).toBe(nl);
+    await i18n.changeLanguage('es');
+    expect(buildStickerZpl(input)).toBe(nl);
     await i18n.changeLanguage('nl');
   });
 });

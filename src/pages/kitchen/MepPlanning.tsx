@@ -1,3 +1,6 @@
+import { KeukenReceptInMep } from '@/components/kitchen/KeukenReceptInMep';
+import { useTakenApparaat } from '@/hooks/useTakenApparaat';
+import { isMidslandKeuken } from '@/lib/keukenFases';
 import { KeukenBronTekst } from '@/components/kitchen/KeukenBronTekst';
 import { datumLocale } from '@/i18n/datum';
 import { tx, useTaalVersie } from '@/i18n/tx';
@@ -90,6 +93,8 @@ function MepRij({
   useTaalVersie();
   const isMobile = useIsMobile();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: regel.id });
+  const {userLocation}=useUserLocation();
+  const keukenScope=isMidslandKeuken(userLocation,useTakenApparaat());
   const klaar = !!regel.completed_at;
   const totaal = regel.quantity ?? 1;
 
@@ -140,10 +145,11 @@ function MepRij({
           {regel.bron === 'bestelling' && <Badge variant="outline" className="text-[11px]">{tx('Bestelling')}</Badge>}
         </div>
         {(naam || regel.notes) && (
-          <p className="text-xs text-muted-foreground truncate">{[naam, regel.notes].filter(Boolean).join(' · ')}</p>
+          <p className="text-xs text-muted-foreground truncate">{naam}{naam&&regel.notes?' · ':''}{regel.notes&&<KeukenBronTekst kind="planning" id={regel.id} versie={JSON.stringify([regel.titel,regel.handeling,regel.notes,regel.recipe_id])} veld="notes" bron={regel.notes}/>}</p>
         )}
       </div>
 
+      {keukenScope && regel.recipe_id && <KeukenReceptInMep kind="planning" taakId={regel.id} receptId={regel.recipe_id}/>}
       <div className={isMobile ? 'ml-auto flex shrink-0 items-center gap-1 [&>button]:min-w-11' : 'flex items-center gap-1 shrink-0'}>
         <button
           onClick={() => onVoortgang(-1)}

@@ -1,3 +1,5 @@
+import { useTakenApparaat } from '@/hooks/useTakenApparaat';
+import { kasMenuZichtbaar } from '@/lib/keukenKassa';
 import { Home, ListChecks, Settings, BookOpen, Printer, Calculator, ClipboardList, BarChart3, ChefHat, Cookie, MessageSquarePlus } from 'lucide-react';
 import { useUserLocation } from '@/contexts/UserLocationContext';
 import { useRole } from '@/hooks/useRole';
@@ -33,6 +35,7 @@ export function midslandKeukenUrls(): string[] {
 /** Zichtbare menu-items: één bron voor zijbalk/menu en mobiele onderbalk. */
 export function useNavigatieItems() {
   const { userLocation } = useUserLocation();
+  const modus = useTakenApparaat();
   const { isManager, isOwner } = useRole();
   const { isMtLid } = useIsMtLid();
   const { heeftRol } = useHeeftRol();
@@ -44,6 +47,7 @@ export function useNavigatieItems() {
     ? allNavigationItems.filter(item => item.locations.includes(userLocation))
     : allNavigationItems
   )
+    .filter(item => kasMenuZichtbaar(item.url, userLocation, modus))
     .filter(item => !item.managerOnly || isManager)
     .filter(item => !item.ownerOnly || isOwner)
     .filter(item => !('mtOnly' in item && item.mtOnly) || isMtLid)

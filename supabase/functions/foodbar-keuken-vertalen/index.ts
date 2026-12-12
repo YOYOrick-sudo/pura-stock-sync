@@ -1,9 +1,10 @@
+import { bronInDoeltaal } from './lokaleTaal.ts';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { GatewayError } from 'npm:@lovable.dev/ai-gateway@0.2.1';
 import { z } from 'npm:zod@3';
 import { vertaalMetModel } from './model.ts';
-import { vertalingSleutelInvoer, type TekstVeld } from './logica.ts';
+import { vertalingSleutelInvoer, veiligTijdelijkHerstel, type TekstVeld } from './logica.ts';
 const Body=z.object({ kind:z.enum(['taak','planning','overdracht']), id:z.string().uuid(), taal:z.enum(['nl','en','es']), locatie:z.literal('Midsland'), afdeling:z.literal('keuken') }).strict();
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json','Cache-Control':'no-store'}});
 Deno.serve(async req=>{
@@ -24,15 +25,15 @@ Deno.serve(async req=>{
     const {kind,id,taal}=parsed.data;
     const velden:TekstVeld[]=[]; const namen:string[]=[];
     const voeg=(key:string,text:unknown)=>{if(typeof text==='string'&&text.trim()) velden.push({key,text});};
-    let recipeId:string|null=null;
+    let recipeId:string|null=null; let methodeId:string|null=null;
     if(kind==='overdracht') {
       const {data,error}=await auth.from('handover_memos').select('message').eq('id',id).eq('location','Midsland').eq('afdeling','keuken').maybeSingle();
       if(error||!data) return json({error:'source_not_accessible'},404);
       voeg('message',data.message);
     } else if(kind==='taak') {
-      const {data,error}=await auth.from('mep_taken').select('titel,handeling,notitie,recept_id').eq('id',id).eq('vestiging','Midsland').maybeSingle();
+      const {data,error}=await auth.from('mep_taken').select('titel,handeling,notitie,recept_id,methode_id').eq('id',id).eq('vestiging','Midsland').maybeSingle();
       if(error||!data) return json({error:'source_not_accessible'},404);
-      voeg('titel',data.titel);voeg('handeling',data.handeling);voeg('notitie',data.notitie);recipeId=data.recept_id;
+      voeg('titel',data.titel);voeg('handeling',data.handeling);voeg('notitie',data.notitie);recipeId=data.recept_id;methodeId=data.methode_id;
     } else {
       const {data,error}=await auth.from('mep_planning').select('titel,handeling,notes,recipe_id').eq('id',id).eq('location','Midsland').maybeSingle();
       if(error||!data) return json({error:'source_not_accessible'},404);
@@ -46,22 +47,35 @@ Deno.serve(async req=>{
       const {data:ingredients,error:ie}=await auth.from('recept_ingredienten').select('id,naam').eq('recept_id',recipeId).order('sort_order');
       if(se||ie) return json({error:'source_not_accessible'},404);
       for(const step of steps??[]) voeg(`step.${step.id}`,step.instruction);
-      for(const ingredient of ingredients??[]) {if(ingredient.naam) namen.push(ingredient.naam);voeg(`ingredient.${ingredient.id}`,ingredient.naam);}
+      for(const ingredient of ingredients??[]) voeg(`ingredient.${ingredient.id}`,ingredient.naam);
+    }
+    if(kind==='planning'&&recipeId) {
+      const {data,error}=await auth.from('halffabricaat_methodes').select('id,instructie,type').eq('recept_id',recipeId).order('sort_order');
+      if(error) return json({error:'source_not_accessible'},404);
+      for(const m of data??[]) {voeg(`method.${m.id}.instructie`,m.instructie);voeg(`method.${m.id}.type`,m.type);}
+    }
+    if(methodeId&&recipeId) {
+      const {data,error}=await auth.from('halffabricaat_methodes').select('instructie,type').eq('id',methodeId).eq('recept_id',recipeId).maybeSingle();
+      if(error||!data) return json({error:'source_not_accessible'},404);
+      voeg('method.instructie',data.instructie);voeg('method.type',data.type);
     }
     if(velden.length===0) return json({fields:[],cache:true});
     if(velden.length>60||velden.some(v=>v.text.length>12000)||velden.reduce((n,v)=>n+v.text.length,0)>24000) return json({error:'source_too_large'},413);
+    const lokaal=bronInDoeltaal(velden,taal);
+    if(lokaal) return json({fields:lokaal,cache:true,model:false});
     const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(vertalingSleutelInvoer(velden,taal)+JSON.stringify(namen)));
     sleutel=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
-    const {data:claim,error:ce}=await admin.rpc('foodbar_keuken_vertaling_claim',{_sleutel:sleutel,_user:user.user.id});
+    const {data:claim,error:ce}=await admin.rpc('foodbar_keuken_vertaling_claim_v3',{_sleutel:sleutel,_user:user.user.id,_tekens:velden.reduce((n,v)=>n+v.text.length,0)});
     if(ce) return json({error:'cache_unavailable'},503);
     if(claim==='klaar') {
       const {data,error}=await admin.from('foodbar_keuken_vertaling_cache').select('resultaat').eq('sleutel',sleutel).single();
       return error ? json({error:'cache_unavailable'},503) : json({fields:data.resultaat,cache:true});
     }
+    if(claim==='wachten') return json({pending:true,queued:true},202);
     if(claim==='limiet') return json({error:'translation_budget'},429);
     if(claim==='bezig') {
       const {data}=await admin.from('foodbar_keuken_vertaling_cache').select('created_at').eq('sleutel',sleutel).maybeSingle();
-      if(!data||Date.now()-Date.parse(data.created_at)>120000) return json({error:'uncertain_outcome'},503);
+      if(!data||Date.now()-Date.parse(data.created_at)>300000) return json({error:'uncertain_outcome'},503);
       return json({pending:true},202);
     }
     if(claim==='mislukt') return json({error:'previous_uncertain_outcome'},503);
@@ -72,10 +86,12 @@ Deno.serve(async req=>{
       console.info('keuken_vertaling_voltooid',{taal,velden:fields.length,veilig:fields.every(f=>f.veilig)});
       return json({fields,cache:false});
     } catch(e) {
-      await admin.from('foodbar_keuken_vertaling_cache').update({status:'mislukt',updated_at:new Date().toISOString()}).eq('sleutel',sleutel);
+      const herstel=e instanceof GatewayError&&veiligTijdelijkHerstel(e.code,e.outcome);
+      const wacht=e instanceof GatewayError?Math.max(30000, (e.retryAfter??30)*1000):30000;
+      await admin.from('foodbar_keuken_vertaling_cache').update({status:'mislukt',veilig_herstel:herstel,opnieuw_na:new Date(Date.now()+wacht).toISOString(),updated_at:new Date().toISOString()}).eq('sleutel',sleutel).eq('status','bezig');
       if(e instanceof GatewayError) console.warn('keuken_vertaling_fout',{code:e.code,outcome:e.outcome,ids:e.ids});
       else console.warn('keuken_vertaling_fout',{code:'application_error'});
-      return json({error:e instanceof GatewayError?e.code:'translation_failed'},503);
+      return herstel?json({pending:true,queued:true},202):json({error:e instanceof GatewayError?e.code:'translation_failed'},503);
     }
   } catch {return json({error:'internal'},500);}
 });
