@@ -1,4 +1,5 @@
 import { keukenChecklistTekst } from '@/lib/keukenChecklist';
+import { KeukenPdfLijst } from '@/components/foh/KeukenPdfLijst';
 import { isMidslandKeuken, toegestaneTakenFases, automatischeKeukenFase } from '@/lib/keukenFases';
 import { tx } from '@/i18n/tx';
 import { useState, useEffect, useRef, Fragment, type ReactNode } from 'react';
@@ -1509,6 +1510,15 @@ export function FohTasks() {
         description_en: template.description_en,
         foto_url: template.foto_url,
         department: (template as any).department ?? (userLocation === 'West' ? 'samen' : 'voorkant'),
+        title_es: (template as any).title_es ?? null,
+        description_es: (template as any).description_es ?? null,
+        kop: (template as any).kop ?? null,
+        kop_en: (template as any).kop_en ?? null,
+        kop_es: (template as any).kop_es ?? null,
+        kant: (template as any).kant ?? null,
+        markering: (template as any).markering ?? null,
+        bron_sleutel: (template as any).bron_sleutel ?? null,
+        ouder_sleutel: (template as any).ouder_sleutel ?? null,
       }));
 
     if (tasksToInsert.length > 0) {
@@ -2132,6 +2142,15 @@ export function FohTasks() {
         foto_url: task.foto_url,
         repeat_type: 'daily',
         template_name: currentTemplateName,
+        title_es: (task as any).title_es ?? null,
+        description_es: (task as any).description_es ?? null,
+        kop: (task as any).kop ?? null,
+        kop_en: (task as any).kop_en ?? null,
+        kop_es: (task as any).kop_es ?? null,
+        kant: (task as any).kant ?? null,
+        markering: (task as any).markering ?? null,
+        bron_sleutel: (task as any).bron_sleutel ?? null,
+        ouder_sleutel: (task as any).ouder_sleutel ?? null,
         is_active: true,
         department: effectiveDept,
       }));
@@ -3965,7 +3984,12 @@ export function FohTasks() {
                           );
                         }
                         return sections;
-                      })() : (
+                      })() : userLocation === 'Midsland' && midslandModus === 'keuken' && !isEditMode && currentTasks.some((t: any) => t.bron_sleutel) ? (
+                        <>
+                          <KeukenPdfLijst taken={currentTasks.filter((t: any) => t.bron_sleutel) as any} taal={lijstTaal === 'en' ? 'en' : lijstTaal === 'es' ? 'es' : 'nl'} onToggle={toggleTask} />
+                          {currentTasks.some((t: any) => !t.bron_sleutel) && renderCategoryGroups(currentTasks.filter((t: any) => !t.bron_sleutel), 'eigen')}
+                        </>
+                      ) : (
                         renderCategoryGroups(currentTasks, 'all')
                       )}
 

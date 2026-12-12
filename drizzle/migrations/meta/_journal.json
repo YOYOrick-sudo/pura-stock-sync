@@ -617,6 +617,20 @@
       "when": 1797033689928,
       "tag": "0087_foodbar_keuken_kostenlog_client_revoke",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1797067993749,
+      "tag": "0088_midsland_keukenlijsten_pdf",
+      "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1797068008113,
+      "tag": "0089_midsland_keukenlijsten_herhaalcontrole",
+      "breakpoints": true
     }
   ]
 }

@@ -75,3 +75,4 @@
 - [x] Datum/tijd, persoon, handeling, prioriteit, notitie en hoeveelheid duidelijk tonen; bestaande afrond-/printacties behouden.
 - [ ] Beide locaties via echte dagroute en overige bestaande detail-ingangen testen; Midsland NL/EN/ES, focus-trap/terugkeer, wijzigen/annuleren/opslaan en staand/liggend/mobiel.
 - [ ] Samenhang eerdere kas-/fasen-/overdracht-/vertaalherstel controleren; geen publicatie, geen Devi-mutaties, checklist-PDF blijft vereist.
+- [x] Vaste Midsland-keukenlijsten uit vier pdf's (Openen/Tussen/Sluiten warm+koud) met herhaalbare import
