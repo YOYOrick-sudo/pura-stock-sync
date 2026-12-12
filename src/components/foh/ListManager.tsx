@@ -66,6 +66,8 @@ import { CSS } from '@dnd-kit/utilities';
 import type { Department } from '@/lib/foh-category-order';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { RijMenu } from '@/components/pura';
+import { kopGroepen, kantTellers, herordenBinnenGroep, kies, keukenTaal, leesKantKeuze, bewaarKantKeuze } from '@/lib/keukenKopGroepen';
+import { KeukenKopBalk, KeukenKantKeuze, KeukenKopNavigatie, zichtbareKant } from '@/components/foh/KeukenPdfLijst';
 
 // ============================================================================
 // Types
@@ -87,7 +89,14 @@ interface TemplateTask {
   day_of_week: number | null;
   template_name: string;
   is_active: boolean;
+  kop?: string | null;
+  kop_en?: string | null;
+  kop_es?: string | null;
+  kant?: string | null;
 }
+
+/** Eén groep op het beheerscherm. `category` is de sleutel; bij weergave=true is het een kop-groep en nooit een opslagwaarde. */
+type LijstGroep = { category: string; tasks: TemplateTask[]; weergave?: boolean; kant?: string | null; label?: string };
 
 const DEPT_LABELS: Partial<Record<Department, string>> = {
   voorkant: 'Bediening',
@@ -568,7 +577,11 @@ export function ListManager({
   embeddedSubheading,
 }: ListManagerProps) {
   const isMobile = useIsMobile();
-  const { tf } = useFoodbarTekst(location);
+  const { tf, taal: schermTaal } = useFoodbarTekst(location);
+  // Vaste Midsland-keukentaken: groeperen op kant → kop (alleen weergave; category blijft zoals opgeslagen).
+  const keukenWeergave = location === 'Midsland' && department === 'keuken';
+  const lijstTaal = keukenTaal(schermTaal);
+  const [kantKeuze, setKantKeuze] = useState<string>(() => leesKantKeuze());
   const mobileLayout = isMobile && variant === 'page';
   const queryClient = useQueryClient();
   const [selectedTemplateName, setSelectedTemplateName] = useState<string | null>(null);
@@ -634,7 +647,16 @@ export function ListManager({
   const isCurrentActive = currentTasks.some((t) => t.is_active) || rawTemplates.length === 0;
 
   // Group by category, respecting availableCategories order
-  const tasksByCategory = useMemo(() => {
+  const tasksByCategory = useMemo<LijstGroep[]>(() => {
+    if (keukenWeergave) {
+      return kopGroepen(currentTasks, availableCategories).map((g) => ({
+        category: g.sleutel,
+        tasks: g.taken,
+        weergave: g.uitKop,
+        kant: g.kant,
+        label: g.uitKop && g.rij ? kies(lijstTaal, g.rij.kop, g.rij.kop_en, g.rij.kop_es) : undefined,
+      }));
+    }
     const groups = new Map<string, TemplateTask[]>();
     for (const cat of availableCategories) groups.set(cat, []);
     for (const t of currentTasks) {
@@ -653,7 +675,15 @@ export function ListManager({
       result.push({ category: cat, tasks: arr });
     }
     return result;
-  }, [currentTasks, availableCategories]);
+  }, [currentTasks, availableCategories, keukenWeergave, lijstTaal]);
+
+  const kanten = useMemo(
+    () => (keukenWeergave ? kantTellers(tasksByCategory.filter((g) => g.weergave).map((g) => ({ sleutel: g.category, kant: g.kant ?? null, uitKop: true, category: null, rij: null, taken: g.tasks }))) : []),
+    [keukenWeergave, tasksByCategory],
+  );
+  const actieveKant = zichtbareKant(kanten.map((k) => k.kant), kantKeuze);
+  const zichtbareGroepen = tasksByCategory.filter((g) => !g.kant || g.kant === actieveKant);
+  const groepAnker = (g: LijstGroep) => `beheer-kop-${tasksByCategory.indexOf(g)}`;
 
   // ==========================================================================
   // Sync helpers
@@ -870,6 +900,38 @@ export function ListManager({
 
     const activeTask = currentTasks.find((t) => t.id === activeId);
     if (!activeTask) return;
+
+    // Kop-groepen zijn alleen weergave: volgorde wijzigen kan binnen dezelfde groep, zonder category, kop of kant te schrijven.
+    const groepVan = (id: string) => tasksByCategory.find((g) => g.tasks.some((t) => t.id === id));
+    const bronGroep = groepVan(activeId);
+    const doelGroep = overId.startsWith('cat:') ? tasksByCategory.find((g) => g.category === overId.slice(4)) : groepVan(overId);
+    if (bronGroep?.weergave || doelGroep?.weergave) {
+      if (!bronGroep || bronGroep !== doelGroep) {
+        toast.info(tf('Verplaatsen kan alleen binnen dezelfde categorie.'));
+        return;
+      }
+      const wijzigingen = herordenBinnenGroep(bronGroep.tasks, activeId, overId.startsWith('cat:') ? null : overId);
+      if (wijzigingen.length === 0) return;
+      const nieuw = new Map(wijzigingen.map((u) => [u.id, u.sort_order]));
+      queryClient.setQueryData<TemplateTask[]>(
+        ['list-manager-templates', location, phase, department],
+        (prev) => prev?.map((t) => (nieuw.has(t.id) ? { ...t, sort_order: nieuw.get(t.id)! } : t)),
+      );
+      try {
+        for (const u of wijzigingen) {
+          const { error } = await supabase.from('foh_daily_templates').update({ sort_order: u.sort_order }).eq('id', u.id);
+          if (error) throw error;
+          await syncToToday(u.id, { sort_order: u.sort_order });
+        }
+        flashSaved();
+        queryClient.invalidateQueries({ queryKey: ['foh-templates'] });
+        queryClient.invalidateQueries({ queryKey: ['foh-daily-tasks'] });
+      } catch {
+        toast.error(tf('Opslaan mislukt'));
+        invalidateAll();
+      }
+      return;
+    }
 
     // Build huidige groepering (gerespecteerde volgorde uit tasksByCategory)
     const catTasksMap = new Map<string, TemplateTask[]>();
@@ -1254,13 +1316,33 @@ export function ListManager({
               }}
             >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-              {tasksByCategory.map(({ category, tasks }) => {
+              {keukenWeergave && (kanten.length > 1 || zichtbareGroepen.filter((g) => g.weergave).length > 1) && (
+                <div className="space-y-4">
+                  {actieveKant && kanten.length > 1 && (
+                    <KeukenKantKeuze
+                      taal={lijstTaal}
+                      actief={actieveKant}
+                      kanten={kanten.map((k) => ({ kant: k.kant, stand: tf(k.aantal === 1 ? '{{n}} taak' : '{{n}} taken', { n: k.aantal }) }))}
+                      onKies={(k) => { setKantKeuze(k); bewaarKantKeuze(k); }}
+                    />
+                  )}
+                  <KeukenKopNavigatie
+                    taal={lijstTaal}
+                    items={zichtbareGroepen.filter((g) => g.weergave).map((g) => ({ id: groepAnker(g), titel: g.label ?? g.category, stand: String(g.tasks.length) }))}
+                  />
+                </div>
+              )}
+              {zichtbareGroepen.map((groep) => {
+                const { category, tasks } = groep;
                 const catRowIdx = westCategoryRows?.findIndex((r) => r.category === category) ?? -1;
                 const canMoveUp = isWest && catRowIdx > 0;
                 const canMoveDown = isWest && catRowIdx >= 0 && catRowIdx < (westCategoryRows?.length ?? 0) - 1;
                 return (
                   <div key={category}>
                     {/* Category header */}
+                    {groep.weergave ? (
+                      <KeukenKopBalk id={groepAnker(groep)} titel={groep.label ?? category} totaal={tasks.length} />
+                    ) : (
                     <div
                       className={mobileLayout ? 'min-w-0 [&>div]:min-w-0 [&>div]:break-words' : undefined}
                       style={{
@@ -1281,7 +1363,7 @@ export function ListManager({
                           flex: 1,
                         }}
                       >
-                        {category}
+                        {keukenWeergave ? `${tf('Eigen extra taken')} · ${category}` : category}
                       </div>
                       {isWest && onMoveCategory && (
                         mobileLayout ? <RijMenu naam={category} acties={[
@@ -1382,6 +1464,7 @@ export function ListManager({
                         </>
                       )}
                     </div>
+                    )}
 
                     {/* Tasks */}
                     <DroppableCategory category={category}>
@@ -1408,8 +1491,8 @@ export function ListManager({
                         </div>
                       )}
 
-                      {/* Add task in category */}
-                      {addingTaskInCategory === category ? (
+                      {/* Add task in category — kop-groepen zijn alleen weergave, eigen taken gaan in een echte categorie */}
+                      {groep.weergave ? null : addingTaskInCategory === category ? (
                         <div className={mobileLayout ? 'min-w-0 flex-wrap [&>input]:basis-full' : undefined} style={{ display: 'flex', gap: 6, padding: 6 }}>
                           <Input
                             autoFocus

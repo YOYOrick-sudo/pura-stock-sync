@@ -85,3 +85,47 @@ describe('weergave pdf-lijst', () => {
     expect(kies('es', r.title, r.title_en, null)).toBe(r.title);
   });
 });
+
+import { zichtbareKant } from '@/components/foh/KeukenPdfLijst';
+import { kopGroepen, kantTellers, herordenBinnenGroep, kantLabel } from './keukenKopGroepen';
+describe('kantkeuze en beheergroepen', () => {
+  const sluit = keukenPdfRijen().filter(r => r.fase === 'sluit').map((r, i) => ({ ...r, id: `t${i}`, completed: false, category: 'Keuken' }));
+  it('Sluiten toont één kant tegelijk: beide kanten zijn te kiezen, elk met 41 eigen taken', () => {
+    const g = groepeerPdfTaken(sluit);
+    const kanten = g.map(k => k.kant);
+    expect(zichtbareKant(kanten, 'warm')).toBe('warm');
+    expect(zichtbareKant(kanten, 'koud')).toBe('koud');
+    for (const kant of ['warm', 'koud']) {
+      const zichtbaar = g.filter(k => k.kant === zichtbareKant(kanten, kant)).flatMap(k => k.koppen.flatMap(c => c.taken.flatMap(x => [x.taak, ...x.sub])));
+      expect(zichtbaar).toHaveLength(41);
+      expect(zichtbaar.every(t => t.kant === kant)).toBe(true);
+    }
+  });
+  it('lijst zonder kanten (Openen, Tussen) toont alles zonder keuze', () => {
+    expect(zichtbareKant([null], 'koud')).toBeNull();
+    for (const [fase, n] of [['open', 7], ['tussen', 3]] as const) {
+      const g = groepeerPdfTaken(keukenPdfRijen().filter(r => r.fase === fase).map((r, i) => ({ ...r, id: `x${i}`, completed: false })));
+      expect(g).toHaveLength(1);
+      expect(g[0].koppen).toHaveLength(n);
+    }
+  });
+  it('beheer groepeert op kant en kop, nooit op de ene opgeslagen categorie', () => {
+    const g = kopGroepen(sluit, ['Keuken']);
+    const uitKop = g.filter(x => x.uitKop);
+    expect(uitKop).toHaveLength(12);
+    expect(uitKop.filter(x => x.kant === 'warm')).toHaveLength(6);
+    expect(new Set(uitKop.map(x => x.sleutel)).size).toBe(12);
+    expect(uitKop.every(x => x.taken.every(t => t.kant === x.kant && t.category === 'Keuken'))).toBe(true);
+    expect(kantTellers(uitKop)).toEqual([{ kant: 'warm', aantal: 41, koppen: 6 }, { kant: 'koud', aantal: 41, koppen: 6 }]);
+    expect(g[g.length - 1]).toMatchObject({ uitKop: false, category: 'Keuken', taken: [] });
+    expect(kantLabel('koud', 'es')).toBe('Lado frío');
+  });
+  it('volgorde wijzigen blijft binnen de groep en hergebruikt dezelfde sort_order-waarden', () => {
+    const groep = kopGroepen(sluit).find(x => x.kant === 'koud')!;
+    const [a, b, c] = groep.taken;
+    const u = herordenBinnenGroep(groep.taken, c.id, a.id);
+    expect(u.map(x => x.sort_order).sort((x, y) => x - y)).toEqual([a.sort_order, b.sort_order, c.sort_order]);
+    expect(u.find(x => x.id === c.id)!.sort_order).toBe(a.sort_order);
+    expect(herordenBinnenGroep(groep.taken, a.id, a.id)).toEqual([]);
+  });
+});

@@ -1,3 +1,7 @@
+import { useTranslation } from 'react-i18next';
+import { useUserLocation } from '@/contexts/UserLocationContext';
+import { isMidslandKeuken } from '@/lib/keukenFases';
+import { vasteHandelingLabel } from '@/lib/mepHandelingLabel';
 import { useTakenApparaat } from '@/hooks/useTakenApparaat';
 import { useKeukenVertaling } from '@/hooks/useKeukenVertaling';
 import type { KeukenBronSoort } from '@/lib/keukenVertaalWeergave';
@@ -33,4 +37,12 @@ export function KeukenBronOptie(props: Props & { value: string }) {
 function VertaaldeOptie({kind, id, versie, veld, bron, value}: Props & { value: string }) {
   const vertaling = useKeukenVertaling(kind, id, versie);
   return <option value={value}>{vertaling.tekst(veld, bron)}</option>;
+}
+
+/** Vast label voor een MEP-handeling in de Midsland-keuken (bv. Rijgen); null = bestaande weergave gebruiken. Bronwaarde blijft ongewijzigd. */
+export function useVasteHandeling() {
+  const modus = useTakenApparaat();
+  const { userLocation } = useUserLocation();
+  const { i18n } = useTranslation();
+  return (naam: string | null | undefined) => (isMidslandKeuken(userLocation, modus) ? vasteHandelingLabel(naam, i18n.language) : null);
 }

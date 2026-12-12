@@ -1,6 +1,6 @@
 import { useTakenApparaat } from '@/hooks/useTakenApparaat';
 import { isMidslandKeuken } from '@/lib/keukenFases';
-import { KeukenBronTekst } from '@/components/kitchen/KeukenBronTekst';
+import { KeukenBronTekst, useVasteHandeling } from '@/components/kitchen/KeukenBronTekst';
 import { tx, useTaalVersie } from '@/i18n/tx';
 import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
@@ -55,6 +55,7 @@ export function MepTaakToevoegen({
   const { data: opties = [] } = useMepRecepten(vestiging);
   const { data: favorieten = [] } = useMepFavorieten(vestiging);
   const { data: handelingen = [] } = useMepHandelingen(vestiging);
+  const vasteHandeling = useVasteHandeling();
   const isWest = vestiging === 'West';
   const keukenScope = isMidslandKeuken(vestiging, useTakenApparaat());
   const { t } = useTranslation(undefined, { lng: isWest ? 'nl' : undefined });
@@ -292,7 +293,7 @@ export function MepTaakToevoegen({
             <span className="font-medium truncate">{<KeukenBronTekst kind="taak" id={netToegevoegd.id} versie={JSON.stringify([netToegevoegd.titel,netToegevoegd.handeling])} veld="titel" bron={netToegevoegd.titel}/>}</span>
             {netToegevoegd.handeling && (
               <Badge variant="secondary" className="font-normal shrink-0">
-                {netToegevoegd.handeling}
+                {vasteHandeling(netToegevoegd.handeling) ?? netToegevoegd.handeling}
               </Badge>
             )}
             <span className="text-muted-foreground shrink-0 hidden sm:inline">{tx('toegevoegd')}</span>
@@ -368,7 +369,7 @@ export function MepTaakToevoegen({
                     onClick={() =>
                       patchNieuweTaak(
                         { handeling: netToegevoegd.handeling === h.naam ? null : h.naam },
-                        `${netToegevoegd.titel} · ${h.naam}`,
+                        `${netToegevoegd.titel} · ${vasteHandeling(h.naam) ?? h.naam}`,
                       )
                     }
                     className={cn(

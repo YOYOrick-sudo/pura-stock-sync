@@ -8,6 +8,7 @@ import { useTakenApparaat } from '@/hooks/useTakenApparaat';
 import { useUserLocation } from '@/contexts/UserLocationContext';
 import { supabase } from '@/integrations/supabase/client';
 import { isMidslandKeuken } from '@/lib/keukenFases';
+import { vasteHandelingLabel } from '@/lib/mepHandelingLabel';
 export function useKeukenVertaling(kind:KeukenBronSoort, id:string|undefined, bronVersie: string) {
   const {userLocation}=useUserLocation(); const modus=useTakenApparaat(); const {i18n}=useTranslation();
   const taal=i18n.language==='en'?'en':i18n.language==='es'?'es':'nl';
@@ -32,6 +33,7 @@ export function useKeukenVertaling(kind:KeukenBronSoort, id:string|undefined, br
     refetchInterval:q=>q.state.data?.pending&&Date.now()-begonnen.current.tijd<15*60_000?15000:false,
   });
   const fields=actief?query.data?.fields??[]:[];
-  const tekst=(key:string,bron:string)=>keukenWeergaveTekst(fields,key,bron);
+  // Vaste labels (bv. Rijgen) gaan vóór de automatische vertaling; de bronwaarde zelf blijft ongewijzigd.
+  const tekst=(key:string,bron:string)=>(actief&&(kind==='handeling'||key==='handeling')?vasteHandelingLabel(bron,taal):null)??keukenWeergaveTekst(fields,key,bron);
   return {actief,taal,tekst,fields,isLoading:query.isFetching,fout:query.isError};
 }

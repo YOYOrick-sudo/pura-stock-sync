@@ -6,3 +6,4 @@ Kitchen translations use numeric-only masking, phrase-level safety checks and in
 Existing MEP task details open read-only with local static autofocus, the explicit row opener and source editing; only Save writes and completion reuses the existing day callback, because touch need not focus the opener and dismissing details must not change tasks or queue labels.
 MEP task details reuse the day row's translation version, because an already translated row must open with the same cached source-bound result rather than queue a redundant read.
 Native select options use KeukenBronOptie rather than KeukenBronTekst, because an option element only renders plain text.
+MEP actions with a fixed label (src/lib/mepHandelingLabel.ts) take precedence over generated translation in useKeukenVertaling and the edit chips, Midsland kitchen only, because the stored source value must stay unchanged while the label is identical on every screen.

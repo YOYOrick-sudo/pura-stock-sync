@@ -2,7 +2,7 @@ import { tx, useTaalVersie } from '@/i18n/tx';
 import { useEffect, useRef, useState } from 'react';
 import { format, parseISO } from 'date-fns';
 import { datumLocale } from '@/i18n/datum';
-import { KeukenBronTekst } from './KeukenBronTekst';
+import { KeukenBronTekst, useVasteHandeling } from './KeukenBronTekst';
 import { Pencil, Check } from 'lucide-react';
 import {
   Dialog,
@@ -80,6 +80,7 @@ export function MepTaakBewerken({
   useTaalVersie();
   const isWest = vestiging === 'West';
   const { data: handelingen = [] } = useMepHandelingen(vestiging);
+  const vasteHandeling = useVasteHandeling();
   const [titel, setTitel] = useState('');
   const [dag, setDag] = useState('');
   const [handeling, setHandeling] = useState<string | null>(null);
@@ -266,7 +267,7 @@ export function MepTaakBewerken({
                     actief={handeling === h.naam}
                     onClick={() => setHandeling(h.naam)}
                   >
-                    {h.naam}
+                    {vasteHandeling(h.naam) ?? h.naam}
                   </Chip>
                 ))}
               </div>

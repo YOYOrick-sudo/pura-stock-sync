@@ -14,6 +14,7 @@ import { SidebarLayout } from '@/components/SidebarLayout';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useFoodbarTekst } from '@/hooks/useFoodbarTekst';
 import { hoortBijMidslandApparaat } from '@/lib/takenApparaat';
+import { kopGroepen, kantTellers, kantLabel, keukenTaal } from '@/lib/keukenKopGroepen';
 
 type Phase = 'open' | 'tussen' | 'borrel' | 'sluit';
 type Department = 'voorkant' | 'achterkant';
@@ -25,6 +26,9 @@ interface ListCard {
   title: string;
   taskCount: number;
   categoryCount: number;
+  /** Vaste keukenlijst: aantal koppen en taken per kant (alleen weergave). */
+  kanten?: { kant: string; aantal: number }[];
+  uitKop?: boolean;
 }
 
 const PHASE_LABEL: Record<Phase, string> = {
@@ -40,7 +44,7 @@ function TakenAdminInner() {
   const { userLocation } = useUserLocation();
   const isWest = userLocation === 'West';
   const modus = useTakenApparaat();
-  const { tf } = useFoodbarTekst(userLocation);
+  const { tf, taal } = useFoodbarTekst(userLocation);
   const isManagedLocation = userLocation === 'West' || userLocation === 'Midsland';
 
   // Actieve templates per locatie — voor het tellen van taken per fase.
@@ -49,7 +53,7 @@ function TakenAdminInner() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('foh_daily_templates')
-        .select('phase, department, template_name, is_active')
+        .select('id, phase, department, template_name, is_active, kop, kant, category, sort_order')
         .eq('location', userLocation)
         .eq('is_active', true);
       if (error) throw error;
@@ -114,14 +118,22 @@ function TakenAdminInner() {
       byPhase.set(phase, (byPhase.get(phase) ?? 0) + 1);
     }
     const phaseOrder: Phase[] = toegestaneTakenFases(userLocation, modus);
-    return phaseOrder.map(phase => ({
-      key: phase,
-      phase,
-      title: PHASE_LABEL[phase],
-      taskCount: byPhase.get(phase) ?? 0,
-      categoryCount: catCount(phase),
-    }));
-  }, [modus, templates, isWest, categoryCountsByPhase]);
+    return phaseOrder.map(phase => {
+      // Vaste keukentaken tellen hun echte koppen (per kant), niet de ene opgeslagen category 'Keuken'.
+      const groepen = userLocation === 'Midsland' && modus === 'keuken'
+        ? kopGroepen((templates as any[]).filter(t => t.phase === phase && hoortBijMidslandApparaat(t.department, modus))).filter(g => g.uitKop)
+        : [];
+      return {
+        key: phase,
+        phase,
+        title: PHASE_LABEL[phase],
+        taskCount: byPhase.get(phase) ?? 0,
+        categoryCount: groepen.length || catCount(phase),
+        uitKop: groepen.length > 0,
+        kanten: kantTellers(groepen),
+      };
+    });
+  }, [modus, templates, isWest, categoryCountsByPhase, userLocation]);
 
   const openList = (card: ListCard) => {
     const params = new URLSearchParams({
@@ -199,8 +211,15 @@ function TakenAdminInner() {
               }}>
                 <span style={{ fontSize: 13, color: 'hsl(var(--muted-foreground))' }}>
                   {tf(card.taskCount === 1 ? '{{n}} taak' : '{{n}} taken', { n: card.taskCount })}
-                  {isManagedLocation && (
+                  {card.uitKop ? (
+                    <> · {tf(card.categoryCount === 1 ? '{{n}} categorie' : '{{n}} categorieën', { n: card.categoryCount })}</>
+                  ) : isManagedLocation && (
                     <> · {tf(card.categoryCount === 1 ? '{{n}} onderdeel' : '{{n}} onderdelen', { n: card.categoryCount })}</>
+                  )}
+                  {card.kanten && card.kanten.length > 1 && (
+                    <span data-testid="lijstkaart-kanten" style={{ display: 'block', marginTop: 4, color: 'hsl(var(--foreground))', fontWeight: 500 }}>
+                      {card.kanten.map(k => `${kantLabel(k.kant, keukenTaal(taal))} ${k.aantal}`).join(' · ')}
+                    </span>
                   )}
                 </span>
                 <span style={{
