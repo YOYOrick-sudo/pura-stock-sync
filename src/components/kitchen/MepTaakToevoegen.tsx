@@ -1,3 +1,4 @@
+import { useKeukenEenheid } from '@/hooks/useKeukenEenheid';
 import { useTakenApparaat } from '@/hooks/useTakenApparaat';
 import { isMidslandKeuken } from '@/lib/keukenFases';
 import { KeukenBronTekst, useVasteHandeling } from '@/components/kitchen/KeukenBronTekst';
@@ -52,6 +53,7 @@ export function MepTaakToevoegen({
   rechts,
 }: Props) {
   useTaalVersie();
+  const eenheidLabel = useKeukenEenheid();
   const { data: opties = [] } = useMepRecepten(vestiging);
   const { data: favorieten = [] } = useMepFavorieten(vestiging);
   const { data: handelingen = [] } = useMepHandelingen(vestiging);
@@ -258,7 +260,7 @@ export function MepTaakToevoegen({
               {o.heeft_methode && (
                 <div className="mt-0.5 flex items-center gap-3 text-sm text-muted-foreground">
                   <span>
-                    1 {o.visuele_eenheid} = {o.output_hoeveelheid} {o.output_eenheid}
+                    1 {eenheidLabel(o.visuele_eenheid)} = {o.output_hoeveelheid} {eenheidLabel(o.output_eenheid)}
                   </span>
                   {o.standaard_duur != null && (
                     <span className="inline-flex items-center gap-1">

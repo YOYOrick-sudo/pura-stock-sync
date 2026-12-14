@@ -1,3 +1,4 @@
+import { useKeukenEenheid } from '@/hooks/useKeukenEenheid';
 import { tx, useTaalVersie } from '@/i18n/tx';
 import { useEffect, useRef, useState } from 'react';
 import { format, parseISO } from 'date-fns';
@@ -78,6 +79,7 @@ export function MepTaakBewerken({
   onAfronden,
 }: Props) {
   useTaalVersie();
+  const eenheidLabel = useKeukenEenheid();
   const isWest = vestiging === 'West';
   const { data: handelingen = [] } = useMepHandelingen(vestiging);
   const vasteHandeling = useVasteHandeling();
@@ -225,7 +227,7 @@ export function MepTaakBewerken({
             </div>
             {(taak.doel_aantal != null || taak.doel_eenheid) && <div className="space-y-1 sm:col-span-2">
               <dt className="text-sm text-muted-foreground">{tx('Hoeveelheid')}</dt>
-              <dd className="font-medium tabular-nums">{taak.doel_aantal != null ? Number(taak.doel_aantal) : '—'} {taak.doel_eenheid}</dd>
+              <dd className="font-medium tabular-nums">{taak.doel_aantal != null ? Number(taak.doel_aantal) : '—'} {eenheidLabel(taak.doel_eenheid)}</dd>
             </div>}
             <div className="space-y-1 sm:col-span-2">
               <dt className="text-sm text-muted-foreground">{tx('Notitie')}</dt>

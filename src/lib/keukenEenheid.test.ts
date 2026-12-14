@@ -11,6 +11,9 @@ describe('leesbare eenheid in de keukentaal', () => {
     expect(keukenEenheidLabel('g', 'es')).toBe('g');
     expect(keukenEenheidLabel('ml', 'en')).toBe('ml');
     expect(keukenEenheidLabel('GN 1/4', 'es')).toBe('GN 1/4');
+    expect(keukenEenheidLabel('bak', 'en')).toBe('container');
+    expect(keukenEenheidLabel('zak', 'es')).toBe('bolsa');
+    expect(keukenEenheidLabel('kg', 'en')).toBe('kg');
   });
   it('blijft in het Nederlands het origineel', () => {
     expect(keukenEenheidLabel('stuks', 'nl')).toBe('stuks');

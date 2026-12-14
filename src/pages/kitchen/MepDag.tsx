@@ -1,3 +1,4 @@
+import { useKeukenEenheid } from '@/hooks/useKeukenEenheid';
 import { isMidslandKeuken } from '@/lib/keukenFases';
 import { useTakenApparaat } from '@/hooks/useTakenApparaat';
 import { KeukenBronTekst } from '@/components/kitchen/KeukenBronTekst';
@@ -98,6 +99,7 @@ export default function MepDag() {
 }
 
 function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
+  const batchEenheid = useKeukenEenheid();
   useTaalVersie();
   const modus = useTakenApparaat();
   const keuken = isMidslandKeuken(vestiging, modus);
@@ -562,7 +564,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
                     <span className="truncate">{b.omschrijving}</span>
                   </span>
                   <span className="text-muted-foreground tabular-nums shrink-0">
-                    {b.hoeveelheid ? `${Number(b.hoeveelheid)} ${b.eenheid ?? ''} · ` : ''}
+                    {b.hoeveelheid ? `${Number(b.hoeveelheid)} ${batchEenheid(b.eenheid)} · ` : ''}
                     {b.batch_nummer}
                     {b.houdbaar_tot
                       ? ` · t/m ${format(new Date(b.houdbaar_tot), 'd MMM', { locale })}`
@@ -689,11 +691,12 @@ function TaakRij({
   useTaalVersie();
   const locale = t.vestiging === 'West' ? nl : datumLocale();
   const vertaling = useKeukenVertaling('taak', t.id, JSON.stringify([t.titel,t.handeling,t.notitie,t.recept_id,t.updated_at]));
+  const eenheidLabel = useKeukenEenheid();
   const isKlaar = t.status === 'afgerond';
   // Taak staat gepland op een latere dag: zichtbaar, maar duidelijk anders.
   const hoeveelheid = t.vestiging === 'West' && t.doel_aantal != null
     ? `${Number(t.doel_aantal)} ${t.doel_eenheid ?? ''}`.trim()
-    : formatMepHoeveelheid(t.doel_aantal, t.doel_eenheid);
+    : formatMepHoeveelheid(t.doel_aantal, eenheidLabel(t.doel_eenheid));
   const isLater = t.taak_datum > datum;
   const laterLabel = isLater
     ? format(parseISO(t.taak_datum), 'EEEE d MMM', { locale })

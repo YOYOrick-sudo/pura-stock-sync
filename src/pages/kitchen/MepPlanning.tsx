@@ -1,3 +1,4 @@
+import { useKeukenEenheid } from '@/hooks/useKeukenEenheid';
 import { KeukenReceptInMep } from '@/components/kitchen/KeukenReceptInMep';
 import { useTakenApparaat } from '@/hooks/useTakenApparaat';
 import { isMidslandKeuken } from '@/lib/keukenFases';
@@ -95,6 +96,7 @@ function MepRij({
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: regel.id });
   const {userLocation}=useUserLocation();
   const keukenScope=isMidslandKeuken(userLocation,useTakenApparaat());
+  const eenheidLabel = useKeukenEenheid();
   const klaar = !!regel.completed_at;
   const totaal = regel.quantity ?? 1;
 
@@ -167,7 +169,7 @@ function MepRij({
           aria-label={tx('Voortgang omhoog')}
         >
           {regel.aantal_klaar} / {totaal}
-          {regel.eenheid && <span className="block text-[10px] text-muted-foreground">{regel.eenheid}</span>}
+          {regel.eenheid && <span className="block text-[10px] text-muted-foreground">{eenheidLabel(regel.eenheid)}</span>}
         </button>
       </div>
 

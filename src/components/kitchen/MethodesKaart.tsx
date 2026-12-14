@@ -1,3 +1,4 @@
+import { useKeukenEenheid } from '@/hooks/useKeukenEenheid';
 import { KeukenBronTekst } from './KeukenBronTekst';
 import { tx, useTaalVersie } from '@/i18n/tx';
 import { useState } from 'react';
@@ -47,6 +48,7 @@ const leeg = {
 
 export function MethodesKaart({ receptId, kanBeheren = true }: Props) {
   useTaalVersie();
+  const eenheidLabel = useKeukenEenheid();
   const { data: methodes = [], isLoading, isError } = useMethodes(receptId);
   const save = useSaveMethode();
   const del = useDeleteMethode();
@@ -141,7 +143,7 @@ export function MethodesKaart({ receptId, kanBeheren = true }: Props) {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-medium text-foreground"><KeukenBronTekst kind="recept" id={receptId} versie={JSON.stringify(methodes)} veld={`method.${m.id}.type`} bron={m.type} /></span>
                   <Badge variant="secondary">
-                    1 {m.visuele_eenheid} = {Number(m.output_hoeveelheid)} {m.output_eenheid}
+                    1 {eenheidLabel(m.visuele_eenheid)} = {Number(m.output_hoeveelheid)} {eenheidLabel(m.output_eenheid)}
                   </Badge>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
