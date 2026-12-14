@@ -41,7 +41,7 @@ export function AllergenenBadges({ allergenen, sporen = [], onbekend = 0, size =
           )}
           title={tx('Kan sporen bevatten')}
         >
-          {ALLERGEEN_LABEL[c]} (sporen)
+          {tx('{{v0}} (sporen)', { v0: ALLERGEEN_LABEL[c] })}
         </span>
       ))}
       {onbekend > 0 && (

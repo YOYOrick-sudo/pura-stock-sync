@@ -1,6 +1,6 @@
 import { behoudtBeperkingen } from './keukenBetekenis.ts';
 import { betekenisFouten } from './veiligheid.ts';
-export const PROMPT_VERSIE = 'keuken-v7';
+export const PROMPT_VERSIE = 'keuken-v8';
 export type TekstVeld = { key: string; text: string };
 export type VertaalVeld = { key: string; text: string; onzeker: string[]; veilig: boolean; bron: string; deels?: number };
 export function beschermTekst(text: string, namen: string[]) {
