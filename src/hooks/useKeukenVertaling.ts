@@ -9,7 +9,7 @@ import { useUserLocation } from '@/contexts/UserLocationContext';
 import { supabase } from '@/integrations/supabase/client';
 import { isMidslandKeuken } from '@/lib/keukenFases';
 import { vasteHandelingLabel } from '@/lib/mepHandelingLabel';
-export function useKeukenVertaling(kind:KeukenBronSoort, id:string|undefined, bronVersie: string) {
+export function useKeukenVertaling(kind:KeukenBronSoort, id:string|undefined, bronVersie: string, voorrang = false) {
   const {userLocation}=useUserLocation(); const modus=useTakenApparaat(); const {i18n}=useTranslation();
   const taal=i18n.language==='en'?'en':i18n.language==='es'?'es':'nl';
   const actief=isMidslandKeuken(userLocation,modus);
@@ -25,15 +25,17 @@ export function useKeukenVertaling(kind:KeukenBronSoort, id:string|undefined, br
       if(!huidig.current.actief||huidig.current.taal!==taal||huidig.current.bronVersie!==bronVersie) return {fields:[] as KeukenVertaalVeld[],pending:false};
       const {data,error}=await supabase.functions.invoke('foodbar-keuken-vertalen',{body:{kind,id,taal,locatie:'Midsland',afdeling:'keuken'}});
       if(error) throw error;
-      if(data?.pending) return {fields:[] as KeukenVertaalVeld[],pending:true};
+      if(data?.pending) return {fields:(Array.isArray(data.fields)?data.fields:[]) as KeukenVertaalVeld[],pending:true};
       if(!Array.isArray(data?.fields)) throw new Error('translation_contract');
       return {fields:data.fields as KeukenVertaalVeld[],pending:false};
-    }),
+    }, voorrang),
     // Reads the same claim while another iPad owns it; never starts a second inference.
     refetchInterval:q=>q.state.data?.pending&&Date.now()-begonnen.current.tijd<15*60_000?15000:false,
   });
   const fields=actief?query.data?.fields??[]:[];
   // Vaste labels (bv. Rijgen) gaan vóór de automatische vertaling; de bronwaarde zelf blijft ongewijzigd.
   const tekst=(key:string,bron:string)=>(actief&&(kind==='handeling'||key==='handeling')?vasteHandelingLabel(bron,taal):null)??keukenWeergaveTekst(fields,key,bron);
-  return {actief,taal,tekst,fields,isLoading:query.isFetching,fout:query.isError};
+  // bezig: eerste aanvraag loopt of een andere iPad vertaalt dezelfde bron; tot dan staat het origineel er.
+  const bezig=actief&&taal!=='nl'&&!!id&&((query.isFetching&&!query.data)||!!query.data?.pending);
+  return {actief,taal,tekst,fields,isLoading:query.isFetching,bezig,fout:query.isError};
 }

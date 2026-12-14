@@ -2927,5 +2927,7 @@
   "aantal transacties": "number of transactions",
   "per bon": "per receipt",
   "Geef \"{{v0}}\" een nieuwe naam.": "Give “{{v0}}” a new name.",
-  "Afronden": "Complete"
+  "Afronden": "Complete",
+  "{{v0}} ingrediënt niet gecontroleerd": "{{v0}} ingredient not checked",
+  "{{v0}} ingrediënten niet gecontroleerd": "{{v0}} ingredients not checked"
 }

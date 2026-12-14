@@ -1,8 +1,8 @@
 import { behoudtBeperkingen } from './keukenBetekenis.ts';
 import { betekenisFouten } from './veiligheid.ts';
-export const PROMPT_VERSIE = 'keuken-v6';
+export const PROMPT_VERSIE = 'keuken-v7';
 export type TekstVeld = { key: string; text: string };
-export type VertaalVeld = { key: string; text: string; onzeker: string[]; veilig: boolean; bron: string };
+export type VertaalVeld = { key: string; text: string; onzeker: string[]; veilig: boolean; bron: string; deels?: number };
 export function beschermTekst(text: string, namen: string[]) {
  const tokens:string[]=[];
  const zet=(waarde:string)=>{const id=tokens.length;tokens.push(waarde);return `⟪P${id}⟫`;};
@@ -28,4 +28,41 @@ export function vertalingSleutelInvoer(velden:TekstVeld[],taal:string) {
 }
 export function veiligTijdelijkHerstel(code:string,outcome:string) {
  return outcome==='not_started' && ['rate_limited','network_error','timeout'].includes(code);
+}
+
+/** Vaste titels: sleutel is de genormaliseerde Nederlandse naam; waarde is [en, es]. */
+export const titelSleutel=(naam:string)=>naam.trim().toLowerCase().replace(/\s+/g,' ');
+export function vasteTitel(naam:string,taal:string,tabel:Record<string,string[]>):string|null {
+ const rij=tabel[titelSleutel(naam)]; const t=taal==='en'?rij?.[0]:taal==='es'?rij?.[1]:undefined;
+ return t&&t.trim()?t:null;
+}
+/** Eén veld per regel, zodat één onzekere regel niet de hele bereiding terugzet naar de bron. */
+export function splitsRegels(veld:TekstVeld):TekstVeld[] {
+ const regels=veld.text.split('\n');
+ if(regels.filter(r=>r.trim()).length<2) return [veld];
+ return regels.flatMap((r,i)=>r.trim()?[{key:`${veld.key}#${i}`,text:r}]:[]);
+}
+/** Zet regelvelden terug op het bronveld; een regel zonder veilige vertaling blijft letterlijk de bron. */
+export function voegRegelsSamen(bron:TekstVeld[],vertaald:VertaalVeld[]):VertaalVeld[] {
+ return bron.map(veld=>{
+  const heel=vertaald.find(v=>v.key===veld.key);
+  if(heel) return heel.bron===veld.text?heel:{key:veld.key,bron:veld.text,text:veld.text,veilig:false,onzeker:['bron gewijzigd']};
+  const delen=new Map(vertaald.filter(v=>v.key.startsWith(veld.key+'#')).map(v=>[v.key,v]));
+  const regels=veld.text.split('\n'); let open=0; let gelukt=0;
+  const uit=regels.map((regel,i)=>{
+   if(!regel.trim()) return regel;
+   const deel=delen.get(`${veld.key}#${i}`);
+   if(deel&&deel.veilig&&deel.bron===regel){gelukt++;return deel.text;}
+   open++;return regel;
+  });
+  const onzeker=[...new Set([...delen.values()].flatMap(d=>d.onzeker))];
+  return gelukt>0?{key:veld.key,bron:veld.text,text:uit.join('\n'),veilig:true,onzeker,deels:open}:{key:veld.key,bron:veld.text,text:veld.text,veilig:false,onzeker:onzeker.length?onzeker:['niet vertaald']};
+ });
+}
+/** Nieuwe titels gebundeld per beginletter (max per bundel), zodat één nieuw recept alleen zijn eigen bundel raakt. */
+export function titelEmmers(namen:string[],max=40):TekstVeld[][] {
+ const uniek=[...new Map(namen.filter(n=>n.trim()).map(n=>[titelSleutel(n),n.trim()])).entries()].sort((a,b)=>a[0]<b[0]?-1:1);
+ const emmers=new Map<string,string[]>();
+ for(const [sleutel,naam] of uniek){const e=emmers.get(sleutel.charAt(0))??[];if(e.length<max)e.push(naam);emmers.set(sleutel.charAt(0),e);}
+ return [...emmers.values()].map(e=>e.map((text,i)=>({key:`n${i}`,text})));
 }

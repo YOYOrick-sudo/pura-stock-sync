@@ -29,6 +29,10 @@ import { useVestigingKoppelingen } from '@/hooks/useVestigingKoppeling';
 import { useRole } from '@/hooks/useRole';
 import { Sectiekop } from '@/components/pura/canoniek';
 import { useKeukenVertaling } from '@/hooks/useKeukenVertaling';
+import { KeukenVertalingInfo } from '@/components/kitchen/KeukenVertalingInfo';
+import { KeukenVertaalStatus } from '@/components/kitchen/KeukenVertaalStatus';
+import { keukenEenheidLabel } from '@/lib/keukenEenheid';
+import { keukenOnvertaald } from '@/lib/keukenVertaalWeergave';
 import { toonNaam } from '@/lib/receptCategorieen';
 
 const LEEG = new Set<string>();
@@ -56,7 +60,9 @@ export default function RecipeDetail() {
   const { data: allergenen } = useReceptAllergenen(id);
   const { data: koppelingen } = useVestigingKoppelingen('recept');
   const { isManager } = useRole();
-  const vertaling = useKeukenVertaling('recept', data?.recipe.id, JSON.stringify([data?.recipe.name, data?.recipe.bereiding, data?.ingredients]));
+  const vertaling = useKeukenVertaling('recept', data?.recipe.id, JSON.stringify([data?.recipe.name, data?.recipe.bereiding, data?.ingredients]), true);
+  const vertaald = vertaling.actief && vertaling.taal !== 'nl';
+  const origineel = (keys: (k: string) => boolean, bron: string) => vertaald ? <KeukenVertalingInfo bron={bron} fields={vertaling.fields.filter((f) => keys(f.key))} fout={vertaling.fout} /> : undefined;
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
   const [printAantal, setPrintAantal] = useState(1);
@@ -103,7 +109,8 @@ export default function RecipeDetail() {
 
         <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0 space-y-2">
-            <p className="text-xl font-semibold text-foreground">{toonNaam(vertaling.tekst('recipe.name', recipe.name))}</p>
+            <p className="flex items-center gap-1 text-xl font-semibold text-foreground">{toonNaam(vertaling.tekst('recipe.name', recipe.name))}{origineel((k) => k === 'recipe.name', recipe.name)}</p>
+            {vertaald && <KeukenVertaalStatus taal={vertaling.taal} bezig={vertaling.bezig} fout={vertaling.fout} onvertaald={keukenOnvertaald(vertaling.fields)} />}
             <div className="flex flex-wrap gap-2">
               {recipe.category && <Badge variant="secondary">{categorieLabel(recipe.category)}</Badge>}
               <Badge variant="outline">{recipe.type === 'halffabricaat' ? tx('Halffabricaat') : tx('Recept')}</Badge>
@@ -163,13 +170,13 @@ export default function RecipeDetail() {
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="space-y-4">
             <Card>
-              <Sectiekop titel={tx('Ingrediënten')} teller={ingredients.length || undefined} />
+              <Sectiekop titel={tx('Ingrediënten')} teller={ingredients.length || undefined} actie={ingredients.length ? origineel((k) => k.startsWith('ingredient.'), ingredients.map((i) => i.naam).join('\n')) : undefined} />
               {ingredients.length === 0 ? (
                 <p className="px-4 py-2 text-sm text-muted-foreground lg:px-6">{tx('Geen ingrediënten.')}</p>
               ) : (
                 <ul>
                   {ingredients.map((ing) => {
-                    const qty = [ing.hoeveelheid, ing.eenheid].filter((v) => v && v.toString().trim().length > 0).join(' ').trim();
+                    const qty = [ing.hoeveelheid, vertaald ? keukenEenheidLabel(ing.eenheid, vertaling.taal) : ing.eenheid].filter((v) => v && v.toString().trim().length > 0).join(' ').trim();
                     return (
                       <li key={ing.id} className="flex min-h-12 items-center justify-between gap-2 border-b border-border px-4 py-2 last:border-b-0 lg:px-6">
                         <span className="text-sm text-foreground">{vertaling.tekst(`ingredient.${ing.id}`, ing.naam)}</span>
@@ -182,7 +189,7 @@ export default function RecipeDetail() {
             </Card>
 
             <Card>
-              <Sectiekop titel={tx('Bereiding')} />
+              <Sectiekop titel={tx('Bereiding')} actie={recipe.bereiding ? origineel((k) => k === 'recipe.bereiding', recipe.bereiding) : undefined} />
               {recipe.bereiding ? (
                 <p className="whitespace-pre-wrap px-4 py-2 text-sm text-foreground lg:px-6">{vertaling.tekst('recipe.bereiding', recipe.bereiding)}</p>
               ) : (

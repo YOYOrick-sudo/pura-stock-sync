@@ -6,6 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useKeukenVertaling } from '@/hooks/useKeukenVertaling';
 import { KeukenVertalingInfo } from './KeukenVertalingInfo';
+import { KeukenVertaalStatus } from './KeukenVertaalStatus';
+import { keukenEenheidLabel } from '@/lib/keukenEenheid';
+import { keukenOnvertaald } from '@/lib/keukenVertaalWeergave';
 export function KeukenReceptInMep({taakId,receptId,kind='taak',methodeId}:{taakId:string;receptId:string;kind?:'taak'|'planning';methodeId?:string|null}) {
   const [open,setOpen]=useState(false);
   const bron=useQuery({queryKey:['keuken-recept-bron',receptId,kind,methodeId],enabled:open,staleTime:0,retry:false,queryFn:async()=>{
@@ -18,7 +21,7 @@ export function KeukenReceptInMep({taakId,receptId,kind='taak',methodeId}:{taakI
     if(r.error||s.error||i.error||m.error) throw new Error('recept_lezen');
     return [
       {key:'recipe.name',text:r.data.name},
-      {key:'recipe.description',text:r.data.description??''},
+      {key:'recipe.description',text:/^bron:/i.test((r.data.description??'').trim())?'':r.data.description??''},
       {key:'recipe.bereiding',text:r.data.bereiding??''},
       {key:'recipe.allergenen_notitie',text:r.data.allergenen_notitie??''},
       ...(s.data??[]).map(v=>({key:`step.${v.id}`,text:v.instruction})),
@@ -28,6 +31,7 @@ export function KeukenReceptInMep({taakId,receptId,kind='taak',methodeId}:{taakI
   }});
   const v=useKeukenVertaling(kind,open?taakId:undefined,JSON.stringify(bron.data??[]));
   return <Popover open={open} onOpenChange={setOpen}><PopoverTrigger asChild><Button variant="ghost" size="touch-icon" aria-label={v.taal==='es'?'Receta':v.taal==='en'?'Recipe':'Recept'}><BookOpen className="h-4 w-4"/></Button></PopoverTrigger><PopoverContent className="max-h-96 overflow-y-auto whitespace-pre-wrap break-words">
-    {bron.isLoading?<p>…</p>:bron.isError?<p>{v.taal==='en'?'Recipe unavailable':v.taal==='es'?'Receta no disponible':'Recept niet beschikbaar'}</p>:bron.data?.map(f=><div key={f.key} className="flex items-start gap-1"><p className="flex-1">{'hoeveelheid' in f && 'eenheid' in f?`${f.hoeveelheid??''} ${f.eenheid??''} `:''}{v.tekst(f.key,f.text)}</p><KeukenVertalingInfo bron={f.text} fields={v.fields.filter(x=>x.key===f.key)} fout={v.fout}/></div>)}
+    {v.actief&&open&&<KeukenVertaalStatus taal={v.taal} bezig={v.bezig||bron.isLoading} fout={v.fout} onvertaald={keukenOnvertaald(v.fields)}/>}
+    {bron.isLoading?<p>…</p>:bron.isError?<p>{v.taal==='en'?'Recipe unavailable':v.taal==='es'?'Receta no disponible':'Recept niet beschikbaar'}</p>:bron.data?.map(f=><div key={f.key} className="flex items-start gap-1"><p className="flex-1">{'hoeveelheid' in f && 'eenheid' in f?`${f.hoeveelheid??''} ${v.actief?keukenEenheidLabel(f.eenheid as string|null,v.taal):f.eenheid??''} `:''}{v.tekst(f.key,f.text)}</p><KeukenVertalingInfo bron={f.text} fields={v.fields.filter(x=>x.key===f.key)} fout={v.fout}/></div>)}
   </PopoverContent></Popover>;
 }

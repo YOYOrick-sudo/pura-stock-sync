@@ -107,14 +107,16 @@ export function categorieKeuzes(
   ];
 }
 
-/** Naam of ingrediëntnaam. Lege zoekterm laat alles door. */
+/** Naam, getoonde (vertaalde) naam of ingrediëntnaam. Lege zoekterm laat alles door. */
 export function pastBijZoekterm(
   recept: { name: string; ingredient_namen?: string[] | null },
   term: string,
+  getoondeNaam?: string,
 ): boolean {
   const q = term.trim().toLocaleLowerCase('nl-NL');
   if (!q) return true;
   if (recept.name.toLocaleLowerCase('nl-NL').includes(q)) return true;
+  if (getoondeNaam && getoondeNaam.toLocaleLowerCase('nl-NL').includes(q)) return true;
   return (recept.ingredient_namen ?? []).some((naam) => naam.toLocaleLowerCase('nl-NL').includes(q));
 }
 
@@ -134,8 +136,9 @@ export function resultaatTekst(aantal: number, categorie: string | null): string
   return categorie ? tx('{{v0}} recepten in {{v1}}', { v0: aantal, v1: categorieLabel(categorie) }) : tx('{{v0}} recepten', { v0: aantal });
 }
 
-export function sorteerOpNaam<T extends { name: string }>(recepten: T[]): T[] {
-  return [...recepten].sort((a, b) => a.name.localeCompare(b.name, 'nl', { sensitivity: 'base' }));
+/** Sorteert op de getoonde titel (standaard de opgeslagen naam). */
+export function sorteerOpNaam<T extends { name: string }>(recepten: T[], naam: (r: T) => string = (r) => r.name, taal = 'nl'): T[] {
+  return [...recepten].sort((a, b) => naam(a).localeCompare(naam(b), taal, { sensitivity: 'base' }));
 }
 
 export const STANDAARD_THT_DAGEN = 3;

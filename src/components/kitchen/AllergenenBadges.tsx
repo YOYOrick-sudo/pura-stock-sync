@@ -52,7 +52,7 @@ export function AllergenenBadges({ allergenen, sporen = [], onbekend = 0, size =
           )}
         >
           <AlertTriangle className="h-3 w-3" />
-          {tx('{{v0}} ingrediënt{{v1}} niet gecontroleerd', { v0: onbekend, v1: onbekend === 1 ? '' : tx('en') })}
+          {onbekend === 1 ? tx('{{v0}} ingrediënt niet gecontroleerd', { v0: onbekend }) : tx('{{v0}} ingrediënten niet gecontroleerd', { v0: onbekend })}
         </span>
       )}
     </div>

@@ -12,6 +12,8 @@ import { VestigingToggles } from '@/components/kitchen/VestigingKoppeling';
 import { useMijnVestiging, useVestigingKoppelingen, type Vestiging } from '@/hooks/useVestigingKoppeling';
 import { useRole } from '@/hooks/useRole';
 import { useRecipes, type Recipe } from '@/hooks/useRecipes';
+import { useKeukenReceptTitels } from '@/hooks/useKeukenReceptTitels';
+import { KeukenVertaalStatus } from '@/components/kitchen/KeukenVertaalStatus';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 import {
@@ -100,6 +102,7 @@ function IngredientenCel({ aantal }: { aantal: number }) {
 
 function ReceptRij({
   recipe,
+  titel,
   vestigingen,
   togglesUit,
   toonCategorie,
@@ -107,6 +110,8 @@ function ReceptRij({
   onOpen,
 }: {
   recipe: Recipe;
+  /** Getoonde titel; de opgeslagen naam blijft in recipe.name. */
+  titel: string;
   vestigingen: Set<string>;
   togglesUit: boolean;
   toonCategorie: boolean;
@@ -120,7 +125,7 @@ function ReceptRij({
       onOpen();
     }
   };
-  const naam = toonNaam(recipe.name);
+  const naam = toonNaam(titel);
   const categorieTekst = categorieLabel(recipe.category);
   const tht = thtAfwijking(recipe.tht_dagen);
   const aantal = recipe.ingredient_count ?? 0;
@@ -189,6 +194,8 @@ export default function Recipes() {
   const { data: mijnVestiging } = useMijnVestiging();
   const { data: koppelingen, isLoading: koppelingenLaden } = useVestigingKoppelingen('recept');
   const { isManager } = useRole();
+  const titels = useKeukenReceptTitels(alleRecipes.length ? `${alleRecipes.length}:${alleRecipes.reduce((n, r) => n + r.name.length, 0)}` : '');
+  const titel = titels.titel;
 
   useEffect(() => {
     if (mijnVestiging === 'West' || mijnVestiging === 'Midsland') {
@@ -202,8 +209,8 @@ export default function Recipes() {
   }, [alleRecipes, vestiging, koppelingen]);
 
   const naZoeken = useMemo(
-    () => filterOpSoort(naVestiging, soort, search).filter((recept) => pastBijZoekterm(recept, search)),
-    [naVestiging, soort, search],
+    () => filterOpSoort(naVestiging, soort, search).filter((recept) => pastBijZoekterm(recept, search, titel(recept))),
+    [naVestiging, soort, search, titel],
   );
 
   const keuzes = useMemo(() => categorieKeuzes(naZoeken, category), [naZoeken, category, taal]);
@@ -213,8 +220,8 @@ export default function Recipes() {
     const binnen = category
       ? naZoeken.filter((recept) => (recept.category ?? '').trim() === category)
       : naZoeken;
-    return sorteerOpNaam(binnen);
-  }, [naZoeken, category]);
+    return sorteerOpNaam(binnen, (r) => titel(r), titels.actief ? titels.taal : 'nl');
+  }, [naZoeken, category, titel, titels.actief, titels.taal]);
 
   const kiesCategorie = (naam: string | null) => {
     setCategory(naam);
@@ -227,12 +234,12 @@ export default function Recipes() {
     const uit: ({ letter: string } | { recipe: Recipe })[] = [];
     let vorige = '';
     for (const recipe of recipes) {
-      const letter = beginLetter(recipe.name);
+      const letter = beginLetter(titel(recipe));
       if (letter !== vorige) { uit.push({ letter }); vorige = letter; }
       uit.push({ recipe });
     }
     return uit;
-  }, [recipes]);
+  }, [recipes, titel]);
 
   const wachtOpVestiging = !!vestiging && koppelingenLaden;
   const GekozenIcoon = gekozen.icoon;
@@ -344,6 +351,7 @@ export default function Recipes() {
             </Sheet>
 
             <p className="text-sm text-muted-foreground">{resultaatTekst(recipes.length, category)}</p>
+            {titels.actief && <KeukenVertaalStatus taal={titels.taal} bezig={titels.bezig} fout={titels.fout} />}
           </div>
 
           {isLoading || wachtOpVestiging ? (
@@ -368,6 +376,7 @@ export default function Recipes() {
                   <ReceptRij
                     key={rij.recipe.id}
                     recipe={rij.recipe}
+                    titel={titel(rij.recipe)}
                     vestigingen={koppelingen?.get(rij.recipe.id) ?? LEEG}
                     togglesUit={!isManager}
                     toonCategorie={toonCategorie}
