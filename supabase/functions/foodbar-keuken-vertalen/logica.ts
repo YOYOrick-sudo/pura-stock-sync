@@ -1,6 +1,6 @@
 import { behoudtBeperkingen } from './keukenBetekenis.ts';
 import { betekenisFouten } from './veiligheid.ts';
-export const PROMPT_VERSIE = 'keuken-v8';
+export const PROMPT_VERSIE = 'keuken-v9';
 export type TekstVeld = { key: string; text: string };
 export type VertaalVeld = { key: string; text: string; onzeker: string[]; veilig: boolean; bron: string; deels?: number };
 export function beschermTekst(text: string, namen: string[]) {
@@ -59,10 +59,11 @@ export function voegRegelsSamen(bron:TekstVeld[],vertaald:VertaalVeld[]):Vertaal
   return gelukt>0?{key:veld.key,bron:veld.text,text:uit.join('\n'),veilig:true,onzeker,deels:open}:{key:veld.key,bron:veld.text,text:veld.text,veilig:false,onzeker:onzeker.length?onzeker:['niet vertaald']};
  });
 }
-/** Nieuwe titels gebundeld per beginletter (max per bundel), zodat één nieuw recept alleen zijn eigen bundel raakt. */
+/** Nieuwe titels gebundeld per beginletter (max per bundel, daarna een vervolgbundel), zodat één nieuw recept alleen zijn eigen letter raakt. */
 export function titelEmmers(namen:string[],max=40):TekstVeld[][] {
  const uniek=[...new Map(namen.filter(n=>n.trim()).map(n=>[titelSleutel(n),n.trim()])).entries()].sort((a,b)=>a[0]<b[0]?-1:1);
  const emmers=new Map<string,string[]>();
- for(const [sleutel,naam] of uniek){const e=emmers.get(sleutel.charAt(0))??[];if(e.length<max)e.push(naam);emmers.set(sleutel.charAt(0),e);}
- return [...emmers.values()].map(e=>e.map((text,i)=>({key:`n${i}`,text})));
+ for(const [sleutel,naam] of uniek){const e=emmers.get(sleutel.charAt(0))??[];e.push(naam);emmers.set(sleutel.charAt(0),e);}
+ // Meer dan max namen met dezelfde letter: vervolgbundels, nooit stil afkappen.
+ return [...emmers.values()].flatMap(e=>Array.from({length:Math.ceil(e.length/max)},(_,b)=>e.slice(b*max,(b+1)*max))).map(e=>e.map((text,i)=>({key:`n${i}`,text})));
 }

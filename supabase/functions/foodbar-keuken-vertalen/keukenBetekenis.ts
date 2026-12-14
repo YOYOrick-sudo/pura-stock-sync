@@ -36,7 +36,7 @@ function normaliseer(tekst: string) {
     .replace(/\bsesam(zaad|zaadjes|olie)\b/g, 'sesam $1')
     .replace(/\bso[jy]a(saus)\b/g, 'soja $1')
     .replace(/\b(?:eier|ei)(salade|geel)\b/g, 'ei $1')
-    .replace(/\b(?:bleek|knol)selderij\b|\bceleriac\b|\bapionabo\b/g, 'selderij')
+    .replace(/\b(?:bleek|knol)selderij\b|\bbleekseldrij\b|\bceleriac\b|\bapionabo\b/g, 'selderij')
     .replace(/\b(melkpoeder|melkchocolade)\b/g, 'melk')
     .replace(/\b(geen|zonder|no|sin|without)\s+(toegevoegde|added|anadid[oa]s?)\b/g, '$1')
     .replace(/\b(gluten|melk|lactose|noten|pinda|zuivel|suiker|ei)[- ]?vrij(e)?\b/g, 'zonder $1')

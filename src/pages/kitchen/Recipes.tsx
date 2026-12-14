@@ -13,6 +13,7 @@ import { useMijnVestiging, useVestigingKoppelingen, type Vestiging } from '@/hoo
 import { useRole } from '@/hooks/useRole';
 import { useRecipes, type Recipe } from '@/hooks/useRecipes';
 import { useKeukenReceptTitels } from '@/hooks/useKeukenReceptTitels';
+import { receptTitelVersie } from '@/lib/receptTitelVersie';
 import { KeukenVertaalStatus } from '@/components/kitchen/KeukenVertaalStatus';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
@@ -194,7 +195,7 @@ export default function Recipes() {
   const { data: mijnVestiging } = useMijnVestiging();
   const { data: koppelingen, isLoading: koppelingenLaden } = useVestigingKoppelingen('recept');
   const { isManager } = useRole();
-  const titels = useKeukenReceptTitels(alleRecipes.length ? `${alleRecipes.length}:${alleRecipes.reduce((n, r) => n + r.name.length, 0)}` : '');
+  const titels = useKeukenReceptTitels(useMemo(() => receptTitelVersie(alleRecipes), [alleRecipes]));
   const titel = titels.titel;
 
   useEffect(() => {

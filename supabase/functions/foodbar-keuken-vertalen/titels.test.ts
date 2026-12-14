@@ -47,9 +47,11 @@ describe('bereiding per regel', () => {
   });
 });
 describe('nieuwe titels gebundeld', () => {
-  it('dedupliceert, bundelt per beginletter en begrenst', () => {
+  it('dedupliceert, bundelt per beginletter en kapt boven de 40 niets af', () => {
     const emmers = titelEmmers(['Zoete soep', 'zoete  soep', 'Appel nieuw', ...Array.from({ length: 50 }, (_, i) => `Bietje ${i}`)], 40);
-    expect(emmers.map((e) => e.length)).toEqual([1, 40, 1]);
+    expect(emmers.map((e) => e.length)).toEqual([1, 40, 10, 1]);
+    expect(emmers.flat().length).toBe(52);
+    expect(emmers[2][0].key).toBe('n0');
     expect(emmers[0][0]).toEqual({ key: 'n0', text: 'Appel nieuw' });
   });
 });
