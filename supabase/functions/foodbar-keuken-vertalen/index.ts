@@ -19,9 +19,9 @@ const sha=async(tekst:string)=>Array.from(new Uint8Array(await crypto.subtle.dig
 const tekens=(velden:TekstVeld[])=>velden.reduce((n,v)=>n+v.text.length,0);
 
 /** Eén modelronde voor een geclaimde sleutel; het resultaat of de mislukking wordt altijd in de cache vastgelegd. */
-async function genereer(admin:SupabaseClient,sleutel:string,velden:TekstVeld[],taal:Taal):Promise<{fields:VertaalVeld[]}|{status:number;body:Record<string,unknown>}> {
+async function genereer(admin:SupabaseClient,sleutel:string,velden:TekstVeld[],taal:Taal,overdracht=false):Promise<{fields:VertaalVeld[]}|{status:number;body:Record<string,unknown>}> {
   try {
-    const fields=await vertaalMetModel(velden,taal,[]);
+    const fields=await vertaalMetModel(velden,taal,[],overdracht);
     const {error}=await admin.from('foodbar_keuken_vertaling_cache').update({resultaat:fields,status:'klaar',updated_at:new Date().toISOString()}).eq('sleutel',sleutel).eq('status','bezig');
     if(error) return {status:503,body:{error:'cache_unavailable'}};
     console.info('keuken_vertaling_voltooid',{taal,velden:fields.length,veilig:fields.every(f=>f.veilig)});
@@ -181,7 +181,7 @@ Deno.serve(async req=>{
       return json({pending:true,fields:vast},202);
     }
     if(claim==='mislukt') return json({error:'previous_uncertain_outcome',fields:vast},503);
-    const resultaat=await genereer(admin,sleutel,modelVelden,taal);
+    const resultaat=await genereer(admin,sleutel,modelVelden,taal,kind==='overdracht');
     return 'fields' in resultaat ? json({fields:uit(resultaat.fields),cache:false}) : json({...resultaat.body,fields:vast},resultaat.status);
   } catch {return json({error:'internal'},500);}
 });

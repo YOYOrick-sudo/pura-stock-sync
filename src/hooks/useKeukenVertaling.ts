@@ -3,6 +3,7 @@ import { inKeukenVertaalQueue } from '@/lib/keukenVertaalQueue';
 import { keukenWeergaveTekst, type KeukenVertaalVeld, type KeukenBronSoort } from '@/lib/keukenVertaalWeergave';
 export type { KeukenVertaalVeld } from '@/lib/keukenVertaalWeergave';
 import { useQuery } from '@tanstack/react-query';
+import { overgeslagenAntwoord, vertaalStaleTime, zonderAntwoord, type KeukenVertaalAntwoord } from '@/lib/keukenVertaalOvergeslagen';
 import { useTranslation } from 'react-i18next';
 import { useTakenApparaat } from '@/hooks/useTakenApparaat';
 import { useUserLocation } from '@/contexts/UserLocationContext';
@@ -17,12 +18,12 @@ export function useKeukenVertaling(kind:KeukenBronSoort, id:string|undefined, br
   const begonnen=useRef({sleutel:'',tijd:Date.now()});
   const wachtSleutel=JSON.stringify([userLocation,modus,kind,id,bronVersie,taal]);
   if(begonnen.current.sleutel!==wachtSleutel) begonnen.current={sleutel:wachtSleutel,tijd:Date.now()};
-  const query=useQuery({
+  const query=useQuery<KeukenVertaalAntwoord>({
     queryKey:['keuken-vertaling',userLocation,modus,kind,id,bronVersie,taal],
     enabled:actief&&!!id&&!!bronVersie,
-    staleTime:30*60*1000, gcTime:60*60*1000, retry:false, refetchOnWindowFocus:false, refetchOnReconnect:false,
+    staleTime:q=>vertaalStaleTime(q.state.data), gcTime:60*60*1000, retry:false, refetchOnWindowFocus:false, refetchOnReconnect:false,
     queryFn:async()=>inKeukenVertaalQueue(async()=>{
-      if(!huidig.current.actief||huidig.current.taal!==taal||huidig.current.bronVersie!==bronVersie) return {fields:[] as KeukenVertaalVeld[],pending:false};
+      if(!huidig.current.actief||huidig.current.taal!==taal||huidig.current.bronVersie!==bronVersie) return overgeslagenAntwoord(kind);
       const {data,error}=await supabase.functions.invoke('foodbar-keuken-vertalen',{body:{kind,id,taal,locatie:'Midsland',afdeling:'keuken'}});
       if(error) throw error;
       if(data?.pending) return {fields:(Array.isArray(data.fields)?data.fields:[]) as KeukenVertaalVeld[],pending:true};
@@ -36,8 +37,8 @@ export function useKeukenVertaling(kind:KeukenBronSoort, id:string|undefined, br
   // Vaste labels (bv. Rijgen) gaan vóór de automatische vertaling; de bronwaarde zelf blijft ongewijzigd.
   const tekst=(key:string,bron:string)=>(actief&&(kind==='handeling'||key==='handeling')?vasteHandelingLabel(bron,taal):null)??keukenWeergaveTekst(fields,key,bron);
   // bezig: eerste aanvraag loopt of een andere iPad vertaalt dezelfde bron; tot dan staat het origineel er.
-  const bezig=actief&&taal!=='nl'&&!!id&&((query.isFetching&&!query.data)||!!query.data?.pending);
+  const bezig=actief&&taal!=='nl'&&!!id&&((query.isFetching&&zonderAntwoord(query.data))||!!query.data?.pending);
   // wachtend: zelfde als bezig maar ook bij Nederlands scherm (een overdracht kan in een andere taal geschreven zijn).
-  const wachtend=actief&&!!id&&((query.isFetching&&!query.data)||!!query.data?.pending);
+  const wachtend=actief&&!!id&&((query.isFetching&&zonderAntwoord(query.data))||!!query.data?.pending);
   return {actief,taal,tekst,fields,isLoading:query.isFetching,bezig,wachtend,fout:query.isError&&!query.isFetching,opnieuw:()=>{void query.refetch();}};
 }
