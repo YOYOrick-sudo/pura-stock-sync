@@ -42,6 +42,14 @@ function opslag(db: SupabaseClient<any, any, any>): Opslag {
       if (error) throw new Error(error.message);
       return data ?? [];
     },
+    async pickups(loc, van, tot) {
+      const { data, error } = await db.from('waste_pickups')
+        .select('id, pickup_date, source, fraction, tussen_task_id')
+        .eq('location', loc).gte('pickup_date', van).lte('pickup_date', tot)
+        .order('pickup_date').order('id');
+      if (error) throw new Error(error.message);
+      return data ?? [];
+    },
     async vindTaak(t) {
       const { data, error } = await db.from('foh_tasks').select('id')
         .eq('location', t.location).eq('due_date', t.due_date).eq('phase', t.phase)

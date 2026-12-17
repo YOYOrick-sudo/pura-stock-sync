@@ -1,7 +1,8 @@
 import { keukenChecklistTekst } from '@/lib/keukenChecklist';
 import { KeukenPdfLijst } from '@/components/foh/KeukenPdfLijst';
 import { isMidslandKeuken, toegestaneTakenFases, automatischeKeukenFase } from '@/lib/keukenFases';
-import { tx } from '@/i18n/tx';
+import { tx, useTaalVersie } from '@/i18n/tx';
+import { AFVAL_CATEGORIE, afvalCategorieLabel, afvalLaatst, afvalTaakTekst } from '@/lib/afvalTaak';
 import { useState, useEffect, useRef, Fragment, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -197,8 +198,11 @@ function SortableTaskItem({ task, language = 'nl', isEditMode, onTitleChange, on
   const [isEditingDescription, setIsEditingDescription] = useState(false);
   const [descriptionValue, setDescriptionValue] = useState(task.description || '');
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const visibleTitle = keukenChecklistTekst(task.title,language,task.title_en);
-  const visibleDescription = task.description?keukenChecklistTekst(task.description,language,task.description_en):task.description;
+  // Foodbar-afvaltaken: vaste NL/EN/ES-tekst (lijsttaal gaat voor, anders de schermtaal). West blijft ongewijzigd.
+  const schermTaal = useTaalVersie();
+  const afvalTaal = (task as any).location === 'Midsland' ? (language !== 'nl' ? language : schermTaal) : 'nl';
+  const visibleTitle = afvalTaakTekst(task.title, afvalTaal) ?? keukenChecklistTekst(task.title,language,task.title_en);
+  const visibleDescription = task.description?(afvalTaakTekst(task.description, afvalTaal) ?? keukenChecklistTekst(task.description,language,task.description_en)):task.description;
   const isMobile = useIsMobile();
   
   // Touch feedback state (tablet only)
@@ -3650,7 +3654,9 @@ export function FohTasks() {
                       ?? ((userLocation === 'West' || userLocation === 'Midsland')
                         ? getCategoriesForContext(userLocation, dept, activePhase)
                         : undefined);
-                  const groups = groupTasksByCategory(tasksToRender, orderedCats);
+                  const gegroepeerd = groupTasksByCategory(tasksToRender, orderedCats);
+                  // Foodbar: afvaltaken altijd als allerlaatste, na elke andere categorie.
+                  const groups = isFoodbar ? afvalLaatst(gegroepeerd) : gegroepeerd;
                   const entries = Object.entries(groups);
                   if (entries.length === 0) {
                     return (
@@ -3687,7 +3693,9 @@ export function FohTasks() {
                           alignItems: 'center',
                           gap: '8px',
                         }}>
-                          {lijstTaal === 'en'
+                          {isFoodbar && category === AFVAL_CATEGORIE
+                            ? afvalCategorieLabel(lijstTaal !== 'nl' ? lijstTaal : foodbarTaal)
+                            : lijstTaal === 'en'
                             ? westCategoryOrder?.[westSectionOf(categoryTasks[0]?.department)]?.find((row) => row.category === category)?.category_en || category
                             : category}
                           <span style={{

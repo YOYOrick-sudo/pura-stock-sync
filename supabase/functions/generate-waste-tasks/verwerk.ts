@@ -1,7 +1,7 @@
 // Aanmaken en koppelen van afvaltaken tegen een verwisselbare opslag, zodat dit
 // zonder database te simuleren is (verwerk.test.ts).
 import {
-  isClosed, LOCATIONS, plusDagen, sluitDatum, sluitNuAanmaken, sluitTaak, tussenTaak,
+  containerSleutel, LOCATIONS, plusDagen, sluitDatum, sluitNuAanmaken, sluitTaak, terugDatum, terugTaak,
   type Loc, type Pickup, type TaakPayload,
 } from './planning.ts';
 
@@ -10,6 +10,8 @@ export type Kolom = 'sluit_task_id' | 'tussen_task_id';
 /** Elke methode gooit bij een fout; niets wordt stil overgeslagen. */
 export interface Opslag {
   pickupsZonderTaak(loc: Loc, kolom: Kolom, van: string, tot: string): Promise<Pickup[]>;
+  /** Alle ophalingen in de periode, ook al gekoppelde. */
+  pickups(loc: Loc, van: string, tot: string): Promise<(Pickup & { tussen_task_id: string | null })[]>;
   vindTaak(t: TaakPayload): Promise<string | null>;
   maakTaak(t: TaakPayload): Promise<string>;
   /** Koppelt alleen als de ophaling nog geen taak heeft; false = was al gekoppeld. */
@@ -38,7 +40,7 @@ export async function genereer(db: Opslag, today: string) {
     const sluit: { pickup: string; due: string; id: string; nieuw: boolean }[] = [];
     const zonderSluit: string[] = [];
 
-    // a) Sluit-taak: container aan de weg
+    // a) Container aan de weg (sluit_task_id): West sluitlijst, Midsland onderaan de tussenlijst
     try {
       const pickups = await db.pickupsZonderTaak(loc, 'sluit_task_id', today, plusDagen(today, 7));
       for (const p of pickups) {
@@ -58,27 +60,33 @@ export async function genereer(db: Opslag, today: string) {
     res.sluit_inserted = sluit;
     if (zonderSluit.length) res.sluit_niet_gepland = zonderSluit;
 
-    // b) Tussen-taak: lege container ophalen — alleen Midsland (West heeft geen tussenlijst)
+    // b) Lege container terughalen — alleen Midsland, op de openlijst van de eerste open dag
+    //    vanaf de ophaaldag. Alleen op die dag zelf: geen inhaalacties.
     const tussen: string[] = [];
     if (loc !== 'Midsland') {
       res.tussen_skipped = `${loc} heeft geen tussenlijst`;
-    } else if (isClosed(loc, today)) {
-      res.tussen_skipped = `${loc} gesloten op ${today}`;
     } else {
       try {
-        const pickups = await db.pickupsZonderTaak(loc, 'tussen_task_id', today, today);
-        for (const p of pickups) {
+        const vandaag = (await db.pickups(loc, plusDagen(today, -3), today))
+          .filter((p) => terugDatum(p.pickup_date) === today);
+        // Eén taak per container: de laatste lediging telt, zodat niemand hem terughaalt
+        // terwijl dezelfde container vandaag nog geleegd wordt.
+        const laatste = new Map<string, Pickup>();
+        for (const p of vandaag) {
+          const k = containerSleutel(p);
+          if (!laatste.has(k) || laatste.get(k)!.pickup_date < p.pickup_date) laatste.set(k, p);
+        }
+        for (const p of vandaag) {
+          if (p.tussen_task_id) continue;
           try {
-            // Geen container buiten gezet (na een sluitingsperiode) = niets op te halen.
-            if (!sluitDatum(loc, p.pickup_date)) continue;
-            const r = await taakVoorPickup(db, p, 'tussen_task_id', tussenTaak(p, today));
-            if (r.gekoppeld) tussen.push(r.id);
+            const r = await taakVoorPickup(db, p, 'tussen_task_id', terugTaak(laatste.get(containerSleutel(p))!, today));
+            if (r.gekoppeld && !tussen.includes(r.id)) tussen.push(r.id);
           } catch (e) {
-            fouten.push({ location: loc, stap: 'tussen', pickup: p.pickup_date, fout: melding(e) });
+            fouten.push({ location: loc, stap: 'terug', pickup: p.pickup_date, fout: melding(e) });
           }
         }
       } catch (e) {
-        fouten.push({ location: loc, stap: 'tussen_lezen', fout: melding(e) });
+        fouten.push({ location: loc, stap: 'terug_lezen', fout: melding(e) });
       }
     }
     res.tussen_inserted = tussen;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isClosed, sluitDatum, sluitNuAanmaken, sluitTaak, tussenTaak } from './planning.ts';
+import { isClosed, sluitDatum, sluitNuAanmaken, sluitTaak, terugDatum, terugTaak } from './planning.ts';
 
 const p = (pickup_date: string, source = 'tst', fraction = 'restafval') => ({ id: pickup_date + source + fraction, pickup_date, source, fraction });
 
@@ -48,12 +48,50 @@ describe('Midsland: dag waarop de container aan de weg gaat', () => {
   });
 });
 
+describe('Midsland: dag waarop de lege container terugkomt', () => {
+  it.each([
+    ['2026-12-18', '2026-12-18'], // open ophaaldag → dezelfde dag, niet een dag later
+    ['2026-12-21', '2026-12-23'], // ma dicht → wo
+    ['2026-12-22', '2026-12-23'], // di dicht → wo
+    ['2026-12-23', '2026-12-23'],
+    ['2026-12-24', '2026-12-24'],
+    ['2026-12-28', '2026-12-29'], // ma dicht → di 29 (open)
+    ['2026-12-30', '2026-12-30'],
+    ['2026-12-31', '2026-12-31'],
+    ['2027-01-05', '2027-01-06'], // jaarwisseling: di → wo
+    ['2027-01-08', '2027-01-08'],
+    ['2027-02-16', '2027-02-17'], // eerste dinsdag na de winterstop
+  ])('%s → %s', (pickup, terug) => expect(terugDatum(pickup)).toBe(terug));
+
+  it('nooit vóór de ophaaldag en hooguit 3 dagen later, altijd op een open dag', () => {
+    for (let i = 0; i < 400; i++) {
+      const d = new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10);
+      const t = terugDatum(d);
+      if (!t) continue;
+      expect(t >= d).toBe(true);
+      expect((Date.parse(t) - Date.parse(d)) / 86400000).toBeLessThanOrEqual(3);
+      expect(isClosed('Midsland', t)).toBe(false);
+      expect(sluitDatum('Midsland', d)).not.toBeNull();
+    }
+  });
+
+  it('winterstop: geen terughaaltaak over de sluiting heen of zonder buitenzetdag', () => {
+    // ma 11 en di 12 jan: wel buiten gezet (zo 10), maar geen open dag binnen 3 dagen.
+    for (const d of ['2027-01-11', '2027-01-12', '2027-01-14', '2027-01-28', '2027-02-10', '2027-02-11', '2027-02-12'])
+      expect(terugDatum(d)).toBeNull();
+  });
+});
+
 describe('taakinhoud', () => {
-  it('Midsland krijgt voorkant voor sluit en tussen', () => {
+  it('Midsland: buitenzetten onderaan de tussenlijst, terughalen op de openlijst, beide voorkant', () => {
     const s = sluitTaak('Midsland', p('2026-12-18'), '2026-12-17');
-    expect(s).toMatchObject({ department: 'voorkant', category: 'Afval', phase: 'sluit', due_date: '2026-12-17', location: 'Midsland' });
+    expect(s).toMatchObject({ department: 'voorkant', category: 'Afval', phase: 'tussen', due_date: '2026-12-17', location: 'Midsland', sort_order: 9990 });
     expect(s.title).toBe('🗑️ TST (grote) Restafval-container aan de weg zetten');
-    expect(tussenTaak(p('2026-12-18'), '2026-12-18')).toMatchObject({ department: 'voorkant', category: 'Afval', phase: 'tussen' });
+    expect(s.description).toBe('Container wordt opgehaald op 2026-12-18');
+    const t = terugTaak(p('2026-12-22', 'tst', 'glas'), '2026-12-23');
+    expect(t).toMatchObject({ department: 'voorkant', category: 'Afval', phase: 'open', due_date: '2026-12-23', location: 'Midsland' });
+    expect(t.title).toBe('♻️ TST (grote) Glas-container terughalen – pas als hij leeg is');
+    expect(t.description).toContain('2026-12-22');
   });
   it('weigert een onbekende bron in plaats van "undefined" in de titel', () => {
     expect(() => sluitTaak('Midsland', p('2026-12-18', 'onbekend'), '2026-12-17')).toThrow();
@@ -79,7 +117,10 @@ describe('West blijft zoals het was', () => {
   });
   it('houdt samen, Extra Maandag en inhalen (vandaag of eerder)', () => {
     const s = sluitTaak('West', p('2027-01-05', 'gemeente', 'klein_tuinafval'), '2027-01-04');
-    expect(s).toMatchObject({ department: 'samen', category: 'Extra Maandag', phase: 'sluit', priority: 1, estimated_minutes: 5 });
+    expect(s).toEqual({
+      location: 'West', title: '🗑️ Gemeente Klein tuinafval-container aan de weg zetten', due_date: '2027-01-04', phase: 'sluit',
+      category: 'Extra Maandag', department: 'samen', priority: 1, estimated_minutes: 5, description: 'Container wordt opgehaald op 2027-01-05',
+    });
     expect(s.title).toBe('🗑️ Gemeente Klein tuinafval-container aan de weg zetten');
     expect(s.description).toBe('Container wordt opgehaald op 2027-01-05');
     expect(sluitNuAanmaken('West', '2027-01-04', '2027-01-05')).toBe(true);

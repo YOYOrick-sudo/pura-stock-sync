@@ -36,6 +36,11 @@ const CLOSED_RANGES: Record<Loc, [string, string][]> = {
 // Midsland: een container gaat hooguit zoveel dagen vóór de ophaaldag aan de weg
 // (zondag voor woensdag). Verder terug = sluitingsperiode: dan geen taak.
 const MIDSLAND_MAX_DAGEN_VOORAF = 3;
+// Midsland: de lege container komt terug op de eerste open dag vanaf de ophaaldag,
+// hooguit zoveel dagen later. Verder weg = sluitingsperiode: dan geen taak.
+const MIDSLAND_MAX_DAGEN_ACHTERAF = 3;
+// Afvaltaken staan onderaan hun lijst (na elke gewone taak).
+export const AFVAL_SORT_ORDER = 9990;
 
 export function plusDagen(dateStr: string, n: number): string {
   const [y, m, d] = dateStr.split('-').map(Number);
@@ -67,6 +72,22 @@ export function sluitDatum(loc: Loc, pickupDate: string): string | null {
   return null;
 }
 
+/**
+ * Midsland: dag waarop de lege container terug mag (openlijst). Nooit vóór de ophaaldag;
+ * null = geen taak (niet buiten gezet, of geen open dag binnen de grens).
+ */
+export function terugDatum(pickupDate: string): string | null {
+  if (!sluitDatum('Midsland', pickupDate)) return null;
+  for (let i = 0; i <= MIDSLAND_MAX_DAGEN_ACHTERAF; i++) {
+    const d = plusDagen(pickupDate, i);
+    if (!isClosed('Midsland', d)) return d;
+  }
+  return null;
+}
+
+/** Zelfde fysieke container (bron + afvalsoort). */
+export const containerSleutel = (p: Pick<Pickup, 'source' | 'fraction'>) => `${p.source}|${p.fraction}`;
+
 /** Mag de sluit-taak in deze run worden aangemaakt? */
 export function sluitNuAanmaken(loc: Loc, dueDate: string, today: string): boolean {
   // West ongewijzigd (vandaag of eerder); Midsland alleen op de dag zelf: geen inhaalacties.
@@ -75,8 +96,9 @@ export function sluitNuAanmaken(loc: Loc, dueDate: string, today: string): boole
 
 export interface Pickup { id: string; pickup_date: string; source: string; fraction: string }
 export interface TaakPayload {
-  location: Loc; title: string; due_date: string; phase: 'sluit' | 'tussen';
+  location: Loc; title: string; due_date: string; phase: 'sluit' | 'tussen' | 'open';
   category: string; department: string; priority: number; estimated_minutes: number; description: string;
+  sort_order?: number;
 }
 
 function label(p: Pickup): string {
@@ -86,31 +108,33 @@ function label(p: Pickup): string {
   return `${bron} ${fractie}`;
 }
 
+/** Container aan de weg (gekoppeld via sluit_task_id). West: sluitlijst; Midsland: onderaan de tussenlijst. */
 export function sluitTaak(loc: Loc, p: Pickup, dueDate: string): TaakPayload {
-  return {
+  const basis = {
     location: loc,
     title: `🗑️ ${label(p)}-container aan de weg zetten`,
     due_date: dueDate,
-    phase: 'sluit',
-    // West: bundel in dezelfde "Extra Maandag"-categorie als de andere wekelijkse extras.
-    category: loc === 'West' ? 'Extra Maandag' : 'Afval',
-    department: loc === 'West' ? 'samen' : 'voorkant',
     priority: 1,
     estimated_minutes: 5,
     description: `Container wordt opgehaald op ${p.pickup_date}`,
   };
+  // West ongewijzigd: bundel in dezelfde "Extra Maandag"-categorie als de andere wekelijkse extras.
+  if (loc === 'West') return { ...basis, phase: 'sluit', category: 'Extra Maandag', department: 'samen' };
+  return { ...basis, phase: 'tussen', category: 'Afval', department: 'voorkant', sort_order: AFVAL_SORT_ORDER };
 }
 
-export function tussenTaak(p: Pickup, today: string): TaakPayload {
+/** Midsland: lege container terughalen (gekoppeld via tussen_task_id), op de openlijst. */
+export function terugTaak(p: Pickup, dueDate: string): TaakPayload {
   return {
     location: 'Midsland',
-    title: `♻️ Lege ${label(p)}-container ophalen`,
-    due_date: today,
-    phase: 'tussen',
+    title: `♻️ ${label(p)}-container terughalen – pas als hij leeg is`,
+    due_date: dueDate,
+    phase: 'open',
     category: 'Afval',
     department: 'voorkant',
     priority: 2,
     estimated_minutes: 5,
-    description: 'Container terug van straat halen',
+    description: `Lediging gepland op ${p.pickup_date}. Nog vol? Laat hem staan en haal hem later vandaag terug.`,
+    sort_order: AFVAL_SORT_ORDER,
   };
 }
