@@ -1,0 +1,1 @@
+generate-waste-tasks keeps closures and task content in planning.ts and creation/linking in verwerk.ts behind an injectable store, reporting every error with status 500, because scheduling rules must be simulated without touching live tasks.
