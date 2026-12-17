@@ -1,4 +1,6 @@
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import { FRACTION_LABEL, LOCATIONS, SOURCE_LABEL } from './planning.ts';
+import { genereer, type Opslag } from './verwerk.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -13,56 +15,11 @@ function timingSafeEqual(a: string, b: string): boolean {
 }
 
 
-const SOURCE_LABEL = { tst: 'TST (grote)', gemeente: 'Gemeente' } as const;
-const FRACTION_LABEL = {
-  restafval: 'Restafval',
-  gft: 'GFT',
-  papier: 'Papier',
-  glas: 'Glas',
-  klein_tuinafval: 'Klein tuinafval',
-} as const;
-
-// Per-locatie gesloten dagen (0=zon ... 6=zat) + uitzonderingen
-const LOCATIONS = ['Midsland', 'West'] as const;
-type Loc = typeof LOCATIONS[number];
-
-const CLOSED_DOW: Record<Loc, Set<number>> = {
-  Midsland: new Set([1, 2]), // ma + di
-  West: new Set([3]),         // wo
-};
-const OPEN_EXCEPTIONS: Record<Loc, Set<string>> = {
-  Midsland: new Set(['2026-06-15', '2026-06-16']),
-  West: new Set(),
-};
-
-function fmt(d: Date): string {
+function nlDate(offsetDays = 0): string {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Amsterdam',
     year: 'numeric', month: '2-digit', day: '2-digit',
-  }).format(d);
-}
-
-function nlDate(offsetDays = 0): string {
-  return fmt(new Date(Date.now() + offsetDays * 86400000));
-}
-
-function isClosed(loc: Loc, dateStr: string): boolean {
-  if (OPEN_EXCEPTIONS[loc].has(dateStr)) return false;
-  const [y, m, d] = dateStr.split('-').map(Number);
-  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-  return CLOSED_DOW[loc].has(dow);
-}
-
-// Laatste open dag vóór pickup (max 7 dagen terug)
-function previousOpenDay(loc: Loc, pickupDateStr: string): string {
-  const [y, m, d] = pickupDateStr.split('-').map(Number);
-  for (let i = 1; i <= 7; i++) {
-    const dt = new Date(Date.UTC(y, m - 1, d - i));
-    const s = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
-    if (!isClosed(loc, s)) return s;
-  }
-  const dt = new Date(Date.UTC(y, m - 1, d - 1));
-  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+  }).format(new Date(Date.now() + offsetDays * 86400000));
 }
 
 let cachedToken: string | null = null;
@@ -72,6 +29,43 @@ async function loadToken(client: SupabaseClient<any, any, any>): Promise<string>
   if (error || !data) throw new Error('token_unavailable');
   cachedToken = data as string;
   return cachedToken;
+}
+
+// Opslag voor genereer(): elke fout wordt gegooid, nooit stil overgeslagen.
+function opslag(db: SupabaseClient<any, any, any>): Opslag {
+  return {
+    async pickupsZonderTaak(loc, kolom, van, tot) {
+      const { data, error } = await db.from('waste_pickups')
+        .select('id, pickup_date, source, fraction')
+        .eq('location', loc).gte('pickup_date', van).lte('pickup_date', tot).is(kolom, null)
+        .order('pickup_date').order('id');
+      if (error) throw new Error(error.message);
+      return data ?? [];
+    },
+    async vindTaak(t) {
+      const { data, error } = await db.from('foh_tasks').select('id')
+        .eq('location', t.location).eq('due_date', t.due_date).eq('phase', t.phase)
+        .eq('title', t.title).eq('description', t.description)
+        .order('created_at').limit(1);
+      if (error) throw new Error(error.message);
+      return data?.[0]?.id ?? null;
+    },
+    async maakTaak(t) {
+      const { data, error } = await db.from('foh_tasks').insert(t).select('id').single();
+      if (error || !data) throw new Error(error?.message ?? 'taak niet aangemaakt');
+      return data.id;
+    },
+    async koppel(pickupId, kolom, taskId) {
+      const { data, error } = await db.from('waste_pickups').update({ [kolom]: taskId })
+        .eq('id', pickupId).is(kolom, null).select('id');
+      if (error) throw new Error(error.message);
+      return (data ?? []).length === 1;
+    },
+    async archiveerTaak(taskId) {
+      const { error } = await db.from('foh_tasks').update({ archived: true }).eq('id', taskId);
+      if (error) throw new Error(error.message);
+    },
+  };
 }
 
 Deno.serve(async (req) => {
@@ -108,91 +102,21 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const mode = body?.mode ?? 'generate';
 
-    for (const loc of LOCATIONS) {
-      const locResult: Record<string, unknown> = {};
-
-      if (mode === 'generate') {
-        // a) Sluit-taken
-        const horizon = nlDate(7);
-        const { data: upcomingPickups } = await supabase
-          .from('waste_pickups')
-          .select('*')
-          .eq('location', loc)
-          .gte('pickup_date', today)
-          .lte('pickup_date', horizon)
-          .is('sluit_task_id', null);
-
-        const sluitInserted: { pickup: string; due: string; id: string }[] = [];
-        for (const p of upcomingPickups ?? []) {
-          const dueDate = previousOpenDay(loc, p.pickup_date);
-          if (dueDate > today) continue;
-
-          const title = `🗑️ ${SOURCE_LABEL[p.source as keyof typeof SOURCE_LABEL]} ${FRACTION_LABEL[p.fraction as keyof typeof FRACTION_LABEL]}-container aan de weg zetten`;
-          // West: bundel container-taak in dezelfde "Extra Maandag"-categorie als de andere wekelijkse extras.
-          const taskCategory = loc === 'West' ? 'Extra Maandag' : 'Afval';
-          const taskDepartment = loc === 'West' ? 'samen' : null;
-          const { data: task, error } = await supabase
-            .from('foh_tasks')
-            .insert({
-              location: loc,
-              title,
-              due_date: dueDate,
-              phase: 'sluit',
-              category: taskCategory,
-              department: taskDepartment,
-              priority: 1,
-              estimated_minutes: 5,
-              description: `Container wordt opgehaald op ${p.pickup_date}`,
-            })
-            .select('id')
-            .single();
-          if (!error && task) {
-            await supabase.from('waste_pickups').update({ sluit_task_id: task.id }).eq('id', p.id);
-            sluitInserted.push({ pickup: p.pickup_date, due: dueDate, id: task.id });
-          }
-        }
-        locResult.sluit_inserted = sluitInserted;
-
-        // b) Tussen-taak voor vandaag — alleen Midsland (West heeft geen tussenlijst)
-        if (loc === 'Midsland' && !isClosed(loc, today)) {
-          const { data: todayPickups } = await supabase
-            .from('waste_pickups')
-            .select('*')
-            .eq('location', loc)
-            .eq('pickup_date', today)
-            .is('tussen_task_id', null);
-
-          const tussenInserted: string[] = [];
-          for (const p of todayPickups ?? []) {
-            const title = `♻️ Lege ${SOURCE_LABEL[p.source as keyof typeof SOURCE_LABEL]} ${FRACTION_LABEL[p.fraction as keyof typeof FRACTION_LABEL]}-container ophalen`;
-            const { data: task, error } = await supabase
-              .from('foh_tasks')
-              .insert({
-                location: loc,
-                title,
-                due_date: today,
-                phase: 'tussen',
-                category: 'Afval',
-                priority: 2,
-                estimated_minutes: 5,
-                description: 'Container terug van straat halen',
-              })
-              .select('id')
-              .single();
-            if (!error && task) {
-              await supabase.from('waste_pickups').update({ tussen_task_id: task.id }).eq('id', p.id);
-              tussenInserted.push(task.id);
-            }
-          }
-          locResult.tussen_inserted = tussenInserted;
-        } else if (loc === 'Midsland') {
-          locResult.tussen_inserted = [];
-          locResult.tussen_skipped = `${loc} gesloten op ${today}`;
-        } else {
-          locResult.tussen_inserted = [];
-          locResult.tussen_skipped = `${loc} heeft geen tussenlijst`;
-        }
+    if (mode === 'generate') {
+      const { locations, fouten } = await genereer(opslag(supabase), today);
+      result.locations = locations;
+      if (fouten.length) {
+        console.error('generate-waste-tasks fouten', JSON.stringify(fouten));
+        return new Response(JSON.stringify({ ok: false, ...result, fouten }), {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
       }
+    }
+
+    for (const loc of LOCATIONS) {
+      if (mode !== 'escalate') break;
+      const locResult: Record<string, unknown> = {};
 
       if (mode === 'escalate') {
         const tomorrow = nlDate(1);

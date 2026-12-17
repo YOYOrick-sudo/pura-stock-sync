@@ -39,3 +39,4 @@ Incoming cross-location MEP request cards render below the own MEP and collapse 
 
 Foodbar tasks and handover follow one per-iPad kitchen/service setting (src/lib/takenApparaat.ts, behind the admin code); West unchanged, because the shared account can't tell devices apart.
 Foodbar task/handover text uses useFoodbarTekst and iPad scope takenApparaat helpers, because West stays Dutch and kitchen/FOH rows must never cross.
+generate-waste-tasks keeps closures and task content in planning.ts and creation/linking in verwerk.ts behind an injectable store, reporting every error with status 500, because scheduling rules must be simulated without touching live tasks.

@@ -6,6 +6,7 @@ import { useWastePickups, type WastePickup, type WasteFraction, type WasteSource
 import { useUserLocation } from '@/contexts/UserLocationContext';
 import { getLocationDisplayName } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { FoutRegel } from '@/components/pura';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 // Index = getDay() (0=zondag, 1=maandag, ...)
@@ -55,7 +56,7 @@ export function WasteCalendarCard() {
   useTaalVersie();
   const { userLocation } = useUserLocation();
   const [weekOffset, setWeekOffset] = useState(0);
-  const { data: pickups, isLoading } = useWastePickups(userLocation, weekOffset);
+  const { data: pickups, isLoading, isError, refetch } = useWastePickups(userLocation, weekOffset);
 
   const { days, weekLabel } = useMemo(() => {
     const today = todayNl();
@@ -116,9 +117,15 @@ export function WasteCalendarCard() {
         </div>
       </div>
 
+      {isError && (
+        <div className="-mx-4 mb-2 lg:-mx-6" role="alert">
+          <FoutRegel tekst={tx('De afvalkalender kon niet worden geladen.')} onOpnieuw={() => { void refetch(); }} />
+        </div>
+      )}
+
       {isLoading ? (
         <div className="text-sm text-muted-foreground">{tx('Laden…')}</div>
-      ) : (
+      ) : isError && !pickups ? null : (
         <TooltipProvider>
           <div className="grid grid-cols-7 gap-1.5">
             {days.map((d) => {

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { afvalBlokBereik, vandaagAmsterdam } from '@/lib/afvalBlok';
 
 export type WasteSource = 'tst' | 'gemeente';
 export type WasteFraction = 'restafval' | 'gft' | 'papier' | 'glas' | 'klein_tuinafval';
@@ -21,16 +22,11 @@ export interface WastePickup {
   sluit_completed?: boolean;
 }
 
-// Window rond de zichtbare week: 30 dagen terug, 90 dagen vooruit.
-// Block-key groepeert weken in 8-weeks-blokken zodat we niet bij elke
-// week-klik refetchen, maar wel automatisch bij ver navigeren.
-const RANGE_BACK_DAYS = 30;
-const RANGE_FORWARD_DAYS = 90;
-const BLOCK_WEEKS = 8;
-
 export function useWastePickups(location: string | null, weekOffset: number = 0) {
   const qc = useQueryClient();
-  const blockKey = Math.floor(weekOffset / BLOCK_WEEKS);
+  // Vast bereik per blok van 8 weken: bladeren binnen een blok vraagt niets opnieuw op
+  // en elke week van het blok zit erin, ook over de jaarwisseling.
+  const { van, tot } = afvalBlokBereik(vandaagAmsterdam(), weekOffset);
 
   useEffect(() => {
     if (!location || !SUPPORTED_LOCATIONS.includes(location)) return;
@@ -47,23 +43,17 @@ export function useWastePickups(location: string | null, weekOffset: number = 0)
   }, [location, qc]);
 
   return useQuery({
-    queryKey: ['waste-pickups', location, blockKey],
+    queryKey: ['waste-pickups', location, van, tot],
     enabled: !!location && SUPPORTED_LOCATIONS.includes(location),
     queryFn: async () => {
-      // Center op de zichtbare week (maandag) in plaats van vandaag
-      const center = new Date();
-      center.setDate(center.getDate() + weekOffset * 7);
-      const start = new Date(center); start.setDate(start.getDate() - RANGE_BACK_DAYS);
-      const end = new Date(center); end.setDate(end.getDate() + RANGE_FORWARD_DAYS);
-      const fmt = (d: Date) => d.toISOString().slice(0, 10);
-
       const { data: pickups, error } = await supabase
         .from('waste_pickups')
         .select('*')
         .eq('location', location!)
-        .gte('pickup_date', fmt(start))
-        .lte('pickup_date', fmt(end))
-        .order('pickup_date', { ascending: true });
+        .gte('pickup_date', van)
+        .lte('pickup_date', tot)
+        .order('pickup_date', { ascending: true })
+        .order('id', { ascending: true });
       if (error) throw error;
 
       const taskIds = (pickups ?? [])
@@ -72,10 +62,11 @@ export function useWastePickups(location: string | null, weekOffset: number = 0)
 
       let taskMap = new Map<string, boolean>();
       if (taskIds.length) {
-        const { data: tasks } = await supabase
+        const { data: tasks, error: taakFout } = await supabase
           .from('foh_tasks')
           .select('id, completed')
           .in('id', taskIds);
+        if (taakFout) throw taakFout;
         taskMap = new Map((tasks ?? []).map((t) => [t.id, t.completed]));
       }
 
