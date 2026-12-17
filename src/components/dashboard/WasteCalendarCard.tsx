@@ -3,6 +3,7 @@ import { tx, useTaalVersie } from '@/i18n/tx';
 import { useMemo, useState } from 'react';
 import { Trash2, AlertTriangle, Leaf, Newspaper, Wine, ChevronLeft, ChevronRight, Sprout } from 'lucide-react';
 import { useWastePickups, type WastePickup, type WasteFraction, type WasteSource } from '@/hooks/useWastePickups';
+import { isGemisteSluitTaak } from '@/lib/afvalGemist';
 import { useUserLocation } from '@/contexts/UserLocationContext';
 import { getLocationDisplayName } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -129,8 +130,7 @@ export function WasteCalendarCard() {
         <TooltipProvider>
           <div className="grid grid-cols-7 gap-1.5">
             {days.map((d) => {
-              const isPast = d.date < today;
-              const hasMissed = d.pickups.some((p) => !p.sluit_completed && !p.acknowledged_at && isPast);
+              const hasMissed = d.pickups.some((p) => isGemisteSluitTaak(p, today));
               // TST eerst (bovenaan), dan Gemeente
               const sorted = [...d.pickups].sort((a, b) =>
                 a.source === b.source ? 0 : a.source === 'tst' ? -1 : 1,
@@ -159,7 +159,7 @@ export function WasteCalendarCard() {
                       const fr = FRACTION_META[p.fraction];
                       const src = SOURCE_META[p.source];
                       const Icon = fr.Icon;
-                      const missed = !p.sluit_completed && !p.acknowledged_at && isPast;
+                      const missed = isGemisteSluitTaak(p, today);
                       return (
                         <Tooltip key={p.id}>
                           <TooltipTrigger asChild>

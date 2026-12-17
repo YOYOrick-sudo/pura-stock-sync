@@ -72,7 +72,9 @@ export function useWastePickups(location: string | null, weekOffset: number = 0)
 
       return (pickups ?? []).map((p) => ({
         ...p,
-        sluit_completed: p.sluit_task_id ? taskMap.get(p.sluit_task_id) ?? false : false,
+        // Geen taak of een taak die niet is gevonden houdt de status onbekend (undefined):
+        // alleen een aantoonbaar open sluittaak (false) mag later als gemist gelden.
+        sluit_completed: p.sluit_task_id ? taskMap.get(p.sluit_task_id) : undefined,
       })) as WastePickup[];
     },
   });
