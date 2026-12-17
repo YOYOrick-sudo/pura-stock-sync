@@ -41,14 +41,16 @@ function normaliseer(tekst: string) {
     .replace(/\b(geen|zonder|no|sin|without)\s+(toegevoegde|added|anadid[oa]s?)\b/g, '$1')
     .replace(/\b(gluten|melk|lactose|noten|pinda|zuivel|suiker|ei)[- ]?vrij(e)?\b/g, 'zonder $1')
     .replace(/\bglutenvrij\b/g, 'zonder gluten')
-    .replace(/\b([a-z]+)[- ]free\b/g, 'without $1');
+    .replace(/\b([a-z]+)[- ]free\b/g, 'without $1')
+    // Spaans ontkent dubbel ('no cortes nada' = 'snijd niets'): binnen één zinsdeel telt dat als één ontkenning.
+    .replace(/\b(no|nunca|jamas)\b((?:\s+(?!y\b|e\b|o\b|pero\b)[a-z]+){0,4}?)\s+(?:nada|nadie|nunca|jamas)\b/g, '$1$2');
 }
 function instructieSignaturen(tekst: string, splitsEn: boolean) {
   const delen = normaliseer(tekst)
     .replace(/(\d)[.,](?=\d)/g, '$1_')
     .split(splitsEn ? /[.!?;,:\n]+|\b(?:maar|but|pero|en|and|y)\b/ : /[.!?;,:\n]+|\b(?:maar|but|pero|and|y)\b/);
   return delen.flatMap(deel => {
-    const ontkenningen = deel.match(/\b(?:geen|niet|zonder|nooit|no|nunca|jamas|sin|not|dont|never|without|avoid|vermijd|evitar|evite|prohibido|prohibited|verboden|cannot|cant|mustnt|mag niet)\b/g)?.length ?? 0;
+    const ontkenningen = deel.match(/\b(?:geen|niet|zonder|nooit|niets|niks|niemand|no|nunca|jamas|nada|nadie|sin|not|dont|never|nothing|nobody|without|avoid|vermijd|evitar|evite|prohibido|prohibited|verboden|cannot|cant|mustnt|mag niet)\b/g)?.length ?? 0;
     const allergenen = Object.entries(allergeenTermen).filter(([,patroon]) => deel.match(patroon)).map(([naam]) => naam);
     const sporen = allergenen.length > 0 && /\b(sporen|traces?|trazas?)\b/.test(deel);
     const mogelijkeAanwezigheid = allergenen.length > 0 && /\b(kan|kunnen|mogelijk|may|might|puede|pueden|posible)\b/.test(deel);

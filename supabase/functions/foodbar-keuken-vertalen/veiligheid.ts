@@ -7,15 +7,15 @@ const woorden: Record<string, string[]> = {
  soja:['soja','soya','sojasaus','soyasaus','soy','sojamelk'], sesam:['sesam','sesamzaad','sesamolie','sesame','sesamo'], vis:['vis','vissoep','visburger','visfilet','vissaus','visbouillon','fish','pescado'],
  ui:['ui','uien','onion','onions','cebolla','cebollas'],
  selderij:['selderij','bleekselderij','bleekseldrij','knolselderij','celery','celeriac','apio','apionabo'], tahini:['tahini'], kokos:['kokosmelk','coconut milk','leche de coco'],
- toevoegen:['toevoegen','voeg','add','anadir','anade','anadas','anada','anadan','agregar','agrega','agregues','agregue','agreguen'], verwarmen:['verwarmen','opwarmen','verhitten','heat','reheat','calentar','recalentar'],
+ toevoegen:['toevoegen','voeg','add','anadir','anade','anadas','anada','anadan','agregar','agrega','agregues','agregue','agreguen'], verwarmen:['verwarmen','verwarm','opwarmen','verhitten','verhit','heat','reheat','calentar','calienta','calientes','calienten','recalentar'],
  koelen:['koel','koelen','afkoelen','cool','chill','enfriar','enfria','enfries','enfrie','refrigerar','refrigeres','refrigere'],
  bewaren:['bewaren','bewaar','store','keep','conservar','conserves','conserve','guardar','guardes','guarde','almacenar','almacenes','almacene'], gebruiken:['gebruiken','gebruik','use','usar','uses','utilizar','utilices','utilice'],
 };
 function heeft(s: string, woorden: string[]) {
  return woorden.some(w => new RegExp(`(?:^|[^a-z])${w}(?:$|[^a-z])`).test(s));
 }
-const negatief=(s:string)=>heeft(s,['geen','niet','zonder','nooit','no','sin','nunca','not','without','never','dont']) || /don['’]t/.test(s);
-export const frases=(s:string)=>s.split(/\n|;|(?<!\d)[.!?](?:\s|$)/).map(normaal).map(s=>s.replace(/coconut milk|leche de coco/g,'kokosmelk').replace(/soya? milk|leche de soja/g,'sojamelk').replace(/almond milk|leche de almendras?/g,'amandelmelk').replace(/oat milk|leche de avena/g,'havermelk').replace(/rice milk|leche de arroz/g,'rijstmelk').trim()).filter(Boolean);
+const negatief=(s:string)=>heeft(s,['geen','niet','zonder','nooit','niets','niks','niemand','no','sin','nunca','nada','nadie','not','without','never','nothing','nobody','dont']) || /don['’]t/.test(s);
+export const frases=(s:string)=>s.split(/\n|;|(?<!\d)[.!?](?:\s|$)/).map(normaal).map(s=>s.replace(/coconut milk|leche de coco/g,'kokosmelk').replace(/soya? milk|leche de soja/g,'sojamelk').replace(/almond milk|leche de almendras?/g,'amandelmelk').replace(/oat milk|leche de avena/g,'havermelk').replace(/rice milk|leche de arroz/g,'rijstmelk').replace(/\bwarm\s+(?:te\s+)?maken\b/g,'opwarmen').replace(/\bmaak\b([^.]*?)\bwarm\b/g,'opwarmen$1').replace(/\bwarm\b([^.]*?)\bop\b/g,'opwarmen$1').trim()).filter(Boolean);
 export function eenheidsParen(s:string):string[] {
  const units:Record<string,string>={uur:'hour',uren:'hour',hour:'hour',hours:'hour',hora:'hour',horas:'hour',u:'hour',min:'minute',minuut:'minute',minuten:'minute',minute:'minute',minutes:'minute',minuto:'minute',minutos:'minute',gram:'g',grams:'g',gramo:'g',gramos:'g',g:'g',kg:'kg',kilogram:'kg',kilograms:'kg',kilogramos:'kg',ml:'ml',milliliter:'ml',milliliters:'ml',mililitros:'ml',cl:'cl',l:'l',liter:'l',liters:'l',litro:'l',litros:'l',c:'c',f:'f'};
  return [...normaal(s).matchAll(/(\d+(?:[.,]\d+)?|[½¼¾])\s*(?:°\s*)?(kilogramos|kilograms|kilogram|milliliters|milliliter|mililitros|minuten|minutes|minutos|minuut|minute|minuto|gramos|grams|gramo|gram|hours|horas|hour|hora|uren|uur|liters|litros|liter|litro|kg|ml|cl|min|g|l|u|c|f)\b/g)].map(m=>`${m[1].replace(',','.')}:${units[m[2]]}`);

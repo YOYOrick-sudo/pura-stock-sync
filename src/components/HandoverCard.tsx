@@ -12,6 +12,19 @@ import { overdrachtAfdeling } from '@/lib/takenApparaat';
 import { useTakenApparaat } from '@/hooks/useTakenApparaat';
 import { useFoodbarTekst } from '@/hooks/useFoodbarTekst';
 import { foodbarDatumTijd } from '@/i18n/takenFoodbar';
+import { OverdrachtVertaalStatus } from '@/components/kitchen/OverdrachtVertaalStatus';
+import { overdrachtStatus } from '@/lib/overdrachtVertaling';
+
+/** Pas na een korte wachttijd waar; voorkomt een flits van 'Vertalen…' bij een Nederlands scherm. */
+function useVertraagd(aan: boolean, ms: number) {
+  const [verstreken, setVerstreken] = useState(false);
+  useEffect(() => {
+    if (!aan) { setVerstreken(false); return; }
+    const t = setTimeout(() => setVerstreken(true), ms);
+    return () => clearTimeout(t);
+  }, [aan, ms]);
+  return aan && verstreken;
+}
 
 type SaveState = 'idle' | 'saving' | 'saved';
 
@@ -61,7 +74,28 @@ const HandoverCardInhoud = () => {
     enabled: !!userLocation,
   });
 
-  const vertaling = useKeukenVertaling('overdracht', latestMemo?.id, latestMemo?.message ?? '');
+  // Alleen de opgeslagen, actuele versie gaat naar de vertaling: niet tijdens typen en niet elke tussenversie
+  // die een andere iPad kort na elkaar opslaat. De eerste keer direct, daarna na een korte rust.
+  const serverId = latestMemo?.id as string | undefined;
+  const serverTekst = latestMemo?.message ?? '';
+  const [vertaalBron, setVertaalBron] = useState<{ id: string; message: string } | null>(null);
+  const eersteBron = useRef(true);
+  useEffect(() => {
+    if (!serverId || !serverTekst) { setVertaalBron(null); return; }
+    if (isFocused) return;
+    const t = setTimeout(() => { eersteBron.current = false; setVertaalBron({ id: serverId, message: serverTekst }); }, eersteBron.current ? 0 : 2000);
+    return () => clearTimeout(t);
+  }, [serverId, serverTekst, isFocused]);
+  const bronActueel = !!vertaalBron && vertaalBron.id === serverId && vertaalBron.message === serverTekst;
+  const vertaling = useKeukenVertaling('overdracht', vertaalBron?.id, vertaalBron?.message ?? '', true);
+  const wachtOpVertaling = vertaling.actief && !!serverTekst && (!bronActueel || vertaling.wachtend);
+  const traagNl = useVertraagd(vertaling.actief && bronActueel && vertaling.wachtend, 1500);
+  const status = overdrachtStatus({
+    bezig: vertaling.taal === 'nl' ? traagNl : wachtOpVertaling,
+    fout: bronActueel && vertaling.fout,
+    velden: bronActueel ? vertaling.fields : [],
+    bron: serverTekst,
+  });
   const [bronBewerken, setBronBewerken] = useState(false);
   useEffect(() => { if (!isFocused) setBronBewerken(false); }, [afdeling, userLocation, vertaling.taal, isFocused]);
   useEffect(() => { memoTextRef.current = memoText; }, [memoText]);
@@ -198,10 +232,12 @@ const HandoverCardInhoud = () => {
         </div>
       </div>
 
-      {vertaling.actief && !bronBewerken && memoText === (latestMemo?.message ?? '') ? <div className="flex items-start gap-2">
-        <p className="flex-1 whitespace-pre-wrap break-words">{vertaling.tekst('message', latestMemo?.message ?? '')}</p>
-        <KeukenVertalingInfo bron={latestMemo?.message ?? ''} fields={vertaling.fields} fout={vertaling.fout}/>
+      {vertaling.actief && !bronBewerken && !!serverTekst && memoText === serverTekst ? <div className="flex flex-col gap-2"><div className="flex items-start gap-2">
+        <p className="flex-1 whitespace-pre-wrap break-words">{vertaling.tekst('message', serverTekst)}</p>
+        <KeukenVertalingInfo bron={serverTekst} fields={bronActueel ? vertaling.fields : []} fout={bronActueel && vertaling.fout}/>
         <Button variant="outline" size="touch" onClick={() => {setBronBewerken(true); setTimeout(()=>textareaRef.current?.focus(),0);}}>{vertaling.taal==='es'?'Editar':vertaling.taal==='en'?'Edit':'Bewerken'}</Button>
+      </div>
+        <OverdrachtVertaalStatus taal={vertaling.taal} status={status} onOpnieuw={vertaling.opnieuw}/>
       </div> : <div className="relative">
         <Textarea
           ref={textareaRef}

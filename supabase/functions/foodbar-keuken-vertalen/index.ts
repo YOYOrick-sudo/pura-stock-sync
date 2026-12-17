@@ -8,6 +8,7 @@ import { vertalingSleutelInvoer, veiligTijdelijkHerstel, vasteTitel, splitsRegel
 import titels from './titels.json' with { type: 'json' };
 const TITELS=titels as Record<string,string[]>;
 type Taal='nl'|'en'|'es';
+const OVERDRACHT_CACHE='|overdracht-v3';
 const Basis={ taal:z.enum(['nl','en','es']), locatie:z.literal('Midsland'), afdeling:z.literal('keuken') };
 const Body=z.union([
   z.object({ kind:z.enum(['taak','planning','overdracht','recept','receptoptie','interne-regel','interne-aanvraag','interne-artikel','handeling']), id:z.string().uuid(), ...Basis }).strict(),
@@ -158,13 +159,14 @@ Deno.serve(async req=>{
       voeg('method.instructie',data.instructie);voeg('method.type',data.type);
     }
     if(velden.length===0) return json({fields:vast,cache:true});
-    // Recepttekst gaat per regel naar het model: één onzekere stap houdt alleen zijn eigen regel op de bron.
-    const modelVelden=velden.flatMap(v=>/^(recipe\.(bereiding|description|allergenen_notitie)|step\.|method\.)/.test(v.key)?splitsRegels(v):[v]);
+    // Recepttekst en overdracht gaan per regel naar het model: één onzekere regel houdt alleen zichzelf op de bron.
+    const modelVelden=velden.flatMap(v=>/^(message$|recipe\.(bereiding|description|allergenen_notitie)|step\.|method\.)/.test(v.key)?splitsRegels(v):[v]);
     const uit=(fields:VertaalVeld[])=>[...vast,...voegRegelsSamen(velden,fields)];
     if(modelVelden.length>150||modelVelden.some(v=>v.text.length>12000)||tekens(modelVelden)>24000) return json({error:'source_too_large',fields:vast},413);
-    const lokaal=bronInDoeltaal(modelVelden,taal);
+    const lokaal=bronInDoeltaal(modelVelden,taal,kind==='overdracht');
     if(lokaal) return json({fields:uit(lokaal),cache:true,model:false});
-    const sleutel=await sha(vertalingSleutelInvoer(modelVelden,taal));
+    // Overdracht heeft een eigen cacheversie, zodat een herziene controle alleen de overdracht opnieuw beoordeelt.
+    const sleutel=await sha(vertalingSleutelInvoer(modelVelden,taal)+(kind==='overdracht'?OVERDRACHT_CACHE:''));
     const {data:claim,error:ce}=await admin.rpc('foodbar_keuken_vertaling_claim_v3',{_sleutel:sleutel,_user:user.user.id,_tekens:tekens(modelVelden)});
     if(ce) return json({error:'cache_unavailable',fields:vast},503);
     if(claim==='klaar') {

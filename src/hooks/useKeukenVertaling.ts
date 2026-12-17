@@ -37,5 +37,7 @@ export function useKeukenVertaling(kind:KeukenBronSoort, id:string|undefined, br
   const tekst=(key:string,bron:string)=>(actief&&(kind==='handeling'||key==='handeling')?vasteHandelingLabel(bron,taal):null)??keukenWeergaveTekst(fields,key,bron);
   // bezig: eerste aanvraag loopt of een andere iPad vertaalt dezelfde bron; tot dan staat het origineel er.
   const bezig=actief&&taal!=='nl'&&!!id&&((query.isFetching&&!query.data)||!!query.data?.pending);
-  return {actief,taal,tekst,fields,isLoading:query.isFetching,bezig,fout:query.isError};
+  // wachtend: zelfde als bezig maar ook bij Nederlands scherm (een overdracht kan in een andere taal geschreven zijn).
+  const wachtend=actief&&!!id&&((query.isFetching&&!query.data)||!!query.data?.pending);
+  return {actief,taal,tekst,fields,isLoading:query.isFetching,bezig,wachtend,fout:query.isError&&!query.isFetching,opnieuw:()=>{void query.refetch();}};
 }
