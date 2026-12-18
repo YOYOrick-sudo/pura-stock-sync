@@ -8,7 +8,7 @@ import { useKeukenVertaling } from '@/hooks/useKeukenVertaling';
 import { KeukenVertalingInfo } from '@/components/kitchen/KeukenVertalingInfo';
 import { tx, useTaalVersie } from '@/i18n/tx';
 import { useTranslation } from 'react-i18next';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   DndContext,
   DragEndEvent,
@@ -158,6 +158,17 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
   const klaar = dagTaken.filter((t) => t.status === 'afgerond');
   const voortgang = dagTaken.length ? Math.round((klaar.length / dagTaken.length) * 100) : 0;
   const isVandaag = datum === ymd(new Date());
+  // Een nieuwe open taak voor vandaag mag niet verborgen blijven op de keuken-iPad.
+  const [ingeklapt, setIngeklapt] = useState<{ datum: string; openIds: Set<string> } | null>(null);
+  useEffect(() => {
+    if (!ingeklapt || !isVandaag) return;
+    if (ingeklapt.datum !== datum || dagTaken.some(
+      (t) => t.taak_datum === datum && t.status !== 'afgerond' && !ingeklapt.openIds.has(t.id),
+    )) {
+      setIngeklapt(null);
+    }
+  }, [ingeklapt, isVandaag, dagTaken, datum]);
+
   const teLaat = isVandaag
     ? dagTaken.filter((t) => t.status !== 'afgerond' && t.taak_datum < datum)
     : [];
@@ -496,6 +507,12 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
                       : keuken && g.key === 'telaat' ? tx('Te laat') : g.naam}
                     rood={g.rood}
                     stand={`${klaarRijen.length}/${g.rijen.length}`}
+                    inklappen={vestiging === 'Midsland' && isVandaag && g.doelDatum === datum ? {
+                      dicht: ingeklapt?.datum === datum,
+                      wissel: () => setIngeklapt((vorige) => vorige?.datum === datum
+                        ? null
+                        : { datum, openIds: new Set(openRijen.map((t) => t.id)) }),
+                    } : undefined}
                     dropbaar={weergave === 'persoon' || (sleepbaar && !!g.doelDatum)}
                     acties={
                       g.key === 'telaat' && openRijen.length > 0 ? (
@@ -613,6 +630,7 @@ function DagBlok({
   naam,
   rood,
   stand,
+  inklappen,
   dropbaar,
   acties,
   hint,
@@ -624,38 +642,60 @@ function DagBlok({
   naam: React.ReactNode;
   rood?: boolean;
   stand: string;
+  inklappen?: { dicht: boolean; wissel: () => void };
   dropbaar: boolean;
   children: React.ReactNode;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id, disabled: !dropbaar });
+  const kop = 'px-4 sm:px-5 py-3 border-b border-border/60 flex items-center justify-between bg-muted/30';
+  const teller = (
+    <span className="text-xs font-medium text-muted-foreground tabular-nums rounded-full bg-muted px-2.5 py-0.5">
+      {stand}
+    </span>
+  );
   return (
     <Card
       ref={setNodeRef}
       className={cn('overflow-hidden bg-card shadow-sm', isOver && 'ring-2 ring-primary/40')}
     >
-      <div className="px-4 sm:px-5 py-3 border-b border-border/60 flex items-center justify-between bg-muted/30">
-        <h2
-          className={cn(
-            'text-[15px] font-semibold capitalize',
-            rood ? 'text-destructive' : 'text-foreground',
-          )}
-        >
-          {naam}
+      {inklappen ? (
+        <h2>
+          <button
+            type="button"
+            className={cn(kop, 'min-h-12 w-full text-left hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring', inklappen.dicht && 'border-b-0')}
+            aria-expanded={!inklappen.dicht}
+            aria-controls={`${id}-taken`}
+            onClick={inklappen.wissel}
+          >
+            <span className="text-[15px] font-semibold capitalize text-foreground">{naam}</span>
+            <span className="flex items-center gap-2">
+              {teller}
+              <ChevronDown aria-hidden="true" className={cn('h-5 w-5 text-muted-foreground motion-safe:transition-transform', inklappen.dicht && '-rotate-90')} />
+            </span>
+          </button>
         </h2>
-        <div className="flex items-center gap-2">
-          {acties}
-          <span className="text-xs font-medium text-muted-foreground tabular-nums rounded-full bg-muted px-2.5 py-0.5">
-            {stand}
-          </span>
+      ) : (
+        <div className={kop}>
+          <h2 className={cn('text-[15px] font-semibold capitalize', rood ? 'text-destructive' : 'text-foreground')}>
+            {naam}
+          </h2>
+          <div className="flex items-center gap-2">
+            {acties}
+            {teller}
+          </div>
         </div>
-      </div>
+      )}
       {hint && (
         <div className="px-4 sm:px-5 py-2.5 text-[13px] leading-snug text-muted-foreground bg-muted/20 border-b border-border/60 flex items-start gap-2">
           <Info className="w-4 h-4 shrink-0 mt-0.5" />
           {hint}
         </div>
       )}
-      {children}
+      {inklappen ? (
+        <div id={`${id}-taken`} hidden={inklappen.dicht}>
+          {!inklappen.dicht && children}
+        </div>
+      ) : children}
     </Card>
   );
 }
