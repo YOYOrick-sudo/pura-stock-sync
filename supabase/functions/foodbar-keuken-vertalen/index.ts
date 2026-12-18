@@ -4,11 +4,13 @@ import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { GatewayError } from 'npm:@lovable.dev/ai-gateway@0.2.1';
 import { z } from 'npm:zod@3';
 import { vertaalMetModel } from './model.ts';
+import { CLAUDE_CACHE, ClaudeFout } from './claude.ts';
 import { vertalingSleutelInvoer, veiligTijdelijkHerstel, vasteTitel, splitsRegels, voegRegelsSamen, titelEmmers, titelSleutel, type TekstVeld, type VertaalVeld } from './logica.ts';
 import titels from './titels.json' with { type: 'json' };
 const TITELS=titels as Record<string,string[]>;
 type Taal='nl'|'en'|'es';
 const OVERDRACHT_CACHE='|overdracht-v3';
+const claudeKey = Deno.env.get('FOODBAR_ANTHROPIC_API_KEY')?.trim() || undefined;
 const Basis={ taal:z.enum(['nl','en','es']), locatie:z.literal('Midsland'), afdeling:z.literal('keuken') };
 const Body=z.union([
   z.object({ kind:z.enum(['taak','planning','overdracht','recept','receptoptie','interne-regel','interne-aanvraag','interne-artikel','handeling']), id:z.string().uuid(), ...Basis }).strict(),
@@ -18,19 +20,31 @@ const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,
 const sha=async(tekst:string)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(tekst))),n=>n.toString(16).padStart(2,'0')).join('');
 const tekens=(velden:TekstVeld[])=>velden.reduce((n,v)=>n+v.text.length,0);
 
+// Keep reviewed translations available. A failed Lovable claim must not block a new Claude claim.
+async function sleutels(invoer: string) {
+  const basis = await sha(invoer);
+  return { basis, sleutel: claudeKey ? await sha(invoer + CLAUDE_CACHE) : basis };
+}
+
 /** Eén modelronde voor een geclaimde sleutel; het resultaat of de mislukking wordt altijd in de cache vastgelegd. */
 async function genereer(admin:SupabaseClient,sleutel:string,velden:TekstVeld[],taal:Taal,overdracht=false):Promise<{fields:VertaalVeld[]}|{status:number;body:Record<string,unknown>}> {
   try {
-    const fields=await vertaalMetModel(velden,taal,[],overdracht);
+    const fields=await vertaalMetModel(velden,taal,[],overdracht,claudeKey);
     const {error}=await admin.from('foodbar_keuken_vertaling_cache').update({resultaat:fields,status:'klaar',updated_at:new Date().toISOString()}).eq('sleutel',sleutel).eq('status','bezig');
     if(error) return {status:503,body:{error:'cache_unavailable'}};
-    console.info('keuken_vertaling_voltooid',{taal,velden:fields.length,veilig:fields.every(f=>f.veilig)});
+    console.info('keuken_vertaling_voltooid',{provider:claudeKey?'anthropic':'lovable',taal,velden:fields.length,veilig:fields.every(f=>f.veilig)});
     return {fields};
   } catch(e) {
-    const herstel=e instanceof GatewayError&&veiligTijdelijkHerstel(e.code,e.outcome);
-    const wacht=e instanceof GatewayError?Math.max(30000,(e.retryAfter??30)*1000):30000;
-    await admin.from('foodbar_keuken_vertaling_cache').update({status:'mislukt',veilig_herstel:herstel,opnieuw_na:new Date(Date.now()+wacht).toISOString(),updated_at:new Date().toISOString()}).eq('sleutel',sleutel).eq('status','bezig');
-    if(e instanceof GatewayError) console.warn('keuken_vertaling_fout',{code:e.code,outcome:e.outcome,ids:e.ids});
+    const toegangGeweigerd = e instanceof ClaudeFout && e.code === 'claude_access';
+    const herstel = e instanceof ClaudeFout ? e.code === 'claude_rate_limit' :
+      e instanceof GatewayError && veiligTijdelijkHerstel(e.code,e.outcome);
+    const wacht = toegangGeweigerd ? 300_000 : e instanceof ClaudeFout ? Math.max(30, e.wachtSeconden) * 1000 :
+      e instanceof GatewayError ? Math.max(30000,(e.retryAfter??30)*1000) : 30000;
+    // An explicit key rejection starts no generation. Allow a later retry after key repair,
+    // but report the first error immediately. The database limits each claim to two attempts.
+    await admin.from('foodbar_keuken_vertaling_cache').update({status:'mislukt',veilig_herstel:herstel||toegangGeweigerd,opnieuw_na:new Date(Date.now()+wacht).toISOString(),updated_at:new Date().toISOString()}).eq('sleutel',sleutel).eq('status','bezig');
+    if(e instanceof ClaudeFout) console.warn('keuken_vertaling_fout',{code:e.code});
+    else if(e instanceof GatewayError) console.warn('keuken_vertaling_fout',{code:e.code,outcome:e.outcome,ids:e.ids});
     else console.warn('keuken_vertaling_fout',{code:e instanceof Error&&['field_count','field_keys','review_contract','review_failed_after_generation','incomplete_model_response','generation_started_outcome_unknown'].includes(e.message)?e.message:'application_error'});
     return herstel?{status:202,body:{pending:true,queued:true}}:{status:503,body:{error:e instanceof GatewayError?e.code:'translation_failed'}};
   }
@@ -48,14 +62,18 @@ async function receptTitels(auth:SupabaseClient,admin:SupabaseClient,userId:stri
   }
   const nieuw=rijen.filter(r=>!vasteTitel(r.naam,taal,TITELS)).map(r=>r.naam);
   const gevonden=new Map<string,string>(); let pending=false;
-  const emmers=await Promise.all(titelEmmers(nieuw).map(async velden=>({velden,sleutel:await sha(vertalingSleutelInvoer(velden,taal)+'titels')})));
+  const emmers=await Promise.all(titelEmmers(nieuw).map(async velden=>({
+    velden, ...await sleutels(vertalingSleutelInvoer(velden,taal)+'titels')
+  })));
   if(emmers.length) {
-    const {data:cache,error}=await admin.from('foodbar_keuken_vertaling_cache').select('sleutel,status,resultaat').in('sleutel',emmers.map(e=>e.sleutel));
+    const keys = [...new Set(emmers.flatMap(e=>[e.basis, e.sleutel]))];
+    const {data:cache,error}=await admin.from('foodbar_keuken_vertaling_cache').select('sleutel,status,resultaat').in('sleutel',keys);
     if(error) return json({error:'cache_unavailable'},503);
     const stand=new Map((cache??[]).map(c=>[c.sleutel,c]));
     let gestart=false;
     for(const emmer of emmers) {
-      const rij=stand.get(emmer.sleutel);
+      const oud=stand.get(emmer.basis);
+      const rij=oud?.status==='klaar'?oud:stand.get(emmer.sleutel);
       if(rij?.status==='klaar') {for(const f of (rij.resultaat??[]) as VertaalVeld[]) if(f.veilig&&f.text.trim()) gevonden.set(titelSleutel(f.bron),f.text);continue;}
       if(gestart) {pending=true;continue;}
       // Hooguit één nieuwe bundel per verzoek; de volgende komt bij de eerstvolgende controle.
@@ -166,7 +184,13 @@ Deno.serve(async req=>{
     const lokaal=bronInDoeltaal(modelVelden,taal,kind==='overdracht');
     if(lokaal) return json({fields:uit(lokaal),cache:true,model:false});
     // Overdracht heeft een eigen cacheversie, zodat een herziene controle alleen de overdracht opnieuw beoordeelt.
-    const sleutel=await sha(vertalingSleutelInvoer(modelVelden,taal)+(kind==='overdracht'?OVERDRACHT_CACHE:''));
+    const {basis,sleutel}=await sleutels(vertalingSleutelInvoer(modelVelden,taal)+(kind==='overdracht'?OVERDRACHT_CACHE:''));
+    if (basis !== sleutel) {
+      const {data:oud,error}=await admin.from('foodbar_keuken_vertaling_cache').select('resultaat')
+        .eq('sleutel',basis).eq('status','klaar').maybeSingle();
+      if(error) return json({error:'cache_unavailable',fields:vast},503);
+      if(oud) return json({fields:uit(oud.resultaat as VertaalVeld[]),cache:true});
+    }
     const {data:claim,error:ce}=await admin.rpc('foodbar_keuken_vertaling_claim_v3',{_sleutel:sleutel,_user:user.user.id,_tekens:tekens(modelVelden)});
     if(ce) return json({error:'cache_unavailable',fields:vast},503);
     if(claim==='klaar') {

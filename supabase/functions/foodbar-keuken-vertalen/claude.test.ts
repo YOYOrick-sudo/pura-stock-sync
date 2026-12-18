@@ -1,0 +1,123 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { vraagClaude } from './claude.ts';
+import { vertaalMetModel } from './model.ts';
+
+const gateway = vi.hoisted(() => vi.fn());
+vi.mock('npm:@lovable.dev/ai-gateway@0.2.1', () => ({ streamResponse: gateway }));
+vi.mock('npm:zod@3', async () => ({ z: (await import('zod')).z }));
+
+const apiKey = 'fixture-only';
+const bron = [{ key: 'step.private-id', text: 'Geen pinda toevoegen.' }];
+const vertaling = (text: string, uncertain: string[] = []) => ({ key: 'v0', text, safe: true, uncertain });
+const antwoord = (fields: object[], stop_reason = 'end_turn') =>
+  Response.json({ stop_reason, content: [{ type: 'text', text: JSON.stringify({ fields }) }] });
+const call = (send: typeof fetch) => vraagClaude(apiKey, 'test', '[]', {}, send);
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
+
+describe('rechtstreekse keukenvertaling met Claude', () => {
+  it.each([['en', 'Do not add peanuts.'], ['es', 'No añadir cacahuetes.']] as const)(
+    'vertaalt en controleert afzonderlijk in %s, zonder interne id of gateway', async (taal, text) => {
+      const send = vi.fn()
+        .mockResolvedValueOnce(antwoord([vertaling(text)]))
+        .mockResolvedValueOnce(antwoord([{ key: 'v0', safe: true, reasons: [] }]));
+      vi.stubGlobal('fetch', send);
+      const fields = await vertaalMetModel(bron, taal, [], true, apiKey);
+      expect(fields).toEqual([{ key: bron[0].key, bron: bron[0].text, veilig: true, text, onzeker: [] }]);
+      expect(send).toHaveBeenCalledTimes(2);
+      for (const [url, options] of send.mock.calls) {
+        expect(url).toBe('https://api.anthropic.com/v1/messages');
+        expect(options.headers['x-api-key']).toBe(apiKey);
+        expect(options.redirect).toBe('error');
+        expect(options.body).not.toContain('private-id');
+        expect(options.body).not.toContain(apiKey);
+        const body = JSON.parse(options.body);
+        expect(body.output_config.format.type).toBe('json_schema');
+        expect(body.messages).toHaveLength(1);
+      }
+      const review = JSON.parse(send.mock.calls[1][1].body);
+      expect(JSON.parse(review.messages[0].content)).toEqual([{ key: 'v0', source: bron[0].text, translation: text }]);
+      expect(gateway).not.toHaveBeenCalled();
+    });
+
+  it('gebruikt de bestaande route als de aparte sleutel nog niet is geplaatst', async () => {
+    const send = vi.fn();
+    vi.stubGlobal('fetch', send);
+    gateway.mockResolvedValueOnce([
+      { type: 'response.output_text.delta', delta: JSON.stringify({ fields: [{ ...vertaling(bron[0].text), key: bron[0].key }] }) },
+      { type: 'response.completed' },
+    ]);
+    expect((await vertaalMetModel(bron, 'nl', [], true))[0].veilig).toBe(true);
+    expect(gateway).toHaveBeenCalledTimes(1);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['Géén pinda toevoegen.', 'Add peanuts.', []],
+    ['2 kg ui', '3 kg onion', []],
+    ['Koel bewaren.', 'Keep cool.', ['onduidelijk']],
+    ['Snij de tomaten', '', []],
+  ] as const)('toont alleen de bron bij onzekerheid of verlies van betekenis: %s', async (source, text, notes) => {
+    const send = vi.fn().mockResolvedValueOnce(antwoord([vertaling(text, [...notes])]));
+    vi.stubGlobal('fetch', send);
+    const velden = await vertaalMetModel([{ key: 'message', text: source }], 'en', [], true, apiKey);
+    expect(velden[0]).toMatchObject({ veilig: false, text: source });
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it('weigert de kandidaat als de onafhankelijke controle een probleem ziet', async () => {
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(antwoord([vertaling('Do not add peanuts.')]))
+      .mockResolvedValueOnce(antwoord([{ key: 'v0', safe: false, reasons: ['onduidelijk'] }])));
+    expect((await vertaalMetModel(bron, 'en', [], true, apiKey))[0]).toMatchObject({ veilig: false, text: bron[0].text });
+  });
+
+  it('staakt de opdracht bij een mislukte controle, zonder uitwijk of herhaling', async () => {
+    const send = vi.fn()
+      .mockResolvedValueOnce(antwoord([vertaling('Do not add peanuts.')]))
+      .mockResolvedValueOnce(new Response('', { status: 429 }));
+    vi.stubGlobal('fetch', send);
+    await expect(vertaalMetModel(bron, 'en', [], true, apiKey)).rejects.toThrow('review_failed_after_generation');
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(gateway).not.toHaveBeenCalled();
+  });
+
+  it.each(['refusal', 'max_tokens', 'pause_turn'])('accepteert geen onvolledig antwoord (%s)', async reason => {
+    await expect(call(async () => antwoord([], reason))).rejects.toThrow('claude_incomplete');
+  });
+
+  it.each([401, 403, 429, 500, 529])('lekt geen fouttekst of sleutel voor HTTP %i', async status => {
+    const send = vi.fn().mockResolvedValueOnce(new Response('private response', { status, headers: { 'retry-after': '90' } }));
+    await expect(call(send)).rejects.toMatchObject({
+      wachtSeconden: status === 429 ? 90 : 0,
+      message: status === 429 ? 'claude_rate_limit' : status < 404 ? 'claude_access' : 'claude_unavailable',
+    });
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it('stuurt geen lege sleutel en probeert na een netwerkfout niet opnieuw', async () => {
+    const send = vi.fn().mockRejectedValue(new Error('private response'));
+    await expect(vraagClaude(' ', '', '', {}, send)).rejects.toThrow('claude_access');
+    expect(send).not.toHaveBeenCalled();
+    await expect(call(send)).rejects.toThrow('claude_unavailable');
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+});
+
+it('controleert ook een gekopieerde bronregel op doeltaal', async () => {
+  const send = vi.fn()
+    .mockResolvedValueOnce(antwoord([vertaling(bron[0].text)]))
+    .mockResolvedValueOnce(antwoord([{ key: 'v0', safe: false, reasons: ['wrong language'] }]));
+  vi.stubGlobal('fetch', send);
+  expect((await vertaalMetModel(bron, 'es', [], true, apiKey))[0]).toMatchObject({ veilig: false, text: bron[0].text });
+  expect(send).toHaveBeenCalledTimes(2);
+});
+
+it('weigert meerdere antwoorden met dezelfde sleutel', async () => {
+  const dubbel = vertaling('Do not add peanuts.');
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(antwoord([dubbel, dubbel])));
+  await expect(vertaalMetModel([...bron, { key: 'message', text: 'Koel bewaren.' }], 'en', [], true, apiKey))
+    .rejects.toThrow('field_keys');
+});
