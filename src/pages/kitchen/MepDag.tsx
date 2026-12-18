@@ -50,6 +50,7 @@ import {
   Trash2,
   User,
   Clock,
+  StickyNote,
   Settings,
   ChevronLeft,
   ChevronRight,
@@ -68,7 +69,8 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { naarVolgendeDag } from '@/lib/mep-avondgrens';
+import { mepDatumAmsterdam, naarVolgendeDag } from '@/lib/mep-avondgrens';
+import { useMepKlok } from '@/hooks/useMepKlok';
 import { useUserLocation } from '@/contexts/UserLocationContext';
 import { useKeukenMedewerkers } from '@/hooks/useMepPlanning';
 import {
@@ -109,23 +111,21 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
   const locale = isWest ? nl : datumLocale();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
+  const nu = useMepKlok(keuken);
+  const vandaagYmd = keuken ? mepDatumAmsterdam(nu) : ymd(nu);
+  const vandaag = parseISO(vandaagYmd);
+  const morgenYmd = ymd(addDays(vandaag, 1));
   const datumParam = params.get('datum');
-  const initieleOffset = datumParam
-    ? differenceInCalendarDays(parseISO(datumParam), new Date())
-    : 0;
-  const [dagOffset, setDagOffsetState] = useState(Number.isFinite(initieleOffset) ? initieleOffset : 0);
-  const datum = ymd(addDays(new Date(), dagOffset));
+  // Een bewust gekozen datum blijft op die datum staan als de iPad middernacht passeert.
+  const verschil = datumParam ? differenceInCalendarDays(parseISO(datumParam), vandaag) : 0;
+  const dagOffset = Number.isFinite(verschil) ? verschil : 0;
+  const datum = ymd(addDays(vandaag, dagOffset));
   const setDagOffset = (fn: (d: number) => number) => {
-    setDagOffsetState((d) => {
-      const next = fn(d);
-      const nieuweDatum = ymd(addDays(new Date(), next));
-      if (next === 0) setParams({}, { replace: true });
-      else setParams({ datum: nieuweDatum }, { replace: true });
-      return next;
-    });
+    const next = fn(dagOffset);
+    setParams(next === 0 ? {} : { datum: ymd(addDays(vandaag, next)) }, { replace: true });
   };
 
-  const { data: taken = [], isLoading } = useMepTaken(vestiging, datum);
+  const { data: taken = [], isLoading, isPlaceholderData } = useMepTaken(vestiging, datum);
   const { data: batches = [] } = useProductieBatches(vestiging, datum);
   const { data: medewerkers = [] } = useKeukenMedewerkers(vestiging);
   const internV2 = useFase2VlagAan(vestiging || null, INTERNE_LEVERING_V2);
@@ -157,28 +157,37 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
 
   const klaar = dagTaken.filter((t) => t.status === 'afgerond');
   const voortgang = dagTaken.length ? Math.round((klaar.length / dagTaken.length) * 100) : 0;
-  const isVandaag = datum === ymd(new Date());
-  // Een nieuwe open taak voor vandaag mag niet verborgen blijven op de keuken-iPad.
-  const [ingeklapt, setIngeklapt] = useState<{ datum: string; openIds: Set<string> } | null>(null);
+  const isVandaag = datum === vandaagYmd;
+  const naAvond = naarVolgendeDag(datum, vandaagYmd, nu);
+  // Eén keer automatisch sluiten. Handmatig openen blijft gelden tot de volgende dag.
+  const avond = keuken && naAvond;
+  const [vouwstand, setVouwstand] = useState<{
+    datum: string; avond: boolean; openIds: Set<string> | null;
+  } | null>(null);
+  const keuze = vouwstand?.datum === datum && vouwstand.avond === avond ? vouwstand : null;
+  const vandaagDicht = keuze ? keuze.openIds !== null : avond;
+  const openVandaag = useMemo(() => new Set(dagTaken
+    .filter(t => t.taak_datum === datum && t.status !== 'afgerond')
+    .map(t => t.id)), [dagTaken, datum]);
   useEffect(() => {
-    if (!ingeklapt || !isVandaag) return;
-    if (ingeklapt.datum !== datum || dagTaken.some(
-      (t) => t.taak_datum === datum && t.status !== 'afgerond' && !ingeklapt.openIds.has(t.id),
-    )) {
-      setIngeklapt(null);
+    if (!isVandaag || isLoading || isPlaceholderData || !vandaagDicht) return;
+    const bekend = keuze?.openIds;
+    // Een taak die expliciet naar vandaag is gezet moet meteen zichtbaar worden.
+    if (bekend && [...openVandaag].some(id => !bekend.has(id))) {
+      setVouwstand({ datum, avond, openIds: null });
+    } else if (!bekend || bekend.size !== openVandaag.size) {
+      setVouwstand({ datum, avond, openIds: openVandaag });
     }
-  }, [ingeklapt, isVandaag, dagTaken, datum]);
+  }, [isVandaag, isLoading, isPlaceholderData, vandaagDicht, keuze, openVandaag, datum, avond]);
 
   const teLaat = isVandaag
     ? dagTaken.filter((t) => t.status !== 'afgerond' && t.taak_datum < datum)
     : [];
 
   // Na de avondgrens (17:00) schuift "te laat" in beide vestigingen door naar de volgende open dag.
-  const vandaagYmd = ymd(new Date());
-  const naAvond = naarVolgendeDag(datum, vandaagYmd, new Date());
   const { data: volgendeDag } = useQuery({
     queryKey: ['mep-volgende-open-dag', vestiging, vandaagYmd],
-    enabled: naAvond,
+    enabled: !!vestiging && naAvond,
     queryFn: async () => {
       const { data } = await supabase.rpc('mep_volgende_open_dag', { _vestiging: vestiging, _vanaf: vandaagYmd });
       return (data as string | null) ?? null;
@@ -188,7 +197,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
   const doorschuifLabel =
     doorschuifDatum === vandaagYmd
       ? 'vandaag'
-      : doorschuifDatum === ymd(addDays(new Date(), 1))
+      : doorschuifDatum === morgenYmd
         ? 'morgen'
         : format(parseISO(doorschuifDatum), 'EEE', { locale });
 
@@ -206,7 +215,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
       if (teLaatRijen.length) blokken.push({ key: 'telaat', naam: 'Te laat', rijen: teLaatRijen, doelDatum: null, rood: true });
       blokken.push({
         key: datum,
-        naam: datum === ymd(new Date()) ? vt('mep.vandaag') : format(parseISO(datum), 'EEEE d MMM', { locale }),
+        naam: isVandaag ? vt('mep.vandaag') : format(parseISO(datum), 'EEEE d MMM', { locale }),
         rijen: dezeDag,
         doelDatum: datum,
       });
@@ -216,7 +225,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
         perDag.get(t.taak_datum)!.push(t);
       }
       for (const [d, rijen] of [...perDag.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
-        const naam = d === ymd(addDays(new Date(), 1)) ? vt('mep.morgen') : format(parseISO(d), 'EEEE d MMM', { locale });
+        const naam = d === morgenYmd ? vt('mep.morgen') : format(parseISO(d), 'EEEE d MMM', { locale });
         blokken.push({ key: d, naam, rijen, doelDatum: d });
       }
       return blokken;
@@ -242,14 +251,14 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
     return [...map.entries()]
       .sort((a, b) => a[0].localeCompare(b[0], 'nl'))
       .map(([naam, rijen]) => ({ key: naam, naam, rijen, doelDatum: null }));
-  }, [alleTaken, laterTaken, weergave, medewerkers, datum, locale, vt]);
+  }, [alleTaken, laterTaken, weergave, medewerkers, datum, isVandaag, morgenYmd, locale, vt]);
 
   const dagLabel =
     dagOffset === 0
       ? vt('mep.vandaag')
       : dagOffset === 1
         ? vt('mep.morgen')
-        : format(addDays(new Date(), dagOffset), 'EEEE d MMMM', { locale });
+        : format(parseISO(datum), 'EEEE d MMMM', { locale });
 
   const verwijder = async (t: MepTaak) => {
     try {
@@ -388,7 +397,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[15px] font-medium capitalize">
-              {format(addDays(new Date(), dagOffset), 'EEEE d MMMM', { locale })}
+              {format(parseISO(datum), 'EEEE d MMMM', { locale })}
             </p>
             <p className="text-sm text-muted-foreground">
               {vestiging} · {klaar.length}/{dagTaken.length} {vt('mep.klaar')}
@@ -444,7 +453,16 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
         {dagTaken.length > 0 && <Progress value={voortgang} className="h-1 -mt-2" />}
 
         {/* Taak toevoegen — inline */}
+        {avond && volgendeDag && volgendeDag > vandaagYmd && (
+          <p role="status" className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+            <CalendarDays aria-hidden="true" className="h-4 w-4 text-primary" />
+            {vt('mep.nieuweTakenVoor', {
+              dag: volgendeDag === morgenYmd ? vt('mep.morgen').toLowerCase() : format(parseISO(volgendeDag), 'EEEE d MMMM', { locale }),
+            })}
+          </p>
+        )}
         <MepTaakToevoegen
+          key={vestiging}
           vestiging={vestiging}
           datum={datum}
           medewerkers={medewerkers}
@@ -508,10 +526,10 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
                     rood={g.rood}
                     stand={`${klaarRijen.length}/${g.rijen.length}`}
                     inklappen={vestiging === 'Midsland' && isVandaag && g.doelDatum === datum ? {
-                      dicht: ingeklapt?.datum === datum,
-                      wissel: () => setIngeklapt((vorige) => vorige?.datum === datum
-                        ? null
-                        : { datum, openIds: new Set(openRijen.map((t) => t.id)) }),
+                      dicht: vandaagDicht,
+                      restant: keuken && vandaagDicht && openRijen.length > 0
+                        ? vt('mep.nogOpen', { aantal: openRijen.length }) : undefined,
+                      wissel: () => setVouwstand({ datum, avond, openIds: vandaagDicht ? null : openVandaag }),
                     } : undefined}
                     dropbaar={weergave === 'persoon' || (sleepbaar && !!g.doelDatum)}
                     acties={
@@ -642,7 +660,7 @@ function DagBlok({
   naam: React.ReactNode;
   rood?: boolean;
   stand: string;
-  inklappen?: { dicht: boolean; wissel: () => void };
+  inklappen?: { dicht: boolean; restant?: string; wissel: () => void };
   dropbaar: boolean;
   children: React.ReactNode;
 }) {
@@ -669,6 +687,11 @@ function DagBlok({
           >
             <span className="text-[15px] font-semibold capitalize text-foreground">{naam}</span>
             <span className="flex items-center gap-2">
+              {inklappen.restant && (
+                <span className="rounded-full bg-warning/15 px-2.5 py-1 text-xs font-semibold tabular-nums text-foreground">
+                  {inklappen.restant}
+                </span>
+              )}
               {teller}
               <ChevronDown aria-hidden="true" className={cn('h-5 w-5 text-muted-foreground motion-safe:transition-transform', inklappen.dicht && '-rotate-90')} />
             </span>
@@ -738,6 +761,8 @@ function TaakRij({
   const hoeveelheid = t.vestiging === 'West' && t.doel_aantal != null
     ? `${Number(t.doel_aantal)} ${t.doel_eenheid ?? ''}`.trim()
     : hv.formatteer(t.doel_aantal, t.doel_eenheid);
+  const handeling = vertaling.tekst('handeling', t.handeling ?? '');
+  const notitie = t.notitie && vertaling.tekst('notitie', t.notitie);
   const isLater = t.taak_datum > datum;
   const laterLabel = isLater
     ? format(parseISO(t.taak_datum), 'EEEE d MMM', { locale })
@@ -750,6 +775,7 @@ function TaakRij({
     ? differenceInCalendarDays(parseISO(datum), parseISO(t.taak_datum))
     : 0;
   const isMobile = useIsMobile();
+  const compact = isMobile && vertaling.actief;
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: t.id,
     disabled: !sleepbaar,
@@ -765,6 +791,7 @@ function TaakRij({
       }
       className={cn(
         isMobile ? 'flex items-stretch gap-2 px-3 py-2 min-h-[64px]' : 'flex items-stretch gap-3 px-4 sm:px-5 py-3 min-h-[64px]',
+        compact && 'grid grid-cols-[auto_6px_minmax(0,1fr)] gap-y-1',
         'bg-card',
         isOvertijd && 'bg-destructive/5',
         isKlaar && 'opacity-60',
@@ -787,6 +814,7 @@ function TaakRij({
         aria-hidden
         className={cn(
           'w-1.5 shrink-0 rounded-full my-1',
+          compact && 'col-start-2',
           isKlaar
             ? 'bg-success'
             : isOvertijd
@@ -805,6 +833,7 @@ function TaakRij({
           <span
             className={cn(
               'text-[16px] font-semibold text-foreground',
+              compact && 'min-w-0 [overflow-wrap:anywhere]',
               isKlaar && 'line-through text-muted-foreground',
             )}
           >
@@ -843,75 +872,97 @@ function TaakRij({
             </Badge>
           )}
         </div>
-        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-          {[vertaling.tekst('handeling', t.handeling ?? ''), hoeveelheid]
-            .filter(Boolean)
-            .join(' · ')}
+        <div className={cn(
+          'flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground',
+          vertaling.actief ? 'mt-1 empty:hidden' : 'mt-0.5',
+        )}>
+          {vertaling.actief ? (
+            <>
+              {handeling && <span className="min-w-0 [overflow-wrap:anywhere]">{handeling}</span>}
+              {hoeveelheid && (
+                <span className="max-w-full rounded-md bg-primary/10 px-2 py-0.5 font-semibold tabular-nums text-foreground [overflow-wrap:anywhere]">
+                  <span className="sr-only">{tx('Aantal')} </span>
+                  {hoeveelheid}
+                </span>
+              )}
+            </>
+          ) : [handeling, hoeveelheid].filter(Boolean).join(' · ')}
           {t.deadline && (
             <span className="inline-flex items-center gap-1">
               <Clock className="w-4 h-4" />
               {t.deadline.slice(0, 5)}
             </span>
           )}
-          {t.notitie && <span className="whitespace-pre-wrap break-words">{vertaling.tekst('notitie', t.notitie)}</span>}
+          {!vertaling.actief && notitie && <span className="whitespace-pre-wrap break-words">{notitie}</span>}
         </div>
+        {vertaling.actief && notitie?.trim() && (
+          <span className="mt-1.5 flex items-start gap-1.5 text-sm text-foreground/90">
+            <StickyNote aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              <span className="mr-1.5 font-semibold text-muted-foreground">{tx('Notitie')}</span>{' '}
+              <span className="whitespace-pre-wrap">{notitie}</span>
+            </span>
+          </span>
+        )}
       </button>
 
-      {vertaling.actief && <div className="flex flex-col items-center justify-center">
-        <KeukenVertalingInfo bron={[t.titel,t.handeling,t.notitie].filter(Boolean).join('\n')} fields={vertaling.fields} fout={vertaling.fout}/>
-        {t.recept_id && <KeukenReceptInMep taakId={t.id} receptId={t.recept_id} methodeId={t.methode_id}/>}
-      </div>}
+      <div className={compact ? 'col-span-full flex items-center justify-end gap-1' : 'contents'}>
+        {vertaling.actief && <div className={compact ? 'mr-auto flex items-center' : 'flex flex-col items-center justify-center'}>
+          <KeukenVertalingInfo bron={[t.titel,t.handeling,t.notitie].filter(Boolean).join('\n')} fields={vertaling.fields} fout={vertaling.fout}/>
+          {t.recept_id && <KeukenReceptInMep taakId={t.id} receptId={t.recept_id} methodeId={t.methode_id}/>}
+        </div>}
 
-      {isKlaar ? (
-        <Button
-          size="icon"
-          variant="ghost"
-          className="h-11 w-11"
-          onClick={() => onHeropen(t)}
-          aria-label={tx('Heropenen')}
-        >
-          <Undo2 className="w-5 h-5" />
-        </Button>
-      ) : (
-        <>
-          {isMobile ? (
-            <div className="flex shrink-0 items-center">
-              <RijMenu naam={t.titel} acties={[
-                ...(isOvertijd ? [{ label: doorschuifLabel.charAt(0).toUpperCase() + doorschuifLabel.slice(1), onClick: () => onNaarVandaag(t) }] : []),
-                { label: tx('Verwijderen'), onClick: () => onVerwijder(t), gevaar: true },
-              ]} />
-            </div>
-          ) : null}
-          {!isMobile && isOvertijd && (
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-11 shrink-0 rounded-full text-muted-foreground capitalize"
-              onClick={() => onNaarVandaag(t)}
-            >
-              <ArrowRight className="w-4 h-4" />
-              {doorschuifLabel}
-            </Button>
-          )}
-          <PersoonKiezer
-            persoon={medewerkers.find((m) => m.id === t.toegewezen_aan) ?? null}
-            medewerkers={medewerkers}
-            onKies={(id) => onToewijzen(t, id)}
-          />
-          {!isMobile && <Button
+        {isKlaar ? (
+          <Button
             size="icon"
             variant="ghost"
-            className="h-11 w-11 text-muted-foreground/60 hover:text-destructive"
-            onClick={() => onVerwijder(t)}
-            aria-label={tx('Verwijderen')}
+            className="h-11 w-11"
+            onClick={() => onHeropen(t)}
+            aria-label={tx('Heropenen')}
           >
-            <Trash2 className="w-4 h-4" />
-          </Button>}
-          <Button className="h-11 min-w-[44px]" onClick={() => onAfrond(t)}>
-            <Check className="w-5 h-5" />
+            <Undo2 className="w-5 h-5" />
           </Button>
-        </>
-      )}
+        ) : (
+          <>
+            {isMobile ? (
+              <div className="flex shrink-0 items-center">
+                <RijMenu naam={t.titel} acties={[
+                  ...(isOvertijd ? [{ label: doorschuifLabel.charAt(0).toUpperCase() + doorschuifLabel.slice(1), onClick: () => onNaarVandaag(t) }] : []),
+                  { label: tx('Verwijderen'), onClick: () => onVerwijder(t), gevaar: true },
+                ]} />
+              </div>
+            ) : null}
+            {!isMobile && isOvertijd && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-11 shrink-0 rounded-full text-muted-foreground capitalize"
+                onClick={() => onNaarVandaag(t)}
+              >
+                <ArrowRight className="w-4 h-4" />
+                {doorschuifLabel}
+              </Button>
+            )}
+            <PersoonKiezer
+              persoon={medewerkers.find((m) => m.id === t.toegewezen_aan) ?? null}
+              medewerkers={medewerkers}
+              onKies={(id) => onToewijzen(t, id)}
+            />
+            {!isMobile && <Button
+              size="icon"
+              variant="ghost"
+              className="h-11 w-11 text-muted-foreground/60 hover:text-destructive"
+              onClick={() => onVerwijder(t)}
+              aria-label={tx('Verwijderen')}
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>}
+            <Button className="h-11 min-w-[44px]" aria-label={tx('Afronden')} onClick={() => onAfrond(t)}>
+              <Check className="w-5 h-5" />
+            </Button>
+          </>
+        )}
+      </div>
     </li>
   );
 }

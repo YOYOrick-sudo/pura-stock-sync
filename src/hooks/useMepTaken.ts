@@ -482,10 +482,10 @@ export interface MepFavoriet {
   aantal_keer: number;
 }
 
-/** De zes vaakst gemaakte MEP-taken van de laatste 90 dagen (per vestiging). */
-export function useMepFavorieten(vestiging: string, limiet = 6) {
+/** Snelkeuzes per vestiging, vaakst gebruikt eerst. Bij gelijke stand gaat de recentste voor. */
+export function useMepFavorieten(vestiging: string) {
   return useQuery({
-    queryKey: ['mep-favorieten', vestiging, limiet],
+    queryKey: ['mep-favorieten', vestiging],
     enabled: !!vestiging,
     staleTime: 60_000,
     queryFn: async (): Promise<MepFavoriet[]> => {
@@ -499,6 +499,7 @@ export function useMepFavorieten(vestiging: string, limiet = 6) {
         .gte('taak_datum', vanaf)
         .neq('status', 'geannuleerd')
         .order('taak_datum', { ascending: false })
+        .order('created_at', { ascending: false })
         .limit(1000);
       if (error) throw error;
 
@@ -529,9 +530,7 @@ export function useMepFavorieten(vestiging: string, limiet = 6) {
         }
       }
 
-      return [...map.values()]
-        .sort((a, b) => b.aantal_keer - a.aantal_keer)
-        .slice(0, limiet);
+      return [...map.values()].sort((a, b) => b.aantal_keer - a.aantal_keer);
     },
   });
 }

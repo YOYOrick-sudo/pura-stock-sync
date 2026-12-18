@@ -1,5 +1,8 @@
-/** Vanaf dit uur (Amsterdam) schuift MEP werk voor "vandaag" door naar de volgende open dag. */
+/** Vanaf dit uur (Amsterdam) gaan nieuwe taken vanaf "vandaag" naar de volgende open dag. */
 export const AVONDGRENS_UUR = 17;
+
+const kalender = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam' });
+export const mepDatumAmsterdam = (nu: Date) => kalender.format(nu);
 
 function amsterdamUur(nu: Date): number {
   return Number(

@@ -1,8 +1,7 @@
 import { datumLocale } from '@/i18n/datum';
 import { tx, useTaalVersie } from '@/i18n/tx';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { addDays, format, parseISO } from 'date-fns';
-import { nl } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useMepKalender, ymd } from '@/hooks/useMepPlanning';
 
@@ -35,25 +34,28 @@ export function MepDagKiezer({
   const [kalenderOpen, setKalenderOpen] = useState(false);
   const [bevestigDag, setBevestigDag] = useState<string | null>(null);
 
-  const opties = useMemo(() => {
+  // Gebruik dezelfde kalenderdag als de MEP-lijst, ook tussen middernacht en 04.00 uur.
+  const vandaag = parseISO(bekekenDatum);
+  const morgen = ymd(addDays(vandaag, 1));
+  const opties = (() => {
     const lijst: { waarde: string; label: string }[] = [];
     const voegToe = (d: Date, tekst?: string) => {
       const key = ymd(d);
       if (lijst.some((o) => o.waarde === key)) return;
-      lijst.push({ waarde: key, label: tekst ?? kalender.dagLabel(d) });
+      lijst.push({ waarde: key, label: tekst ?? format(d, 'EEE d MMM', { locale: datumLocale() }) });
     };
-    voegToe(parseISO(bekekenDatum));
-    voegToe(addDays(kalender.vandaag, 1));
-    let zoek = addDays(kalender.vandaag, 1);
+    voegToe(vandaag, tx('Vandaag'));
+    voegToe(parseISO(morgen), tx('Morgen'));
+    let zoek = parseISO(morgen);
     for (let i = 0; i < 3 && lijst.length < 4; i++) {
       zoek = kalender.volgendeOpenDag(zoek);
       voegToe(zoek, format(zoek, 'EEE d MMM', { locale: datumLocale() }));
     }
     return lijst.slice(0, 4);
-  }, [bekekenDatum, kalender]);
+  })();
 
   const kies = (dag: string) => {
-    if (dag === waarde) return;
+    if (dag === waarde) { setBevestigDag(null); return; }
     const datum = parseISO(dag);
     if (!kalender.isOpen(datum)) {
       setBevestigDag(dag);
@@ -62,13 +64,6 @@ export function MepDagKiezer({
     setBevestigDag(null);
     onKies(dag);
   };
-
-  const gekozenLabel = (() => {
-    const d = parseISO(waarde);
-    const kort = kalender.dagLabel(d);
-    if (kort === 'Vandaag' || kort === 'Morgen') return tx(kort).toLowerCase();
-    return format(d, 'EEEE d MMMM', { locale: datumLocale() });
-  })();
 
   return (
     <div className="space-y-1.5">
@@ -79,6 +74,7 @@ export function MepDagKiezer({
             key={o.waarde}
             type="button"
             disabled={disabled}
+            aria-pressed={waarde === o.waarde}
             onClick={() => kies(o.waarde)}
             className={cn(
               'rounded-polar-md border px-4 min-h-[44px] text-[14px] font-medium transition-colors disabled:opacity-50',
@@ -87,7 +83,7 @@ export function MepDagKiezer({
                 : 'border-border/60 bg-card hover:bg-primary/5 active:bg-primary/10',
             )}
           >
-            {tx(o.label)}
+            {o.label}
           </button>
         ))}
         <button
@@ -109,8 +105,8 @@ export function MepDagKiezer({
         <input
           type="date"
           value={waarde}
-          min={ymd(kalender.vandaag)}
-          max={ymd(addDays(kalender.vandaag, 60))}
+          min={bekekenDatum}
+          max={ymd(addDays(vandaag, 60))}
           disabled={disabled}
           onChange={(e) => e.target.value && kies(e.target.value)}
           className="mt-1 w-full min-h-[44px] rounded-polar-md border border-border/60 bg-card px-3 text-[15px] text-foreground"
@@ -146,9 +142,6 @@ export function MepDagKiezer({
         </div>
       )}
 
-      {waarde !== bekekenDatum && !bevestigDag && (
-        <p className="text-[13px] text-muted-foreground">{tx('Staat op')} {gekozenLabel}.</p>
-      )}
     </div>
   );
 }
