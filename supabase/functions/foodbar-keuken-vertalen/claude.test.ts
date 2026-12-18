@@ -42,6 +42,26 @@ describe('rechtstreekse keukenvertaling met Claude', () => {
       expect(gateway).not.toHaveBeenCalled();
     });
 
+  it.each([
+    ['en', 'for', 'Cool the soup for ⟪P0⟫ hours.'],
+    ['es', 'durante', 'Enfría la sopa durante ⟪P0⟫ horas.'],
+  ] as const)('maakt tijdsduur expliciet in %s en controleert het herstelde aantal', async (taal, woord, text) => {
+    const source = 'Koel de soep 2 uur.';
+    const send = vi.fn()
+      .mockResolvedValueOnce(antwoord([vertaling(text)]))
+      .mockResolvedValueOnce(antwoord([{ key: 'v0', safe: true, reasons: [] }]));
+    vi.stubGlobal('fetch', send);
+    const [veld] = await vertaalMetModel([{ key: 'message', text: source }], taal, [], true, apiKey);
+    const heen = JSON.parse(send.mock.calls[0][1].body);
+    expect(heen.system).toContain('"' + woord + '" before the duration');
+    expect(heen.system).toContain('deadlines');
+    expect(JSON.parse(heen.messages[0].content)[0].text).toBe('Koel de soep ⟪P0⟫ uur.');
+    const translation = text.replace('⟪P0⟫', '2');
+    expect(veld).toMatchObject({ veilig: true, text: translation });
+    const controle = JSON.parse(send.mock.calls[1][1].body);
+    expect(JSON.parse(controle.messages[0].content)).toEqual([{ key: 'v0', source, translation }]);
+  });
+
   it('gebruikt de bestaande route als de aparte sleutel nog niet is geplaatst', async () => {
     const send = vi.fn();
     vi.stubGlobal('fetch', send);
@@ -57,6 +77,7 @@ describe('rechtstreekse keukenvertaling met Claude', () => {
   it.each([
     ['Géén pinda toevoegen.', 'Add peanuts.', []],
     ['2 kg ui', '3 kg onion', []],
+    ['Koel de soep 2 uur.', 'Cool the soup for ⟪P0⟫ minutes.', []],
     ['Koel bewaren.', 'Keep cool.', ['onduidelijk']],
     ['Snij de tomaten', '', []],
   ] as const)('toont alleen de bron bij onzekerheid of verlies van betekenis: %s', async (source, text, notes) => {
