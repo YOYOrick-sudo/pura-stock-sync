@@ -2,7 +2,7 @@
 // de ronde alleen via service role of CRON_SYNC_TOKEN. Karins sleutels werken hier niet.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { z } from 'npm:zod@3';
+import { z } from 'npm:zod@3.23.8';
 import { kassaBlokkade, orderbericht } from '../_shared/eilandbezorgerLogica.ts';
 import { actuelePrijsRegels, KASSA_SCHEMA } from '../_shared/eilandbezorgerPrijzen.ts';
 import { geldigToken } from '../_shared/lightspeedToken.ts';
