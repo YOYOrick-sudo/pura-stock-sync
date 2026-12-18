@@ -22,7 +22,13 @@ import { cn } from '@/lib/utils';
 import { MepTaak } from '@/hooks/useMepTaken';
 import { useMepHandelingen } from '@/hooks/useMepPlanning';
 import { MepDagKiezer } from '@/components/kitchen/MepDagKiezer';
-import { MEP_EENHEDEN_MIDSLAND, mepEenheidInvoer, mepEenheidOpslaan, zelfdeMepEenheid } from '@/lib/mep-hoeveelheid';
+import {
+  MEP_EENHEDEN_MIDSLAND,
+  isReceptEenheid,
+  isZwarteBakEenheid,
+  mepEenheidOpslaan,
+  zelfdeMepEenheid,
+} from '@/lib/mep-hoeveelheid';
 
 const PRIO = [
   { waarde: 2, get label() { return tx('Normaal'); } },
@@ -91,7 +97,11 @@ export function MepTaakBewerken({
   const [persoon, setPersoon] = useState<string | null>(null);
   const [prioriteit, setPrioriteit] = useState(2);
   const [aantal, setAantal] = useState('');
-  const [eenheid, setEenheid] = useState('');
+  const [{ eenheid, zelfGetypt }, setEenheid] = useState({ eenheid: '', zelfGetypt: false });
+  // Vertaal alleen het label van de keuze. Houd de bronwaarde en vrije invoer apart van de schermtaal.
+  const eenheidTekst = hv.midsland && !zelfGetypt && (isReceptEenheid(eenheid) || isZwarteBakEenheid(eenheid))
+    ? hv.naam(eenheid)
+    : eenheid;
   const [deadline, setDeadline] = useState('');
   const [notitie, setNotitie] = useState('');
   const [bezig, setBezig] = useState(false);
@@ -108,8 +118,7 @@ export function MepTaakBewerken({
     setPersoon(taak.toegewezen_aan);
     setPrioriteit(taak.prioriteit === 1 ? 1 : 2);
     setAantal(taak.doel_aantal != null ? String(Number(taak.doel_aantal)) : '');
-    // Midsland toont 'batch' als 'recept'; de bronwaarde blijft staan zolang je niet van eenheid wisselt.
-    setEenheid(taak.vestiging === 'West' ? taak.doel_eenheid ?? '' : mepEenheidInvoer(taak.doel_eenheid));
+    setEenheid({ eenheid: taak.doel_eenheid ?? '', zelfGetypt: false });
     setDeadline(taak.deadline ? taak.deadline.slice(0, 5) : '');
     setNotitie(taak.notitie ?? '');
   }, [taak]);
@@ -347,8 +356,8 @@ export function MepTaakBewerken({
               <Input
                 id="mep-eenheid"
                 className="h-12"
-                value={eenheid}
-                onChange={(e) => setEenheid(e.target.value)}
+                value={eenheidTekst}
+                onChange={(e) => setEenheid({ eenheid: e.target.value, zelfGetypt: true })}
                 placeholder={isWest ? "bak, kg, stuk…" : tx('GN 1/3, bak, kg, stuk…')}
               />
             </div>
@@ -356,7 +365,11 @@ export function MepTaakBewerken({
 
           {!isWest && <div className="flex flex-wrap gap-2">
             {MEP_EENHEDEN_MIDSLAND.map((e) => (
-              <Chip key={e} actief={zelfdeMepEenheid(eenheid, e)} onClick={() => setEenheid(mepEenheidInvoer(e))}>
+              <Chip
+                key={e}
+                actief={zelfdeMepEenheid(eenheid, e)}
+                onClick={() => setEenheid({ eenheid: e, zelfGetypt: false })}
+              >
                 {hv.naam(e)}
               </Chip>
             ))}
