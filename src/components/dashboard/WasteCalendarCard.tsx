@@ -24,7 +24,7 @@ const SOURCE_META: Record<WasteSource, { label: string; chip: string; tag: strin
   gemeente: {
     get label() { return tx('Gemeente'); },
     chip: 'bg-slate-500/10 border-slate-400 border-2 border-dashed text-slate-700 dark:text-slate-300',
-    tag: 'Gem.',
+    get tag() { return tx('Gem.'); },
   },
 };
 
@@ -54,7 +54,7 @@ function startOfWeekMonday(d: Date) {
 }
 
 export function WasteCalendarCard() {
-  useTaalVersie();
+  const taal = useTaalVersie();
   const { userLocation } = useUserLocation();
   const [weekOffset, setWeekOffset] = useState(0);
   const { data: pickups, isLoading, isError, refetch } = useWastePickups(userLocation, weekOffset);
@@ -87,7 +87,7 @@ export function WasteCalendarCard() {
       : `${first.getDate()} ${maandNaam(first.getMonth(), MONTH_NAMES)} – ${last.getDate()} ${maandNaam(last.getMonth(), MONTH_NAMES)}`;
 
     return { days: arr, weekLabel: label };
-  }, [pickups, weekOffset]);
+  }, [pickups, weekOffset, taal]);
 
   if (userLocation !== 'Midsland' && userLocation !== 'West') return null;
 
@@ -164,12 +164,12 @@ export function WasteCalendarCard() {
                         <Tooltip key={p.id}>
                           <TooltipTrigger asChild>
                             <div
-                              className={`relative rounded-[8px] flex items-center gap-1 px-1.5 py-1 ${src.chip}`}
+                              className={`relative rounded-[8px] flex items-center gap-1 px-1.5 py-1 ${src.chip} ${taal !== 'nl' ? 'flex-col text-center xl:flex-row xl:text-left' : ''}`}
                               aria-label={`${src.label} ${fr.label}`}
                             >
                               <Icon size={13} className="shrink-0" />
                               <div className="flex flex-col leading-tight min-w-0 flex-1">
-                                <span className="text-[10px] truncate">{fr.label}</span>
+                                <span className={taal === 'nl' ? 'text-[10px] truncate' : 'text-[10px] [overflow-wrap:anywhere]'}>{fr.label}</span>
                                 <span className="text-[8px] opacity-70 leading-none">{src.tag}</span>
                               </div>
                               {missed && (

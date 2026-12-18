@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { inKeukenVertaalQueue } from '@/lib/keukenVertaalQueue';
+import { controleerOverdracht, herhaalOverdracht } from '@/lib/overdrachtVertaling';
 import { keukenWeergaveTekst, type KeukenVertaalVeld, type KeukenBronSoort } from '@/lib/keukenVertaalWeergave';
 export type { KeukenVertaalVeld } from '@/lib/keukenVertaalWeergave';
 import { useQuery } from '@tanstack/react-query';
@@ -21,17 +22,22 @@ export function useKeukenVertaling(kind:KeukenBronSoort, id:string|undefined, br
   const query=useQuery<KeukenVertaalAntwoord>({
     queryKey:['keuken-vertaling',userLocation,modus,kind,id,bronVersie,taal],
     enabled:actief&&!!id&&!!bronVersie,
-    staleTime:q=>vertaalStaleTime(q.state.data), gcTime:60*60*1000, retry:false, refetchOnWindowFocus:false, refetchOnReconnect:false,
+    staleTime:q=>vertaalStaleTime(q.state.data), gcTime:60*60*1000,
+    retry:kind==='overdracht' ? herhaalOverdracht : false,
+    refetchOnWindowFocus:q=>kind==='overdracht' && q.state.status==='error' &&
+      Date.now()-q.state.errorUpdatedAt>30_000 ? 'always' : false,
+    refetchOnReconnect:q=>kind==='overdracht' && q.state.status==='error' ? 'always' : false,
     queryFn:async()=>inKeukenVertaalQueue(async()=>{
       if(!huidig.current.actief||huidig.current.taal!==taal||huidig.current.bronVersie!==bronVersie) return overgeslagenAntwoord(kind);
       const {data,error}=await supabase.functions.invoke('foodbar-keuken-vertalen',{body:{kind,id,taal,locatie:'Midsland',afdeling:'keuken'}});
       if(error) throw error;
       if(data?.pending) return {fields:(Array.isArray(data.fields)?data.fields:[]) as KeukenVertaalVeld[],pending:true};
       if(!Array.isArray(data?.fields)) throw new Error('translation_contract');
+      if(kind==='overdracht') controleerOverdracht(data.fields,bronVersie);
       return {fields:data.fields as KeukenVertaalVeld[],pending:false};
     }, voorrang),
     // Reads the same claim while another iPad owns it; never starts a second inference.
-    refetchInterval:q=>q.state.data?.pending&&Date.now()-begonnen.current.tijd<15*60_000?15000:false,
+    refetchInterval:q=>q.state.data?.pending&&(kind!=='overdracht'||q.state.status!=='error')&&Date.now()-begonnen.current.tijd<15*60_000?15000:false,
   });
   const fields=actief?query.data?.fields??[]:[];
   // Vaste labels (bv. Rijgen) gaan vóór de automatische vertaling; de bronwaarde zelf blijft ongewijzigd.

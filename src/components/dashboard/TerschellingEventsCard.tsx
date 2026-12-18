@@ -29,8 +29,8 @@ export function TerschellingEventsCard() {
           title={tx('VVV Event kalender')}
           value="—"
           contentText={{
-            primary: 'Geen aankomende events',
-            secondary: 'Bekijk vvvterschelling.nl',
+            primary: tx('Geen aankomende events'),
+            secondary: tx('Bekijk vvvterschelling.nl'),
           }}
           statusColor={{
             bg: 'transparent',
@@ -47,8 +47,8 @@ export function TerschellingEventsCard() {
   let dayBadge: string;
   if (days === 0) dayBadge = tx('Vandaag');
   else if (days === 1) dayBadge = tx('Morgen');
-  else if (days < 0) dayBadge = 'Loopt nu';
-  else dayBadge = `Nog ${days} dagen`;
+  else if (days < 0) dayBadge = tx('Loopt nu');
+  else dayBadge = tx('Nog {{v0}} dagen', { v0: days });
 
   return (
     <div
