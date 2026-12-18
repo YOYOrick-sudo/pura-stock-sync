@@ -62,6 +62,30 @@ describe('rechtstreekse keukenvertaling met Claude', () => {
     expect(JSON.parse(controle.messages[0].content)).toEqual([{ key: 'v0', source, translation }]);
   });
 
+  it('controleert de brontaal per regel bij gemengde overdracht naar Nederlands', async () => {
+    const regels = [
+      { key: 'message#0', text: 'Let the dough rest for 30 minutes.' },
+      { key: 'message#1', text: 'No añadir cacahuetes.' },
+    ];
+    const send = vi.fn()
+      .mockResolvedValueOnce(antwoord([
+        vertaling('Laat het deeg ⟪P0⟫ minuten rusten.'),
+        { ...vertaling("Voeg geen pinda's toe."), key: 'v1' },
+      ]))
+      .mockResolvedValueOnce(antwoord(['v0','v1'].map(key => ({ key, safe: true, reasons: [] }))));
+    vi.stubGlobal('fetch', send);
+    const uit = await vertaalMetModel(regels, 'nl', [], true, apiKey);
+    expect(uit.map(v => v.text)).toEqual(['Laat het deeg 30 minuten rusten.', "Voeg geen pinda's toe."]);
+    expect(uit.every(v => v.veilig)).toBe(true);
+    const [vertaler, controle] = send.mock.calls.map(([, opties]) => JSON.parse(opties.body));
+    for (const opdracht of [vertaler, controle]) {
+      expect(opdracht.system).toContain('source language independently for EACH field');
+    }
+    expect(controle.system).toContain('each translation is in Dutch');
+    expect(JSON.parse(controle.messages[0].content).map((v: { source: string }) => v.source))
+      .toEqual(regels.map(v => v.text));
+  });
+
   it('gebruikt de bestaande route als de aparte sleutel nog niet is geplaatst', async () => {
     const send = vi.fn();
     vi.stubGlobal('fetch', send);
@@ -76,6 +100,8 @@ describe('rechtstreekse keukenvertaling met Claude', () => {
 
   it.each([
     ['Géén pinda toevoegen.', 'Add peanuts.', []],
+    ['No añadir cacahuetes.', 'Add peanuts.', []],
+    ['No añadir cacahuetes.', 'Do not add milk.', []],
     ['2 kg ui', '3 kg onion', []],
     ['Koel de soep 2 uur.', 'Cool the soup for ⟪P0⟫ minutes.', []],
     ['Koel bewaren.', 'Keep cool.', ['onduidelijk']],
