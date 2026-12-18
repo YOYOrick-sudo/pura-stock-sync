@@ -1,4 +1,5 @@
 import { useKeukenEenheid } from '@/hooks/useKeukenEenheid';
+import { useMepHoeveelheid } from '@/hooks/useMepHoeveelheid';
 import { useTakenApparaat } from '@/hooks/useTakenApparaat';
 import { isMidslandKeuken } from '@/lib/keukenFases';
 import { KeukenBronTekst, useVasteHandeling } from '@/components/kitchen/KeukenBronTekst';
@@ -13,10 +14,13 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import {
   MEP_BASISEENHEDEN,
-  MEP_EENHEDEN,
+  MEP_EENHEDEN_MIDSLAND,
   MEP_MIN_AANTAL,
   formatMepAantal,
+  isReceptEenheid,
   mepAantalStap,
+  mepEenheidOpslaan,
+  zelfdeMepEenheid,
   rondMepAantal,
   splitsAantalUitTitel,
 } from '@/lib/mep-hoeveelheid';
@@ -59,6 +63,7 @@ export function MepTaakToevoegen({
   const { data: handelingen = [] } = useMepHandelingen(vestiging);
   const vasteHandeling = useVasteHandeling();
   const isWest = vestiging === 'West';
+  const hv = useMepHoeveelheid(vestiging);
   const keukenScope = isMidslandKeuken(vestiging, useTakenApparaat());
   const { t } = useTranslation(undefined, { lng: isWest ? 'nl' : undefined });
   const [zoek, setZoek] = useState('');
@@ -79,7 +84,7 @@ export function MepTaakToevoegen({
   const toonNieuw = zoek.trim().length >= 2 && !exacteMatch;
 
   // Aantallen horen in het vakje "Hoeveel", niet in de naam.
-  const ontleed = useMemo(() => splitsAantalUitTitel(zoek), [zoek]);
+  const ontleed = useMemo(() => splitsAantalUitTitel(zoek, { midsland: hv.midsland }), [zoek, hv.midsland]);
 
   const naToevoegen = (taak: MepTaak | null) => {
     setZoek('');
@@ -139,7 +144,13 @@ export function MepTaakToevoegen({
       },
       titel,
     );
-    if (aangepast) toast.info(tx('Aantal apart gezet: {{v0}} {{v1}}', { v0: aantal, v1: eenheid }));
+    if (aangepast) {
+      toast.info(
+        hv.midsland
+          ? tx('Aantal apart gezet: {{v0}} {{v1}}', { v0: hv.formatteer(aantal, eenheid), v1: '' }).trim()
+          : tx('Aantal apart gezet: {{v0}} {{v1}}', { v0: aantal, v1: eenheid }),
+      );
+    }
   };
 
   const snelToevoegen = (f: MepFavoriet) =>
@@ -181,8 +192,10 @@ export function MepTaakToevoegen({
   /** Eigen eenheid van het recept (bijvoorbeeld "bak") houden we erbij. */
   const eenheidOpties = useMemo(() => {
     const eigen = netToegevoegd?.doel_eenheid;
-    const lijst: string[] = [...(isWest ? MEP_BASISEENHEDEN : MEP_EENHEDEN)];
-    return eigen && !lijst.includes(eigen) ? [eigen, ...lijst] : lijst;
+    const lijst: string[] = [...(isWest ? MEP_BASISEENHEDEN : MEP_EENHEDEN_MIDSLAND)];
+    // Midsland: 'batch' en 'Recept' zijn dezelfde knop "recept", dus geen dubbele knop.
+    const staatErIn = isWest ? lijst.includes(eigen ?? '') : lijst.some((e) => zelfdeMepEenheid(e, eigen));
+    return eigen && !staatErIn ? [eigen, ...lijst] : lijst;
   }, [netToegevoegd?.doel_eenheid, isWest]);
 
   /** Aantal/eenheid direct opslaan — zonder toast, anders tikt het scherm vol. */
@@ -202,7 +215,11 @@ export function MepTaakToevoegen({
     patchStil({ doel_aantal: isWest ? Math.max(1, waarde) : rondMepAantal(waarde), doel_eenheid: huidigeEenheid });
 
   const zetEenheid = (eenheid: string) =>
-    patchStil({ doel_eenheid: eenheid, doel_aantal: huidigAantal });
+    patchStil({
+      // Midsland: zelfde keuze houdt de bestaande bronwaarde; nieuw "recept" wordt de bestaande batch-waarde.
+      doel_eenheid: isWest ? eenheid : mepEenheidOpslaan(eenheid, huidigeEenheid) ?? eenheid,
+      doel_aantal: huidigAantal,
+    });
 
   /** Taak naar een andere dag zetten; de bevestigingsbalk blijft staan. */
   const verplaatsNieuweTaak = (dag: string) => patchStil({ taak_datum: dag });
@@ -233,7 +250,7 @@ export function MepTaakToevoegen({
       {toonNieuw && ontleed.aangepast && (
         <p className="text-sm text-muted-foreground">
           {tx('Wordt opgeslagen als')} <span className="font-medium text-foreground">{ontleed.titel}</span> ·{' '}
-          {ontleed.aantal} {ontleed.eenheid}
+          {hv.midsland ? hv.formatteer(ontleed.aantal, ontleed.eenheid) : <>{ontleed.aantal} {ontleed.eenheid}</>}
         </p>
       )}
       {toonNieuw && !ontleed.aangepast && ontleed.losGetal && (
@@ -260,7 +277,11 @@ export function MepTaakToevoegen({
               {o.heeft_methode && (
                 <div className="mt-0.5 flex items-center gap-3 text-sm text-muted-foreground">
                   <span>
-                    1 {eenheidLabel(o.visuele_eenheid)} = {o.output_hoeveelheid} {eenheidLabel(o.output_eenheid)}
+                    {hv.midsland
+                      ? isReceptEenheid(o.visuele_eenheid) && isReceptEenheid(o.output_eenheid) && Number(o.output_hoeveelheid) === 1
+                        ? hv.formatteer(1, o.visuele_eenheid)
+                        : <>{hv.formatteer(1, o.visuele_eenheid)} = {hv.formatteer(o.output_hoeveelheid, o.output_eenheid)}</>
+                      : <>1 {eenheidLabel(o.visuele_eenheid)} = {o.output_hoeveelheid} {eenheidLabel(o.output_eenheid)}</>}
                   </span>
                   {o.standaard_duur != null && (
                     <span className="inline-flex items-center gap-1">
@@ -400,6 +421,7 @@ export function MepTaakToevoegen({
           <div className="space-y-1.5">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               {tx('Hoeveel?')}
+              {hv.midsland && <span className="ml-2 normal-case tracking-normal text-foreground" data-testid="mep-hoeveel-samenvatting">{hv.formatteer(huidigAantal, huidigeEenheid)}</span>}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex items-center gap-1 rounded-polar-md border border-border/60 bg-card">
@@ -447,12 +469,13 @@ export function MepTaakToevoegen({
                   onClick={() => zetEenheid(e)}
                   className={cn(
                     'rounded-polar-md border px-3 min-h-[44px] text-[14px] font-medium transition-colors disabled:opacity-50',
-                    (netToegevoegd.doel_eenheid ?? 'stuks') === e
+                    (isWest ? (netToegevoegd.doel_eenheid ?? 'stuks') === e : zelfdeMepEenheid(netToegevoegd.doel_eenheid ?? 'stuks', e))
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border/60 bg-card hover:bg-primary/5 active:bg-primary/10',
                   )}
+                  aria-pressed={isWest ? undefined : zelfdeMepEenheid(netToegevoegd.doel_eenheid ?? 'stuks', e)}
                 >
-                  {e}
+                  {isWest ? e : hv.naam(e)}
                 </button>
               ))}
             </div>

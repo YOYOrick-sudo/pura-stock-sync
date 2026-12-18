@@ -1,4 +1,5 @@
 import { useKeukenEenheid } from '@/hooks/useKeukenEenheid';
+import { useMepHoeveelheid } from '@/hooks/useMepHoeveelheid';
 import { tx, useTaalVersie } from '@/i18n/tx';
 import { useEffect, useRef, useState } from 'react';
 import { format, parseISO } from 'date-fns';
@@ -21,7 +22,7 @@ import { cn } from '@/lib/utils';
 import { MepTaak } from '@/hooks/useMepTaken';
 import { useMepHandelingen } from '@/hooks/useMepPlanning';
 import { MepDagKiezer } from '@/components/kitchen/MepDagKiezer';
-import { MEP_EENHEDEN } from '@/lib/mep-hoeveelheid';
+import { MEP_EENHEDEN_MIDSLAND, mepEenheidInvoer, mepEenheidOpslaan, zelfdeMepEenheid } from '@/lib/mep-hoeveelheid';
 
 const PRIO = [
   { waarde: 2, get label() { return tx('Normaal'); } },
@@ -81,6 +82,7 @@ export function MepTaakBewerken({
   useTaalVersie();
   const eenheidLabel = useKeukenEenheid();
   const isWest = vestiging === 'West';
+  const hv = useMepHoeveelheid(vestiging);
   const { data: handelingen = [] } = useMepHandelingen(vestiging);
   const vasteHandeling = useVasteHandeling();
   const [titel, setTitel] = useState('');
@@ -106,10 +108,14 @@ export function MepTaakBewerken({
     setPersoon(taak.toegewezen_aan);
     setPrioriteit(taak.prioriteit === 1 ? 1 : 2);
     setAantal(taak.doel_aantal != null ? String(Number(taak.doel_aantal)) : '');
-    setEenheid(taak.doel_eenheid ?? '');
+    // Midsland toont 'batch' als 'recept'; de bronwaarde blijft staan zolang je niet van eenheid wisselt.
+    setEenheid(taak.vestiging === 'West' ? taak.doel_eenheid ?? '' : mepEenheidInvoer(taak.doel_eenheid));
     setDeadline(taak.deadline ? taak.deadline.slice(0, 5) : '');
     setNotitie(taak.notitie ?? '');
   }, [taak]);
+
+  const teBewarenEenheid = () =>
+    isWest ? eenheid.trim() || null : mepEenheidOpslaan(eenheid, taak?.doel_eenheid);
 
   const isGewijzigd = () => {
     if (!taak) return false;
@@ -122,7 +128,7 @@ export function MepTaakBewerken({
       persoon !== taak.toegewezen_aan ||
       prioriteit !== (taak.prioriteit === 1 ? 1 : 2) ||
       getal !== huidigAantal ||
-      (eenheid.trim() || null) !== (taak.doel_eenheid ?? null) ||
+      teBewarenEenheid() !== (taak.doel_eenheid ?? null) ||
       (deadline.trim() ? `${deadline}:00` : null) !== (taak.deadline ?? null) ||
       (notitie.trim() || null) !== (taak.notitie ?? null)
     );
@@ -152,7 +158,7 @@ export function MepTaakBewerken({
         toegewezen_aan: persoon,
         prioriteit,
         doel_aantal: getal,
-        doel_eenheid: eenheid.trim() || null,
+        doel_eenheid: teBewarenEenheid(),
         deadline: deadline.trim() ? `${deadline}:00` : null,
         notitie: notitie.trim() || null,
       });
@@ -227,7 +233,9 @@ export function MepTaakBewerken({
             </div>
             {(taak.doel_aantal != null || taak.doel_eenheid) && <div className="space-y-1 sm:col-span-2">
               <dt className="text-sm text-muted-foreground">{tx('Hoeveelheid')}</dt>
-              <dd className="font-medium tabular-nums">{taak.doel_aantal != null ? Number(taak.doel_aantal) : '—'} {eenheidLabel(taak.doel_eenheid)}</dd>
+              <dd className="font-medium tabular-nums">{hv.midsland
+                ? hv.formatteer(taak.doel_aantal, taak.doel_eenheid) ?? `— ${hv.naam(taak.doel_eenheid)}`
+                : <>{taak.doel_aantal != null ? Number(taak.doel_aantal) : '—'} {eenheidLabel(taak.doel_eenheid)}</>}</dd>
             </div>}
             <div className="space-y-1 sm:col-span-2">
               <dt className="text-sm text-muted-foreground">{tx('Notitie')}</dt>
@@ -347,9 +355,9 @@ export function MepTaakBewerken({
           </div>
 
           {!isWest && <div className="flex flex-wrap gap-2">
-            {MEP_EENHEDEN.map((e) => (
-              <Chip key={e} actief={eenheid.trim() === e} onClick={() => setEenheid(e)}>
-                {e}
+            {MEP_EENHEDEN_MIDSLAND.map((e) => (
+              <Chip key={e} actief={zelfdeMepEenheid(eenheid, e)} onClick={() => setEenheid(mepEenheidInvoer(e))}>
+                {hv.naam(e)}
               </Chip>
             ))}
           </div>}

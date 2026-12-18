@@ -1,6 +1,7 @@
 // Vaste labels voor MEP-handelingen in de Midsland-keuken. Alleen weergave: de opgeslagen bronwaarde (bv. "Rijgen") blijft ongewijzigd.
 const VAST: Record<string, { nl: string; en: string; es: string }> = {
   Rijgen: { nl: 'Rijgen', en: 'Thread onto skewers', es: 'Ensartar en brochetas' },
+  Uithalen: { nl: 'Uithalen', en: 'Take out', es: 'Sacar' },
 };
 
 /** Vast label voor een handeling, of null als deze handeling geen vaste vertaling heeft (dan geldt de bestaande weergave). */

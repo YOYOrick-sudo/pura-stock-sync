@@ -7,6 +7,12 @@ describe('vaste MEP-handelinglabels', () => {
     expect(vasteHandelingLabel('Rijgen', 'en')).toBe('Thread onto skewers');
     expect(vasteHandelingLabel('Rijgen', 'es')).toBe('Ensartar en brochetas');
   });
+  it('Uithalen heeft vaste labels in NL, EN en ES', () => {
+    expect(vasteHandelingLabel('Uithalen', 'nl')).toBe('Uithalen');
+    expect(vasteHandelingLabel('Uithalen', 'en')).toBe('Take out');
+    expect(vasteHandelingLabel('Uithalen', 'es')).toBe('Sacar');
+    expect(vasteHandelingLabel('Ontdooien', 'en')).toBeNull();
+  });
   it('andere handelingen houden hun bestaande weergave', () => {
     expect(vasteHandelingLabel('Snijden', 'en')).toBeNull();
     expect(vasteHandelingLabel(null, 'en')).toBeNull();

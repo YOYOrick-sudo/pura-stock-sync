@@ -20,7 +20,8 @@ import { cn } from '@/lib/utils';
 import { MepTaak } from '@/hooks/useMepTaken';
 import { useCreateStickerPrintJob } from '@/hooks/useStickerProducten';
 import type { StickerType } from '@/lib/labelZpl';
-import { MEP_MIN_AANTAL, mepAantalStap, rondMepAantal } from '@/lib/mep-hoeveelheid';
+import { MEP_MIN_AANTAL, isReceptEenheid, isZwarteBakEenheid, mepAantalStap, rondMepAantal } from '@/lib/mep-hoeveelheid';
+import { useMepHoeveelheid } from '@/hooks/useMepHoeveelheid';
 
 interface Props {
   taak: MepTaak | null;
@@ -58,6 +59,8 @@ export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true
   const [bezig, setBezig] = useState(false);
   const printSticker = useCreateStickerPrintJob();
   const isWest = taak?.vestiging === 'West';
+  const hv = useMepHoeveelheid(taak?.vestiging);
+  const eigenWeergave = hv.midsland && (isReceptEenheid(taak?.doel_eenheid) || isZwarteBakEenheid(taak?.doel_eenheid));
   const aantalStap = isWest ? 1 : mepAantalStap(taak?.doel_eenheid);
 
   useEffect(() => {
@@ -143,7 +146,9 @@ export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true
           {/* Aantal + temperatuur */}
           <div className="grid grid-cols-[1fr_auto] gap-3">
             <div className="space-y-1.5">
-              <Label className="text-sm">{tx('Hoeveel {{v0}}?', { v0: taak?.doel_eenheid ?? 'stuks' })}</Label>
+              <Label className="text-sm">{eigenWeergave
+                ? <>{tx('Hoeveel?')} <span className="font-semibold">{hv.formatteer(aantal, taak?.doel_eenheid)}</span></>
+                : tx('Hoeveel {{v0}}?', { v0: taak?.doel_eenheid ?? 'stuks' })}</Label>
               <div className="flex items-center gap-2">
                 <Button
                   type="button"
