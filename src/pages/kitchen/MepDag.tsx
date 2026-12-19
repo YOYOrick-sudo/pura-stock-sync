@@ -52,6 +52,7 @@ import {
   User,
   Clock,
   StickyNote,
+  MoreVertical,
   Settings,
   ChevronLeft,
   ChevronRight,
@@ -126,7 +127,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
     setParams(next === 0 ? {} : { datum: ymd(addDays(vandaag, next)) }, { replace: true });
   };
 
-  const { data: taken = [], isLoading, isPlaceholderData } = useMepTaken(vestiging, datum);
+  const { data: taken = [], isLoading, isPlaceholderData, isError: takenFout } = useMepTaken(vestiging, datum);
   const { data: batches = [] } = useProductieBatches(vestiging, datum);
   const { data: medewerkers = [] } = useKeukenMedewerkers(vestiging);
   const internV2 = useFase2VlagAan(vestiging || null, INTERNE_LEVERING_V2);
@@ -475,7 +476,7 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
         {isMobile && <div className="-mx-1 overflow-x-auto px-1 [scrollbar-width:none]">{weergaveTabs}</div>}
 
         {keuken && isVandaag && datum >= '2026-12-19' && datum < '2027-01-02' && (
-          <MepAdvies key={datum} dag={datum} avond={avond} taken={isPlaceholderData ? [] : taken} />
+          <MepAdvies key={datum} dag={datum} avond={avond} taken={isLoading || isPlaceholderData || takenFout ? undefined : taken} taakFout={takenFout} />
         )}
 
         {isWest && aanvragenKaart}
@@ -770,7 +771,7 @@ function TaakRij({
   const notitie = t.notitie && vertaling.tekst('notitie', t.notitie);
   const isLater = t.taak_datum > datum;
   const laterLabel = isLater
-    ? format(parseISO(t.taak_datum), 'EEEE d MMM', { locale })
+    ? format(parseISO(t.taak_datum), vertaling.actief ? 'EEE d' : 'EEEE d MMM', { locale })
     : '';
   // Taak is van een eerdere dag meegekomen en nog niet af: overtijd = meteen prio.
   // Alleen op "vandaag" relevant (bij terugbladeren was het toen gewoon een dagtaak).
@@ -786,6 +787,11 @@ function TaakRij({
     disabled: !sleepbaar,
   });
 
+  const informatie = vertaling.actief ? <>
+    <KeukenVertalingInfo bron={[t.titel,t.handeling,t.notitie].filter(Boolean).join('\n')} fields={vertaling.fields} fout={vertaling.fout}/>
+    {t.recept_id && <KeukenReceptInMep taakId={t.id} receptId={t.recept_id} methodeId={t.methode_id}/>}
+  </> : null;
+
   return (
     <li
       ref={sleepbaar ? setNodeRef : undefined}
@@ -796,7 +802,7 @@ function TaakRij({
       }
       className={cn(
         isMobile ? 'flex items-stretch gap-2 px-3 py-2 min-h-[64px]' : 'flex items-stretch gap-3 px-4 sm:px-5 py-3 min-h-[64px]',
-        compact && 'grid grid-cols-[auto_6px_minmax(0,1fr)] gap-y-1',
+        vertaling.actief && 'min-h-[56px] items-center gap-1 px-2 py-1.5 sm:gap-1.5 sm:px-3',
         'bg-card',
         isOvertijd && 'bg-destructive/5',
         isKlaar && 'opacity-60',
@@ -819,7 +825,7 @@ function TaakRij({
         aria-hidden
         className={cn(
           'w-1.5 shrink-0 rounded-full my-1',
-          compact && 'col-start-2',
+          vertaling.actief && 'w-1 self-stretch my-0.5 mr-1',
           isKlaar
             ? 'bg-success'
             : isOvertijd
@@ -832,24 +838,35 @@ function TaakRij({
       <button
         type="button"
         onClick={(event) => onBewerk(t, event.currentTarget)}
-        className="min-w-0 flex-1 text-left rounded-polar-md -mx-1 px-1 py-1 hover:bg-primary/5 active:bg-primary/10 transition-colors"
+        className={cn("min-w-0 flex-1 text-left rounded-polar-md -mx-1 px-1 py-1 hover:bg-primary/5 active:bg-primary/10 transition-colors",vertaling.actief && 'min-h-11 py-0.5 mr-0')}
       >
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={cn('flex flex-wrap items-center gap-2',vertaling.actief && 'gap-y-0.5 leading-5')}>
           <span
             className={cn(
               'text-[16px] font-semibold text-foreground',
-              compact && 'min-w-0 [overflow-wrap:anywhere]',
+              vertaling.actief && 'min-w-0 text-[15px] leading-5 [overflow-wrap:anywhere]',
               isKlaar && 'line-through text-muted-foreground',
             )}
           >
             {vertaling.tekst('titel', t.titel)}
           </span>
+          {vertaling.actief && hoeveelheid && (
+            <span className="max-w-full rounded-md bg-primary/10 px-1.5 text-sm font-medium tabular-nums text-foreground [overflow-wrap:anywhere]">
+              <span className="sr-only">{tx('Aantal')} </span>{hoeveelheid}
+            </span>
+          )}
+          {vertaling.actief && handeling && <span className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{handeling}</span>}
+          {vertaling.actief && t.deadline && (
+            <span className="inline-flex items-center gap-1 text-sm tabular-nums text-muted-foreground">
+              <Clock className="h-3.5 w-3.5"/>{t.deadline.slice(0,5)}
+            </span>
+          )}
           {isLater && weergave !== 'alles' && (
             <Badge
               variant="outline"
-              className="font-normal bg-primary/10 text-primary border-primary/20 inline-flex items-center gap-1 capitalize"
+              className={vertaling.actief ? 'px-1 text-xs font-normal text-muted-foreground border-transparent' : 'font-normal bg-primary/10 text-primary border-primary/20 inline-flex items-center gap-1 capitalize'}
             >
-              <CalendarDays className="w-3.5 h-3.5" />
+              {!vertaling.actief && <CalendarDays className="w-3.5 h-3.5" />}
               {laterLabel}
             </Badge>
           )}
@@ -877,46 +894,48 @@ function TaakRij({
             </Badge>
           )}
         </div>
-        <div className={cn(
-          'flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground',
-          vertaling.actief ? 'mt-1 empty:hidden' : 'mt-0.5',
-        )}>
-          {vertaling.actief ? (
-            <>
-              {handeling && <span className="min-w-0 [overflow-wrap:anywhere]">{handeling}</span>}
-              {hoeveelheid && (
-                <span className="max-w-full rounded-md bg-primary/10 px-2 py-0.5 font-semibold tabular-nums text-foreground [overflow-wrap:anywhere]">
-                  <span className="sr-only">{tx('Aantal')} </span>
-                  {hoeveelheid}
-                </span>
-              )}
-            </>
-          ) : [handeling, hoeveelheid].filter(Boolean).join(' · ')}
-          {t.deadline && (
-            <span className="inline-flex items-center gap-1">
-              <Clock className="w-4 h-4" />
-              {t.deadline.slice(0, 5)}
-            </span>
-          )}
-          {!vertaling.actief && notitie && <span className="whitespace-pre-wrap break-words">{notitie}</span>}
-        </div>
+        {!vertaling.actief && (
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground mt-0.5">
+            {[handeling, hoeveelheid].filter(Boolean).join(' · ')}
+            {t.deadline && (
+              <span className="inline-flex items-center gap-1">
+                <Clock className="w-4 h-4" />
+                {t.deadline.slice(0, 5)}
+              </span>
+            )}
+            {notitie && <span className="whitespace-pre-wrap break-words">{notitie}</span>}
+          </div>
+        )}
         {vertaling.actief && notitie?.trim() && (
-          <span className="mt-1.5 flex items-start gap-1.5 text-sm text-foreground/90">
-            <StickyNote aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+          <span className="mt-0.5 flex items-start gap-1 text-sm leading-[18px] text-foreground/80">
+            <StickyNote aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
             <span className="min-w-0 [overflow-wrap:anywhere]">
-              <span className="mr-1.5 font-semibold text-muted-foreground">{tx('Notitie')}</span>{' '}
+              <span className="sr-only">{tx('Notitie')}</span>{' '}
               <span className="whitespace-pre-wrap">{notitie}</span>
             </span>
           </span>
         )}
       </button>
 
-      <div className={compact ? 'col-span-full flex items-center justify-end gap-1' : 'contents'}>
-        {vertaling.actief && <div className={compact ? 'mr-auto flex items-center' : 'flex flex-col items-center justify-center'}>
-          <KeukenVertalingInfo bron={[t.titel,t.handeling,t.notitie].filter(Boolean).join('\n')} fields={vertaling.fields} fout={vertaling.fout}/>
-          {t.recept_id && <KeukenReceptInMep taakId={t.id} receptId={t.recept_id} methodeId={t.methode_id}/>}
-        </div>}
-
+      <div className={vertaling.actief ? 'flex shrink-0 items-center gap-0.5 sm:gap-1' : 'contents'}>
+        {vertaling.actief && (compact ? (
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" size="touch-icon" aria-label={tx('Opties {{v0}}',{v0:t.titel})}>
+                <MoreVertical className="h-4 w-4"/>
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-auto max-w-[90vw] p-2">
+              <div className="flex flex-wrap items-center gap-1">
+                {informatie}
+                {!isKlaar && <Button variant="ghost" size="touch" className="text-destructive" onClick={()=>onVerwijder(t)}>
+                  <Trash2 className="w-4 h-4"/>{tx('Verwijderen')}
+                </Button>}
+              </div>
+              {isOvertijd && <Button variant="outline" size="touch" onClick={()=>onNaarVandaag(t)}>{doorschuifLabel}</Button>}
+            </PopoverContent>
+          </Popover>
+        ) : informatie)}
         {isKlaar ? (
           <Button
             size="icon"
@@ -929,7 +948,7 @@ function TaakRij({
           </Button>
         ) : (
           <>
-            {isMobile ? (
+            {isMobile && !compact ? (
               <div className="flex shrink-0 items-center">
                 <RijMenu naam={t.titel} acties={[
                   ...(isOvertijd ? [{ label: doorschuifLabel.charAt(0).toUpperCase() + doorschuifLabel.slice(1), onClick: () => onNaarVandaag(t) }] : []),
@@ -949,6 +968,7 @@ function TaakRij({
               </Button>
             )}
             <PersoonKiezer
+              kort={vertaling.actief}
               persoon={medewerkers.find((m) => m.id === t.toegewezen_aan) ?? null}
               medewerkers={medewerkers}
               onKies={(id) => onToewijzen(t, id)}
@@ -962,7 +982,7 @@ function TaakRij({
             >
               <Trash2 className="w-4 h-4" />
             </Button>}
-            <Button className="h-11 min-w-[44px]" aria-label={tx('Afronden')} onClick={() => onAfrond(t)}>
+            <Button className={cn("h-11 min-w-[44px]",vertaling.actief && 'w-11 px-0 sm:w-14')} aria-label={tx('Afronden')} onClick={() => onAfrond(t)}>
               <Check className="w-5 h-5" />
             </Button>
           </>
@@ -986,10 +1006,12 @@ function Initiaal({ naam, actief }: { naam: string; actief?: boolean }) {
 }
 
 function PersoonKiezer({
+  kort,
   persoon,
   medewerkers,
   onKies,
 }: {
+  kort?: boolean;
   persoon: { id: string; name: string } | null;
   medewerkers: { id: string; name: string }[];
   onKies: (id: string | null) => void;
@@ -1011,12 +1033,13 @@ function PersoonKiezer({
             persoon
               ? 'pl-1.5 pr-3 border-primary/25 bg-primary/5 text-primary hover:bg-primary/10'
               : 'w-11 justify-center border-dashed border-muted-foreground/40 text-muted-foreground hover:bg-muted',
+            kort && persoon && 'w-11 justify-center px-0 xl:w-auto xl:pl-1.5 xl:pr-3',
           )}
         >
           {persoon ? (
             <>
               <Initiaal naam={persoon.name} actief />
-              <span className="hidden sm:inline max-w-[90px] truncate">{persoon.name}</span>
+              <span className={cn('hidden max-w-[90px] truncate',kort?'xl:inline':'sm:inline')}>{persoon.name}</span>
             </>
           ) : (
             <User className="w-5 h-5" />

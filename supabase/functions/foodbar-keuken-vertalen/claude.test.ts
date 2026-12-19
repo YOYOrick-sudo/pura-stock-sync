@@ -112,6 +112,19 @@ describe('rechtstreekse keukenvertaling met Claude', () => {
     expect(JSON.parse(controle.messages[0].content)[0]).toEqual({key:'v0',source:regels[0].text,translation:uit[0].text});
   });
 
+  it('controleert ook bij een typefout de ongewijzigde notitie, beide ontkenningen en het tafelnummer', async()=>{
+    const text='Planten checknop water, niet te veel maar ook niet te weinig ;) tafel 2';
+    const send=vi.fn().mockResolvedValueOnce(antwoord([vertaling('Revisar el agua de las plantas, no demasiada pero no demasiado poca ;) mesa ⟪P0⟫')]))
+      .mockResolvedValueOnce(antwoord([{key:'v0',safe:true,reasons:[]}]));
+    vi.stubGlobal('fetch',send);
+    const [veld]=await vertaalMetModel([{key:'message',text}],'es',[],true,apiKey);
+    expect(veld).toMatchObject({bron:text,veilig:true});
+    const [vertaler,controle]=send.mock.calls.map(([,opties])=>JSON.parse(JSON.parse(opties.body).messages[0].content)[0]);
+    expect(vertaler.text).toContain('check op water');
+    expect(controle.source).toBe(text);
+    expect(controle.translation).toContain('mesa 2');
+  });
+
   it('een informele overdracht behoudt de bron als de betekeniscontrole de taak afkeurt', async () => {
     const send=vi.fn().mockResolvedValueOnce(antwoord([vertaling('Turn off the oven')]))
       .mockResolvedValueOnce(antwoord([{key:'v0',safe:false,reasons:['Opposite action']}]));

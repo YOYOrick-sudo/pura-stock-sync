@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { LOCATIE, lokaal, proefActief, tijdSoort, START, verschuif } from '../_shared/mepAdvies.ts';
+import { recept, adviesTaakId, alGepland } from '../_shared/mepRecept.ts';
 import type { Keuze, ProefStand } from '../_shared/mepAdvies.ts';
 
 const cors = {
@@ -18,7 +19,7 @@ function overzicht(id:string, stand:ProefStand) {
     vergeleken:stand.vergelijking?.dagen??0, beperkt:stand.correcties>0 || stand.afgezonderd>0, dagen:stand.dagen,
     adviezen:stand.adviezen.map(blok=>({
       datum:blok.datum,
-      regels:blok.regels.map(r=>({...r,keuze:stand.reacties[blok.datum+'/'+r.id]?.keuze??null})),
+      regels:blok.regels.map(r=>({...r,genegeerd:stand.genegeerd?.[blok.datum+'/'+r.id]===true,keuze:stand.reacties[blok.datum+'/'+r.id]?.keuze??null})),
     })),
   };
 }
@@ -42,9 +43,11 @@ Deno.serve(async req=>{
     const nu=new Date();
     if (!proefActief(LOCATIE,nu)) return antwoord({status:'gestopt'});
     const {dag}=lokaal(nu);
-    const schrijf=input.actie==='beoordeel';
+    const beoordelen=input.actie==='beoordeel';
+    const toevoegen=input.actie==='toevoegen';
+    const schrijf=beoordelen || toevoegen || input.actie==='negeren' || input.actie==='herstellen';
     if (input.actie!=='lees' && !schrijf) return antwoord({error:'actie'},400);
-    if (schrijf && (!['weinig','goed','veel'].includes(input.keuze) ||
+    if (schrijf && ((beoordelen && !['weinig','goed','veel'].includes(input.keuze)) ||
       typeof input.id!=='string' || typeof input.product!=='string' || typeof input.datum!=='string')) {
       return antwoord({error:'invoer'},400);
     }
@@ -70,34 +73,87 @@ Deno.serve(async req=>{
       const ankers=stand.versie===2
         ? await admin.from('sync_runs').select('id,details').eq('bron','lightspeed').eq('vestiging',LOCATIE)
           .eq('type','auto').eq('status','ok').eq('details->mep->>anker','true')
-          .in('periode_tot',gisteren>=START?[gisteren,dag]:[dag]).order('klaar_op',{ascending:true}).limit(4)
+          .gte('periode_tot',START).lte('periode_tot',dag).order('klaar_op',{ascending:true}).limit(28)
         : {data:[run],error:null};
       if (ankers.error) throw Error('anker');
       const nuRij=ankers.data?.find(r=>r.details.mep.dag===dag);
       const vorigeRij=ankers.data?.find(r=>r.details.mep.dag===gisteren);
       if (!nuRij) throw Error('anker_ontbreekt');
-      const gedeeld={...stand,reacties:{...vorigeRij?.details.mep.reacties,...nuRij.details.mep.reacties}};
+      // Ook na één of meer sluitingsdagen blijft de keuze voor de volgende open dag gelden.
+      // Een latere 'herstellen' (false) overschrijft een eerdere 'negeren' (true).
+      const genegeerd:Record<string,boolean>={};
+      for (const rij of ankers.data??[]) Object.assign(genegeerd,rij.details.mep.genegeerd);
+      const gedeeld={...stand,genegeerd,
+        reacties:{...vorigeRij?.details.mep.reacties,...nuRij.details.mep.reacties}};
       if (!schrijf) return antwoord(overzicht(run.id,gedeeld));
       if (input.id!==run.id) return antwoord({error:'vernieuw'},409);
       const blok=stand.adviezen.find(b=>b.datum===input.datum);
-      if (!blok?.regels.some(r=>r.id===input.product && (stand.versie===2 || r.verwacht>0))) return antwoord({error:'onbekend'},400);
-      const sleutel=blok.datum+'/'+input.product;
+      const regel=blok?.regels.find(r=>r.id===input.product);
+      if (!blok || !regel || (stand.versie!==2 && !regel.verwacht)) return antwoord({error:'onbekend'},400);
+      const sleutel=blok.datum+'/'+regel.id;
+      if (!beoordelen && (blok.datum<dag || (blok.datum===dag && lokaal(nu).slot>=46) || regel.verwacht<=0)) {
+        return antwoord({error:'vernieuw'},409);
+      }
+      if (toevoegen) {
+        if (gedeeld.genegeerd[sleutel] || input.aantal!==regel.verwacht || input.eenheid!==regel.eenheid ||
+            !Number.isSafeInteger(regel.verwacht)) return antwoord({error:'vernieuw'},409);
+        // De ingelogde gebruiker maakt de taak aan via de gewone tabelrechten. Geen service-rol voor taken.
+        const receptId=recept[regel.id];
+        const [koppeling,taken,open]=await Promise.all([
+          auth.from('recept_locaties').select('recipes!inner(name,category,is_gearchiveerd)')
+            .eq('vestiging',LOCATIE).eq('recept_id',receptId).eq('is_actief',true)
+            .eq('recipes.is_gearchiveerd',false).maybeSingle(),
+          auth.from('mep_taken').select('recept_id,titel,volgorde').eq('vestiging',LOCATIE)
+            .eq('taak_datum',blok.datum).neq('status','geannuleerd'),
+          auth.rpc('mep_is_open',{_vestiging:LOCATIE,_datum:blok.datum}),
+        ]);
+        if (koppeling.error || taken.error || open.error) throw Error('plannen');
+        const bron=koppeling.data?.recipes;
+        const recipe=Array.isArray(bron)?bron[0]:bron;
+        if (!recipe?.name || recipe.is_gearchiveerd || open.data!==true) return antwoord({error:'onbeschikbaar'},409);
+        const aanwezig=(taken.data??[]).some(t=>alGepland(t,regel.id,recipe.name));
+        if (aanwezig) return antwoord({...overzicht(run.id,gedeeld),gepland:true});
+        const taak={
+          vestiging:LOCATIE, taak_datum:blok.datum, recept_id:receptId, titel:recipe.name,
+          categorie:recipe.category||'Algemeen',doel_aantal:regel.verwacht,doel_eenheid:regel.eenheid==='g'?'gram':'ml',
+          created_by:identiteit.user.id,prioriteit:2,volgorde:Math.max(0,...(taken.data??[]).map(t=>Number(t.volgorde??0)))+10,
+        };
+        // Tweede iPad of een oudere taak die intussen naar een andere dag is gesleept.
+        // Gebruik alleen een nieuwe sleutel nadat de verplaatsing is bevestigd.
+        for (let nr=0;nr<4;nr++) {
+          const id=adviesTaakId(blok.datum,regel.id,nr);
+          const {error:taakFout}=await auth.from('mep_taken').insert({...taak,id});
+          if (!taakFout) return antwoord({...overzicht(run.id,gedeeld),gepland:false});
+          if (taakFout.code!=='23505') throw Error('taak');
+          const bestaand=await auth.from('mep_taken').select('taak_datum,status').eq('vestiging',LOCATIE)
+            .eq('id',id).eq('recept_id',receptId).maybeSingle();
+          if (bestaand.error || !bestaand.data?.taak_datum) break;
+          if (bestaand.data.taak_datum===blok.datum && bestaand.data.status!=='geannuleerd') {
+            return antwoord({...overzicht(run.id,gedeeld),gepland:true});
+          }
+        }
+        return antwoord({error:'vernieuw'},409);
+      }
       const keuze:Keuze=input.keuze;
       const doel=blok.datum===gisteren?vorigeRij:nuRij;
       if (!doel) return antwoord({error:'vernieuw'},409);
       const opslag:ProefStand=doel.details.mep;
-      if (opslag.reacties[sleutel]?.keuze===keuze) return antwoord(overzicht(run.id,gedeeld));
+      const negeer=input.actie==='negeren';
+      if (beoordelen ? opslag.reacties[sleutel]?.keuze===keuze : !!gedeeld.genegeerd[sleutel]===negeer) return antwoord(overzicht(run.id,gedeeld));
       const rev=doel.details.mep_rev;
       if (!Number.isSafeInteger(rev)) throw Error('versie');
       const stem={keuze,tijd:nu.toISOString()};
-      const bijgewerkt={...opslag,reacties:{...opslag.reacties,[sleutel]:stem}};
+      const bijgewerkt=beoordelen
+        ? {...opslag,reacties:{...opslag.reacties,[sleutel]:stem}}
+        : {...opslag,genegeerd:{...opslag.genegeerd,[sleutel]:negeer}};
       const {data:result,error:fout}=await admin.from('sync_runs')
         .update({details:{...doel.details,mep:bijgewerkt,mep_rev:rev+1}})
         .eq('id',doel.id).eq('vestiging',LOCATIE).eq('bron','lightspeed').eq('type','auto')
         .eq('status','ok').eq('details->>mep_rev',String(rev)).select('id').maybeSingle();
       if (fout) throw Error('opslaan');
       if (result?.id===doel.id) {
-        gedeeld.reacties[sleutel]=stem;
+        if (beoordelen) gedeeld.reacties[sleutel]=stem;
+        else gedeeld.genegeerd[sleutel]=negeer;
         return antwoord(overzicht(run.id,gedeeld));
       }
     }

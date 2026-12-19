@@ -5,6 +5,8 @@ import {verschuif} from '../supabase/functions/_shared/mepAdvies';
 
 vi.mock('npm:@supabase/supabase-js@2',async()=>await import('@supabase/supabase-js'));
 const dag='2026-12-19';
+let taken:Record<string,unknown>[],open:boolean,zonderRecept:boolean;
+
 const inst=new Date(dag+'T18:30:02+01:00');
 const server='https://mep-test.invalid';
 const historie=Array.from({length:15},(_,i)=>({datum:verschuif(dag,-i-1),lightspeed_product_id:'4705081',productnaam:'geroosterde Bloemkool',aantal:3}));
@@ -22,6 +24,7 @@ beforeEach(async()=>{
   vi.resetModules();
   vi.useFakeTimers({toFake:['Date']});
   vi.setSystemTime(inst);
+  taken=[];open=true;zonderRecept=false;
   laatste=null; gisteren=null; db=null;
   toegestaan=true;conflict=false;mislukt=false;writes=0;bezoeken=[];
   vi.stubGlobal('Deno',{env:{get:(k:string)=>k==='SUPABASE_URL'?server:'test'},serve:fn=>{serve=fn}});
@@ -33,9 +36,27 @@ beforeEach(async()=>{
     const q=url.searchParams;
     if(key==='user') return json({id:'iPad',role:'authenticated'});
     if(key==='heeft_vestiging') return json(toegestaan && JSON.parse(String(init.body))._loc==='Midsland');
-    if(key==='mep_is_open') return json(true);
+    if(key==='mep_is_open') return json(open);
     if(key==='mep_volgende_open_dag') return json('2026-12-20');
+    if(key==='mep_taken' && init.method==='POST') {
+      const row=JSON.parse(String(init.body));
+      if(row.vestiging!=='Midsland') throw Error('Verkeerde vestiging');
+      if(taken.some(t=>t.id===row.id)) return new Response(JSON.stringify({code:'23505'}),{status:409});
+      if(mislukt) return new Response('fout',{status:400});
+      taken.push(row);
+      return new Response(null,{status:201});
+    }
     if(q.get('vestiging')!=='eq.Midsland') throw Error('Vestiging ontbreekt');
+    if(key==='recept_locaties'){
+      if(q.get('is_actief')!=='eq.true'||q.get('recipes.is_gearchiveerd')!=='eq.false')throw Error('Actief recept vereist');
+      const name=q.get('recept_id')==='eq.220f76e8-1a53-4455-ac46-ffc606ea256a'?'Geroosterde bloemkool':'Dressing';
+      return json(zonderRecept?[]:[{recipes:{name,category:'Groenten',is_gearchiveerd:false}}]);
+    }
+    if(key==='mep_taken') {
+      if(q.has('id'))return json(taken.filter(t=>'eq.'+t.id===q.get('id') && 'eq.'+t.recept_id===q.get('recept_id')));
+      if(q.get('status')!=='neq.geannuleerd') throw Error('Statusfilter');
+      return json(taken.filter(t=>'eq.'+t.taak_datum===q.get('taak_datum') && (!q.has('id')||'eq.'+t.id===q.get('id'))));
+    }
     if(key==='kassa_verkoop_dag') return json(historie);
     if(key==='omzet_uren') {
       const open=historie.map(h=>({werkdag:h.datum}));
@@ -45,7 +66,15 @@ beforeEach(async()=>{
     if(key!=='sync_runs') throw Error('Onverwachte tabel');
     if(q.get('details->mep->>soort')==='eq.historie') return json([]);
     if(q.get('bron')!=='eq.lightspeed'||q.get('type')!=='eq.auto'||q.get('status')!=='eq.ok') throw Error('Scope');
-    if(q.get('details->mep->>anker')==='eq.true') return json([gisteren,db].filter(Boolean));
+    if(q.get('details->mep->>anker')==='eq.true') {
+      const periode=q.getAll('periode_tot');
+      return json([gisteren,db].filter(Boolean).filter(r=>periode.every(filter=>{
+        const datum=r.details.mep.dag;
+        if(filter.startsWith('gte.'))return datum>=filter.slice(4);
+        if(filter.startsWith('lte.'))return datum<=filter.slice(4);
+        return filter.includes(datum);
+      })));
+    }
     if(init.method==='PATCH'){
       const doel=q.get('id')==='eq.prev'?gisteren:db;
       writes++;
@@ -156,6 +185,78 @@ describe('Afgeschermd MEP-advies',()=>{
     vi.setSystemTime(new Date(+inst+46*60000));
     expect((await call()).body.status).toBe('verouderd');
     expect((await call(stem)).status).toBe(409);
+  });
+  it('negeren en herstellen blijven per dag over de halfuurwissel heen, zonder taken of beoordelingen',async()=>{
+    const klik={...stem,actie:'negeren'};
+    expect((await call(klik)).body.adviezen[0].regels[0].genegeerd).toBe(true);
+    laatste=structuredClone(db);laatste.id='nieuw';laatste.details.mep.anker=false;
+    delete laatste.details.mep.genegeerd;
+    const r=(await call()).body;
+    expect(r.adviezen[0].regels[0].genegeerd).toBe(true);
+    expect(r.adviezen[1].regels[0].genegeerd).toBe(false);
+    expect((await call({...klik,id:'nieuw',actie:'herstellen'})).body.adviezen[0].regels[0].genegeerd).toBe(false);
+    expect(db.details.mep.reacties).toEqual({});
+    expect(taken).toHaveLength(0);
+  });
+  it('onthoudt een genegeerd advies voor dinsdag over de gesloten maandag heen',async()=>{
+    const zondag='2026-12-20',dinsdag='2026-12-22';
+    const klik={...stem,datum:dinsdag,actie:'negeren'};
+    function peiling(d:string) {
+      vi.setSystemTime(new Date(d+'T18:30:02+01:00'));
+      db.details.mep.dag=d;
+      db.details.mep.tijd=new Date().toISOString();
+      db.details.mep.adviezen[0].datum=dinsdag;
+    }
+    peiling(zondag);
+    expect((await call(klik)).body.adviezen[0].regels[0].genegeerd).toBe(true);
+    gisteren={...structuredClone(db),id:'prev'};
+    peiling(dinsdag);
+    delete db.details.mep.genegeerd;
+    expect((await call()).body.adviezen[0].regels[0].genegeerd).toBe(true);
+    expect((await call({...klik,actie:'herstellen'})).status).toBe(200);
+    expect((await call()).body.adviezen[0].regels[0].genegeerd).toBe(false);
+  });
+  it('twee gelijktijdige iPads leveren één gekoppelde taak met de echte hoeveelheid en Nederlandse bronnaam',async()=>{
+    const r=(await call()).body.adviezen[0].regels[0];
+    const klik={...stem,actie:'toevoegen',eenheid:r.eenheid,aantal:r.verwacht,titel:'Overschrijf',recept_id:'fout'};
+    const uitslag=await Promise.all([call(klik),call(klik)]);
+    expect(uitslag.map(x=>x.status)).toEqual([200,200]);
+    expect(taken).toHaveLength(1);
+    expect(taken[0]).toMatchObject({vestiging:'Midsland',taak_datum:dag,titel:'Geroosterde bloemkool',categorie:'Groenten',
+      created_by:'iPad',recept_id:'220f76e8-1a53-4455-ac46-ffc606ea256a',doel_aantal:r.verwacht,doel_eenheid:'gram'});
+    expect((await call(klik)).body.gepland).toBe(true);
+    expect(taken).toHaveLength(1);
+    const morgen=(await call()).body.adviezen[1];
+    const saus=morgen.regels.find(r=>r.id==='tahini');
+    expect((await call({...klik,product:'tahini',datum:morgen.datum,aantal:saus.verwacht,eenheid:'ml'})).status).toBe(200);
+    expect(taken[1]).toMatchObject({taak_datum:morgen.datum,doel_aantal:saus.verwacht,doel_eenheid:'ml'});
+  });
+  it('laat een naar vandaag versleepte taak staan en kan morgen opnieuw plannen',async()=>{
+    const morgen=(await call()).body.adviezen[1];
+    const r=morgen.regels[0];
+    const klik={...stem,datum:morgen.datum,product:r.id,actie:'toevoegen',eenheid:r.eenheid,aantal:r.verwacht};
+    expect((await call(klik)).status).toBe(200);
+    taken[0].taak_datum=dag;
+    const uitkomst=await Promise.all([call(klik),call(klik)]);
+    expect(uitkomst.map(x=>x.status)).toEqual([200,200]);
+    expect(taken.map(t=>t.taak_datum)).toEqual([dag,morgen.datum]);
+    expect(taken[0].id).not.toEqual(taken[1].id);
+  });
+  it('controleert de vestiging, datum, hoeveelheid, bestaande taken en schrijfresultaat vóór toevoegen',async()=>{
+    const r=(await call()).body.adviezen[0].regels[0];
+    const klik={...stem,actie:'toevoegen',eenheid:r.eenheid,aantal:r.verwacht};
+    expect((await call({...klik,vestiging:'West'})).status).toBe(403);
+    expect((await call({...klik,afdeling:'bediening'})).status).toBe(403);
+    expect((await call({...klik,datum:'2030-01-01'})).status).toBe(400);
+    expect((await call({...klik,aantal:0})).status).toBe(409);
+    expect((await call({...klik,eenheid:'liter'})).status).toBe(409);
+    open=false;expect((await call(klik)).status).toBe(409);open=true;
+    zonderRecept=true;expect((await call(klik)).status).toBe(409);zonderRecept=false;
+    mislukt=true;expect((await call(klik)).status).toBe(503);mislukt=false;
+    expect(taken).toHaveLength(0);
+    taken.push({taak_datum:dag,recept_id:null,titel:'  geroosterde  bloemkool '});
+    expect((await call(klik)).body.gepland).toBe(true);
+    expect(taken).toHaveLength(1);
   });
   it('leest geen bron voor West of na afloop',async()=>{
     const admin=createClient(server,'fixture',{auth:{persistSession:false}});

@@ -85,6 +85,7 @@ export type ProefStand = {
   versie?:2; anker?:boolean; dagstaat?:Dagstaat; vergelijking?:Vergelijking;
   dag:string; slot:number; tijd:string; soort:'actueel'|'historie'|'evaluatie'; verkoop:Verkoop[];
   afgezonderd:number; correcties:number; adviezen:Blok[]; dagen:number;
+  genegeerd?:Record<string,boolean>;
   reacties:Record<string,{keuze:Keuze; tijd:string}>;
 };
 
