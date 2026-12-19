@@ -40,6 +40,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { segmentTabsKlasse } from '@/components/pura/patronen';
 import { RijMenu } from '@/components/pura/lijst';
 import { EmptyState } from '@/components/kitchen/EmptyState';
+import { MepAdvies } from '@/components/kitchen/MepAdvies';
 import { MepTaakToevoegen } from '@/components/kitchen/MepTaakToevoegen';
 import { MepAfrondDialog } from '@/components/kitchen/MepAfrondDialog';
 import { MepTaakBewerken } from '@/components/kitchen/MepTaakBewerken';
@@ -472,6 +473,10 @@ function MepDagPerVestiging({ vestiging }: { vestiging: string }) {
         />
         {/* Telefoon: weergave-tabs op één veegbare regel onder het invoerveld. */}
         {isMobile && <div className="-mx-1 overflow-x-auto px-1 [scrollbar-width:none]">{weergaveTabs}</div>}
+
+        {keuken && isVandaag && datum >= '2026-12-19' && datum < '2027-01-02' && (
+          <MepAdvies key={datum} dag={datum} avond={avond} taken={isPlaceholderData ? [] : taken} />
+        )}
 
         {isWest && aanvragenKaart}
 
