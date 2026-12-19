@@ -13,6 +13,9 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { useTakenApparaat } from '@/hooks/useTakenApparaat';
+import { isMidslandKeuken } from '@/lib/keukenFases';
+import { PER_PAGINA, StickerSnelkeuzes } from '@/components/kitchen/StickerSnelkeuzes';
 import { StickerProductCombobox } from '@/components/kitchen/StickerProductCombobox';
 import { PrintStatusBalk } from '@/components/kitchen/PrintStatusBalk';
 import {
@@ -120,7 +123,9 @@ export default function SnelPrinten() {
   const [thtDagen, setThtDagen] = useState<number>(DEFAULT_THT.ontdooid);
   const [aantal, setAantal] = useState<number>(1);
   const createJob = useCreateStickerPrintJob();
-  const { data: topProducten = [] } = useTopStickerProducten(6);
+  const modus = useTakenApparaat();
+  const keuken = isMidslandKeuken(userLocation, modus);
+  const { data: topProducten = [] } = useTopStickerProducten(keuken ? 'alle' : PER_PAGINA);
 
   const today = useMemo(() => new Date(), []);
   const datum1 = fmt(today);
@@ -181,49 +186,67 @@ export default function SnelPrinten() {
   const canPrint = naam.trim().length >= 2 && !createJob.isPending;
   const activeType = TYPES.find((t) => t.key === type)!;
 
+  const sectie = cn('p-4 sm:p-5 bg-card shadow-sm', keuken && 'sm:py-4');
+  const snelkeuzes = topProducten.map((p) => {
+    const isActive = naam.trim().toLowerCase() === p.naam.toLowerCase();
+    const soort = keuken && p.laatst_type
+      ? t(`printen.soort.${p.laatst_type}`, { defaultValue: p.laatst_type })
+      : p.laatst_type ?? tx('nieuw');
+    return (
+      <button
+        key={p.id}
+        type="button"
+        aria-pressed={keuken ? isActive : undefined}
+        title={keuken ? p.naam : undefined}
+        onClick={() => handlePickSuggestion(p)}
+        className={cn(
+          'min-h-[52px] rounded-polar-md px-3 py-2 text-left transition-colors',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          keuken ? 'min-w-0 px-2 py-1 focus-visible:ring-inset' : 'focus-visible:ring-offset-2',
+          isActive
+            ? 'bg-primary/10 border border-primary/40'
+            : 'bg-muted/40 hover:bg-muted border border-transparent',
+        )}
+      >
+        <div className={cn('text-sm font-semibold text-foreground', keuken ? 'line-clamp-2 leading-4 [overflow-wrap:anywhere]' : 'truncate')}>
+          {p.naam}
+        </div>
+        <div className="text-[10px] uppercase tracking-wide text-muted-foreground mt-0.5">
+          {soort} · {p.keer_geprint}×
+        </div>
+      </button>
+    );
+  });
+
   return (
     <SidebarLayout>
-      <div className="page-stack max-w-5xl">
+      <div className={cn('page-stack max-w-5xl', keuken && '[container-type:inline-size]')}>
         <PrintStatusBalk />
-        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_280px] lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className={cn(
+          'grid gap-4 md:grid-cols-[minmax(0,1fr)_280px] lg:grid-cols-[minmax(0,1fr)_320px]',
+          keuken && 'grid-cols-1 [@container(max-width:659px)]:!grid-cols-1',
+        )}>
           {/* Linker kolom */}
-          <div className="space-y-3">
+          <div className={cn('space-y-3', keuken && 'sm:space-y-2')}>
             {/* Snelkeuzes */}
             {topProducten.length > 0 && (
-              <Card className="p-4 sm:p-5 bg-card shadow-sm">
-                <SectionTitle
-                  label={t('printen.snelkeuzes')}
-                  meta={<span className="flex items-center gap-1"><Sparkles className="h-3 w-3" />{tx('meest geprint')}</span>}
-                />
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {topProducten.map((p) => {
-                    const isActive = naam.trim().toLowerCase() === p.naam.toLowerCase();
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => handlePickSuggestion(p)}
-                        className={cn(
-                          'min-h-[52px] rounded-polar-md px-3 py-2 text-left transition-colors',
-                          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                          isActive
-                            ? 'bg-primary/10 border border-primary/40'
-                            : 'bg-muted/40 hover:bg-muted border border-transparent',
-                        )}
-                      >
-                        <div className="text-sm font-semibold text-foreground truncate">{p.naam}</div>
-                        <div className="text-[10px] uppercase tracking-wide text-muted-foreground mt-0.5">
-                          {p.laatst_type ?? tx('nieuw')} · {p.keer_geprint}×
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
+              <Card className={cn(sectie, keuken && 'py-3 sm:py-3')}>
+                {keuken && snelkeuzes.length > PER_PAGINA ? (
+                  <StickerSnelkeuzes knoppen={snelkeuzes} />
+                ) : (
+                  <>
+                    <SectionTitle
+                      label={t('printen.snelkeuzes')}
+                      meta={<span className="flex items-center gap-1"><Sparkles className="h-3 w-3" />{tx('meest geprint')}</span>}
+                    />
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">{snelkeuzes}</div>
+                  </>
+                )}
               </Card>
             )}
 
             {/* Type */}
-            <Card className="p-4 sm:p-5 bg-card shadow-sm">
+            <Card className={sectie}>
               <SectionTitle label={t('printen.type')} />
               <div className="grid grid-cols-3 gap-2">
                 {TYPES.map(({ key, label, icon: Icon }) => {
@@ -249,7 +272,7 @@ export default function SnelPrinten() {
             </Card>
 
             {/* Product */}
-            <Card className="p-4 sm:p-5 bg-card shadow-sm">
+            <Card className={sectie}>
               <SectionTitle label={t('printen.product')} />
               <div>
                 <StickerProductCombobox
@@ -262,7 +285,7 @@ export default function SnelPrinten() {
             </Card>
 
             {/* Datums */}
-            <Card className="p-4 sm:p-5 bg-card shadow-sm">
+            <Card className={sectie}>
               <SectionTitle label={t('printen.datums')} />
 
               {type === 'vrij' ? (

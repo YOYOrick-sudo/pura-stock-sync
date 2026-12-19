@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { metHerstel } from '@/lib/appWake';
+import { allesOphalen } from '@/lib/pagineer';
 import { registreerStickerGebruik } from '@/lib/stickerPrint';
 import { useUserLocation } from '@/contexts/UserLocationContext';
 import {
@@ -65,17 +66,29 @@ export function useStickerSuggesties(term: string) {
   });
 }
 
-export function useTopStickerProducten(limit = 9) {
+export function useTopStickerProducten(limit: number | 'alle' = 9) {
   const { userLocation } = useUserLocation();
   return useQuery({
     queryKey: ['sticker-top', userLocation, limit],
     enabled: !!userLocation,
     queryFn: async () => {
-      let query = supabase
+      const producten = () => supabase
         .from('sticker_producten')
         .select('id, naam, laatst_type, laatst_tht_dagen, keer_geprint')
-        .order('keer_geprint', { ascending: false })
-        .limit(limit);
+        .order('keer_geprint', { ascending: false });
+      if (limit === 'alle') {
+        return allesOphalen(async (van, tot) => {
+          // Ook bij gelijke aantallen blijft de paginavolgorde eenduidig.
+          const { data, error } = await producten()
+            .eq('vestiging', userLocation)
+            .order('laatst_geprint', { ascending: false })
+            .order('id')
+            .range(van, tot);
+          if (error) throw error;
+          return (data ?? []) as StickerProduct[];
+        });
+      }
+      let query = producten().limit(limit);
       if (userLocation !== 'West') query = query.eq('vestiging', userLocation);
       const { data, error } = await query;
       if (error) throw error;
