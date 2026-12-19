@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useMepHoeveelheid } from '@/hooks/useMepHoeveelheid';
 import { tx, useTaalVersie } from '@/i18n/tx';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { KeukenBronTekst } from './KeukenBronTekst';
 import { MepTaakKeuzes, type Keuzes } from './MepTaakKeuzes';
 import { Pencil, Check, Clock, StickyNote } from 'lucide-react';
@@ -26,6 +26,7 @@ import {
 
 interface Props {
   taak: MepTaak | null;
+  recept?: ReactNode;
   opener?: HTMLElement | null;
   vestiging: string;
   medewerkers: { id: string; name: string }[];
@@ -36,6 +37,7 @@ interface Props {
 
 export function MepTaakBewerken({
   taak,
+  recept,
   opener,
   vestiging,
   medewerkers,
@@ -166,10 +168,11 @@ export function MepTaakBewerken({
           }
         }}
       >
-        <DialogHeader className="shrink-0">
-          <DialogTitle ref={kopRef} tabIndex={-1} className="max-h-[18dvh] overflow-y-auto pr-10 text-left text-xl leading-snug [overflow-wrap:anywhere]">
+        <DialogHeader className={recept ? 'shrink-0 flex-row items-center gap-1 space-y-0 pr-10' : 'shrink-0'}>
+          <DialogTitle ref={kopRef} tabIndex={-1} className={`max-h-[18dvh] overflow-y-auto text-left text-xl leading-snug [overflow-wrap:anywhere] ${recept ? 'min-w-0 flex-1' : 'pr-10'}`}>
             {uitgebreid ? taak?.titel : taak && bronTekst('titel', taak.titel)}
           </DialogTitle>
+          {recept}
         </DialogHeader>
         {taak && <div className="min-h-0 space-y-3 overflow-y-auto overscroll-contain px-1 pb-1">
           <MepTaakKeuzes
