@@ -56,6 +56,30 @@ describe('MEP-proef Foodbar',()=>{
     expect(verbruik(s.verkoop)).toEqual({pitjes:24});
     expect([s.afgezonderd,s.correcties]).toEqual([2,2]);
   });
+  it('rekent bij zes keer Loaded hummus met één correctie netto vijf porties',()=>{
+    const vroeg={...bon,items:[item('2084809',2,dag+'T18:35:00+01:00')]};
+    const laat={...bon,bonSleutel:'laat',items:[item('2084809',-1),item('2084809',4,dag+'T19:31:00+01:00')]};
+    const s=perHalfuur([vroeg,laat,laat],dag,dag);
+    expect(s.verkoop.map(r=>[r.slot,r.aantal])).toEqual([[37,2],[39,3]]);
+    expect(verbruik(s.verkoop)).toEqual({hummus:500});
+    expect(s.correcties).toBe(1);
+  });
+  it('verrekent een losse retourbon alleen met het juiste product op die werkdag',()=>{
+    const retour={...bon,bonSleutel:'terug',items:[item('4705081',-1)]};
+    const gisteren={...retour,ophaaldag:dagen[0],items:[item('2084809',-1)]};
+    const verkoop={...bon,items:[item('4705081',2),item('2084809',1)]};
+    const s=perHalfuur([retour,gisteren,verkoop],dagen[0],dag);
+    expect(verbruik(s.verkoop)).toMatchObject({bloemkool:200,hummus:100});
+    expect(s.verkoop.every(r=>r.aantal>0 && r.dag===dag)).toBe(true);
+  });
+  it('behoudt het nettototaal zonder bij twijfel een halfuur te kiezen',()=>{
+    const a={...bon,items:[item('4705081',2,dag+'T18:22:00+01:00')]};
+    const b={...bon,bonSleutel:'b',items:[item('4705081',3,dag+'T18:35:00+01:00')]};
+    const c={...bon,bonSleutel:'c',items:[item('4705081',-2)]};
+    const s=perHalfuur([a,b,c],dag,dag);
+    expect(s.verkoop).toEqual([{dag,slot:-1,bron:'onbekend',aantal:3,knop:'4705081'}]);
+    expect(verbruik(s.verkoop)).toMatchObject({bloemkool:600});
+  });
   it('gebruikt geen dagen zonder verkoop als nulmetingen en telt vandaag niet als historie',()=>{
     const r=prognose(dag,maak([],18),[...historie,{...historie[0],datum:dag,aantal:100}],[...dagen,dag],[]);
     expect(r.regels.find(x=>x.id==='bloemkool')?.verwacht).toBe(600);

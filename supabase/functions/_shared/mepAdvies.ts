@@ -80,8 +80,9 @@ function plaats(iso:string|undefined|null, dag:string) {
 export function perHalfuur(bonnen:Bon[], vanaf:string, tot:string) {
   const groepen = new Map<string,Verkoop>();
   const gezien = new Set<string>();
+  const regels: Array<Verkoop & {bon:number}> = [];
   let afgezonderd=0, correcties=0;
-  for (const bon of bonnen) {
+  for (const [nr,bon] of bonnen.entries()) {
     const dag=bon.ophaaldag;
     if (!dag || dag<vanaf || dag>tot) continue;
     if (bon.bonSleutel) {
@@ -95,17 +96,49 @@ export function perHalfuur(bonnen:Bon[], vanaf:string, tot:string) {
         if (alternatieven.has(knop) || Object.prototype.hasOwnProperty.call(kaart,knop)) afgezonderd++;
         continue;
       }
-      if (!Number.isSafeInteger(r.aantal) || r.aantal<0) {correcties++;continue;}
+      if (!Number.isSafeInteger(r.aantal)) {correcties++;continue;}
       if (!r.aantal) continue;
       const regel=plaats(r.besteld,dag);
       const tijd=regel ?? plaats(bon.timestamp,dag) ?? plaats(bon.creatie_ts,dag);
       const bron=regel!==null?'regel':tijd!==null?'bon':'onbekend';
       const slot=tijd??-1;
-      const k=[dag,slot,knop,bron].join('/');
-      const v:Verkoop=groepen.get(k)??{dag,slot,knop,bron,aantal:0};
-      v.aantal+=r.aantal;
-      groepen.set(k,v);
+      regels.push({dag,slot,knop,bron,aantal:r.aantal,bon:nr});
     }
+  }
+  // Een negatieve regel is een correctie, geen extra portie. Eerst binnen
+  // dezelfde bon, dan pas over bonnen heen voor hetzelfde gerecht en dezelfde
+  // werkdag. Bij meerdere mogelijke tijdvakken blijft alleen het dagtotaal zeker.
+  const minregels=regels.filter(r=>r.aantal<0);
+  correcties+=minregels.length;
+  for (const zelfdeBon of [true,false]) {
+    for (const min of minregels) {
+      if (!min.aantal) continue;
+      const groep=regels.filter(r=>r.aantal>0 && r.dag===min.dag && r.knop===min.knop &&
+        (!zelfdeBon || r.bon===min.bon));
+      for (const r of groep) {
+        if (r.slot!==min.slot || min.slot<0) continue;
+        const n=Math.min(r.aantal,-min.aantal);
+        r.aantal-=n;
+        min.aantal+=n;
+        if (!min.aantal) break;
+      }
+      if (!min.aantal) continue;
+      const over=groep.filter(r=>r.aantal>0);
+      const onzeker=new Set(over.map(r=>r.slot)).size>1;
+      for (const r of over) {
+        const n=Math.min(r.aantal,-min.aantal);
+        r.aantal-=n;
+        min.aantal+=n;
+        if (onzeker) {r.slot=-1;r.bron='onbekend';}
+      }
+    }
+  }
+  for (const {dag,slot,knop,bron,aantal} of regels) {
+    if (aantal<=0) continue;
+    const k=[dag,slot,knop,bron].join('/');
+    const v:Verkoop=groepen.get(k)??{dag,slot,knop,bron,aantal:0};
+    v.aantal+=aantal;
+    groepen.set(k,v);
   }
   return {verkoop:[...groepen.values()],afgezonderd,correcties};
 }
