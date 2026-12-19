@@ -5,7 +5,7 @@ import { GatewayError } from 'npm:@lovable.dev/ai-gateway@0.2.1';
 import { z } from 'npm:zod@3';
 import { vertaalMetModel } from './model.ts';
 import { CLAUDE_CACHE, ClaudeFout } from './claude.ts';
-import { vertalingSleutelInvoer, veiligTijdelijkHerstel, vasteTitel, splitsRegels, voegRegelsSamen, titelEmmers, titelSleutel, type TekstVeld, type VertaalVeld } from './logica.ts';
+import { behoudDienstregels, vertalingSleutelInvoer, veiligTijdelijkHerstel, vasteTitel, splitsRegels, voegRegelsSamen, titelEmmers, titelSleutel, type TekstVeld, type VertaalVeld } from './logica.ts';
 import titels from './titels.json' with { type: 'json' };
 const TITELS=titels as Record<string,string[]>;
 type Taal='nl'|'en'|'es';
@@ -186,8 +186,17 @@ Deno.serve(async req=>{
     if(lokaal) return json({fields:uit(lokaal),cache:true,model:false});
     // Overdracht heeft een eigen cacheversie, zodat een herziene controle alleen de overdracht opnieuw beoordeelt.
     const versie = taal==='en' ? '|overdracht-v6' : OVERDRACHT_CACHE;
-    const overdrachtCache = parsed.data.afdeling==='bediening' ? versie+'|bediening' : versie;
-    const {basis,sleutel}=await sleutels(vertalingSleutelInvoer(modelVelden,taal)+(kind==='overdracht'?overdrachtCache:''));
+    const afdelingCache = parsed.data.afdeling==='bediening' ? '|bediening' : '';
+    const invoer=vertalingSleutelInvoer(modelVelden,taal);
+    const {basis,sleutel}=await sleutels(invoer+(kind==='overdracht'?versie+afdelingCache:''));
+    // Zelfde provider, volledige bron, taal en afdeling. Geen extra modelaanroep.
+    const toon=async (fields:VertaalVeld[])=>{
+      if(kind!=='overdracht'||taal!=='en'||!claudeKey||!fields.some(v=>!v.veilig)) return uit(fields);
+      const vorige=await sleutels(invoer+OVERDRACHT_CACHE+afdelingCache);
+      const {data}=await admin.from('foodbar_keuken_vertaling_cache').select('resultaat')
+        .eq('sleutel',vorige.sleutel).eq('status','klaar').maybeSingle();
+      return uit(data?.resultaat ? behoudDienstregels(modelVelden,fields,data.resultaat) : fields);
+    };
     if (basis !== sleutel) {
       const {data:oud,error}=await admin.from('foodbar_keuken_vertaling_cache').select('resultaat')
         .eq('sleutel',basis).eq('status','klaar').maybeSingle();
@@ -198,7 +207,7 @@ Deno.serve(async req=>{
     if(ce) return json({error:'cache_unavailable',fields:vast},503);
     if(claim==='klaar') {
       const {data,error}=await admin.from('foodbar_keuken_vertaling_cache').select('resultaat').eq('sleutel',sleutel).single();
-      return error ? json({error:'cache_unavailable',fields:vast},503) : json({fields:uit(data.resultaat as VertaalVeld[]),cache:true});
+      return error ? json({error:'cache_unavailable',fields:vast},503) : json({fields:await toon(data.resultaat as VertaalVeld[]),cache:true});
     }
     if(claim==='wachten') return json({pending:true,queued:true,fields:vast},202);
     if(claim==='limiet') return json({error:'translation_budget',fields:vast},429);
@@ -209,6 +218,6 @@ Deno.serve(async req=>{
     }
     if(claim==='mislukt') return json({error:'previous_uncertain_outcome',fields:vast},503);
     const resultaat=await genereer(admin,sleutel,modelVelden,taal,kind==='overdracht');
-    return 'fields' in resultaat ? json({fields:uit(resultaat.fields),cache:false}) : json({...resultaat.body,fields:vast},resultaat.status);
+    return 'fields' in resultaat ? json({fields:await toon(resultaat.fields),cache:false}) : json({...resultaat.body,fields:vast},resultaat.status);
   } catch {return json({error:'internal'},500);}
 });

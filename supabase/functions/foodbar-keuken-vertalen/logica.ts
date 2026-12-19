@@ -42,6 +42,21 @@ export function splitsRegels(veld:TekstVeld):TekstVeld[] {
  if(regels.filter(r=>r.trim()).length<2) return [veld];
  return regels.flatMap((r,i)=>r.trim()?[{key:`${veld.key}#${i}`,text:r}]:[]);
 }
+// Bij de overgang van Engels v5 naar v6 veranderde de lezing van verlichting.
+// Alleen de eerdere, zelfstandig goedgekeurde vertaling van een ongewijzigde andere
+// regel is herbruikbaar. Een afgekeurde kandidaat mag nooit zelf worden vrijgegeven.
+export function behoudDienstregels(bron:TekstVeld[],nieuw:VertaalVeld[],oud:VertaalVeld[]):VertaalVeld[] {
+ if(!Array.isArray(oud)||oud.length!==bron.length||nieuw.length!==bron.length) return nieuw;
+ if(!bron.every((b,i)=>[oud[i],nieuw[i]].every(v=>v?.key===b.key && v.bron===b.text))) return nieuw;
+ return nieuw.map((v,i)=>{
+   const vorig=oud[i];
+   if(v.veilig || /\bgezellig\b/i.test(v.bron) || vorig.veilig!==true || vorig.deels ||
+      !Array.isArray(vorig.onzeker) || vorig.onzeker.length || typeof vorig.text!=='string' ||
+      !vorig.text.trim() || vorig.text===v.bron) return v;
+   return herstelTekst(vorig.text,v.bron,[])===vorig.text ? vorig : v;
+ });
+}
+
 /** Zet regelvelden terug op het bronveld; een regel zonder veilige vertaling blijft letterlijk de bron. */
 export function voegRegelsSamen(bron:TekstVeld[],vertaald:VertaalVeld[]):VertaalVeld[] {
  return bron.map(veld=>{
