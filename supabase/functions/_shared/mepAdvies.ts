@@ -37,7 +37,7 @@ export const kaart:Record<string,Gerecht> = {
 const alternatieven = new Set(['4636989','4705311','4864452','4636996','4636949','4636956','5448903']);
 const ids = Object.keys(producten) as Product[];
 const normaliseer = (s:string) => s.trim().replace(/\s+/g,' ').toLowerCase();
-const isGerecht = (id:string,naam:string) => Object.hasOwn(kaart,id) && normaliseer(naam)===normaliseer(kaart[id].naam);
+const isGerecht = (id:string,naam:string) => Object.prototype.hasOwnProperty.call(kaart,id) && normaliseer(naam)===normaliseer(kaart[id].naam);
 const klok = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 export function lokaal(d:Date) {
   const waarde=klok.format(d);
@@ -92,7 +92,7 @@ export function perHalfuur(bonnen:Bon[], vanaf:string, tot:string) {
     for (const r of bon.items??[]) {
       const knop=r.product_id;
       if (!isGerecht(knop,r.naam)) {
-        if (alternatieven.has(knop) || Object.hasOwn(kaart,knop)) afgezonderd++;
+        if (alternatieven.has(knop) || Object.prototype.hasOwnProperty.call(kaart,knop)) afgezonderd++;
         continue;
       }
       if (!Number.isSafeInteger(r.aantal) || r.aantal<0) {correcties++;continue;}
