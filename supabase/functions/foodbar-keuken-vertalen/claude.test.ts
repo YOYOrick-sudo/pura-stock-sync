@@ -86,6 +86,40 @@ describe('rechtstreekse keukenvertaling met Claude', () => {
       .toEqual(regels.map(v => v.text));
   });
 
+  it('houdt de vorm van losse dienstnotities aan en laat de onafhankelijke controle de hele regel zien', async () => {
+    const regels = [
+      { key: 'message#0', text: '-lampen aan :)' },
+      { key: 'message#1', text: ' •  Water bij tafel 3, niet te veel maar ook niet te weinig ;)' },
+      { key: 'message#2', text: '-18 °C' },
+    ];
+    const send = vi.fn()
+      .mockResolvedValueOnce(antwoord([
+        vertaling('Encender las luces :)'),
+        { ...vertaling('Agua en la mesa ⟪P0⟫, no demasiada pero no muy poca ;)'), key: 'v1' },
+        { ...vertaling('-⟪P0⟫ °C'), key: 'v2' },
+      ]))
+      .mockResolvedValueOnce(antwoord(['v0','v1','v2'].map(key => ({ key, safe:true, reasons:[] }))));
+    vi.stubGlobal('fetch', send);
+    const uit = await vertaalMetModel(regels, 'es', [], true, apiKey);
+    const [vertaal,controle] = send.mock.calls.map(([, opties]) => JSON.parse(opties.body));
+    const input=JSON.parse(vertaal.messages[0].content);
+    expect(input.map((i:{text:string})=>i.text)).toEqual(['lampen aan :)','Water bij tafel ⟪P0⟫, niet te veel maar ook niet te weinig ;)','-⟪P0⟫ °C']);
+    expect(input.every((i:{target_language:string})=>i.target_language==='Spanish')).toBe(true);
+    expect(uit.every(v=>v.veilig)).toBe(true);
+    expect(uit[0].text).toBe('-Encender las luces :)');
+    expect(uit[1].text).toMatch(/^ •  Agua en la mesa 3/);
+    expect(uit[2].text).toBe('-18 °C');
+    expect(JSON.parse(controle.messages[0].content)[0]).toEqual({key:'v0',source:regels[0].text,translation:uit[0].text});
+  });
+
+  it('een informele overdracht behoudt de bron als de betekeniscontrole de taak afkeurt', async () => {
+    const send=vi.fn().mockResolvedValueOnce(antwoord([vertaling('Turn off the oven')]))
+      .mockResolvedValueOnce(antwoord([{key:'v0',safe:false,reasons:['Opposite action']}]));
+    vi.stubGlobal('fetch',send);
+    const [veld]=await vertaalMetModel([{key:'message',text:'-oven aan'}],'en',[],true,apiKey);
+    expect(veld).toMatchObject({veilig:false,text:'-oven aan'});
+  });
+
   it('gebruikt de bestaande route als de aparte sleutel nog niet is geplaatst', async () => {
     const send = vi.fn();
     vi.stubGlobal('fetch', send);

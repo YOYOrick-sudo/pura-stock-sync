@@ -9,7 +9,7 @@ import { vertalingSleutelInvoer, veiligTijdelijkHerstel, vasteTitel, splitsRegel
 import titels from './titels.json' with { type: 'json' };
 const TITELS=titels as Record<string,string[]>;
 type Taal='nl'|'en'|'es';
-const OVERDRACHT_CACHE='|overdracht-v3';
+const OVERDRACHT_CACHE='|overdracht-v4';
 const claudeKey = Deno.env.get('FOODBAR_ANTHROPIC_API_KEY')?.trim() || undefined;
 const Basis={ taal:z.enum(['nl','en','es']), locatie:z.literal('Midsland'), afdeling:z.literal('keuken') };
 const Body=z.union([
