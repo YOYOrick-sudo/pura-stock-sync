@@ -7,6 +7,8 @@
 //
 // EERSTE LIVE CALL: STOP+ASK — response loggen en veldmapping vaststellen.
 // Deze versie ondersteunt "mock_receipts" voor deterministische tests zonder API.
+import { proefActief } from '../_shared/mepAdvies.ts';
+import { mepMoment } from './mepProef.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 const corsHeaders = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-sync-token' };
 
@@ -308,10 +310,10 @@ async function getValidToken(admin: any, vestiging: string): Promise<{ token: st
 //   'accepted' = PAID, DONE en ACCEPTED (besluit Yorick 1-11-2026; ACCEPTED komt bij Midsland in 2026 voor).
 // - Werkdag ('nieuw' en 'accepted'): de opgehaalde Lightspeed-dag (date=), niet de aanpastijd. Zie plaatsBon().
 // ------------------------------------------------------------------
-type ReceiptItem = { product_id: string; naam: string; aantal: number; incl: number; excl: number };
+type ReceiptItem = { besteld?: string; product_id: string; naam: string; aantal: number; incl: number; excl: number };
 type Receipt = {
   timestamp: string; total_incl: number; total_excl: number; items?: ReceiptItem[]; ophaaldag?: string;
-  status?: string; creatie_ts?: string | null;
+  bonSleutel?: string; status?: string; creatie_ts?: string | null;
 };
 
 /**
@@ -345,13 +347,14 @@ export function plaatsBon(r: Receipt, logica: Logica): { werkdag: string; uur: n
 }
 
 /** Productregels uit een L-Series receipt (items[]). Sleutel: prodId → productId → naam. */
-export function extractItems(r: any): ReceiptItem[] {
+export function extractItems(r: any, voorProef = false): ReceiptItem[] {
   const arr: any[] = Array.isArray(r?.items) ? r.items : [];
   const out: ReceiptItem[] = [];
   for (const it of arr) {
     const id = String(it?.prodId ?? it?.productId ?? it?.productName ?? '').trim();
     if (!id) continue;
     out.push({
+      ...(voorProef ? { besteld: bestelTijd(it) } : {}),
       product_id: id,
       naam: String(it?.productName ?? ''),
       aantal: Number(it?.amount ?? 0) || 0,
@@ -360,6 +363,18 @@ export function extractItems(r: any): ReceiptItem[] {
     });
   }
   return out;
+}
+
+// Alleen tijdstippen van de regel zelf, nooit een wijzigingstijd als besteltijd labelen.
+function bestelTijd(it: Record<string, unknown>): string | undefined {
+  for (const k of ['orderDate','orderedAt','sentDate','creationDate','createdAt','addDate']) {
+    const raw = it[k];
+    if (typeof raw !== 'string' && typeof raw !== 'number') continue;
+    const s = String(raw);
+    if (!/^\d{10}(?:\d{3})?$/.test(s) && !/^\d{4}-\d{2}-\d{2}[T ].*(Z|[+-]\d{2}:?\d{2})$/i.test(s)) continue;
+    const tijd = pickReceiptTs({ creationDate: raw });
+    if (tijd && Number.isFinite(Date.parse(tijd))) return new Date(tijd).toISOString();
+  }
 }
 
 /**
@@ -466,6 +481,7 @@ async function fetchReceiptsForDay(
   date: string, // YYYY-MM-DD (NL-werkdag; Lightspeed interpreteert als lokale dag)
   diag?: DryDiag, // alleen bij dry_run; normaal pad geeft niets mee
   statussen: readonly string[] = STATUSSEN[SCHRIJF_LOGICA],
+  voorProef = false,
 ): Promise<{ receipts: Receipt[]; total_raw: number; paid_raw: number } | { error: string; detail: string }> {
   const kept: Receipt[] = [];
   let offset = 0;
@@ -583,7 +599,8 @@ async function fetchReceiptsForDay(
       const incl = Number(r?.total ?? 0);
       const excl = Number(r?.totalWithoutTax ?? r?.totalExcludingTax ?? 0);
       kept.push({
-        timestamp: iso, total_incl: incl, total_excl: excl, items: extractItems(r),
+        timestamp: iso, total_incl: incl, total_excl: excl, items: extractItems(r, voorProef),
+        ...(voorProef ? { bonSleutel: String(r.id ?? r.receiptId ?? r.uuid ?? '') } : {}),
         ophaaldag: date, status, creatie_ts: pickReceiptTs({ creationDate: r?.creationDate }),
       });
     }
@@ -606,6 +623,7 @@ async function fetchReceipts(
   tot: string,
   diag?: DryDiag, // alleen bij dry_run
   statussen: readonly string[] = STATUSSEN[SCHRIJF_LOGICA],
+  voorProef = false,
 ): Promise<{ receipts: Receipt[]; meta: { days: number; total_raw: number; paid_raw: number } } | { error: string; detail: string }> {
   const start = new Date(`${van}T00:00:00Z`);
   const end = new Date(`${tot}T00:00:00Z`);
@@ -617,7 +635,7 @@ async function fetchReceipts(
   for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
     const day = d.toISOString().slice(0, 10);
     if (days > 0) await sleep(250); // burst-spreiding tussen dagen
-    const res = await fetchReceiptsForDay(accessToken, day, diag, statussen);
+    const res = await fetchReceiptsForDay(accessToken, day, diag, statussen, voorProef);
     if ('error' in res) return res;
     all.push(...res.receipts);
     totalRaw += res.total_raw;
@@ -773,6 +791,7 @@ async function runSync(
   const runId = runRow?.id;
 
   try {
+    const voorProef = type === 'auto' && !mockReceipts && proefActief(vestiging, new Date());
     let receipts: Receipt[];
     if (mockReceipts) {
       receipts = mockReceipts;
@@ -781,7 +800,7 @@ async function runSync(
       if ('error' in tok) throw new Error(`${tok.error}: ${tok.detail}`);
       const conn = await readConnection(admin, vestiging);
       if (!conn) throw new Error(`no_connection_row: ${vestiging}`);
-      const rx = await fetchReceipts(tok.token, conn.merchant_id, van, tot);
+      const rx = await fetchReceipts(tok.token, conn.merchant_id, van, tot, undefined, undefined, voorProef);
       if ('error' in rx) throw new Error(`${rx.error}: ${rx.detail}`);
       receipts = rx.receipts;
     }
@@ -791,8 +810,19 @@ async function runSync(
       admin, vestiging, receipts, volledigeWerkdagen(van, tot, SCHRIJF_LOGICA), SCHRIJF_LOGICA, verkoopOpruimen,
     );
 
+    const details: Record<string, unknown> = { verkoop_rijen: verkoopRijen };
+    if (voorProef) {
+      try {
+        const moment = await mepMoment(admin, vestiging, receipts, van, tot, new Date());
+        if (moment) { details.mep = moment; details.mep_rev = 0; }
+      } catch {
+        // De normale omzet- en productregistratie blijft intact.
+        details.mep_fout = 'berekening';
+        console.warn('[mep] advies kon niet worden berekend');
+      }
+    }
     await admin.from('sync_runs').update({
-      status: 'ok', bonnen_verwerkt: bonnen, details: { verkoop_rijen: verkoopRijen }, klaar_op: new Date().toISOString(),
+      status: 'ok', bonnen_verwerkt: bonnen, details, klaar_op: new Date().toISOString(),
     }).eq('id', runId);
 
     await admin.from('lightspeed_connections').update({

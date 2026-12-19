@@ -11,6 +11,9 @@ project_id = "ajtqzzzpawqcoaphdkaz"
     verify_jwt = true
   [functions.lightspeed-oauth]
     verify_jwt = true
+  # Auth via getUser en heeft_vestiging voor de keuken van Midsland.
+  [functions.mep-advies]
+    verify_jwt = false
   [functions.lightspeed-sync]
     verify_jwt = false
   [functions.eitje-sync]
