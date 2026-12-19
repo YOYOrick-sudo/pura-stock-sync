@@ -185,7 +185,8 @@ Deno.serve(async req=>{
     const lokaal=bronInDoeltaal(modelVelden,taal,kind==='overdracht');
     if(lokaal) return json({fields:uit(lokaal),cache:true,model:false});
     // Overdracht heeft een eigen cacheversie, zodat een herziene controle alleen de overdracht opnieuw beoordeelt.
-    const overdrachtCache = parsed.data.afdeling==='bediening' ? OVERDRACHT_CACHE+'|bediening' : OVERDRACHT_CACHE;
+    const versie = taal==='en' ? '|overdracht-v6' : OVERDRACHT_CACHE;
+    const overdrachtCache = parsed.data.afdeling==='bediening' ? versie+'|bediening' : versie;
     const {basis,sleutel}=await sleutels(vertalingSleutelInvoer(modelVelden,taal)+(kind==='overdracht'?overdrachtCache:''));
     if (basis !== sleutel) {
       const {data:oud,error}=await admin.from('foodbar_keuken_vertaling_cache').select('resultaat')

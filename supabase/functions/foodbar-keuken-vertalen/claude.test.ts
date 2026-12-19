@@ -125,6 +125,20 @@ describe('rechtstreekse keukenvertaling met Claude', () => {
     expect(controle.translation).toContain('mesa 2');
   });
 
+  it('leest korte lichtinstructies als actie en controleert het origineel inclusief de lijstmarkering', async () => {
+    const bronregel='- gezellig de lantaarns aan en ook kerstlampjes :)';
+    const zin='Turn on the lanterns and the Christmas lights for a cosy atmosphere :)';
+    const send = vi.fn()
+      .mockResolvedValueOnce(antwoord([vertaling(zin)]))
+      .mockResolvedValueOnce(antwoord([{key:'v0',safe:true,reasons:[]}]));
+    vi.stubGlobal('fetch',send);
+    const [uit]=await vertaalMetModel([{key:'message',text:bronregel}],'en',[],true,apiKey);
+    const [invoer,controle]=send.mock.calls.map(([,opties])=>JSON.parse(JSON.parse(opties.body).messages[0].content)[0]);
+    expect(invoer.text).toBe('Zet voor een gezellige sfeer de lantaarns aan en ook kerstlampjes :)');
+    expect(controle).toEqual({key:'v0',source:bronregel,translation:'- '+zin});
+    expect(uit).toMatchObject({bron:bronregel,text:'- '+zin,veilig:true});
+  });
+
   it('een informele overdracht behoudt de bron als de betekeniscontrole de taak afkeurt', async () => {
     const send=vi.fn().mockResolvedValueOnce(antwoord([vertaling('Turn off the oven')]))
       .mockResolvedValueOnce(antwoord([{key:'v0',safe:false,reasons:['Opposite action']}]));
