@@ -15,7 +15,7 @@ import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
 import { Printer, Snowflake, ChefHat, Tag } from 'lucide-react';
 import { addDays, format } from 'date-fns';
-import { nl } from 'date-fns/locale';
+import { datumLocale } from '@/i18n/datum';
 import { cn } from '@/lib/utils';
 import { MepTaak } from '@/hooks/useMepTaken';
 import { useCreateStickerPrintJob } from '@/hooks/useStickerProducten';
@@ -48,7 +48,7 @@ function fmtDatum(d: Date) {
 }
 
 export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true }: Props) {
-  useTaalVersie();
+  const taal = useTaalVersie();
   const [aantal, setAantal] = useState(1);
   const [temperatuur, setTemperatuur] = useState('');
   const [sticker, setSticker] = useState(true);
@@ -95,9 +95,9 @@ export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true
         temperatuur: temperatuur === '' ? null : Number(temperatuur),
       });
       afrondingGelukt = true;
-      toast.success(`Afgerond · batch ${res?.batch_nummer ?? ''}`.trim());
+      toast.success(`${tx('Afgerond')} · ${tx('batch')} ${res?.batch_nummer ?? ''}`.trim());
     } catch (e: any) {
-      toast.error('Afronden mislukt: ' + (e?.message ?? 'onbekende fout'));
+      toast.error(tx('Afronden mislukt') + ': ' + (e?.message ?? tx('onbekende fout')));
       setBezig(false);
       return;
     }
@@ -123,7 +123,7 @@ export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true
           );
         } catch (e: any) {
           toast.warning(
-            tx('Taak afgerond, maar sticker kon niet worden geprint: {{v0}}', { v0: e?.message ?? 'onbekende fout' }),
+            tx('Taak afgerond, maar sticker kon niet worden geprint: {{v0}}', { v0: e?.message ?? tx('onbekende fout') }),
           );
         }
       } else {
@@ -226,7 +226,7 @@ export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true
                       )}
                     >
                       <Icon className="w-4 h-4" />
-                      {label}
+                      {key === 'vrij' && taal !== 'nl' ? tx('Vrije sticker') : tx(label)}
                     </button>
                   ))}
                 </div>
@@ -297,7 +297,7 @@ export function MepAfrondDialog({ taak, onOpenChange, onAfronden, printen = true
 
                 {stickerType !== 'vrij' && (
                   <p className="text-sm text-muted-foreground">
-                    T.h.t. {fmtDatum(addDays(new Date(), thtDagen))}
+                    {tx('T.h.t.')} {format(addDays(new Date(), thtDagen), 'EEE dd-MM', { locale: datumLocale() })}
                   </p>
                 )}
               </div>

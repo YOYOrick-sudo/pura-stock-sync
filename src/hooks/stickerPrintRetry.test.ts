@@ -102,8 +102,7 @@ describe('één bain-marie-sticker', () => {
       expect(mocks.insert).toHaveBeenCalledTimes(1);
       expect(mocks.insert.mock.calls[0]?.[0]).toHaveLength(1);
       expect(mocks.rpc).toHaveBeenCalledTimes(1);
-      expect(mocks.rpc).toHaveBeenCalledWith('sticker_producten_bump_vestiging', {
-        _vestiging: 'West',
+      expect(mocks.rpc).toHaveBeenCalledWith('sticker_producten_bump', {
         _naam: 'Kip',
         _type: type,
         _tht: type === 'vrij' ? null : 3,

@@ -3,13 +3,14 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 // @ts-ignore node test API is outside the browser app types
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
+import { tx } from '@/i18n/tx';
 import { useCreatePrintJob } from './usePrintJobs';
 import { useCreateStickerPrintJob } from './useStickerProducten';
 
 const mocks = vi.hoisted(() => ({
   location: '',
   insert: vi.fn(async (_rows: unknown) => ({ error: null })),
-  rpc: vi.fn(async () => ({ error: null })),
+  rpc: vi.fn(async (_naam:string, _params:unknown) => ({ error: null })),
   invoke: vi.fn(async () => { throw new Error('Geen functies/netwerk toegestaan in printtests'); }),
   invalidateQueries: vi.fn(),
   recent: vi.fn(async () => ({ data: [] })),
@@ -96,7 +97,7 @@ async function runChain(chain: string, printen = true) {
     await sourceHandler('src/components/kitchen/MepAfrondDialog.tsx', 'bevestig', {
       printSticker, taak: { id: 'mock-taak', titel: 'Mock soep' }, aantal: 2, temperatuur: '',
       setBezig: noop, onAfronden: vi.fn(async () => ({ batch_nummer: 'MOCK' })),
-      toast, printen, sticker: true, stickerNaam: 'Mock soep', stickerType: 'bereid',
+      tx, toast, printen, sticker: true, stickerNaam: 'Mock soep', stickerType: 'bereid',
       thtDagen: 3, stickerAantal: 2, fmtDatum: datum,
       addDays: (d: Date, n: number) => new Date(d.getTime() + n * 86400000), onOpenChange: noop,
     })();
@@ -137,7 +138,17 @@ describe.each(['snel_printen', 'recept', 'mep', 'bain_marie', 'voorraadronde', '
       expect(row.bron).toBe(chain === 'voorraadronde' || chain === 'koelcelcheck' ? 'koelcel_check' : chain);
     }
     expect(mocks.invoke).not.toHaveBeenCalled();
-    expect(mocks.rpc.mock.calls.length).toBe(location === 'Midsland' || chain === 'bain_marie' || chain === 'recept' ? 0 : 1);
+    if (chain === 'bain_marie' || chain === 'recept' || !['West','Midsland'].includes(location)) {
+      expect(mocks.rpc).not.toHaveBeenCalled();
+    } else {
+      expect(mocks.rpc).toHaveBeenCalledTimes(1);
+      if (location === 'Midsland') {
+        expect(mocks.rpc).toHaveBeenCalledWith('sticker_producten_bump_vestiging', expect.objectContaining({ _vestiging: location }));
+      } else {
+        expect(mocks.rpc).toHaveBeenCalledWith('sticker_producten_bump', expect.objectContaining({ _naam: 'Mock soep' }));
+        expect(mocks.rpc.mock.calls[0][1]).not.toHaveProperty('_vestiging');
+      }
+    }
   });
 });
 

@@ -7,7 +7,7 @@
 //
 // EERSTE LIVE CALL: STOP+ASK — response loggen en veldmapping vaststellen.
 // Deze versie ondersteunt "mock_receipts" voor deterministische tests zonder API.
-import { proefActief } from '../_shared/mepAdvies.ts';
+import { eindmeting, proefActief } from '../_shared/mepAdvies.ts';
 import { mepMoment } from './mepProef.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 const corsHeaders = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-sync-token' };
@@ -791,7 +791,7 @@ async function runSync(
   const runId = runRow?.id;
 
   try {
-    const voorProef = type === 'auto' && !mockReceipts && proefActief(vestiging, new Date());
+    const voorProef = type === 'auto' && !mockReceipts && (proefActief(vestiging, new Date()) || eindmeting(vestiging, new Date(), tot));
     let receipts: Receipt[];
     if (mockReceipts) {
       receipts = mockReceipts;

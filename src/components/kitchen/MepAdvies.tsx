@@ -16,7 +16,7 @@ import type { Keuze, Product, RegelAdvies } from '../../../supabase/functions/_s
 
 type Advies = RegelAdvies & {keuze: Keuze | null};
 type Stand = {
-  status:'ok'; id:string; dag:string; tijd:string; slot:number;
+  status:'ok'; vergeleken?:number; id:string; dag:string; tijd:string; slot:number;
   bron:'regel'|'bon'|'gemengd'|'onbekend'|'geen'; beperkt:boolean;
   adviezen:{datum:string;regels:Advies[]}[];
 };
@@ -87,6 +87,8 @@ export function MepAdvies({dag,avond,taken}:{dag:string;avond:boolean;taken:MepT
   const blok=(bekeken?.avond===avond?blokken.find(b=>b.datum===bekeken.datum):undefined)
     ??(avond?blokken.find(b=>b.datum>dag):undefined)??blokken[0];
   const nu=blok?.datum===dag;
+  const terug=!!blok && blok.datum<dag;
+  const gesloten=terug || (nu && !!actueel && actueel.slot>=46);
   const regels=blok?.regels??[];
   const getal=new Intl.NumberFormat(taalTag(),{maximumFractionDigits:1});
   const fout=q.isError?'offline':q.isPending?'laden':data?.status==='verouderd'||data?.status==='ok'?'verouderd':'wachten';
@@ -106,23 +108,25 @@ export function MepAdvies({dag,avond,taken}:{dag:string;avond:boolean;taken:MepT
       ):(
         <div className="px-3 pb-3 sm:px-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            {blokken.length>1 && <div className="inline-flex gap-1 rounded-xl bg-muted p-1">
+            {blokken.length>1 && <div className="inline-flex flex-wrap gap-1 rounded-xl bg-muted p-1">
               {blokken.map(b=><Button type="button" size="touch" key={b.datum} variant={b.datum===blok.datum?'secondary':'ghost'}
                 aria-pressed={b.datum===blok.datum} onClick={()=>{setBekeken({datum:b.datum,avond});setAlle(false);}}>
-                {b.datum===dag?t('vandaag'):labelDag(b.datum)}
+                {b.datum<dag?t('gisteren'):b.datum===dag?t('vandaag'):labelDag(b.datum)}
               </Button>)}
             </div>}
             <span className="text-xs font-medium text-muted-foreground">{t('proef')}</span>
           </div>
-          <h3 className="font-semibold">{nu?t('kopVandaag'):t('kopVolgende',{dag:labelDag(blok.datum)})}</h3>
-          <p className="mt-1 text-sm text-muted-foreground">{t('info')}</p>
+          <h3 className="font-semibold">{gesloten?t('terugblik',{dag:labelDag(blok.datum)}):nu?t('kopVandaag'):t('kopVolgende',{dag:labelDag(blok.datum)})}</h3>
+          <p className="mt-1 text-sm text-muted-foreground">{gesloten?t('beoordeel'):t('info')}</p>
+          {nu && !gesloten && regels.some(r=>r.dagadvies!=null) && <p className="mt-1 text-sm">{t('beoordeel')}</p>}
           {nu && <p className="mt-1 text-xs text-muted-foreground">{t(bronnen[actueel.bron])} {actueel.beperkt && t('beperkt')}</p>}
-          {!regels.some(r=>r.verwacht>0) && <p className="mt-2 text-sm">{t('afgelopen')}</p>}
+          {!gesloten && !regels.some(r=>r.verwacht>0) && <p className="mt-2 text-sm">{t('afgelopen')}</p>}
           <ul className="mt-2 divide-y divide-border">
             {regels.slice(0,alle?regels.length:3).map(r=>{
               const naam=t(r.id);
+              const teTonen=gesloten ? r.dagadvies??r.verwacht : r.verwacht;
               const hoeveelheid=(n:number)=>getal.format(n)+' '+r.eenheid;
-              const gepland=taken.filter(o=>o.vestiging==='Midsland' && o.taak_datum===blok.datum &&
+              const gepland=gesloten?[]:taken.filter(o=>o.vestiging==='Midsland' && o.taak_datum===blok.datum &&
                 (o.status==='open'||o.status==='bezig') && o.recept_id===recept[r.id])
                 .map(o=>opmaak.formatteer(o.doel_aantal,o.doel_eenheid)).filter(Boolean);
               const bezig=stem.isPending && stem.variables.product===r.id && stem.variables.datum===blok.datum;
@@ -130,16 +134,17 @@ export function MepAdvies({dag,avond,taken}:{dag:string;avond:boolean;taken:MepT
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                     <span className="font-semibold">{naam}</span>
-                    <span className="text-lg font-bold tabular-nums text-foreground">≈ {hoeveelheid(r.verwacht)}</span>
+                    <span className="text-lg font-bold tabular-nums text-foreground">≈ {hoeveelheid(teTonen)}</span>
                   </div>
                   <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                    {nu && <span>{t('verbruik',{aantal:hoeveelheid(r.verbruik)})}</span>}
+                    {nu && !gesloten && r.dagadvies!=null && <span className="font-medium text-foreground">{t('dagadvies',{aantal:hoeveelheid(r.dagadvies)})}</span>}
+                    {(nu || terug) && <span>{t('verbruik',{aantal:hoeveelheid(r.verbruik)})}</span>}
                     {nu && actueel.slot>0 && actueel.bron!=='onbekend' && <span>{t('halfuur',{van:slotTijd(actueel.slot-1),tot:slotTijd(actueel.slot),aantal:hoeveelheid(r.laatste)})}</span>}
                     {r.schatting && <span>{t('proefwaarde')}</span>}
                   </div>
                   {gepland.length>0 && <p className="mt-1 text-sm font-medium">{t('plan',{aantal:gepland.join(' + ')})}</p>}
                 </div>
-                {r.verwacht>0 && <div role="group" aria-label={naam+' · '+t('vraag')} aria-busy={bezig}
+                {(r.verwacht>0 || r.dagadvies!=null) && <div role="group" aria-label={naam+' · '+t('vraag')} aria-busy={bezig}
                   className="grid grid-cols-3 gap-1.5 lg:w-[24rem]">
                   {keuzes.map(k=>{
                     const gekozen=k===r.keuze;
@@ -159,6 +164,7 @@ export function MepAdvies({dag,avond,taken}:{dag:string;avond:boolean;taken:MepT
             {alle?<ChevronUp aria-hidden/>:<ChevronDown aria-hidden/>}
             {alle?t('minder'):t('meer',{aantal:regels.length})}
           </Button>}
+          {alle && !!actueel.vergeleken && <p className="mt-2 text-xs text-muted-foreground">{t('vergeleken',{dagen:actueel.vergeleken})}</p>}
         </div>
       ))}
     </Card>

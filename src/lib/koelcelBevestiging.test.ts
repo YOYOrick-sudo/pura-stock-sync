@@ -58,9 +58,13 @@ test('bijbestellen opent alleen de keuze; annuleren maakt geen bestelling', () =
 
 test('aanvullen gebruikt alleen de bestaande afvinkmutatie', async () => {
   const mutateAsync = mock(async () => undefined);
-  const vink = handler('vink', { checks: new Map(), zetStatus: { mutateAsync },
+  const stappenRef = { current: { werkbank:{index:1,af:false}, koelcel:{index:1,af:false} } };
+  const bewaarSessie = handler('bewaarSessie', { stappenRef, setSessie:mock(), sessionStorage:{setItem:mock()},
+    ketenSessieSleutel:()=> 'qa', vestiging:'West', datum:'2026-12-19' });
+  const vink = handler('vink', { bewaarSessie, checks: new Map(), zetStatus: { mutateAsync },
     metStatus: (_id: string, action: () => unknown) => action() });
   await vink(werkbank);
+  expect(stappenRef.current).toEqual({koelcel:{index:1,af:false}});
   expect(mutateAsync).toHaveBeenCalledTimes(1);
   expect(mutateAsync).toHaveBeenCalledWith({ item: werkbank, status: 'aanwezig', uit: false });
 });

@@ -13,7 +13,8 @@ const OVERDRACHT_CACHE='|overdracht-v3';
 const claudeKey = Deno.env.get('FOODBAR_ANTHROPIC_API_KEY')?.trim() || undefined;
 const Basis={ taal:z.enum(['nl','en','es']), locatie:z.literal('Midsland'), afdeling:z.literal('keuken') };
 const Body=z.union([
-  z.object({ kind:z.enum(['taak','planning','overdracht','recept','receptoptie','interne-regel','interne-aanvraag','interne-artikel','handeling']), id:z.string().uuid(), ...Basis }).strict(),
+  z.object({ kind:z.enum(['taak','planning','recept','receptoptie','interne-regel','interne-aanvraag','interne-artikel','handeling']), id:z.string().uuid(), ...Basis }).strict(),
+  z.object({ kind:z.literal('overdracht'), id:z.string().uuid(), ...Basis, afdeling:z.enum(['keuken','bediening']) }).strict(),
   z.object({ kind:z.literal('receptlijst'), ...Basis }).strict(),
 ]);
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json','Cache-Control':'no-store'}});
@@ -118,7 +119,7 @@ Deno.serve(async req=>{
     };
     let recipeId:string|null=null; let methodeId:string|null=null;
     if(kind==='overdracht') {
-      const {data,error}=await auth.from('handover_memos').select('message').eq('id',id).eq('location','Midsland').eq('afdeling','keuken').maybeSingle();
+      const {data,error}=await auth.from('handover_memos').select('message').eq('id',id).eq('location','Midsland').eq('afdeling',parsed.data.afdeling).maybeSingle();
       if(error||!data) return json({error:'source_not_accessible'},404);
       voeg('message',data.message);
     } else if(kind==='taak') {
@@ -184,7 +185,8 @@ Deno.serve(async req=>{
     const lokaal=bronInDoeltaal(modelVelden,taal,kind==='overdracht');
     if(lokaal) return json({fields:uit(lokaal),cache:true,model:false});
     // Overdracht heeft een eigen cacheversie, zodat een herziene controle alleen de overdracht opnieuw beoordeelt.
-    const {basis,sleutel}=await sleutels(vertalingSleutelInvoer(modelVelden,taal)+(kind==='overdracht'?OVERDRACHT_CACHE:''));
+    const overdrachtCache = parsed.data.afdeling==='bediening' ? OVERDRACHT_CACHE+'|bediening' : OVERDRACHT_CACHE;
+    const {basis,sleutel}=await sleutels(vertalingSleutelInvoer(modelVelden,taal)+(kind==='overdracht'?overdrachtCache:''));
     if (basis !== sleutel) {
       const {data:oud,error}=await admin.from('foodbar_keuken_vertaling_cache').select('resultaat')
         .eq('sleutel',basis).eq('status','klaar').maybeSingle();

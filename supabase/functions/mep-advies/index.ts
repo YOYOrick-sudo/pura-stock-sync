@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { LOCATIE, lokaal, proefActief, tijdSoort } from '../_shared/mepAdvies.ts';
+import { LOCATIE, lokaal, proefActief, tijdSoort, START, verschuif } from '../_shared/mepAdvies.ts';
 import type { Keuze, ProefStand } from '../_shared/mepAdvies.ts';
 
 const cors = {
@@ -15,7 +15,7 @@ function overzicht(id:string, stand:ProefStand) {
   // Alleen keukenhoeveelheden. De ruwe producttotalen en overige syncgegevens blijven op de server.
   return {
     status:'ok', id, dag:stand.dag, tijd:stand.tijd, slot:stand.slot, bron:tijdSoort(stand),
-    beperkt:stand.correcties>0 || stand.afgezonderd>0, dagen:stand.dagen,
+    vergeleken:stand.vergelijking?.dagen??0, beperkt:stand.correcties>0 || stand.afgezonderd>0, dagen:stand.dagen,
     adviezen:stand.adviezen.map(blok=>({
       datum:blok.datum,
       regels:blok.regels.map(r=>({...r,keuze:stand.reacties[blok.datum+'/'+r.id]?.keuze??null})),
@@ -49,7 +49,7 @@ Deno.serve(async req=>{
       return antwoord({error:'invoer'},400);
     }
     const admin=createClient(url,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false}});
-    // Eén keukenreactie per moment, doeldag en halfproduct. Vergelijk bij elke
+    // Eén keukenreactie per werkdag en halfproduct, ook na een halfuurupdate. Vergelijk bij elke
     // wijziging de versie zodat twee iPads geen andere beoordelingen overschrijven.
     for (let poging=0;poging<3;poging++) {
       const {data:run,error}=await admin.from('sync_runs').select('id,details,klaar_op')
@@ -64,22 +64,42 @@ Deno.serve(async req=>{
       if (!Number.isFinite(leeftijd) || leeftijd<0 || leeftijd>45*60_000) {
         return antwoord({status:'verouderd',tijd:stand.tijd},schrijf?409:200);
       }
-      if (!schrijf) return antwoord(overzicht(run.id,stand));
+      // Schrijf in het eerste geslaagde meetmoment van die dag. De hoeveelheden komen
+      // altijd uit de laatste geldige peiling. Oudere versies blijven tijdens uitrol leesbaar.
+      const gisteren=verschuif(dag,-1);
+      const ankers=stand.versie===2
+        ? await admin.from('sync_runs').select('id,details').eq('bron','lightspeed').eq('vestiging',LOCATIE)
+          .eq('type','auto').eq('status','ok').eq('details->mep->>anker','true')
+          .in('periode_tot',gisteren>=START?[gisteren,dag]:[dag]).order('klaar_op',{ascending:true}).limit(4)
+        : {data:[run],error:null};
+      if (ankers.error) throw Error('anker');
+      const nuRij=ankers.data?.find(r=>r.details.mep.dag===dag);
+      const vorigeRij=ankers.data?.find(r=>r.details.mep.dag===gisteren);
+      if (!nuRij) throw Error('anker_ontbreekt');
+      const gedeeld={...stand,reacties:{...vorigeRij?.details.mep.reacties,...nuRij.details.mep.reacties}};
+      if (!schrijf) return antwoord(overzicht(run.id,gedeeld));
       if (input.id!==run.id) return antwoord({error:'vernieuw'},409);
       const blok=stand.adviezen.find(b=>b.datum===input.datum);
-      if (!blok?.regels.some(r=>r.id===input.product && r.verwacht>0)) return antwoord({error:'onbekend'},400);
+      if (!blok?.regels.some(r=>r.id===input.product && (stand.versie===2 || r.verwacht>0))) return antwoord({error:'onbekend'},400);
       const sleutel=blok.datum+'/'+input.product;
       const keuze:Keuze=input.keuze;
-      if (stand.reacties[sleutel]?.keuze===keuze) return antwoord(overzicht(run.id,stand));
-      const rev=run.details.mep_rev;
+      const doel=blok.datum===gisteren?vorigeRij:nuRij;
+      if (!doel) return antwoord({error:'vernieuw'},409);
+      const opslag:ProefStand=doel.details.mep;
+      if (opslag.reacties[sleutel]?.keuze===keuze) return antwoord(overzicht(run.id,gedeeld));
+      const rev=doel.details.mep_rev;
       if (!Number.isSafeInteger(rev)) throw Error('versie');
-      const bijgewerkt={...stand,reacties:{...stand.reacties,[sleutel]:{keuze,tijd:nu.toISOString()}}};
+      const stem={keuze,tijd:nu.toISOString()};
+      const bijgewerkt={...opslag,reacties:{...opslag.reacties,[sleutel]:stem}};
       const {data:result,error:fout}=await admin.from('sync_runs')
-        .update({details:{...run.details,mep:bijgewerkt,mep_rev:rev+1}})
-        .eq('id',run.id).eq('vestiging',LOCATIE).eq('bron','lightspeed').eq('type','auto')
+        .update({details:{...doel.details,mep:bijgewerkt,mep_rev:rev+1}})
+        .eq('id',doel.id).eq('vestiging',LOCATIE).eq('bron','lightspeed').eq('type','auto')
         .eq('status','ok').eq('details->>mep_rev',String(rev)).select('id').maybeSingle();
       if (fout) throw Error('opslaan');
-      if (result?.id===run.id) return antwoord(overzicht(run.id,bijgewerkt));
+      if (result?.id===doel.id) {
+        gedeeld.reacties[sleutel]=stem;
+        return antwoord(overzicht(run.id,gedeeld));
+      }
     }
     return antwoord({error:'vernieuw'},409);
   } catch {

@@ -20,6 +20,10 @@ import { openRestVoorArtikel } from '@/lib/ontvangstV2';
 import type { BestelSignaal } from '@/hooks/useBestelbord';
 import type { KeukenAdviesRegel, KeukenStandRegel, KeukenTelpoolRegel, OntvangstRestant } from '@/hooks/useOntvangstV2';
 
+vi.mock('@/i18n/tx', async (origineel: <T>() => Promise<T>) => ({
+  ...await origineel<typeof import('@/i18n/tx')>(), useTaalVersie: () => 'nl',
+}));
+
 vi.mock('react', async (origineel: <T>() => Promise<T>) => {
   const react = await origineel<typeof import('react')>();
   return { ...react, useState: vi.fn(react.useState) };

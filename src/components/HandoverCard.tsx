@@ -87,7 +87,8 @@ const HandoverCardInhoud = () => {
     return () => clearTimeout(t);
   }, [serverId, serverTekst, isFocused]);
   const bronActueel = !!vertaalBron && vertaalBron.id === serverId && vertaalBron.message === serverTekst;
-  const vertaling = useKeukenVertaling('overdracht', vertaalBron?.id, vertaalBron?.message ?? '', true);
+  const magVertalen = bronActueel && !isFocused && memoText === serverTekst;
+  const vertaling = useKeukenVertaling('overdracht', magVertalen ? serverId : undefined, magVertalen ? serverTekst : '', true);
   const wachtOpVertaling = vertaling.actief && !!serverTekst && (!bronActueel || vertaling.wachtend);
   const traagNl = useVertraagd(vertaling.actief && bronActueel && vertaling.wachtend, 1500);
   const status = overdrachtStatus({
@@ -106,7 +107,7 @@ const HandoverCardInhoud = () => {
     if (!el) return;
     el.style.height = 'auto';
     el.style.height = `${el.scrollHeight}px`;
-  }, [memoText, latestMemo?.message]);
+  }, [memoText, latestMemo?.message, bronBewerken]);
 
   useEffect(() => {
     if (!userLocation) return;
@@ -232,7 +233,7 @@ const HandoverCardInhoud = () => {
         </div>
       </div>
 
-      {vertaling.actief && !bronBewerken && !!serverTekst && memoText === serverTekst ? <div className="flex flex-col gap-2"><div className="flex items-start gap-2">
+      {vertaling.actief && !isFocused && !bronBewerken && !!serverTekst && memoText === serverTekst ? <div className="flex flex-col gap-2"><div className="flex items-start gap-2">
         <p className="flex-1 whitespace-pre-wrap break-words">{vertaling.tekst('message', serverTekst)}</p>
         <KeukenVertalingInfo bron={serverTekst} fields={bronActueel ? vertaling.fields : []} fout={bronActueel && vertaling.fout}/>
         <Button variant="outline" size="touch" onClick={() => {setBronBewerken(true); setTimeout(()=>textareaRef.current?.focus(),0);}}>{vertaling.taal==='es'?'Editar':vertaling.taal==='en'?'Edit':'Bewerken'}</Button>

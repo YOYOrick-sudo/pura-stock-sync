@@ -2936,5 +2936,10 @@
   "Afronden": "Completar",
   "{{v0}} ingrediënt niet gecontroleerd": "{{v0}} ingrediente sin comprobar",
   "{{v0}} ingrediënten niet gecontroleerd": "{{v0}} ingredientes sin comprobar",
-  "{{v0}} (sporen)": "{{v0}} (trazas)"
+  "{{v0}} (sporen)": "{{v0}} (trazas)",
+  "Bereid": "Preparado",
+  "Ontdooid": "Descongelado",
+  "Vrije sticker": "Etiqueta libre",
+  "T.h.t.": "Consumo preferente",
+  "onbekende fout": "error desconocido"
 }

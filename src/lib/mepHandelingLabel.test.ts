@@ -11,10 +11,11 @@ describe('vaste MEP-handelinglabels', () => {
     expect(vasteHandelingLabel('Uithalen', 'nl')).toBe('Uithalen');
     expect(vasteHandelingLabel('Uithalen', 'en')).toBe('Take out');
     expect(vasteHandelingLabel('Uithalen', 'es')).toBe('Sacar');
-    expect(vasteHandelingLabel('Ontdooien', 'en')).toBeNull();
+    expect(vasteHandelingLabel('Ontdooien', 'en')).toBe('Defrost');
   });
   it('andere handelingen houden hun bestaande weergave', () => {
-    expect(vasteHandelingLabel('Snijden', 'en')).toBeNull();
+    expect(vasteHandelingLabel('Snijden', 'es')).toBe('Cortar');
+    expect(vasteHandelingLabel('Aanbraden', 'en')).toBeNull();
     expect(vasteHandelingLabel(null, 'en')).toBeNull();
   });
 });

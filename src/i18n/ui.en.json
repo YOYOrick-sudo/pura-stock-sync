@@ -2936,5 +2936,10 @@
   "Afronden": "Complete",
   "{{v0}} ingrediënt niet gecontroleerd": "{{v0}} ingredient not checked",
   "{{v0}} ingrediënten niet gecontroleerd": "{{v0}} ingredients not checked",
-  "{{v0}} (sporen)": "{{v0}} (traces)"
+  "{{v0}} (sporen)": "{{v0}} (traces)",
+  "Bereid": "Prepared",
+  "Ontdooid": "Defrosted",
+  "Vrije sticker": "Custom label",
+  "T.h.t.": "Best before",
+  "onbekende fout": "unknown error"
 }

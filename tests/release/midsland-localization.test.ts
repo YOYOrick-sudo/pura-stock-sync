@@ -7,8 +7,10 @@ import en from '../../src/i18n/ui.en.json';
 import es from '../../src/i18n/ui.es.json';
 
 describe('supplied Midsland release boundaries', () => {
-  it('contains all supplied 2928 translation keys in both languages', () => {
-    expect(keys).toHaveLength(2928);
+  it('contains all 2943 unique Midsland UI keys in both languages', () => {
+    expect(keys).toHaveLength(2943);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(keys).toEqual(expect.arrayContaining(['Bereid','Ontdooid','T.h.t.','Vrije sticker','onbekende fout']));
     expect(Object.keys(en).sort()).toEqual([...keys].sort());
     expect(Object.keys(es).sort()).toEqual([...keys].sort());
   });

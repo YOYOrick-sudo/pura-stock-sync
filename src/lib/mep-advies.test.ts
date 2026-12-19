@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { kaart, lokaal, perHalfuur, prognose, proefActief, tijdSoort, verschuif } from '../../supabase/functions/_shared/mepAdvies';
+import { kaart, lokaal, vergelijk, startRaming, metDagadvies, perHalfuur, prognose, proefActief, tijdSoort, verschuif } from '../../supabase/functions/_shared/mepAdvies';
 import type { ProefStand, Historie, Verkoop } from '../../supabase/functions/_shared/mepAdvies';
 
 const dag='2026-12-19';
@@ -91,5 +91,52 @@ describe('MEP-proef Foodbar',()=>{
     expect(verwacht(maak(s.verkoop))).toBeGreaterThan(verwacht(maak())!);
     expect(verwacht(maak(),[{...s.verkoop[0],slot:41,dag:dagen[0]}])).toBeGreaterThan(verwacht(maak())!);
     expect(verwacht(maak(s.verkoop),[],'2026-12-20')).toBe(600);
+  });
+});
+describe('Dagelijkse vergelijking Midsland',()=>{
+  it('laat alleen zeven overeenkomende extra kassa-id’s toe, telt een dubbele bon één keer en markeert porties',()=>{
+    const extra={'4636989':'4705081','4705311':'4705084','4864452':'2084809','4636996':'1071041',
+      '4636949':'3278252','4636956':'3278962','5448903':'3278352'};
+    for (const [k,v] of Object.entries(extra)) {
+      const nieuw={...bon,items:[{...item(v,1),product_id:k,naam:kaart[v].naam.toLowerCase()}]};
+      const s=perHalfuur([nieuw,nieuw],dag,dag);
+      expect(s.verkoop).toHaveLength(1);
+      expect(s.verkoop[0].knop).toBe(k);
+      expect(verbruik(s.verkoop)).toEqual(kaart[v].porties);
+      expect(prognose(dag,maak(s.verkoop),[],dagen,[]).regels.every(r=>r.schatting)).toBe(true);
+      expect(perHalfuur([{...nieuw,items:[item(k,1)]}],dag,dag).verkoop).toHaveLength(0);
+    }
+    const hist=historie.map(r=>({...r,lightspeed_product_id:'4636989'}));
+    expect(prognose(dag,maak([],0),hist,dagen,[]).regels[0]).toMatchObject({verwacht:600,schatting:true});
+    const regels=prognose(dag,maak([],0),[...hist,...historie],dagen,[]).regels;
+    expect(regels[0].verwacht).toBe(1200);
+  });
+  it('bevriest twee ramingen, houdt nulverkoop zichtbaar en leert alleen van afgeronde open dagen',()=>{
+    const hist=historie.map((r,i)=>({...r,aantal:i<4?2:6}));
+    const geen=vergelijk([],[],[],dag);
+    const r=startRaming(maak(),hist,dagen,geen);
+    expect(r.acht.bloemkool).toBeGreaterThan(r.vier.bloemkool);
+    expect(r.advies.bloemkool).toBe(r.acht.bloemkool);
+    expect(metDagadvies({datum:dag,regels:[]},r).regels[0]).toMatchObject({verwacht:0,dagadvies:r.advies.bloemkool});
+    const open=Array.from({length:6},(_,i)=>verschuif(dag,i));
+    const ankers=open.map(d=>({...maak(),dag:d,anker:true,dagstaat:r,reacties:{
+      [d+'/tahini']:{keuze:'weinig' as const,tijd:d+'T20:30:00Z'},
+      [d+'/bloemkool']:{keuze:'veel' as const,tijd:d+'T20:30:00Z'},
+    }}));
+    const echt=open.map(datum=>({...hist[0],datum}));
+    const les=vergelijk([...ankers,...ankers],echt,open.slice(0,5),open[5]);
+    expect(les.dagen).toBe(5);
+    expect(les.fout.bloemkool.vier).toBeLessThan(les.fout.bloemkool.acht);
+    expect(les.stemmen['4705081/tahini']).toEqual({aantal:5,saldo:5});
+    expect(les.stemmen['4705081/bloemkool']).toBeUndefined();
+    const twee=vergelijk(ankers,echt,open,open[2]);
+    expect(startRaming(maak(),hist,dagen,twee)).toEqual(r);
+    const geleerd=startRaming(maak(),hist,dagen,les);
+    expect(geleerd.advies.bloemkool).toBeLessThan(r.acht.bloemkool);
+    expect(geleerd.advies.bloemkool).toBeGreaterThan(r.vier.bloemkool);
+    expect(geleerd.advies.tahini).toBeCloseTo(geleerd.advies.bloemkool*.35*1.1,-1);
+    expect(geleerd.acht).toEqual(r.acht);
+    expect(geleerd.vier).toEqual(r.vier);
+    expect(kaart['4705081'].porties.tahini).toBe(70);
   });
 });
