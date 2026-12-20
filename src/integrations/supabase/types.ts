@@ -4430,6 +4430,25 @@ export type Database = {
           },
         ]
       }
+      keuken_tussenweg_cache: {
+        Row: {
+          bijgewerkt_op: string
+          sleutel: string
+          waarde: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          bijgewerkt_op?: string
+          sleutel: string
+          waarde: NonNullable<Json>
+        }
+        Update: {
+          bijgewerkt_op?: string
+          sleutel?: string
+          waarde?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       kitchen_tasks: {
         Row: {
           assigned_to: string | null

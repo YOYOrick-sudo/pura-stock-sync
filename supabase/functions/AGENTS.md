@@ -1,1 +1,2 @@
 generate-waste-tasks keeps closures and task content in planning.ts and creation/linking in verwerk.ts behind an injectable store, reporting every error with status 500, because scheduling rules must be simulated without touching live tasks.
+keuken-tussenweg-doorsturen reads Lightspeed with GET only and sends kitchen lines solely to targets in DOEL_TOEGESTAAN (the fixed TAZZA_KEUKEN_VESTIGING env value), logging counts and status only, because phase 1 must never reach a live Tazza location or create anything in Lightspeed without the owner's yes.
