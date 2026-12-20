@@ -12,11 +12,13 @@ import { MobielOnderbalk } from '@/components/MobielOnderbalk';
 interface SidebarLayoutProps {
   children: React.ReactNode;
   hideHeader?: boolean;
+  stickyInhoud?: boolean;
 }
 
 export function SidebarLayout({
   children,
-  hideHeader = false
+  hideHeader = false,
+  stickyInhoud = false,
 }: SidebarLayoutProps) {
   const location = useLocation();
   const { userLocation, displayLocation, availableLocations, setActiveLocation } = useUserLocation();
@@ -95,7 +97,7 @@ export function SidebarLayout({
       )}
 
       
-      <div className="flex flex-col flex-1 min-w-0 overflow-x-hidden">
+      <div className={`flex flex-col flex-1 min-w-0 ${stickyInhoud ? 'overflow-x-clip' : 'overflow-x-hidden'}`}>
         {!hideHeader && (
           <PolarHeader
             title={tx(getPageTitle(location.pathname))}

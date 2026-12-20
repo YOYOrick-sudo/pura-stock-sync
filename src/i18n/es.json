@@ -135,6 +135,18 @@
     "minder": "Menos etiquetas",
     "meer": "Más etiquetas"
   },
+  "receptOpslag": {
+    "automatisch": "Los cambios se guardan automáticamente",
+    "naam": "Escribe el nombre de la receta",
+    "ingredient": "Selecciona un ingrediente o elimina la fila incompleta",
+    "porties": "Indica al menos una ración entera",
+    "minuten": "Indica los minutos enteros a partir de 0",
+    "dagen": "Indica una duración de 1 a 30 días",
+    "offline": "Sin conexión. Volveremos a intentarlo cuando se restablezca.",
+    "conflict": "No se ha guardado. La receta ha cambiado en otro dispositivo. Tus cambios siguen en pantalla.",
+    "herladen": "Recargar receta",
+    "verwerpen": "¿Abrir la última versión? Se perderán tus cambios sin guardar."
+  },
   "recepten": {
     "soortRecept": "Recetas",
     "soortBasis": "Bases",

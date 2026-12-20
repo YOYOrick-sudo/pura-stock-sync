@@ -1,5 +1,12 @@
 import { tx, useTaalVersie } from '@/i18n/tx';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useAuthStatus } from '@/contexts/AuthContext';
+import { useUserLocation } from '@/contexts/UserLocationContext';
+import { useTakenApparaat } from '@/hooks/useTakenApparaat';
+import { isMidslandKeuken } from '@/lib/keukenFases';
+import { useReceptOpslag } from '@/hooks/useReceptOpslag';
+import { legeRegel, type ReceptBron } from '@/lib/receptWijziging';
 import { useNavigate, useParams } from 'react-router-dom';
 import { SidebarLayout } from '@/components/SidebarLayout';
 import { Card } from '@/components/ui/card';
@@ -46,25 +53,50 @@ const NO_UNIT = '__none__';
 
 export default function RecipeForm() {
   useTaalVersie();
-  const isMobile = useIsMobile();
   const { id } = useParams();
-  const navigate = useNavigate();
-  const isEdit = Boolean(id);
+  const { session } = useAuthStatus();
+  const { userLocation, loading } = useUserLocation();
+  const modus = useTakenApparaat();
+  const { data: bron, isLoading, isError, refetch } = useRecipe(id);
+  const automatisch = !!id && isMidslandKeuken(userLocation, modus);
 
-  const { data: existing, isLoading } = useRecipe(id);
+  if (id && (loading || isLoading || !bron?.recipe || bron.recipe.id !== id)) {
+    return (
+      <SidebarLayout>
+        {loading || isLoading ? tx('Laden…') : (
+          <div className="space-y-3">
+            <p>{isError ? tx('Geen verbinding') : tx('Recept niet gevonden.')}</p>
+            <Button onClick={() => void refetch()}>{tx('Opnieuw proberen')}</Button>
+          </div>
+        )}
+      </SidebarLayout>
+    );
+  }
+  return <ReceptEditor key={[id, session?.user.id, userLocation, modus].join(':')}
+    bron={bron} gebruiker={automatisch ? session?.user.id : undefined} />;
+}
+
+function ReceptEditor({ bron, gebruiker }: { bron?: ReceptBron; gebruiker?: string }) {
+  useTaalVersie();
+  const { t } = useTranslation();
+  const isMobile = useIsMobile();
+  const navigate = useNavigate();
+  const id = bron?.recipe.id;
+  const isEdit = Boolean(id);
   const createMut = useCreateRecipe();
   const updateMut = useUpdateRecipe();
-
-  const [name, setName] = useState('');
-  const [category, setCategory] = useState('');
-  const [type, setType] = useState<RecipeType>('gerecht');
-  const [porties, setPorties] = useState<string>('');
-  const [arbeidMinuten, setArbeidMinuten] = useState<string>('');
-  const [thtDagen, setThtDagen] = useState<string>('3');
-  const [bereiding, setBereiding] = useState('');
-  const [ingredients, setIngredients] = useState<Ingredient[]>([
-    { naam: '', hoeveelheid: '', eenheid: null, sort_order: 0, ingredient_id: null },
-  ]);
+  const opslag = useReceptOpslag(bron, gebruiker);
+  const { invoer, setInvoer, status: opslagStatus, fout } = opslag;
+  const { name, category, type, porties, arbeidMinuten, thtDagen, bereiding, ingredients } = invoer;
+  const setIngredients = (wijzig: (rijen: Ingredient[]) => Ingredient[]) =>
+    setInvoer(prev => ({ ...prev, ingredients: wijzig(prev.ingredients) }));
+  const setCategory = (category: string) => setInvoer(prev => ({ ...prev, category }));
+  const actief = useRef(true);
+  useEffect(() => {
+    actief.current = true;
+    return () => { actief.current = false; };
+  }, []);
+  const [afronden, setAfronden] = useState(false);
   const [categoryTouched, setCategoryTouched] = useState(false);
   const [editAllergenenId, setEditAllergenenId] = useState<string | null>(null);
 
@@ -151,48 +183,33 @@ export default function RecipeForm() {
 
 
 
-  useEffect(() => {
-    if (isEdit && existing?.recipe) {
-      const r = existing.recipe;
-      setName(r.name ?? '');
-      setCategory(r.category ?? '');
-      setType((r.type as RecipeType) ?? 'gerecht');
-      setPorties(r.porties != null ? String(r.porties) : '');
-      setArbeidMinuten(r.arbeid_minuten != null ? String(r.arbeid_minuten) : '');
-      setThtDagen((r as any).tht_dagen != null ? String((r as any).tht_dagen) : '3');
-      setBereiding(r.bereiding ?? '');
-      setIngredients(
-        existing.ingredients.length > 0
-          ? existing.ingredients.map((i, idx) => ({ ...i, sort_order: idx }))
-          : [{ naam: '', hoeveelheid: '', eenheid: null, sort_order: 0, ingredient_id: null }],
-      );
-    }
-  }, [isEdit, existing]);
+  const addRow = () => {
+    const rij = legeRegel((ingredients[ingredients.length - 1]?.sort_order ?? -1) + 1);
+    setIngredients(prev => [...prev, rij]);
+  };
 
-  const addRow = () =>
-    setIngredients((prev) => [
-      ...prev,
-      { naam: '', hoeveelheid: '', eenheid: null, sort_order: prev.length, ingredient_id: null },
-    ]);
-
-  const removeRow = (idx: number) =>
-    setIngredients((prev) => prev.filter((_, i) => i !== idx).map((r, i) => ({ ...r, sort_order: i })));
+  const removeRow = (idx: number) => setIngredients(prev => prev.filter((_, i) => i !== idx));
 
   const move = (idx: number, dir: -1 | 1) => {
-    setIngredients((prev) => {
-      const next = [...prev];
+    setIngredients(prev => {
       const j = idx + dir;
-      if (j < 0 || j >= next.length) return prev;
-      [next[idx], next[j]] = [next[j], next[idx]];
-      return next.map((r, i) => ({ ...r, sort_order: i }));
+      if (j < 0 || j >= prev.length) return prev;
+      const next = [...prev];
+      next[idx] = { ...prev[j], sort_order: prev[idx].sort_order };
+      next[j] = { ...prev[idx], sort_order: prev[j].sort_order };
+      return next;
     });
   };
 
   const updateRow = (idx: number, field: 'naam' | 'hoeveelheid' | 'eenheid', value: string | null) =>
     setIngredients((prev) => prev.map((r, i) => (i === idx ? { ...r, [field]: value } : r)));
 
-  const setNaamAndMaster = (idx: number, naam: string, ingredient_id: string | null) =>
-    setIngredients((prev) => prev.map((r, i) => (i === idx ? { ...r, naam, ingredient_id } : r)));
+  const setNaamAndMaster = (regel: Ingredient, naam: string, ingredient_id: string | null) => {
+    setIngredients(prev => prev.map(r => r.id === regel.id ? { ...r, naam, ingredient_id } : r));
+    if (gebruiker && ingredient_id && ingredient_id !== regel.ingredient_id) {
+      void suggestVoor([{ id: ingredient_id, naam }]);
+    }
+  };
 
   const onSave = async () => {
     if (!name.trim()) {
@@ -246,17 +263,34 @@ export default function RecipeForm() {
     }
   };
 
-  const busy = createMut.isPending || updateMut.isPending || (isEdit && isLoading);
+  const busy = createMut.isPending || updateMut.isPending;
+  const klaar = async () => {
+    if (afronden) return;
+    setAfronden(true);
+    const gelukt = await opslag.opslaan();
+    if (!actief.current) return;
+    if (gelukt) navigate(`/kitchen/recipes/${id}`, { replace: true });
+    else setAfronden(false);
+  };
+  const conflict = opslagStatus === 'conflict';
+  const probleem = conflict || opslagStatus === 'fout' || opslagStatus === 'offline' || fout;
+  const melding = conflict ? t('receptOpslag.conflict')
+    : fout ? t(`receptOpslag.${fout}`)
+    : opslagStatus === 'bewaard' ? tx('Opgeslagen')
+    : opslagStatus === 'automatisch' ? t('receptOpslag.automatisch')
+    : opslagStatus === 'offline' ? t('receptOpslag.offline')
+    : opslagStatus === 'fout' ? tx('Niet opgeslagen — probeer opnieuw')
+    : tx('Opslaan…');
 
   return (
-    <SidebarLayout>
+    <SidebarLayout stickyInhoud={!!gebruiker}>
       <div className={isMobile ? 'min-w-0 max-w-full space-y-4 [&>div]:!p-4 [&_input]:min-w-0 [&_input]:text-base [&_textarea]:text-base [&_button]:min-h-11 [&_button]:min-w-11 [&_button]:shrink-0' : 'space-y-4 max-w-4xl'}>
         <Card className="p-5 sm:p-6 bg-card shadow-sm space-y-5">
           <div>
             <Label className="text-sm font-medium">{tx('Naam *')}</Label>
             <Input
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => setInvoer({ ...invoer, name: e.target.value })}
               placeholder={tx('Bijv. Bananenbrood')}
               className="mt-2 h-11"
             />
@@ -282,7 +316,7 @@ export default function RecipeForm() {
                 inputMode="numeric"
                 min={1}
                 value={porties}
-                onChange={(e) => setPorties(e.target.value)}
+                onChange={(e) => setInvoer({ ...invoer, porties: e.target.value })}
                 placeholder={tx('Bijv. 4')}
                 className="mt-2 h-11"
               />
@@ -294,7 +328,7 @@ export default function RecipeForm() {
                 inputMode="numeric"
                 min={0}
                 value={arbeidMinuten}
-                onChange={(e) => setArbeidMinuten(e.target.value)}
+                onChange={(e) => setInvoer({ ...invoer, arbeidMinuten: e.target.value })}
                 placeholder={tx('Bijv. 30')}
                 className="mt-2 h-11"
               />
@@ -307,7 +341,7 @@ export default function RecipeForm() {
                 min={1}
                 max={30}
                 value={thtDagen}
-                onChange={(e) => setThtDagen(e.target.value)}
+                onChange={(e) => setInvoer({ ...invoer, thtDagen: e.target.value })}
                 placeholder="3"
                 className="mt-2 h-11"
               />
@@ -322,7 +356,7 @@ export default function RecipeForm() {
                 <button
                   key={t}
                   type="button"
-                  onClick={() => setType(t)}
+                  onClick={() => setInvoer({ ...invoer, type: t })}
                   className={`px-5 py-2.5 rounded-polar-md text-sm font-medium min-h-[44px] transition-colors ${
                     type === t ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground'
                   }`}
@@ -355,15 +389,15 @@ export default function RecipeForm() {
                 : null;
               return (
               <div
-                key={idx}
+                key={row.id ?? idx}
                 className={isMobile ? 'grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px] items-center gap-2 rounded-polar-md border border-border/60 bg-background/40 p-2' : 'flex flex-wrap items-center gap-2 rounded-polar-md border border-border/60 bg-background/40 p-2'}
               >
                 <div className={isMobile ? 'col-span-3 min-w-0 space-y-1.5 [&_span]:max-w-full [&_span]:break-words' : 'flex-1 min-w-[160px] space-y-1.5'}>
                   <IngredientCombobox
                     value={row.naam}
                     ingredientId={row.ingredient_id ?? null}
-                    onChange={(naam, id) => setNaamAndMaster(idx, naam, id)}
-                    onCreated={(newId, naam) => suggestVoor([{ id: newId, naam }])}
+                    onChange={(naam, id) => setNaamAndMaster(row, naam, id)}
+                    onCreated={gebruiker ? undefined : (newId, naam) => suggestVoor([{ id: newId, naam }])}
                     placeholder={tx('Ingrediënt')}
                   />
                   {status && (
@@ -520,28 +554,50 @@ export default function RecipeForm() {
           </Label>
           <Textarea
             value={bereiding}
-            onChange={(e) => setBereiding(e.target.value)}
+            onChange={(e) => setInvoer({ ...invoer, bereiding: e.target.value })}
             placeholder={tx('Beschrijf de bereidingsstappen…\n\nBijv.\n1. Verwarm oven op 180°C\n2. Meng droge ingrediënten\n3. …')}
             rows={12}
             className="text-[15px] leading-relaxed"
           />
         </Card>
 
-        <div className={isMobile ? 'sticky bottom-[calc(1rem+var(--onderbalk))] z-10 flex min-w-0 justify-end gap-2 rounded-polar-lg border border-border bg-background [&>button]:min-w-0 [&>button]:flex-1' : 'flex flex-col sm:flex-row justify-end gap-3 sticky bottom-[calc(1rem+var(--onderbalk))]'}>
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={() => navigate(isEdit && id ? `/kitchen/recipes/${id}` : '/kitchen/recipes')}
-            disabled={busy}
-            className="min-h-[44px]"
-          >
-            {tx('Annuleren')}
-          </Button>
-          <Button size="lg" onClick={onSave} disabled={busy} className="min-h-[44px]">
-            <Save className="h-4 w-4 mr-2" />
-            {busy ? tx('Opslaan…') : tx('Opslaan')}
-          </Button>
-        </div>
+        {gebruiker ? (
+          <section className="sticky bottom-[calc(0.75rem+var(--onderbalk)+var(--safe-bottom))] z-10 flex min-w-0 items-center justify-between gap-3 rounded-polar-lg border border-border bg-card px-3 py-2 shadow-sm">
+            <span role="status" aria-live="polite" className={cn('flex min-w-0 items-center gap-2 text-sm', probleem ? 'text-destructive' : 'text-muted-foreground')}>
+              {probleem ? <AlertTriangle className="h-4 w-4 shrink-0" /> :
+                opslagStatus === 'bezig' ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> :
+                <Check className={cn('h-4 w-4 shrink-0 text-primary', opslagStatus !== 'bewaard' && 'invisible')} />}
+              {melding}
+            </span>
+            {conflict ? (
+              <Button variant="outline" size="touch" onClick={() => {
+                if (!window.confirm(t('receptOpslag.verwerpen'))) return;
+                opslag.verwerp();
+                navigate(`/kitchen/recipes/${id}`, { replace: true });
+              }}>{t('receptOpslag.herladen')}</Button>
+            ) : opslagStatus === 'fout' || opslagStatus === 'offline' ? (
+              <Button size="touch" variant="outline" onClick={() => void opslag.opslaan()}>{tx('Opnieuw proberen')}</Button>
+            ) : (
+              <Button size="touch" disabled={afronden || !!fout} onClick={klaar}>{tx('Klaar')}</Button>
+            )}
+          </section>
+        ) : (
+          <div className={isMobile ? 'sticky bottom-[calc(1rem+var(--onderbalk))] z-10 flex min-w-0 justify-end gap-2 rounded-polar-lg border border-border bg-background [&>button]:min-w-0 [&>button]:flex-1' : 'flex flex-col sm:flex-row justify-end gap-3 sticky bottom-[calc(1rem+var(--onderbalk))]'}>
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={() => navigate(isEdit && id ? `/kitchen/recipes/${id}` : '/kitchen/recipes')}
+              disabled={busy}
+              className="min-h-[44px]"
+            >
+              {tx('Annuleren')}
+            </Button>
+            <Button size="lg" onClick={onSave} disabled={busy} className="min-h-[44px]">
+              <Save className="h-4 w-4 mr-2" />
+              {busy ? tx('Opslaan…') : tx('Opslaan')}
+            </Button>
+          </div>
+        )}
       </div>
 
       <AllergenenEditDialog

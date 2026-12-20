@@ -135,6 +135,18 @@
     "minder": "Fewer labels",
     "meer": "More labels"
   },
+  "receptOpslag": {
+    "automatisch": "Changes save automatically",
+    "naam": "Enter a recipe name",
+    "ingredient": "Choose an ingredient or remove the incomplete row",
+    "porties": "Enter at least 1 whole serving",
+    "minuten": "Enter whole minutes starting at 0",
+    "dagen": "Enter a shelf life of 1 to 30 days",
+    "offline": "Offline. We’ll retry when you reconnect.",
+    "conflict": "Not saved. This recipe changed elsewhere. Your edits are still on screen.",
+    "herladen": "Reload recipe",
+    "verwerpen": "Open the latest version? Your unsaved changes will be lost."
+  },
   "recepten": {
     "soortRecept": "Recipes",
     "soortBasis": "Basics",

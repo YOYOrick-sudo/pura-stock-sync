@@ -135,6 +135,18 @@
     "minder": "Minder stickers",
     "meer": "Meer stickers"
   },
+  "receptOpslag": {
+    "automatisch": "Wijzigingen worden automatisch opgeslagen",
+    "naam": "Vul een receptnaam in",
+    "ingredient": "Kies een ingrediënt of verwijder de onvolledige rij",
+    "porties": "Vul een heel aantal porties in vanaf 1",
+    "minuten": "Vul hele minuten in vanaf 0",
+    "dagen": "Vul een houdbaarheid van 1 tot 30 dagen in",
+    "offline": "Offline. We proberen het opnieuw zodra er verbinding is.",
+    "conflict": "Niet opgeslagen. Dit recept is elders gewijzigd. Je invoer staat nog in beeld.",
+    "herladen": "Herlaad recept",
+    "verwerpen": "De nieuwste versie openen? Je verliest de wijzigingen die nog niet zijn opgeslagen."
+  },
   "recepten": {
     "soortRecept": "Recepten",
     "soortBasis": "Basis",
