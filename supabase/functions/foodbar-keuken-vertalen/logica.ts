@@ -42,7 +42,7 @@ export function splitsRegels(veld:TekstVeld):TekstVeld[] {
  if(regels.filter(r=>r.trim()).length<2) return [veld];
  return regels.flatMap((r,i)=>r.trim()?[{key:`${veld.key}#${i}`,text:r}]:[]);
 }
-// Bij de overgang van Engels v5 naar v6 veranderde de lezing van verlichting.
+// Bij nieuwe versies van de Engelse overdracht kan een oudere regel bruikbaar blijven.
 // Alleen de eerdere, zelfstandig goedgekeurde vertaling van een ongewijzigde andere
 // regel is herbruikbaar. Een afgekeurde kandidaat mag nooit zelf worden vrijgegeven.
 export function behoudDienstregels(bron:TekstVeld[],nieuw:VertaalVeld[],oud:VertaalVeld[]):VertaalVeld[] {

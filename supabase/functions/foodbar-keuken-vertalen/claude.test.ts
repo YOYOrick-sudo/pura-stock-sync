@@ -154,8 +154,12 @@ describe('rechtstreekse keukenvertaling met Claude', () => {
       { type: 'response.output_text.delta', delta: JSON.stringify({ fields: [{ ...vertaling(bron[0].text), key: bron[0].key }] }) },
       { type: 'response.completed' },
     ]);
+    gateway.mockResolvedValueOnce([
+      { type: 'response.output_text.delta', delta: JSON.stringify({ fields: [{ key: bron[0].key, safe: true, reasons: [] }] }) },
+      { type: 'response.completed' },
+    ]);
     expect((await vertaalMetModel(bron, 'nl', [], true))[0].veilig).toBe(true);
-    expect(gateway).toHaveBeenCalledTimes(1);
+    expect(gateway).toHaveBeenCalledTimes(2);
     expect(send).not.toHaveBeenCalled();
   });
 
@@ -228,4 +232,28 @@ it('weigert meerdere antwoorden met dezelfde sleutel', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(antwoord([dubbel, dubbel])));
   await expect(vertaalMetModel([...bron, { key: 'message', text: 'Koel bewaren.' }], 'en', [], true, apiKey))
     .rejects.toThrow('field_keys');
+});
+
+it.each([
+  ['en', 'Check ⟪P0⟫ kg of stock if needed, no bok choy or Chinese cabbage'],
+  ['es', 'Si hace falta, comprueba ⟪P0⟫ kg de existencias, sin pak choi ni col china'],
+] as const)('herstelt nummer, hoeveelheid en spaties vóór de onafhankelijke controle (%s)', async (taal,text) => {
+  const source=' 3.  Check evt 2.5 kg voorraad, geen paksoi en Chinese kool ';
+  const send=vi.fn().mockResolvedValueOnce(antwoord([vertaling(text)]))
+    .mockResolvedValueOnce(antwoord([{key:'v0',safe:true,reasons:[]}]));
+  vi.stubGlobal('fetch',send);
+  const [regel]=await vertaalMetModel([{key:'message#2', text:source}],taal,[],true,apiKey);
+  const [vraag,audit]=send.mock.calls.map(([,init])=>JSON.parse(JSON.parse(init.body).messages[0].content)[0]);
+  expect(vraag.text).toBe('Check eventueel ⟪P0⟫ kg voorraad, geen paksoi en Chinese kool');
+  expect(regel.veilig).toBe(true);
+  expect(regel.text).toBe(' 3.  '+text.replace('⟪P0⟫','2.5')+' ');
+  expect(audit).toMatchObject({source,translation:regel.text});
+});
+
+it('een onvertaalde instructie wordt ook via de gateway inhoudelijk gecontroleerd',async()=>{
+  for (const fields of [[{ ...vertaling(bron[0].text),key:bron[0].key }],[{ key:bron[0].key, safe:false, reasons:['wrong language'] }]]) {
+    gateway.mockResolvedValueOnce([{type:'response.output_text.delta',delta:JSON.stringify({fields})},{type:'response.completed'}]);
+  }
+  expect((await vertaalMetModel(bron,'es',[],true))[0].veilig).toBe(false);
+  expect(gateway).toHaveBeenCalledTimes(2);
 });

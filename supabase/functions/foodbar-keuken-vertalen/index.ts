@@ -9,7 +9,7 @@ import { behoudDienstregels, vertalingSleutelInvoer, veiligTijdelijkHerstel, vas
 import titels from './titels.json' with { type: 'json' };
 const TITELS=titels as Record<string,string[]>;
 type Taal='nl'|'en'|'es';
-const OVERDRACHT_CACHE='|overdracht-v5';
+const OVERDRACHT_CACHE='|overdracht-v7';
 const claudeKey = Deno.env.get('FOODBAR_ANTHROPIC_API_KEY')?.trim() || undefined;
 const Basis={ taal:z.enum(['nl','en','es']), locatie:z.literal('Midsland'), afdeling:z.literal('keuken') };
 const Body=z.union([
@@ -179,20 +179,20 @@ Deno.serve(async req=>{
     }
     if(velden.length===0) return json({fields:vast,cache:true});
     // Recepttekst en overdracht gaan per regel naar het model: één onzekere regel houdt alleen zichzelf op de bron.
-    const modelVelden=velden.flatMap(v=>/^(message$|recipe\.(bereiding|description|allergenen_notitie)|step\.|method\.)/.test(v.key)?splitsRegels(v):[v]);
+    const modelVelden=velden.flatMap(v=>/^(message$|notitie$|notes$|recipe\.(bereiding|description|allergenen_notitie)|step\.|method\.)/.test(v.key)?splitsRegels(v):[v]);
     const uit=(fields:VertaalVeld[])=>[...vast,...voegRegelsSamen(velden,fields)];
     if(modelVelden.length>150||modelVelden.some(v=>v.text.length>12000)||tekens(modelVelden)>24000) return json({error:'source_too_large',fields:vast},413);
     const lokaal=bronInDoeltaal(modelVelden,taal,kind==='overdracht');
     if(lokaal) return json({fields:uit(lokaal),cache:true,model:false});
     // Overdracht heeft een eigen cacheversie, zodat een herziene controle alleen de overdracht opnieuw beoordeelt.
-    const versie = taal==='en' ? '|overdracht-v6' : OVERDRACHT_CACHE;
+    const versie = kind==='overdracht' ? OVERDRACHT_CACHE : '';
     const afdelingCache = parsed.data.afdeling==='bediening' ? '|bediening' : '';
     const invoer=vertalingSleutelInvoer(modelVelden,taal);
-    const {basis,sleutel}=await sleutels(invoer+(kind==='overdracht'?versie+afdelingCache:''));
+    const {basis,sleutel}=await sleutels(invoer+versie+afdelingCache);
     // Zelfde provider, volledige bron, taal en afdeling. Geen extra modelaanroep.
     const toon=async (fields:VertaalVeld[])=>{
       if(kind!=='overdracht'||taal!=='en'||!claudeKey||!fields.some(v=>!v.veilig)) return uit(fields);
-      const vorige=await sleutels(invoer+OVERDRACHT_CACHE+afdelingCache);
+      const vorige=await sleutels(invoer+'|overdracht-v6'+afdelingCache);
       const {data}=await admin.from('foodbar_keuken_vertaling_cache').select('resultaat')
         .eq('sleutel',vorige.sleutel).eq('status','klaar').maybeSingle();
       return uit(data?.resultaat ? behoudDienstregels(modelVelden,fields,data.resultaat) : fields);

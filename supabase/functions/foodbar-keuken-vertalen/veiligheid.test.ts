@@ -39,11 +39,27 @@ describe('overdracht: per regel, ontkennende voornaamwoorden en taalherkenning',
  it('Nederlandse overdracht blijft bij Nederlands scherm de bron, zonder model',()=>expect(bronInDoeltaal([{key:'message#0',text:'Hallo, bel me morgen graag even'}],'nl',true)?.[0].text).toBe('Hallo, bel me morgen graag even'));
  it('Spaanse overdracht blijft bij Spaans scherm de bron en gaat bij Engels naar vertaling',()=>{const v=[{key:'message#0',text:'Hola, llámame mañana por favor'}];expect(bronInDoeltaal(v,'es',true)?.[0].veilig).toBe(true);expect(bronInDoeltaal(v,'en',true)).toBe(null);});
  it.each(['Limpiar cocina','Wash dishes','Clean tables','Boil water'])('onbekende buitenlandse overdracht "%s" gaat bij Nederlands scherm naar de vertaalroute',t=>expect(bronInDoeltaal([{key:'message',text:t}],'nl',true)).toBe(null));
- it('overdracht zonder herkenbare taal gaat in elke schermtaal naar de vertaalroute',()=>{for(const taal of ['nl','en','es'] as const) expect(bronInDoeltaal([{key:'message',text:'Koelkast schoonmaken'}],taal,true)).toBe(null);});
+ it('overdracht zonder herkenbare taal gaat in elke schermtaal naar de vertaalroute',()=>{for(const taal of ['nl','en','es'] as const) expect(bronInDoeltaal([{key:'message',text:'Terras vegen'}],taal,true)).toBe(null);});
  it('één onbekende regel tussen Nederlandse regels stuurt de overdracht naar de vertaalroute',()=>expect(bronInDoeltaal([{key:'message#0',text:'Bel me morgen graag even'},{key:'message#1',text:'Limpiar cocina'}],'nl',true)).toBe(null));
  it('gemengde regel (Nederlands en Engels) gaat naar de vertaalroute',()=>expect(bronInDoeltaal([{key:'message',text:'Het terras is klaar, please check the fridge'}],'nl',true)).toBe(null));
  it('alle regels ondubbelzinnig Nederlands: lokaal, tekst ongewijzigd; cijferregels tellen niet mee',()=>{const v=[{key:'message#0',text:'Bel me morgen graag even'},{key:'message#1',text:'12:30'},{key:'message#2',text:'Géén pinda toevoegen voor tafel 4'}];expect(bronInDoeltaal(v,'nl',true)?.map(x=>x.text)).toEqual(v.map(x=>x.text));});
  it('ongesplitst veld met regeleinden wordt per regel beoordeeld',()=>{expect(bronInDoeltaal([{key:'message',text:'Bel me morgen graag even\nWash dishes'}],'nl',true)).toBe(null);expect(bronInDoeltaal([{key:'message',text:'Please call me tomorrow\n\nAdd the milk'}],'en',true)?.[0].veilig).toBe(true);});
- it('buiten de overdracht blijft de bestaande regel gelden',()=>expect(bronInDoeltaal([{key:'notitie',text:'Limpiar cocina'}],'nl')).not.toBe(null));
- it('ruimere herkenning geldt niet buiten de overdracht',()=>expect(bronInDoeltaal([{key:'notitie',text:'Hello, please call me tomorrow'}],'nl')).not.toBe(null));
+ it('Spaanse MEP-notitie gaat op een NL-scherm ook naar de vertaler',()=>expect(bronInDoeltaal([{key:'notitie',text:'Limpiar cocina'}],'nl')).toBe(null));
+ it('Engelse notitie bij een Nederlandse taak gaat naar de vertaler',()=>expect(bronInDoeltaal([{key:'titel',text:'Melk'},{key:'notes',text:'Hello, please call me tomorrow'}],'nl')).toBe(null));
+});
+
+describe('keukentaal en losse uitsluitingen', () => {
+  it.each(['Check de voorraad', 'Check evt de koeling', 'Check morgen de MEP'])('leenwoord wordt geen Engelse regel: %s', text => {
+    expect(bronInDoeltaal([{key:'message', text}], 'en', true)).toBeNull();
+  });
+  it('één Engels ingrediënt verbergt geen Nederlandse bereiding', () => {
+    expect(bronInDoeltaal([{key:'ingredient.1',text:'Milk'}, {key:'recipe.bereiding',text:'Doe in een bak'}],'en')).toBeNull();
+  });
+  const bron = '3. Controleer de voorraad, geen paksoi en Chinese kool ';
+  it.each(['3. Check stock, no bok choy or Chinese cabbage ', '3. Comprueba las existencias, sin pak choi ni col china '])('beide uitsluitingen blijven staan: %s', doel => {
+    expect(herstelTekst(doel,bron,[])).toBe(doel);
+  });
+  it.each(['3. Check stock, no bok choy', '3. Check stock, bok choy and Chinese cabbage', '3. Comprueba las existencias, sin col china', '3. Check stock, do not add bok choy or Chinese cabbage'])('weigert weglating, omkering of nieuwe handeling: %s', doel=>{
+    expect(herstelTekst(doel,bron,[])).toBeNull();
+  });
 });
