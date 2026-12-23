@@ -37,8 +37,8 @@ function notitie(tekst:string) {
 
 // Alleen gangbare afkortingen en herkenbare typefouten. Toets achteraf de ongewijzigde bron.
 function leesNotitie(zinsdeel:string) {
-  zinsdeel = zinsdeel.replace(/\bevt\b\.?\s+(?=[a-z])/gi, 'eventueel ')
-    .replace(/\bivm\b\.?\s+(?=[a-z])/gi, 'in verband met ');
+  zinsdeel = zinsdeel.replace(/\bevt\b\.?[ \t]+(?=[a-z0-9⟪])/gi, 'eventueel ')
+    .replace(/\bivm\b\.?[ \t]+(?=[a-z0-9⟪])/gi, 'in verband met ');
   if (!/\b(?:planten?|kamerplanten?|potgrond|plantenbak)\b/i.test(zinsdeel) || !/\bwater\b/i.test(zinsdeel)) return zinsdeel;
   return zinsdeel.replace(/\bchecknop(?=\s+water\b)/gi,'check op').replace(/\bmostera\b/gi,'Monstera');
 }
