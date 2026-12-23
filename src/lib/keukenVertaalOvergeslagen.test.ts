@@ -16,7 +16,7 @@ async function snelWisselen(kind: string) {
     staleTime: (q: { state: { data?: KeukenVertaalAntwoord } }) => vertaalStaleTime(q.state.data),
     queryFn: async (): Promise<KeukenVertaalAntwoord> => {
       if (taal === 'es' && verstuurd.length === 0 && schermTaal === 'es') await new Promise<void>(r => { laatEsLos = r; });
-      if (schermTaal !== taal) return overgeslagenAntwoord(kind);
+      if (schermTaal !== taal) return overgeslagenAntwoord();
       verstuurd.push(taal);
       return { fields: [{ key: 'message', bron: 'bron', text: `tekst-${taal}`, veilig: true, onzeker: [] }], pending: false };
     },
@@ -43,16 +43,17 @@ describe('overgeslagen vertaalaanvraag', () => {
     expect(r.eind?.overgeslagen).toBeUndefined();
   });
 
-  it('overige soorten: gedrag ongewijzigd (leeg antwoord blijft 30 minuten geldig)', async () => {
-    const r = await snelWisselen('taak');
-    expect(r.verstuurd).toEqual(['en']);
-    expect(r.eind).toEqual({ fields: [], pending: false });
+  it.each(['taak','planning','recept','receptoptie','handeling','interne-regel','interne-aanvraag','interne-artikel'])('%s: een overgeslagen aanvraag blokkeert terugschakelen niet', async kind => {
+    const r = await snelWisselen(kind);
+    expect(r.naWissel).toEqual(['en']);
+    expect(r.verstuurd).toEqual(['en', 'es']);
+    expect(r.eind?.fields[0].text).toBe('tekst-es');
   });
 
   it('een geslaagd antwoord blijft 30 minuten geldig; overgeslagen telt als nog geen antwoord', () => {
     expect(vertaalStaleTime({ fields: [], pending: false })).toBe(30 * 60 * 1000);
-    expect(vertaalStaleTime(overgeslagenAntwoord('overdracht'))).toBe(0);
-    expect(zonderAntwoord(overgeslagenAntwoord('overdracht'))).toBe(true);
+    expect(vertaalStaleTime(overgeslagenAntwoord())).toBe(0);
+    expect(zonderAntwoord(overgeslagenAntwoord())).toBe(true);
     expect(zonderAntwoord(undefined)).toBe(true);
     expect(zonderAntwoord({ fields: [], pending: false })).toBe(false);
   });

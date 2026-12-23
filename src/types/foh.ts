@@ -19,6 +19,8 @@ export interface FohTask {
   description?: string | null;
   title_en?: string | null;
   description_en?: string | null;
+  title_es?: string | null;
+  description_es?: string | null;
   foto_url?: string | null;
 }
 
@@ -46,6 +48,8 @@ export interface FohDailyTemplate {
   description?: string | null;
   title_en?: string | null;
   description_en?: string | null;
+  title_es?: string | null;
+  description_es?: string | null;
   foto_url?: string | null;
 }
 

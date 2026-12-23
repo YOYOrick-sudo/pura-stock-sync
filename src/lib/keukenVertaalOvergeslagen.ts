@@ -4,10 +4,10 @@ export type KeukenVertaalAntwoord = { fields: KeukenVertaalVeld[]; pending: bool
 
 /**
  * Antwoord voor een aanvraag die in de wachtrij verouderd raakte (taal of bron al gewisseld):
- * er gaat niets naar de server. Voor de overdracht is dit géén geslaagde lege vertaling.
+ * er gaat niets naar de server. Dit is voor geen enkele bron een geslaagde vertaling.
  */
-export function overgeslagenAntwoord(kind: string): KeukenVertaalAntwoord {
-  return kind === 'overdracht' ? { fields: [], pending: false, overgeslagen: true } : { fields: [], pending: false };
+export function overgeslagenAntwoord(): KeukenVertaalAntwoord {
+  return { fields: [], pending: false, overgeslagen: true };
 }
 
 /** Een overgeslagen aanvraag is direct verouderd, zodat terugschakelen opnieuw vraagt. */

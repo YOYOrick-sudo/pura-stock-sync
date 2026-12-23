@@ -1,4 +1,5 @@
-import { keukenChecklistTekst } from '@/lib/keukenChecklist';
+import { TaalKeuze } from '@/components/TaalKeuze';
+import { keukenChecklistTekst, takenlijstTaal, vervallenSpaanseVelden } from '@/lib/keukenChecklist';
 import { KeukenPdfLijst } from '@/components/foh/KeukenPdfLijst';
 import { isMidslandKeuken, toegestaneTakenFases, automatischeKeukenFase } from '@/lib/keukenFases';
 import { tx, useTaalVersie } from '@/i18n/tx';
@@ -201,8 +202,8 @@ function SortableTaskItem({ task, language = 'nl', isEditMode, onTitleChange, on
   // Foodbar-afvaltaken: vaste NL/EN/ES-tekst (lijsttaal gaat voor, anders de schermtaal). West blijft ongewijzigd.
   const schermTaal = useTaalVersie();
   const afvalTaal = (task as any).location === 'Midsland' ? (language !== 'nl' ? language : schermTaal) : 'nl';
-  const visibleTitle = afvalTaakTekst(task.title, afvalTaal) ?? keukenChecklistTekst(task.title,language,task.title_en);
-  const visibleDescription = task.description?(afvalTaakTekst(task.description, afvalTaal) ?? keukenChecklistTekst(task.description,language,task.description_en)):task.description;
+  const visibleTitle = afvalTaakTekst(task.title, afvalTaal) ?? keukenChecklistTekst(task.title, language, task.title_en, task.title_es);
+  const visibleDescription = task.description?(afvalTaakTekst(task.description, afvalTaal) ?? keukenChecklistTekst(task.description, language, task.description_en, task.description_es)):task.description;
   const isMobile = useIsMobile();
   
   // Touch feedback state (tablet only)
@@ -957,8 +958,7 @@ export function FohTasks() {
   useEffect(() => {
     localStorage.setItem('foh-list-language', listLanguage);
   }, [listLanguage]);
-  // Taaknamen: Foodbar in Engels toont de bestaande automatische Engelse vertaling; Spaans heeft die niet en houdt de lijstkeuze.
-  const lijstTaal: ListLanguage | 'es' = isFoodbar && leesTakenApparaat()==='keuken' ? (foodbarTaal==='en'?'en':foodbarTaal==='es'?'es':'nl') : isFoodbar && foodbarTaal === 'en' ? 'en' : listLanguage;
+  const lijstTaal = takenlijstTaal(userLocation, foodbarTaal, listLanguage);
   const tl = (nl: string, en: string) => (isFoodbar ? tf(nl) : listLanguage === 'en' ? en : nl);
   const [isPhaseManuallySelected, setIsPhaseManuallySelected] = useState(false);
 
@@ -1988,6 +1988,7 @@ export function FohTasks() {
   // ===== TAB 1: EDIT CURRENT TASKS =====
   const handleSaveCurrentTasks = async () => {
     try {
+      const originelen = new Map(dailyTasks.map(t => [t.id, t] as const));
       for (const task of editedTasks) {
         if (deletedTaskIds.includes(task.id)) continue;
         
@@ -1996,6 +1997,7 @@ export function FohTasks() {
           .update({
             title: task.title,
             title_en: task.title_en,
+            ...vervallenSpaanseVelden(userLocation, task.department, originelen.get(task.id), task),
             sort_order: task.sort_order,
             category: task.category,
             description: task.description,
@@ -2297,6 +2299,7 @@ export function FohTasks() {
           phase: task.phase,
           title: task.title,
           title_en: task.title_en,
+          ...(isFoodbar ? { title_es: task.title_es, description_es: task.description_es } : {}),
           category: task.category,
           priority: task.priority,
           estimated_minutes: task.estimated_minutes,
@@ -2416,12 +2419,15 @@ export function FohTasks() {
       for (const task of editingTemplate) {
         if (deletedTemplateTaskIds.includes(task.id)) continue;
         if (task.isNew) continue; // Skip new tasks in this loop
+        const origineel = groupedTemplates?.[editingTemplateName]?.tasks.find((t: { id: string }) => t.id === task.id);
+        const vervallen = vervallenSpaanseVelden(userLocation, task.department, origineel, task);
         
         const { error } = await supabase
           .from('foh_daily_templates')
           .update({
             title: task.title,
             title_en: task.title_en,
+            ...vervallen,
             sort_order: task.sort_order,
             category: task.category,
             description: task.description,
@@ -2444,6 +2450,7 @@ export function FohTasks() {
           .update({
             title: task.title,
             title_en: task.title_en,
+            ...vervallen,
             sort_order: task.sort_order,
             category: task.category,
             description: task.description,
@@ -2782,8 +2789,9 @@ export function FohTasks() {
 
                 {arrowBtn(canNext, () => canNext && shift(1), '›', tf('Volgende dag'))}
 
-                {/* NL/EN schakelaar — rechts in de dagregel; Midsland-keuken volgt de globale taal */}
-                {mainCategory === 'dagelijks' && !(userLocation === 'Midsland' && midslandModus === 'keuken') && (
+                {/* Dezelfde taalkeuze als op het dashboard, geen tweede instelling voor de bediening. */}
+                {mainCategory === 'dagelijks' && isFoodbar && midslandModus !== 'keuken' && <TaalKeuze compact />}
+                {mainCategory === 'dagelijks' && !isFoodbar && (
                   <div
                     role="group"
                     aria-label={tx("Taal van de takenlijst")}
@@ -3696,8 +3704,8 @@ export function FohTasks() {
                           {isFoodbar && category === AFVAL_CATEGORIE
                             ? afvalCategorieLabel(lijstTaal !== 'nl' ? lijstTaal : foodbarTaal)
                             : lijstTaal === 'en'
-                            ? westCategoryOrder?.[westSectionOf(categoryTasks[0]?.department)]?.find((row) => row.category === category)?.category_en || category
-                            : category}
+                            ? westCategoryOrder?.[westSectionOf(categoryTasks[0]?.department)]?.find((row) => row.category === category)?.category_en || tf(category)
+                            : tf(category)}
                           <span style={{
                             fontSize: '11px',
                             fontWeight: 500,
@@ -4115,7 +4123,7 @@ export function FohTasks() {
                                     fontFamily: 'Inter, sans-serif',
                                     transition: 'opacity 0.15s ease, color 0.15s ease',
                                   }}>
-                                    {keukenChecklistTekst(task.title,lijstTaal,task.title_en)}
+                                    {keukenChecklistTekst(task.title, lijstTaal, task.title_en, task.title_es)}
                                   </span>
 
                                 </div>

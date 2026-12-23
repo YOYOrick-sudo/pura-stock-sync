@@ -38,6 +38,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { vervallenSpaanseVelden } from '@/lib/keukenChecklist';
 import { vertaalTaken, magAutoVertalenVoor, onthoudAuto } from '@/lib/taakVertaling';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -85,6 +86,8 @@ interface TemplateTask {
   description: string | null;
   title_en: string | null;
   description_en: string | null;
+  title_es?: string | null;
+  description_es?: string | null;
   repeat_type: string | null;
   day_of_week: number | null;
   template_name: string;
@@ -714,6 +717,8 @@ export function ListManager({
     if (patch.description !== undefined) updateFields.description = patch.description;
     if (patch.title_en !== undefined) updateFields.title_en = patch.title_en;
     if (patch.description_en !== undefined) updateFields.description_en = patch.description_en;
+    if (patch.title_es !== undefined) updateFields.title_es = patch.title_es;
+    if (patch.description_es !== undefined) updateFields.description_es = patch.description_es;
     if (patch.estimated_minutes !== undefined) updateFields.estimated_minutes = patch.estimated_minutes;
     if (Object.keys(updateFields).length === 0) return;
 
@@ -729,7 +734,9 @@ export function ListManager({
   // Mutations
   // ==========================================================================
   const updateTask = useCallback(
-    async (id: string, patch: Partial<TemplateTask>) => {
+    async (id: string, wijziging: Partial<TemplateTask>) => {
+      const origineel = queryClient.getQueryData<TemplateTask[]>(['list-manager-templates', location, phase, department])?.find(t => t.id === id);
+      const patch = { ...vervallenSpaanseVelden(location, department, origineel, wijziging), ...wijziging };
       // Optimistic update
       queryClient.setQueryData<TemplateTask[]>(
         ['list-manager-templates', location, phase, department],
