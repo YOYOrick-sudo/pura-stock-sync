@@ -22,6 +22,7 @@ import { devError } from "@/lib/devLog";
 import { withTimeout, getUserIdMetTimeout } from "@/lib/withTimeout";
 import { zorgVoorSessie } from "@/lib/appWake";
 import { DagBeoordelingDialog } from '@/components/kassa/DagBeoordelingDialog';
+import { isCashOmzetGeldig } from '@/lib/kassaCashOmzet';
 
 // Always get week number reliably using ISO 8601
 const getWeekNumber = (date: Date): number => {
@@ -156,7 +157,7 @@ const Kassa = () => {
     // Opmerkingen zijn bewust optioneel: alleen naam en cash-omzet zijn verplicht.
 
 
-    if (cashOmzet === '' || cashOmzet <= 0) {
+    if (!isCashOmzetGeldig(cashOmzet, userLocation)) {
       newErrors.cashOmzet = 'Vul een geldige omzet in';
       isValid = false;
     }
